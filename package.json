@@ -1,0 +1,28 @@
+{
+  "name": "property-management-saas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Financial-First Property Management SaaS for landlords in Egypt",
+  "packageManager": "pnpm@11.13.1",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel -r run dev",
+    "dev:api": "pnpm --filter @pms/api dev",
+    "dev:web": "pnpm --filter @pms/web dev",
+    "build": "pnpm --filter @pms/shared build && pnpm --filter @pms/api build && pnpm --filter @pms/web build",
+    "typecheck": "pnpm --filter @pms/shared typecheck && pnpm --filter @pms/api typecheck && pnpm --filter @pms/web typecheck",
+    "lint": "pnpm -r run lint",
+    "test": "pnpm --filter @pms/api test",
+    "test:e2e": "pnpm --filter @pms/api test:e2e",
+    "db:generate": "pnpm --filter @pms/api prisma:generate",
+    "db:migrate": "pnpm --filter @pms/api prisma:migrate",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2"
+  }
+}

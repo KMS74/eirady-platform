@@ -1,0 +1,118 @@
+export const PropertyType = {
+  RESIDENTIAL_BUILDING: 'RESIDENTIAL_BUILDING',
+  APARTMENT: 'APARTMENT',
+  VILLA: 'VILLA',
+  COMMERCIAL: 'COMMERCIAL',
+  MIXED_USE: 'MIXED_USE',
+  OTHER: 'OTHER',
+} as const;
+export type PropertyType = (typeof PropertyType)[keyof typeof PropertyType];
+
+export const PropertyStatus = {
+  ACTIVE: 'ACTIVE',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+export type PropertyStatus = (typeof PropertyStatus)[keyof typeof PropertyStatus];
+
+export const UnitType = {
+  APARTMENT: 'APARTMENT',
+  STUDIO: 'STUDIO',
+  DUPLEX: 'DUPLEX',
+  PENTHOUSE: 'PENTHOUSE',
+  VILLA: 'VILLA',
+  SHOP: 'SHOP',
+  OFFICE: 'OFFICE',
+  WAREHOUSE: 'WAREHOUSE',
+  OTHER: 'OTHER',
+} as const;
+export type UnitType = (typeof UnitType)[keyof typeof UnitType];
+
+export const UnitAdministrativeStatus = {
+  ACTIVE: 'ACTIVE',
+  MAINTENANCE: 'MAINTENANCE',
+  ARCHIVED: 'ARCHIVED',
+} as const;
+export type UnitAdministrativeStatus =
+  (typeof UnitAdministrativeStatus)[keyof typeof UnitAdministrativeStatus];
+
+export const UnitOccupancyStatus = {
+  OCCUPIED: 'OCCUPIED',
+  VACANT: 'VACANT',
+} as const;
+export type UnitOccupancyStatus =
+  (typeof UnitOccupancyStatus)[keyof typeof UnitOccupancyStatus];
+
+export const LeaseStatus = {
+  DRAFT: 'DRAFT',
+  ACTIVE: 'ACTIVE',
+  EXPIRED: 'EXPIRED',
+  TERMINATED: 'TERMINATED',
+} as const;
+export type LeaseStatus = (typeof LeaseStatus)[keyof typeof LeaseStatus];
+
+export const RentScheduleStatus = {
+  UPCOMING: 'UPCOMING',
+  DUE: 'DUE',
+  PARTIALLY_PAID: 'PARTIALLY_PAID',
+  PAID: 'PAID',
+  OVERDUE: 'OVERDUE',
+  VOIDED: 'VOIDED',
+} as const;
+export type RentScheduleStatus =
+  (typeof RentScheduleStatus)[keyof typeof RentScheduleStatus];
+
+export const PaymentMethod = {
+  CASH: 'CASH',
+  INSTAPAY: 'INSTAPAY',
+  BANK_TRANSFER: 'BANK_TRANSFER',
+  OTHER: 'OTHER',
+} as const;
+export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod];
+
+export const TransactionStatus = {
+  POSTED: 'POSTED',
+  REVERSED: 'REVERSED',
+} as const;
+export type TransactionStatus =
+  (typeof TransactionStatus)[keyof typeof TransactionStatus];
+
+export const DepositTransactionType = {
+  COLLECTION: 'COLLECTION',
+  DEDUCTION: 'DEDUCTION',
+  REFUND: 'REFUND',
+} as const;
+export type DepositTransactionType =
+  (typeof DepositTransactionType)[keyof typeof DepositTransactionType];
+
+export const ExpenseCategory = {
+  MAINTENANCE: 'MAINTENANCE',
+  REPAIRS: 'REPAIRS',
+  UTILITIES: 'UTILITIES',
+  CLEANING: 'CLEANING',
+  PROPERTY_FEES: 'PROPERTY_FEES',
+  TAXES_AND_GOV_FEES: 'TAXES_AND_GOV_FEES',
+  OTHER: 'OTHER',
+} as const;
+export type ExpenseCategory =
+  (typeof ExpenseCategory)[keyof typeof ExpenseCategory];
+
+export const AttachmentEntityType = {
+  LEASE: 'LEASE',
+  PAYMENT: 'PAYMENT',
+  DEPOSIT_TRANSACTION: 'DEPOSIT_TRANSACTION',
+  EXPENSE: 'EXPENSE',
+} as const;
+export type AttachmentEntityType =
+  (typeof AttachmentEntityType)[keyof typeof AttachmentEntityType];
+
+export const AuditAction = {
+  CREATE: 'CREATE',
+  UPDATE: 'UPDATE',
+  ARCHIVE: 'ARCHIVE',
+  ACTIVATE: 'ACTIVATE',
+  TERMINATE: 'TERMINATE',
+  AMEND_RENT: 'AMEND_RENT',
+  ALLOCATE_PAYMENT: 'ALLOCATE_PAYMENT',
+  REVERSE: 'REVERSE',
+} as const;
+export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];

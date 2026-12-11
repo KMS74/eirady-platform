@@ -1,0 +1,15 @@
+export const SUPPORTED_LOCALES = ['ar', 'en'] as const;
+export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
+
+export const DEFAULT_LOCALE: SupportedLocale = 'ar';
+export const DEFAULT_TIMEZONE = 'Africa/Cairo';
+export const DEFAULT_CURRENCY = 'EGP';
+
+export const SUPPORTED_CURRENCIES = ['EGP'] as const;
+export type SupportedCurrency = (typeof SUPPORTED_CURRENCIES)[number];
+
+export const AUTH_COOKIE_NAMES = {
+  ACCESS_TOKEN: 'pms_access_token',
+  REFRESH_TOKEN: 'pms_refresh_token',
+  LOCALE: 'pms_locale',
+} as const;
