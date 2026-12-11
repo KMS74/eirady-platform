@@ -1,0 +1,149 @@
+# Implementation Plan — Property Management SaaS
+
+This document tracks incremental delivery across six milestones (**Phase 0** through **Phase 5**). No milestone is marked `[x]` until its backend validation, authorization, frontend integration, strict TypeScript/ESLint checks, and automated unit/integration tests pass.
+
+---
+
+## Milestone Overview
+
+| Phase | Name | Status | Primary Focus |
+| :--- | :--- | :--- | :--- |
+| **Phase 0** | Repository Inspection & Planning | **Completed** | Toolchain audit, target architecture, Git init, core docs (`PROJECT_CONTEXT.md`, `IMPLEMENTATION_PLAN.md`, `TECHNICAL_DECISIONS.md`) |
+| **Phase 1** | Foundation & Core Entities | Pending | Monorepo scaffolding, Docker Compose, Prisma schema + SQL constraints, Auth, User Settings (`ar`/`en`), Properties, Units, Tenants CRUD |
+| **Phase 2** | Rental Domain | Pending | Leases lifecycle, overlap exclusion (`btree_gist`), contract attachments, `RentAmendment`, `DepositTransaction` ledger, idempotent `RentSchedule` engine |
+| **Phase 3** | Financial Domain | Pending | Payments (`Cash`, `InstaPay`, `Bank Transfer`, `Other`), FIFO & manual `PaymentAllocation` engine, lease credit, receipts, reversals, Expenses, `AuditLog` |
+| **Phase 4** | Financial Dashboard & Reports | Pending | 11-metric Financial Dashboard, Recharts cash-flow visualizations, 6 filtered Financial Reports, CSV & Excel (`.xlsx`) exports |
+| **Phase 5** | Production Readiness | Pending | Security & IDOR audit, BullMQ scheduled status/notification worker, rate-limiting hardening, OpenAPI polish, Docker deployment & CI pipeline |
+
+---
+
+## Phase 0 — Repository Inspection and Planning
+
+- [x] Inspect workspace contents, local Node/pnpm/Docker/Git toolchain, and port availability (`3000`, `4000`, `5432`, `6379`, `9000`, `9001`).
+- [x] Align on foundational domain decisions (EGP-only MVP aggregations with future-proof `currency` columns, dedicated `DepositTransaction` ledger, lease-scoped advance payment credit).
+- [x] Initialize Git repository (`main`) and root `.gitignore`.
+- [x] Create `PROJECT_CONTEXT.md` encoding domain semantics, invariants, and architecture standards.
+- [x] Create `IMPLEMENTATION_PLAN.md` defining phased milestones and acceptance gates.
+- [x] Create `TECHNICAL_DECISIONS.md` capturing Architecture Decision Records (ADRs).
+
+**Phase 0 Exit Gate**: User review and approval of the repository baseline before scaffolding Phase 1.
+
+---
+
+## Phase 1 — Foundation & Core Entities
+
+### 1.1 Monorepo & Infrastructure Setup
+- [ ] Configure `pnpm-workspace.yaml`, root `package.json` scripts (`dev`, `build`, `lint`, `typecheck`, `test`), shared `tsconfig.base.json` (`"strict": true`, no implicit `any`), and ESLint/Prettier config.
+- [ ] Create `docker-compose.yml` with health-checked services:
+  - PostgreSQL 16 (`5432`)
+  - Redis 7 (`6379`)
+  - MinIO S3-compatible object storage (`9000` API / `9001` Console) + bucket initializer
+- [ ] Create `.env.example` and Zod-validated environment loaders for `apps/api` and `apps/web`.
+- [ ] Scaffold `packages/shared` (enums, locale/currency constants, error codes, shared DTO interfaces).
+- [ ] Scaffold `apps/api` (NestJS modular monolith, global `ValidationPipe`, centralized exception filter, Swagger/OpenAPI at `/api/docs`, CORS, cookie parser).
+- [ ] Scaffold `apps/web` (Next.js App Router, Tailwind CSS logical RTL setup, `shadcn/ui` primitives, `next-intl` with Arabic `ar` default RTL and English `en` LTR, TanStack Query provider, centralized typed API client).
+
+### 1.2 Database Schema & Constraints
+- [ ] Author initial `apps/api/prisma/schema.prisma` for all core entities (`User`, `RefreshToken`, `Property`, `Unit`, `Tenant`, `Lease`, `RentAmendment`, `RentSchedule`, `Payment`, `PaymentAllocation`, `DepositTransaction`, `Expense`, `Attachment`, `Notification`, `AuditLog`) using UUID primary keys, `Decimal(14, 2)` money columns, `DATE` calendar columns, and composite `(id, ownerId)` unique keys + composite foreign keys.
+- [ ] Author custom SQL migration adding:
+  - `CREATE EXTENSION IF NOT EXISTS btree_gist;`
+  - Active lease non-overlap exclusion constraint on `leases`.
+  - Positivity and date-order `CHECK` constraints across financial tables.
+
+### 1.3 Authentication & User Management (`AuthModule`, `UsersModule`)
+- [ ] Registration, login, token refresh, and logout endpoints using Argon2id password hashing and `HttpOnly` JWT Access + rotating Refresh Token cookies.
+- [ ] Rate limiting (`@nestjs/throttler`) on `/auth/register`, `/auth/login`, and `/auth/refresh`.
+- [ ] User profile & account settings endpoints + UI (`fullName`, `phone`, `preferredLanguage` default `'ar'`, `timezone` default `'Africa/Cairo'`, password change).
+- [ ] Auth pages (`/login`, `/register`) and protected `(dashboard)` shell (responsive RTL/LTR Sidebar, Top Header, language switcher, user menu).
+
+### 1.4 Properties, Units & Tenants CRUD (`PropertiesModule`, `UnitsModule`, `TenantsModule`)
+- [ ] **Properties**: Create, list/filter, view details (units list + financial summary placeholders wired for Phase 3/4), edit, and archive (`ACTIVE`, `ARCHIVED`).
+- [ ] **Units**: Create multiple units per property, edit details (`unitNumber`, `floor`, `type`, `area`, `notes`, `administrativeStatus`), view unit lease history, and compute real-time occupancy (`OCCUPIED` vs. `VACANT`) from active lease dates.
+- [ ] **Tenants**: Create, edit, list/search (`fullName`, `phone`, `email`, `notes`), and view tenant profile shell (leases, payment history, outstanding balance).
+
+### 1.5 Phase 1 Testing & Verification
+- [ ] Unit tests for auth token hashing/rotation and derived unit occupancy logic.
+- [ ] Integration tests verifying registration/login flow, CRUD validation, and strict owner-level data isolation (Owner A receives `404`/`403` when accessing or linking Owner B's Property, Unit, or Tenant).
+
+---
+
+## Phase 2 — Rental Domain
+
+### 2.1 Attachments Infrastructure (`AttachmentsModule`)
+- [ ] S3/MinIO storage adapter supporting magic-byte & MIME validation (`PDF`, `JPEG`, `PNG`, `WEBP`, max 10 MB), owner-namespaced keys (`owners/{ownerId}/...`), `Attachment` metadata table, and short-lived presigned download URLs.
+
+### 2.2 Lease Management (`LeasesModule`)
+- [ ] Create lease assigning a `Tenant` to a `Unit` (`startDate`, `endDate`, `monthlyRent`, `dueDay`, `securityDeposit`, `currency = 'EGP'`, optional contract attachment, `DRAFT` / `ACTIVE` / `EXPIRED` / `TERMINATED`).
+- [ ] Enforce non-overlapping `ACTIVE` leases per unit in service validation and verify PostgreSQL `btree_gist` exclusion constraint handling (returning clean domain error `409 Conflict`).
+- [ ] Early termination workflow: record `terminatedAt` date & reason, preserve historical/allocated schedules, and transition future unallocated schedules after termination date to `VOIDED`.
+- [ ] Explicit **Rent Amendment** workflow (`RentAmendment`): record `effectiveFromPeriodStart`, `previousRent`, `newRent`, and `reason`; audit change; update/generate only future unallocated schedules from effective date forward without mutating historical schedules.
+
+### 2.3 Security Deposit Ledger (`DepositTransaction`)
+- [ ] Record deposit `COLLECTION`, `DEDUCTION`, `REFUND`, and `REVERSAL` transactions linked to a `Lease` with `AuditLog` entries and optional receipt attachments.
+- [ ] Display lease deposit balance summary (`Agreed Deposit`, `Collected`, `Deducted`, `Refunded`, `Held Balance`) on the Lease detail view.
+
+### 2.4 Rent Schedule Engine (`RentSchedulesModule`)
+- [ ] Idempotent monthly schedule generator from `Lease.startDate` through `Lease.endDate` with month-end `dueDay` clamping (`28`/`29`/`30`/`31`).
+- [ ] Deterministic status calculation (`UPCOMING`, `DUE`, `PARTIALLY_PAID`, `PAID`, `OVERDUE`, `VOIDED`) relative to `Africa/Cairo` calendar date, including overdue remainder tracking on past-due `PARTIALLY_PAID` schedules.
+- [ ] Schedule review UI (`/rent-schedules` and lease detail tab) with status filters and controlled adjustment/note capabilities (audited, prohibited from breaking existing allocations).
+
+### 2.5 Phase 2 Testing & Verification
+- [ ] Unit tests for schedule generation across standard months, 30-day months, non-leap Februaries, leap-year Februaries, mid-month starts, early terminations, and rent amendments.
+- [ ] Integration tests for overlapping active lease rejection, cross-owner lease creation rejection (composite FK + service check), deposit ledger isolation, and idempotent re-generation.
+
+---
+
+## Phase 3 — Financial Domain
+
+### 3.1 Audit Logging (`AuditLogsModule`)
+- [ ] Transactional `AuditLogsService` recording `ownerId`, `actorUserId`, `entityType`, `entityId`, `action`, `beforeSnapshot`, `afterSnapshot`, `reason`, and `createdAt` inside the caller's Prisma transaction.
+
+### 3.2 Payments & Allocation Engine (`PaymentsModule`)
+- [ ] Record received rent payments (`Cash`, `InstaPay`, `Bank Transfer`, `Other`, `amount`, `paymentDate`, `referenceNumber`, `notes`, optional receipt attachment, `idempotencyKey`).
+- [ ] Transactional allocation engine with `SELECT ... FOR UPDATE` row locking on candidate `RentSchedule` rows:
+  - **FIFO allocation** (oldest `dueDate` first).
+  - **Manual allocation** across landlord-selected schedules of the lease.
+  - **Partial payments** & **multi-schedule lump-sum payments**.
+  - **Advance payments / Unallocated Lease Credit** storage and dedicated `allocate-credit` endpoint + UI drawer to apply existing lease credit to upcoming schedules.
+- [ ] Payment reversal endpoint + confirmation modal (`reversalReason` required; marks payment & allocations reversed, restores schedule outstanding balances, records `AuditLog`).
+- [ ] Printable & WhatsApp/PDF-shareable Arabic/English payment receipt view (`/payments/[id]/receipt`).
+
+### 3.3 Expenses Management (`ExpensesModule`)
+- [ ] Record property-level or unit-level expenses across the 7 standard categories (`Maintenance`, `Repairs`, `Utilities`, `Cleaning`, `Property Fees`, `Taxes & Government Fees`, `Other`) with `expenseDate`, `paymentMethod`, `vendor`, `description`, `idempotencyKey`, and optional invoice attachment.
+- [ ] Expense filtering, history table, and mandatory-reason expense reversal with `AuditLog` trail.
+
+### 3.4 Phase 3 Testing & Verification
+- [ ] Exhaustive unit tests for `Decimal` allocation math: exact settlement, partial payment, lump-sum multi-month payment, overpayment creating lease credit, applying lease credit, and reversal restoration.
+- [ ] Integration & concurrency tests (`Promise.all` parallel payment allocations targeting the same schedule) verifying all 7 financial invariants hold under concurrent load.
+
+---
+
+## Phase 4 — Financial Dashboard and Reports
+
+### 4.1 Financial-First Dashboard (`DashboardModule` & `/dashboard`)
+- [ ] Date-range selector (Current Month, Last Month, Quarter, Year-to-Date, Custom Range in `Africa/Cairo`) with explicit metric tooltips.
+- [ ] 11 KPI summary cards: Total Properties, Total Units, Occupied Units, Vacant Units, Expected Rent, Collected Rent, Outstanding Rent, Overdue Rent, Total Expenses, Net Cash Flow, Collection Rate.
+- [ ] Interactive Recharts visualizations (RTL-compatible): Monthly Income vs. Expenses chart, Net Cash Flow trend chart, and Outstanding/Overdue breakdown.
+- [ ] Actionable operational widgets: Overdue Payments queue (with quick "Record Payment" action), Upcoming Rent Obligations (next 7/30 days), Recent Payments feed, and Property-level Financial Summary table.
+
+### 4.2 Financial Reports & Exports (`ReportsModule` & `/reports`)
+- [ ] Six dedicated reports with filtering by Date Range, Property, Unit, Tenant, Payment Status, and Expense Category:
+  1. Rent Collection Report
+  2. Outstanding Balances Report
+  3. Overdue Rent Report
+  4. Expenses Report
+  5. Property Profitability Report
+  6. Monthly Cash Flow Report
+- [ ] Server-generated **CSV** (UTF-8 BOM so Arabic renders cleanly in Microsoft Excel) and **Excel (`.xlsx`)** exports respecting active filters and strict owner scoping.
+
+### 4.3 Phase 4 Testing & Verification
+- [ ] Unit and integration tests reconciling every report and dashboard KPI against known ledger fixtures (ensuring reversed payments, reversed expenses, voided schedules, and security deposits never skew rental totals).
+
+---
+
+## Phase 5 — Production Readiness
+
+- [ ] **Background Jobs & Notifications**: Configure BullMQ + Redis daily `Africa/Cairo` cron worker generating in-app `Notification` alerts for upcoming due dates and newly overdue schedules, plus notification center UI in the top header.
+- [ ] **Security & Performance Audit**: Verify SQL index coverage on `(owner_id, status, due_date)`, `(owner_id, payment_date)`, `(owner_id, expense_date)`; review HTTP security headers (`helmet`), CORS, cookie flags, IDOR test matrix, and upload limits.
+- [ ] **Realistic Demo Seed (`prisma/seed.ts`)**: Optional dev-only seed creating a sample Egyptian landlord portfolio (e.g., Maadi, Nasr City, Mohandessin apartments & commercial shops with realistic EGP leases, InstaPay/Cash payments, partial arrears, and maintenance expenses).
+- [ ] **Deployment & CI**: Production multi-stage `Dockerfile`s for `apps/api` and `apps/web`, production `docker-compose.prod.yml`, GitHub Actions CI workflow (`lint`, `typecheck`, `test`, `test:e2e`, `build`), and complete setup/operations `README.md`.

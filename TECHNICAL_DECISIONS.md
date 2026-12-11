@@ -1,0 +1,121 @@
+# Technical Decisions (Architecture Decision Records)
+
+This document captures significant architectural and domain modeling decisions for the Property Management SaaS platform so future enhancements remain consistent with core financial and security guarantees.
+
+---
+
+## ADR-001: Modular Monolith in a `pnpm` Workspace Over Microservices
+
+- **Status**: Accepted
+- **Context**: The platform encompasses authentication, property/unit/tenant management, lease scheduling, payment allocations, expenses, attachments, notifications, and financial reporting, with future expansion planned for a tenant portal and public rental marketplace.
+- **Decision**: Build a **NestJS Modular Monolith** (`apps/api`) paired with a **Next.js App Router** frontend (`apps/web`) and lightweight shared contract types (`packages/shared`) inside a `pnpm` workspace monorepo.
+- **Consequences**:
+  - Financial operations (`Payment` -> `PaymentAllocation` -> `RentSchedule` balance check -> `AuditLog`) execute inside a single ACID PostgreSQL transaction without distributed sagas or eventual-consistency drift.
+  - Strict NestJS module boundaries (exporting service interfaces rather than leaking repositories across domains) allow extracting future modules (e.g., public marketplace search) only if scale ever justifies it.
+
+---
+
+## ADR-002: PostgreSQL `NUMERIC(14, 2)` + `Decimal.js` and `DATE` Calendar Columns
+
+- **Status**: Accepted
+- **Context**: JavaScript IEEE-754 `number` arithmetic introduces rounding drift (e.g., `0.1 + 0.2 !== 0.3`), and storing contractual calendar dates (`dueDate`, `startDate`, `paymentDate`) as UTC `TIMESTAMP` causes off-by-one-day shifts when crossing midnight between UTC and `Africa/Cairo` (`UTC+2` / `UTC+3` DST).
+- **Decision**:
+  1. Store all monetary figures as PostgreSQL `NUMERIC(14, 2)` (`@db.Decimal(14, 2)`), compute all business math exclusively via Prisma `Decimal` (`decimal.js`), and serialize monetary values across REST JSON payloads as fixed two-decimal strings (e.g., `"8500.00"`).
+  2. Store all contractual and accounting calendar dates (`startDate`, `endDate`, `periodStart`, `periodEnd`, `dueDate`, `paymentDate`, `expenseDate`) as PostgreSQL `DATE` (`YYYY-MM-DD`), while evaluating "today" relative to the owner's configured timezone (`Africa/Cairo` default). System event timestamps (`createdAt`, `updatedAt`, `reversedAt`) use UTC `TIMESTAMPTZ`.
+- **Consequences**:
+  - Eliminates floating-point penny/piastre discrepancies across partial payments and multi-month allocations.
+  - Guarantees a rent obligation due on the 1st or 31st of a month never shifts to the prior day due to timezone conversion.
+
+---
+
+## ADR-003: Defense-in-Depth Multi-Tenancy via Service Scoping + Composite `(id, owner_id)` Foreign Keys
+
+- **Status**: Accepted
+- **Context**: Tenant data isolation is a hard security invariant: Landlord A must never view, mutate, or associate records belonging to Landlord B (IDOR / cross-tenant linking).
+- **Decision**:
+  1. Include `owner_id UUID NOT NULL` on every landlord-owned table and derive `ownerId` exclusively from the authenticated session (`@CurrentOwner()`), never from request payloads or query parameters.
+  2. Define composite unique constraints `UNIQUE (id, owner_id)` on parent tables (`properties`, `units`, `tenants`, `leases`, `rent_schedules`, `payments`) and use **composite foreign keys** on child/join tables — e.g., `(lease_id, owner_id) REFERENCES leases(id, owner_id)` and `(rent_schedule_id, owner_id) REFERENCES rent_schedules(id, owner_id)`.
+- **Consequences**:
+  - Even if an application query omitted a secondary check on a related entity ID, PostgreSQL itself rejects any cross-owner foreign key reference with an integrity violation.
+
+---
+
+## ADR-004: Database-Enforced Non-Overlapping Active Leases (`btree_gist`) & Derived Unit Occupancy
+
+- **Status**: Accepted
+- **Context**: Two active leases must never overlap in dates on the same unit, and manually toggled unit occupancy fields inevitably drift out of sync with lease start/end/termination dates.
+- **Decision**:
+  1. Enable PostgreSQL `btree_gist` in migrations and enforce `EXCLUDE USING gist (unit_id WITH =, daterange(start_date, end_date, '[]') WITH &&) WHERE (status = 'ACTIVE')` on `leases`, backed by pre-check validation in `LeasesService` for user-friendly error messages.
+  2. Derive unit occupancy (`OCCUPIED` vs. `VACANT`) dynamically from active leases covering the reference date (`today` in `Africa/Cairo`), keeping `Unit.administrativeStatus` (`ACTIVE`, `MAINTENANCE`, `ARCHIVED`) strictly for operational availability.
+- **Consequences**:
+  - Race conditions between two concurrent lease activations on the same unit are prevented at the database engine level.
+  - Dashboard occupied/vacant counts always agree 100% with active lease contracts.
+
+---
+
+## ADR-005: Append-Only Financial Ledger, Explicit Reversals, Idempotency Keys, and Row Locking
+
+- **Status**: Accepted
+- **Context**: Hard-deleting payments or expenses destroys accounting auditability, and mobile connections in daily landlord usage can retry `POST /payments` requests or trigger concurrent allocations against the same rent schedule.
+- **Decision**:
+  1. Prohibit `DELETE` operations on `payments`, `payment_allocations`, `deposit_transactions`, and `expenses`. Corrections use explicit reversal actions requiring `reversalReason`, setting `status = 'REVERSED'` (and `is_reversed = true` on allocations), and writing an `AuditLog` entry inside the same transaction.
+  2. Require/support `idempotencyKey` (`UNIQUE (owner_id, idempotency_key)`) on payment and expense creation endpoints.
+  3. Acquire `SELECT ... FOR UPDATE` locks on target `Payment` and `RentSchedule` rows in deterministic order (`due_date ASC, period_start ASC, id ASC`) inside `prisma.$transaction` during payment allocation and reversal.
+- **Consequences**:
+  - Guarantees all 7 financial invariants hold under concurrent requests without deadlocks or double-counted collections.
+
+---
+
+## ADR-006: Lease-Scoped Unallocated Credit, Rent Amendments & Early Termination Voiding
+
+- **Status**: Accepted
+- **Context**: Real-world Egyptian rental workflows frequently involve lump-sum advance payments (e.g., paying 3 or 6 months ahead via InstaPay or cash), mid-contract rent adjustments, and early move-outs.
+- **Decision**:
+  1. **Unallocated Credit**: Excess payment amounts (`payment.amount - SUM(valid allocations)`) remain scoped to the specific `Lease` as unallocated credit and can be applied to upcoming schedules on that lease via an audited allocation action.
+  2. **Rent Amendments**: Active lease rent changes go through `RentAmendment` (`effectiveFromPeriodStart`, `previousRent`, `newRent`, `reason`), updating only unallocated schedules on or after `effectiveFromPeriodStart` and never mutating past or partially/fully paid schedules.
+  3. **Partial Overdue & Early Termination**: Past-due `PARTIALLY_PAID` schedules (`dueDate < todayCairo`) contribute their unpaid remainder (`amountDue - validAllocatedAmount`) to Overdue Rent totals. Early lease termination marks future unallocated schedules after the termination date as `VOIDED` (never deleted).
+- **Consequences**:
+  - Preserves complete historical ledger accuracy while cleanly handling advance payments, rent escalations, partial arrears, and early move-outs.
+
+---
+
+## ADR-007: Dedicated `DepositTransaction` Ledger Isolated from Rental Cash Flow
+
+- **Status**: Accepted
+- **Context**: Security deposits (*تأمين الإيجار*) are custodial liabilities held by the landlord—not rental revenue—yet landlords still need to track whether the deposit was collected, partially deducted for move-out repairs, or refunded.
+- **Decision**: Model security deposits via `Lease.securityDeposit` (contractual agreed amount) plus a dedicated `DepositTransaction` table (`COLLECTION`, `DEDUCTION`, `REFUND`, `REVERSAL`), strictly excluded from `Payment`, `Collected Rent`, `Expected Rent`, `Net Cash Flow`, and `Collection Rate`.
+- **Consequences**:
+  - Landlords gain full visibility into deposit balances per lease without inflating rental income or cash-flow profitability metrics.
+
+---
+
+## ADR-008: EGP-Only MVP Aggregations with Future-Proof `currency` Columns
+
+- **Status**: Accepted
+- **Context**: The primary market is individual landlords in Egypt transacting in Egyptian Pounds (`EGP`), whereas unrestricted multi-currency mixing without FX tables produces invalid `SUM(amount)` dashboard totals.
+- **Decision**: Enforce `currency = 'EGP'` validation in MVP DTOs while retaining `currency VARCHAR(3) NOT NULL DEFAULT 'EGP'` on `Lease`, `RentSchedule`, `Payment`, `DepositTransaction`, and `Expense`.
+- **Consequences**:
+  - Dashboard KPIs and SQL reports perform fast, unambiguous single-currency aggregations today, while future multi-currency portfolio support only requires grouping by `currency` without altering table schemas.
+
+---
+
+## ADR-009: Argon2id + `HttpOnly` Cookie JWT Access & Rotating Refresh Tokens
+
+- **Status**: Accepted
+- **Context**: Storing bearer JWTs in `localStorage` exposes landlord financial accounts to token theft if any XSS vector occurs, while pure stateless JWTs cannot revoke compromised sessions on logout.
+- **Decision**: Hash passwords with **Argon2id**; issue short-lived Access JWTs (`15m`) and rotating Refresh Tokens (`7d`, stored hashed in `refresh_tokens` table with family/revocation tracking) via `HttpOnly`, `Secure` (in prod), `SameSite=Lax` cookies, paired with strict CORS origin allowlisting and `@nestjs/throttler` rate limiting.
+- **Consequences**:
+  - Works seamlessly with both Next.js Server Components (forwarding cookies) and Client Components (`credentials: 'include'`) while supporting immediate server-side session revocation.
+
+---
+
+## ADR-010: Arabic-First (`ar-EG`) RTL UX & UTF-8 BOM Spreadsheet Exports
+
+- **Status**: Accepted
+- **Context**: Arabic is the default operating language for Egyptian landlords, and switching between Arabic (`RTL`) and English (`LTR`) breaks UI alignment if directional CSS (`ml-*`, `mr-*`, `left-*`, `right-*`) is hardcoded. Additionally, Microsoft Excel on Windows garbles Arabic UTF-8 CSV exports unless a UTF-8 Byte Order Mark (`\uFEFF`) is prepended.
+- **Decision**:
+  1. Default locale to `ar` (`dir="rtl"`) via `next-intl` with instant toggle to `en` (`dir="ltr"`), persisted per user profile and cookie.
+  2. Enforce logical Tailwind CSS utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `border-s-*`) and `tabular-nums` typography (`IBM Plex Sans Arabic` / `Cairo` + `Inter`).
+  3. Prepend UTF-8 BOM (`\uFEFF`) to all CSV exports alongside native `.xlsx` export generation.
+- **Consequences**:
+  - Both RTL Arabic and LTR English layouts render natively without duplicate stylesheets, and exported financial reports open cleanly in Excel on Egyptian Windows machines.
