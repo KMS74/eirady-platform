@@ -1,0 +1,493 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PropertyType {
+  RESIDENTIAL_BUILDING
+  APARTMENT
+  VILLA
+  COMMERCIAL
+  MIXED_USE
+  OTHER
+}
+
+enum PropertyStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum UnitType {
+  APARTMENT
+  STUDIO
+  DUPLEX
+  PENTHOUSE
+  VILLA
+  SHOP
+  OFFICE
+  WAREHOUSE
+  OTHER
+}
+
+enum UnitAdministrativeStatus {
+  ACTIVE
+  MAINTENANCE
+  ARCHIVED
+}
+
+enum LeaseStatus {
+  DRAFT
+  ACTIVE
+  EXPIRED
+  TERMINATED
+}
+
+enum PaymentMethod {
+  CASH
+  INSTAPAY
+  BANK_TRANSFER
+  OTHER
+}
+
+enum TransactionStatus {
+  POSTED
+  REVERSED
+}
+
+enum DepositTransactionType {
+  COLLECTION
+  DEDUCTION
+  REFUND
+}
+
+enum ExpenseCategory {
+  MAINTENANCE
+  REPAIRS
+  UTILITIES
+  CLEANING
+  PROPERTY_FEES
+  TAXES_AND_GOV_FEES
+  OTHER
+}
+
+enum AttachmentEntityType {
+  LEASE
+  PAYMENT
+  DEPOSIT_TRANSACTION
+  EXPENSE
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  ARCHIVE
+  ACTIVATE
+  TERMINATE
+  AMEND_RENT
+  ALLOCATE_PAYMENT
+  REVERSE
+}
+
+model User {
+  id                String   @id @default(uuid()) @db.Uuid
+  email             String   @unique @db.VarChar(255)
+  passwordHash      String   @map("password_hash")
+  fullName          String   @map("full_name") @db.VarChar(150)
+  phone             String?  @db.VarChar(30)
+  preferredLanguage String   @default("ar") @map("preferred_language") @db.VarChar(5)
+  timezone          String   @default("Africa/Cairo") @db.VarChar(64)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  refreshTokens       RefreshToken[]
+  properties          Property[]
+  units               Unit[]
+  tenants             Tenant[]
+  leases              Lease[]
+  rentAmendments      RentAmendment[]      @relation("OwnerRentAmendments")
+  authoredAmendments  RentAmendment[]      @relation("ActorRentAmendments")
+  rentSchedules       RentSchedule[]
+  payments            Payment[]            @relation("OwnerPayments")
+  reversedPayments    Payment[]            @relation("ReversedByPayments")
+  paymentAllocations  PaymentAllocation[]
+  depositTransactions DepositTransaction[] @relation("OwnerDepositTransactions")
+  reversedDeposits    DepositTransaction[] @relation("ReversedByDepositTransactions")
+  expenses            Expense[]            @relation("OwnerExpenses")
+  reversedExpenses    Expense[]            @relation("ReversedByExpenses")
+  attachments         Attachment[]         @relation("OwnerAttachments")
+  uploadedAttachments Attachment[]         @relation("UploadedByAttachments")
+  notifications       Notification[]
+  auditLogs           AuditLog[]           @relation("OwnerAuditLogs")
+  actorAuditLogs      AuditLog[]           @relation("ActorAuditLogs")
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  tokenHash         String    @unique @map("token_hash")
+  expiresAt         DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt         DateTime? @map("revoked_at") @db.Timestamptz(3)
+  replacedByTokenId String?   @map("replaced_by_token_id") @db.Uuid
+  userAgent         String?   @map("user_agent") @db.VarChar(500)
+  ipAddress         String?   @map("ip_address") @db.VarChar(64)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model Property {
+  id           String         @id @default(uuid()) @db.Uuid
+  ownerId      String         @map("owner_id") @db.Uuid
+  name         String         @db.VarChar(180)
+  propertyType PropertyType   @map("property_type")
+  address      String         @db.VarChar(300)
+  city         String         @db.VarChar(100)
+  district     String?        @db.VarChar(100)
+  description  String?        @db.Text
+  status       PropertyStatus @default(ACTIVE)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner    User      @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  units    Unit[]
+  leases   Lease[]
+  expenses Expense[]
+
+  @@unique([id, ownerId])
+  @@index([ownerId, status])
+  @@index([ownerId, city])
+  @@map("properties")
+}
+
+model Unit {
+  id                   String                   @id @default(uuid()) @db.Uuid
+  ownerId              String                   @map("owner_id") @db.Uuid
+  propertyId           String                   @map("property_id") @db.Uuid
+  unitNumber           String                   @map("unit_number") @db.VarChar(60)
+  floor                String?                  @db.VarChar(30)
+  unitType             UnitType                 @map("unit_type")
+  areaSqm              Decimal?                 @map("area_sqm") @db.Decimal(10, 2)
+  notes                String?                  @db.Text
+  administrativeStatus UnitAdministrativeStatus @default(ACTIVE) @map("administrative_status")
+  createdAt            DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner         User           @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  property      Property       @relation(fields: [propertyId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  leases        Lease[]
+  rentSchedules RentSchedule[]
+  expenses      Expense[]
+
+  @@unique([id, ownerId])
+  @@unique([id, propertyId, ownerId])
+  @@unique([propertyId, unitNumber])
+  @@index([ownerId, propertyId])
+  @@index([ownerId, administrativeStatus])
+  @@map("units")
+}
+
+model Tenant {
+  id        String   @id @default(uuid()) @db.Uuid
+  ownerId   String   @map("owner_id") @db.Uuid
+  fullName  String   @map("full_name") @db.VarChar(160)
+  phone     String   @db.VarChar(30)
+  email     String?  @db.VarChar(255)
+  notes     String?  @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner               User                 @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  leases              Lease[]
+  rentSchedules       RentSchedule[]
+  payments            Payment[]
+  depositTransactions DepositTransaction[]
+
+  @@unique([id, ownerId])
+  @@index([ownerId, fullName])
+  @@index([ownerId, phone])
+  @@map("tenants")
+}
+
+model Lease {
+  id                   String      @id @default(uuid()) @db.Uuid
+  ownerId              String      @map("owner_id") @db.Uuid
+  propertyId           String      @map("property_id") @db.Uuid
+  unitId               String      @map("unit_id") @db.Uuid
+  tenantId             String      @map("tenant_id") @db.Uuid
+  startDate            DateTime    @map("start_date") @db.Date
+  endDate              DateTime    @map("end_date") @db.Date
+  monthlyRent          Decimal     @map("monthly_rent") @db.Decimal(14, 2)
+  dueDay               Int         @map("due_day")
+  securityDeposit      Decimal     @default(0) @map("security_deposit") @db.Decimal(14, 2)
+  currency             String      @default("EGP") @db.VarChar(3)
+  contractAttachmentId String?     @map("contract_attachment_id") @db.Uuid
+  status               LeaseStatus @default(DRAFT)
+  terminatedAt         DateTime?   @map("terminated_at") @db.Date
+  terminationReason    String?     @map("termination_reason") @db.Text
+  notes                String?     @db.Text
+  createdAt            DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner               User                 @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  property            Property             @relation(fields: [propertyId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  unit                Unit                 @relation(fields: [unitId, propertyId, ownerId], references: [id, propertyId, ownerId], onDelete: Restrict)
+  tenant              Tenant               @relation(fields: [tenantId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  contractAttachment  Attachment?          @relation("LeaseContractAttachment", fields: [contractAttachmentId], references: [id], onDelete: SetNull)
+  rentAmendments      RentAmendment[]
+  rentSchedules       RentSchedule[]
+  payments            Payment[]
+  depositTransactions DepositTransaction[]
+
+  @@unique([id, ownerId])
+  @@index([ownerId, status])
+  @@index([unitId, status, startDate, endDate])
+  @@index([tenantId, status])
+  @@index([propertyId, status])
+  @@map("leases")
+}
+
+model RentAmendment {
+  id                       String   @id @default(uuid()) @db.Uuid
+  ownerId                  String   @map("owner_id") @db.Uuid
+  leaseId                  String   @map("lease_id") @db.Uuid
+  effectiveFromPeriodStart DateTime @map("effective_from_period_start") @db.Date
+  previousRent             Decimal  @map("previous_rent") @db.Decimal(14, 2)
+  newRent                  Decimal  @map("new_rent") @db.Decimal(14, 2)
+  reason                   String   @db.Text
+  createdByUserId          String   @map("created_by_user_id") @db.Uuid
+  createdAt                DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  owner     User  @relation("OwnerRentAmendments", fields: [ownerId], references: [id], onDelete: Restrict)
+  lease     Lease @relation(fields: [leaseId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  createdBy User  @relation("ActorRentAmendments", fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  @@index([ownerId, leaseId, effectiveFromPeriodStart])
+  @@map("rent_amendments")
+}
+
+model RentSchedule {
+  id         String    @id @default(uuid()) @db.Uuid
+  ownerId    String    @map("owner_id") @db.Uuid
+  leaseId    String    @map("lease_id") @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  unitId     String    @map("unit_id") @db.Uuid
+  periodStart DateTime @map("period_start") @db.Date
+  periodEnd  DateTime  @map("period_end") @db.Date
+  dueDate    DateTime  @map("due_date") @db.Date
+  amountDue  Decimal   @map("amount_due") @db.Decimal(14, 2)
+  currency   String    @default("EGP") @db.VarChar(3)
+  isVoided   Boolean   @default(false) @map("is_voided")
+  voidedAt   DateTime? @map("voided_at") @db.Timestamptz(3)
+  voidReason String?   @map("void_reason") @db.Text
+  notes      String?   @db.Text
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner       User                @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  lease       Lease               @relation(fields: [leaseId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  tenant      Tenant              @relation(fields: [tenantId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  unit        Unit                @relation(fields: [unitId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  allocations PaymentAllocation[]
+
+  @@unique([id, ownerId])
+  @@unique([leaseId, periodStart])
+  @@index([ownerId, isVoided, dueDate])
+  @@index([leaseId, dueDate])
+  @@index([tenantId, isVoided, dueDate])
+  @@map("rent_schedules")
+}
+
+model Payment {
+  id                  String            @id @default(uuid()) @db.Uuid
+  ownerId             String            @map("owner_id") @db.Uuid
+  tenantId            String            @map("tenant_id") @db.Uuid
+  leaseId             String            @map("lease_id") @db.Uuid
+  amount              Decimal           @db.Decimal(14, 2)
+  currency            String            @default("EGP") @db.VarChar(3)
+  paymentDate         DateTime          @map("payment_date") @db.Date
+  paymentMethod       PaymentMethod     @map("payment_method")
+  referenceNumber     String?           @map("reference_number") @db.VarChar(120)
+  notes               String?           @db.Text
+  receiptAttachmentId String?           @map("receipt_attachment_id") @db.Uuid
+  status              TransactionStatus @default(POSTED)
+  idempotencyKey      String?           @map("idempotency_key") @db.VarChar(120)
+  reversedAt          DateTime?         @map("reversed_at") @db.Timestamptz(3)
+  reversedByUserId    String?           @map("reversed_by_user_id") @db.Uuid
+  reversalReason      String?           @map("reversal_reason") @db.Text
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner             User                @relation("OwnerPayments", fields: [ownerId], references: [id], onDelete: Restrict)
+  tenant            Tenant              @relation(fields: [tenantId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  lease             Lease               @relation(fields: [leaseId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  receiptAttachment Attachment?         @relation("PaymentReceiptAttachment", fields: [receiptAttachmentId], references: [id], onDelete: SetNull)
+  reversedBy        User?               @relation("ReversedByPayments", fields: [reversedByUserId], references: [id], onDelete: Restrict)
+  allocations       PaymentAllocation[]
+
+  @@unique([id, ownerId])
+  @@unique([ownerId, idempotencyKey])
+  @@index([ownerId, status, paymentDate])
+  @@index([leaseId, status, paymentDate])
+  @@index([tenantId, status, paymentDate])
+  @@map("payments")
+}
+
+model PaymentAllocation {
+  id             String    @id @default(uuid()) @db.Uuid
+  ownerId        String    @map("owner_id") @db.Uuid
+  paymentId      String    @map("payment_id") @db.Uuid
+  rentScheduleId String    @map("rent_schedule_id") @db.Uuid
+  amount         Decimal   @db.Decimal(14, 2)
+  isReversed     Boolean   @default(false) @map("is_reversed")
+  reversedAt     DateTime? @map("reversed_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  owner        User         @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  payment      Payment      @relation(fields: [paymentId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  rentSchedule RentSchedule @relation(fields: [rentScheduleId, ownerId], references: [id, ownerId], onDelete: Restrict)
+
+  @@index([rentScheduleId, isReversed])
+  @@index([paymentId, isReversed])
+  @@index([ownerId, isReversed])
+  @@map("payment_allocations")
+}
+
+model DepositTransaction {
+  id               String                 @id @default(uuid()) @db.Uuid
+  ownerId          String                 @map("owner_id") @db.Uuid
+  leaseId          String                 @map("lease_id") @db.Uuid
+  tenantId         String                 @map("tenant_id") @db.Uuid
+  type             DepositTransactionType
+  amount           Decimal                @db.Decimal(14, 2)
+  currency         String                 @default("EGP") @db.VarChar(3)
+  transactionDate  DateTime               @map("transaction_date") @db.Date
+  paymentMethod    PaymentMethod?         @map("payment_method")
+  referenceNumber  String?                @map("reference_number") @db.VarChar(120)
+  reason           String?                @db.Text
+  attachmentId     String?                @map("attachment_id") @db.Uuid
+  status           TransactionStatus      @default(POSTED)
+  reversedAt       DateTime?              @map("reversed_at") @db.Timestamptz(3)
+  reversedByUserId String?                @map("reversed_by_user_id") @db.Uuid
+  reversalReason   String?                @map("reversal_reason") @db.Text
+  createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner      User        @relation("OwnerDepositTransactions", fields: [ownerId], references: [id], onDelete: Restrict)
+  lease      Lease       @relation(fields: [leaseId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  tenant     Tenant      @relation(fields: [tenantId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  attachment Attachment? @relation("DepositAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
+  reversedBy User?       @relation("ReversedByDepositTransactions", fields: [reversedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([ownerId, leaseId, status])
+  @@map("deposit_transactions")
+}
+
+model Expense {
+  id               String            @id @default(uuid()) @db.Uuid
+  ownerId          String            @map("owner_id") @db.Uuid
+  propertyId       String            @map("property_id") @db.Uuid
+  unitId           String?           @map("unit_id") @db.Uuid
+  amount           Decimal           @db.Decimal(14, 2)
+  currency         String            @default("EGP") @db.VarChar(3)
+  category         ExpenseCategory
+  description      String            @db.Text
+  expenseDate      DateTime          @map("expense_date") @db.Date
+  paymentMethod    PaymentMethod     @map("payment_method")
+  vendor           String?           @db.VarChar(160)
+  attachmentId     String?           @map("attachment_id") @db.Uuid
+  status           TransactionStatus @default(POSTED)
+  idempotencyKey   String?           @map("idempotency_key") @db.VarChar(120)
+  reversedAt       DateTime?         @map("reversed_at") @db.Timestamptz(3)
+  reversedByUserId String?           @map("reversed_by_user_id") @db.Uuid
+  reversalReason   String?           @map("reversal_reason") @db.Text
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner      User        @relation("OwnerExpenses", fields: [ownerId], references: [id], onDelete: Restrict)
+  property   Property    @relation(fields: [propertyId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  unit       Unit?       @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  attachment Attachment? @relation("ExpenseAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
+  reversedBy User?       @relation("ReversedByExpenses", fields: [reversedByUserId], references: [id], onDelete: Restrict)
+
+  @@unique([ownerId, idempotencyKey])
+  @@index([ownerId, status, expenseDate])
+  @@index([propertyId, status, expenseDate])
+  @@index([ownerId, category])
+  @@map("expenses")
+}
+
+model Attachment {
+  id               String               @id @default(uuid()) @db.Uuid
+  ownerId          String               @map("owner_id") @db.Uuid
+  uploadedByUserId String               @map("uploaded_by_user_id") @db.Uuid
+  entityType       AttachmentEntityType @map("entity_type")
+  originalName     String               @map("original_name") @db.VarChar(255)
+  mimeType         String               @map("mime_type") @db.VarChar(120)
+  sizeBytes        Int                  @map("size_bytes")
+  storageBucket    String               @map("storage_bucket") @db.VarChar(120)
+  storageKey       String               @map("storage_key") @db.VarChar(500)
+  checksumSha256   String?              @map("checksum_sha256") @db.VarChar(64)
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  owner               User                 @relation("OwnerAttachments", fields: [ownerId], references: [id], onDelete: Restrict)
+  uploadedBy          User                 @relation("UploadedByAttachments", fields: [uploadedByUserId], references: [id], onDelete: Restrict)
+  leases              Lease[]              @relation("LeaseContractAttachment")
+  payments            Payment[]            @relation("PaymentReceiptAttachment")
+  depositTransactions DepositTransaction[] @relation("DepositAttachment")
+  expenses            Expense[]            @relation("ExpenseAttachment")
+
+  @@unique([id, ownerId])
+  @@unique([storageBucket, storageKey])
+  @@index([ownerId, entityType])
+  @@map("attachments")
+}
+
+model Notification {
+  id         String    @id @default(uuid()) @db.Uuid
+  ownerId    String    @map("owner_id") @db.Uuid
+  type       String    @db.VarChar(80)
+  titleAr    String    @map("title_ar") @db.VarChar(200)
+  titleEn    String    @map("title_en") @db.VarChar(200)
+  bodyAr     String    @map("body_ar") @db.Text
+  bodyEn     String    @map("body_en") @db.Text
+  entityType String?   @map("entity_type") @db.VarChar(60)
+  entityId   String?   @map("entity_id") @db.Uuid
+  readAt     DateTime? @map("read_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, readAt, createdAt])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id             String      @id @default(uuid()) @db.Uuid
+  ownerId        String      @map("owner_id") @db.Uuid
+  actorUserId    String?     @map("actor_user_id") @db.Uuid
+  entityType     String      @map("entity_type") @db.VarChar(60)
+  entityId       String      @map("entity_id") @db.Uuid
+  action         AuditAction
+  beforeSnapshot Json?       @map("before_snapshot")
+  afterSnapshot  Json?       @map("after_snapshot")
+  reason         String?     @db.Text
+  ipAddress      String?     @map("ip_address") @db.VarChar(64)
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  owner User  @relation("OwnerAuditLogs", fields: [ownerId], references: [id], onDelete: Restrict)
+  actor User? @relation("ActorAuditLogs", fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId, entityType, entityId, createdAt])
+  @@index([ownerId, createdAt])
+  @@map("audit_logs")
+}
