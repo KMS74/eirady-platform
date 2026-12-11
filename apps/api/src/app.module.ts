@@ -6,6 +6,9 @@ import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health.controller';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { PropertiesModule } from './modules/properties/properties.module';
+import { TenantsModule } from './modules/tenants/tenants.module';
+import { UnitsModule } from './modules/units/units.module';
 import { UsersModule } from './modules/users/users.module';
 
 @Module({
@@ -24,6 +27,9 @@ import { UsersModule } from './modules/users/users.module';
     AuditLogsModule,
     UsersModule,
     AuthModule,
+    UnitsModule,
+    PropertiesModule,
+    TenantsModule,
   ],
   controllers: [HealthController],
 })
