@@ -1,0 +1,88 @@
+import {
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
+import type { ApiErrorResponse } from '@pms/shared';
+import { Prisma } from '@prisma/client';
+import type { Request, Response } from 'express';
+
+@Catch()
+export class AllExceptionsFilter implements ExceptionFilter {
+  private readonly logger = new Logger(AllExceptionsFilter.name);
+
+  catch(exception: unknown, host: ArgumentsHost): void {
+    const ctx = host.switchToHttp();
+    const response = ctx.getResponse<Response>();
+    const request = ctx.getRequest<Request>();
+
+    let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
+    let error = 'Internal Server Error';
+    let message = 'An unexpected error occurred';
+    let details: Record<string, string[]> | undefined;
+
+    if (exception instanceof HttpException) {
+      statusCode = exception.getStatus();
+      const resBody = exception.getResponse();
+      if (typeof resBody === 'string') {
+        message = resBody;
+        error = HttpStatus[statusCode] ?? 'Error';
+      } else if (typeof resBody === 'object' && resBody !== null) {
+        const record = resBody as Record<string, unknown>;
+        error =
+          typeof record['error'] === 'string'
+            ? record['error']
+            : (HttpStatus[statusCode] ?? 'Error');
+        if (Array.isArray(record['message'])) {
+          message = 'Validation failed';
+          details = {
+            validation: record['message'].map((item) => String(item)),
+          };
+        } else if (typeof record['message'] === 'string') {
+          message = record['message'];
+        }
+      }
+    } else if (exception instanceof Prisma.PrismaClientKnownRequestError) {
+      if (exception.code === 'P2002') {
+        statusCode = HttpStatus.CONFLICT;
+        error = 'Conflict';
+        message = 'A record with the same unique value already exists';
+      } else if (exception.code === 'P2003') {
+        statusCode = HttpStatus.BAD_REQUEST;
+        error = 'Bad Request';
+        message = 'Invalid related resource reference';
+      } else if (exception.code === 'P2025') {
+        statusCode = HttpStatus.NOT_FOUND;
+        error = 'Not Found';
+        message = 'Requested resource was not found';
+      } else {
+        this.logger.error(
+          `Unhandled Prisma error ${exception.code}: ${exception.message}`,
+        );
+      }
+    } else if (
+      exception instanceof Prisma.PrismaClientUnknownRequestError &&
+      exception.message.includes('leases_no_overlapping_active_per_unit')
+    ) {
+      statusCode = HttpStatus.CONFLICT;
+      error = 'Conflict';
+      message = 'An active lease already overlaps this date range for the unit';
+    } else if (exception instanceof Error) {
+      this.logger.error(exception.message, exception.stack);
+    }
+
+    const payload: ApiErrorResponse = {
+      statusCode,
+      error,
+      message,
+      ...(details ? { details } : {}),
+      timestamp: new Date().toISOString(),
+      path: request.url,
+    };
+
+    response.status(statusCode).json(payload);
+  }
+}
