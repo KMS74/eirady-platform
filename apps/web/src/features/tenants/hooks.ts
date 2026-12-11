@@ -1,0 +1,74 @@
+'use client';
+
+import type {
+  PaginatedResponse,
+  TenantDetailDto,
+  TenantDto,
+} from '@pms/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiFetch, buildQueryString } from '@/lib/api/client';
+
+export interface ListTenantsParams {
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export function useTenants(params: ListTenantsParams = {}) {
+  return useQuery({
+    queryKey: ['tenants', params],
+    queryFn: () =>
+      apiFetch<PaginatedResponse<TenantDto>>(
+        `/tenants${buildQueryString({ ...params })}`,
+      ),
+  });
+}
+
+export function useTenantDetail(tenantId: string) {
+  return useQuery({
+    queryKey: ['tenants', 'detail', tenantId],
+    queryFn: () => apiFetch<TenantDetailDto>(`/tenants/${tenantId}`),
+    enabled: Boolean(tenantId),
+  });
+}
+
+export interface UpsertTenantPayload {
+  fullName: string;
+  phone: string;
+  email?: string | null;
+  notes?: string | null;
+}
+
+export function useCreateTenant() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: UpsertTenantPayload) =>
+      apiFetch<TenantDto>('/tenants', {
+        method: 'POST',
+        body: payload,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['tenants'] });
+    },
+  });
+}
+
+export function useUpdateTenant() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: Partial<UpsertTenantPayload>;
+    }) =>
+      apiFetch<TenantDto>(`/tenants/${id}`, {
+        method: 'PATCH',
+        body: payload,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['tenants'] });
+    },
+  });
+}

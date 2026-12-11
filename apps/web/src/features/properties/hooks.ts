@@ -1,0 +1,108 @@
+'use client';
+
+import type {
+  PaginatedResponse,
+  PropertyDetailDto,
+  PropertyDto,
+  PropertyStatus,
+  PropertyType,
+} from '@pms/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiFetch, buildQueryString } from '@/lib/api/client';
+
+export interface ListPropertiesParams {
+  status?: 'ACTIVE' | 'ARCHIVED' | 'ALL';
+  city?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export function useProperties(params: ListPropertiesParams = {}) {
+  return useQuery({
+    queryKey: ['properties', params],
+    queryFn: () =>
+      apiFetch<PaginatedResponse<PropertyDto>>(
+        `/properties${buildQueryString({ ...params })}`,
+      ),
+  });
+}
+
+export function usePropertyDetail(propertyId: string) {
+  return useQuery({
+    queryKey: ['properties', 'detail', propertyId],
+    queryFn: () => apiFetch<PropertyDetailDto>(`/properties/${propertyId}`),
+    enabled: Boolean(propertyId),
+  });
+}
+
+export interface UpsertPropertyPayload {
+  name: string;
+  propertyType: PropertyType;
+  address: string;
+  city: string;
+  district?: string | null;
+  description?: string | null;
+  status?: PropertyStatus;
+}
+
+export function useCreateProperty() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: UpsertPropertyPayload) =>
+      apiFetch<PropertyDto>('/properties', {
+        method: 'POST',
+        body: payload,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['properties'] });
+    },
+  });
+}
+
+export function useUpdateProperty() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: Partial<UpsertPropertyPayload>;
+    }) =>
+      apiFetch<PropertyDto>(`/properties/${id}`, {
+        method: 'PATCH',
+        body: payload,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['properties'] });
+      void queryClient.invalidateQueries({ queryKey: ['units'] });
+    },
+  });
+}
+
+export function useArchiveProperty() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiFetch<PropertyDto>(`/properties/${id}/archive`, {
+        method: 'POST',
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['properties'] });
+    },
+  });
+}
+
+export function useRestoreProperty() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiFetch<PropertyDto>(`/properties/${id}/restore`, {
+        method: 'POST',
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['properties'] });
+    },
+  });
+}
