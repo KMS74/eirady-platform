@@ -48,27 +48,6 @@ export default function AuthLayout({
 
   return (
     <div className="grid min-h-screen bg-background lg:grid-cols-12">
-      {/* Clean Authentication Surface */}
-      <div className="flex flex-col lg:col-span-6">
-        <header className="flex h-16 items-center justify-between px-6">
-          <div className="flex items-center gap-2.5 lg:invisible">
-            <BrandLogoMark size="sm" />
-            <span className="font-display text-base font-bold tracking-tight">
-              {tApp("brand")}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <LocaleSwitcher />
-          </div>
-        </header>
-
-        <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-8">
-          <div className="w-full max-w-md">{children}</div>
-        </main>
-      </div>
-
       {/* Architectural Workflow & Capabilities Showcase */}
       <aside className="relative hidden overflow-hidden bg-[#0A1E1A] text-sidebar-foreground lg:col-span-6 lg:flex">
         {/* Subtle Ambient Depth */}
@@ -162,6 +141,27 @@ export default function AuthLayout({
           </div>
         </div>
       </aside>
+
+      {/* Clean Authentication Surface */}
+      <div className="flex flex-col lg:col-span-6">
+        <header className="flex h-16 items-center justify-between px-6">
+          <div className="flex items-center gap-2.5 lg:invisible">
+            <BrandLogoMark size="sm" />
+            <span className="font-display text-base font-bold tracking-tight">
+              {tApp("brand")}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LocaleSwitcher />
+          </div>
+        </header>
+
+        <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-8">
+          <div className="w-full max-w-md">{children}</div>
+        </main>
+      </div>
     </div>
   );
 }
