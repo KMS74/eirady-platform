@@ -68,9 +68,9 @@ export function RegisterForm() {
   };
 
   return (
-    <Card className="border-slate-200 shadow-md">
+    <Card className="border-border/80 bg-card shadow-sm">
       <CardHeader className="space-y-1.5">
-        <CardTitle className="text-xl font-bold">
+        <CardTitle className="font-display text-2xl font-bold tracking-tight">
           {t('registerTitle')}
         </CardTitle>
         <CardDescription>{t('registerSubtitle')}</CardDescription>

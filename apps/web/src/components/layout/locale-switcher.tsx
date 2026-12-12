@@ -21,6 +21,10 @@ export function LocaleSwitcher({
   const handleToggle = () => {
     const nextLocale: SupportedLocale = locale === 'ar' ? 'en' : 'ar';
     setClientLocaleCookie(nextLocale);
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = nextLocale;
+      document.documentElement.dir = nextLocale === 'ar' ? 'rtl' : 'ltr';
+    }
     onLocaleSelected?.(nextLocale);
     startTransition(() => {
       router.refresh();
@@ -34,10 +38,10 @@ export function LocaleSwitcher({
       size="sm"
       disabled={isPending}
       onClick={handleToggle}
-      className="gap-1.5"
+      className="h-9 gap-1.5 rounded-lg px-3"
     >
-      <Languages className="h-4 w-4" />
-      <span>{t('switchLanguage')}</span>
+      <Languages className="h-4 w-4 text-muted-foreground" />
+      <span className="text-xs font-medium">{t('switchLanguage')}</span>
     </Button>
   );
 }

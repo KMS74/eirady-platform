@@ -58,9 +58,11 @@ export function LoginForm() {
   };
 
   return (
-    <Card className="border-slate-200 shadow-md">
+    <Card className="border-border/80 bg-card shadow-sm">
       <CardHeader className="space-y-1.5">
-        <CardTitle className="text-xl font-bold">{t('loginTitle')}</CardTitle>
+        <CardTitle className="font-display text-2xl font-bold tracking-tight">
+          {t('loginTitle')}
+        </CardTitle>
         <CardDescription>{t('loginSubtitle')}</CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
