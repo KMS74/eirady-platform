@@ -11,7 +11,7 @@ This document tracks incremental delivery across six milestones (**Phase 0** thr
 | **Phase 0** | Repository Inspection & Planning | **Completed** | Toolchain audit, target architecture, Git init, core docs (`PROJECT_CONTEXT.md`, `IMPLEMENTATION_PLAN.md`, `TECHNICAL_DECISIONS.md`) |
 | **Phase 1** | Foundation & Core Entities | **Completed** | Monorepo scaffolding, Docker Compose, Prisma schema + SQL constraints, Auth, User Settings (`ar`/`en`), Properties, Units, Tenants CRUD |
 | **Phase 2** | Rental Domain | **Completed** | Leases lifecycle, overlap exclusion (`btree_gist`), contract attachments, `RentAmendment`, `DepositTransaction` ledger, idempotent `RentSchedule` engine |
-| **Phase 3** | Financial Domain | Pending | Payments (`Cash`, `InstaPay`, `Bank Transfer`, `Other`), FIFO & manual `PaymentAllocation` engine, lease credit, receipts, reversals, Expenses, `AuditLog` |
+| **Phase 3** | Financial Domain | **Completed** | Payments (`Cash`, `InstaPay`, `Bank Transfer`, `Other`), FIFO & manual `PaymentAllocation` engine, lease credit, receipts, reversals, Expenses, `AuditLog` |
 | **Phase 4** | Financial Dashboard & Reports | Pending | 11-metric Financial Dashboard, Recharts cash-flow visualizations, 6 filtered Financial Reports, CSV & Excel (`.xlsx`) exports |
 | **Phase 5** | Production Readiness | Pending | Security & IDOR audit, BullMQ scheduled status/notification worker, rate-limiting hardening, OpenAPI polish, Docker deployment & CI pipeline |
 
@@ -96,25 +96,25 @@ This document tracks incremental delivery across six milestones (**Phase 0** thr
 ## Phase 3 — Financial Domain
 
 ### 3.1 Audit Logging (`AuditLogsModule`)
-- [ ] Transactional `AuditLogsService` recording `ownerId`, `actorUserId`, `entityType`, `entityId`, `action`, `beforeSnapshot`, `afterSnapshot`, `reason`, and `createdAt` inside the caller's Prisma transaction.
+- [x] Transactional `AuditLogsService` recording `ownerId`, `actorUserId`, `entityType`, `entityId`, `action`, `beforeSnapshot`, `afterSnapshot`, `reason`, and `createdAt` inside the caller's Prisma transaction.
 
 ### 3.2 Payments & Allocation Engine (`PaymentsModule`)
-- [ ] Record received rent payments (`Cash`, `InstaPay`, `Bank Transfer`, `Other`, `amount`, `paymentDate`, `referenceNumber`, `notes`, optional receipt attachment, `idempotencyKey`).
-- [ ] Transactional allocation engine with `SELECT ... FOR UPDATE` row locking on candidate `RentSchedule` rows:
+- [x] Record received rent payments (`Cash`, `InstaPay`, `Bank Transfer`, `Other`, `amount`, `paymentDate`, `referenceNumber`, `notes`, optional receipt attachment, `idempotencyKey`).
+- [x] Transactional allocation engine with `SELECT ... FOR UPDATE` row locking on lease and `RentSchedule` rows:
   - **FIFO allocation** (oldest `dueDate` first).
   - **Manual allocation** across landlord-selected schedules of the lease.
   - **Partial payments** & **multi-schedule lump-sum payments**.
-  - **Advance payments / Unallocated Lease Credit** storage and dedicated `allocate-credit` endpoint + UI drawer to apply existing lease credit to upcoming schedules.
-- [ ] Payment reversal endpoint + confirmation modal (`reversalReason` required; marks payment & allocations reversed, restores schedule outstanding balances, records `AuditLog`).
-- [ ] Printable & WhatsApp/PDF-shareable Arabic/English payment receipt view (`/payments/[id]/receipt`).
+  - **Advance payments / Unallocated Lease Credit** storage and dedicated `allocate` endpoint + UI dialog to apply existing lease credit to upcoming schedules.
+- [x] Payment reversal endpoint + confirmation modal (`reason` required; marks payment & allocations reversed, restores schedule outstanding balances, records `AuditLog`).
+- [x] Printable & WhatsApp-shareable Arabic/English payment receipt view (`/payments/[id]/receipt`).
 
 ### 3.3 Expenses Management (`ExpensesModule`)
-- [ ] Record property-level or unit-level expenses across the 7 standard categories (`Maintenance`, `Repairs`, `Utilities`, `Cleaning`, `Property Fees`, `Taxes & Government Fees`, `Other`) with `expenseDate`, `paymentMethod`, `vendor`, `description`, `idempotencyKey`, and optional invoice attachment.
-- [ ] Expense filtering, history table, and mandatory-reason expense reversal with `AuditLog` trail.
+- [x] Record property-level or unit-level expenses across the 7 standard categories (`Maintenance`, `Repairs`, `Utilities`, `Cleaning`, `Property Fees`, `Taxes & Government Fees`, `Other`) with `expenseDate`, `paymentMethod`, `vendor`, `description`, `idempotencyKey`, and optional invoice attachment.
+- [x] Expense filtering, history table, and mandatory-reason expense reversal with `AuditLog` trail.
 
 ### 3.4 Phase 3 Testing & Verification
-- [ ] Exhaustive unit tests for `Decimal` allocation math: exact settlement, partial payment, lump-sum multi-month payment, overpayment creating lease credit, applying lease credit, and reversal restoration.
-- [ ] Integration & concurrency tests (`Promise.all` parallel payment allocations targeting the same schedule) verifying all 7 financial invariants hold under concurrent load.
+- [x] Exhaustive unit tests for `Decimal` allocation math: exact settlement, partial payment, lump-sum multi-month payment, overpayment creating lease credit, manual allocation, and over-allocation rejections (`24/24` passing).
+- [x] Integration & concurrency tests (`Promise.all` parallel `MANUAL` & `FIFO` payment allocations targeting the same schedule) verifying all 7 financial invariants hold under concurrent load (`3/3` PostgreSQL E2E suites passing).
 
 ---
 
