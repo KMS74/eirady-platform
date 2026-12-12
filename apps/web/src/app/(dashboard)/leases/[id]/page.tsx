@@ -14,6 +14,7 @@ import {
   Plus,
   RotateCcw,
   Shield,
+  Wallet,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -47,6 +48,7 @@ import {
   RecordDepositDialog,
   TerminateLeaseDialog,
 } from '@/features/leases/lease-action-dialogs';
+import { RecordPaymentDialog } from '@/features/payments/record-payment-dialog';
 import { EditScheduleDialog } from '@/features/rent-schedules/edit-schedule-dialog';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { formatCairoDate, formatEgp } from '@/lib/utils';
@@ -57,6 +59,7 @@ export default function LeaseDetailPage() {
   const locale = useLocale() as SupportedLocale;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const tLeases = useTranslations('leases');
+  const tPay = useTranslations('payments');
   const tSched = useTranslations('rentSchedules');
   const tCommon = useTranslations('common');
 
@@ -67,6 +70,7 @@ export default function LeaseDetailPage() {
   const [amendOpen, setAmendOpen] = React.useState(false);
   const [terminateOpen, setTerminateOpen] = React.useState(false);
   const [depositOpen, setDepositOpen] = React.useState(false);
+  const [paymentOpen, setPaymentOpen] = React.useState(false);
   const [editingSchedule, setEditingSchedule] =
     React.useState<RentScheduleDto | null>(null);
   const [reversingDepositId, setReversingDepositId] = React.useState<
@@ -180,6 +184,10 @@ export default function LeaseDetailPage() {
 
           {lease.status === 'ACTIVE' ? (
             <>
+              <Button size="sm" onClick={() => setPaymentOpen(true)}>
+                <Wallet className="h-4 w-4" />
+                <span>{tPay('recordPayment')}</span>
+              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -572,6 +580,16 @@ export default function LeaseDetailPage() {
         open={depositOpen}
         onOpenChange={setDepositOpen}
         leaseId={lease.id}
+      />
+      <RecordPaymentDialog
+        open={paymentOpen}
+        onOpenChange={setPaymentOpen}
+        defaultLeaseId={lease.id}
+        defaultAmount={
+          Number(lease.dueToDateOutstanding) > 0
+            ? Number(lease.dueToDateOutstanding)
+            : Number(lease.monthlyRent)
+        }
       />
       <EditScheduleDialog
         open={Boolean(editingSchedule)}

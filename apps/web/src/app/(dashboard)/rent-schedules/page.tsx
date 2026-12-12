@@ -6,7 +6,7 @@ import type {
   RentScheduleStatus,
   SupportedLocale,
 } from '@pms/shared';
-import { CalendarClock, Pencil } from 'lucide-react';
+import { CalendarClock, Pencil, Wallet } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { RentScheduleStatusBadge } from '@/components/leases/status-badges';
@@ -31,12 +31,14 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useProperties } from '@/features/properties/hooks';
+import { RecordPaymentDialog } from '@/features/payments/record-payment-dialog';
 import { EditScheduleDialog } from '@/features/rent-schedules/edit-schedule-dialog';
 import { useRentSchedules } from '@/features/rent-schedules/hooks';
 import { formatCairoDate, formatEgp } from '@/lib/utils';
 
 export default function RentSchedulesPage() {
   const tSched = useTranslations('rentSchedules');
+  const tPay = useTranslations('payments');
   const tLeases = useTranslations('leases');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
@@ -50,6 +52,8 @@ export default function RentSchedulesPage() {
   const [fromDueDate, setFromDueDate] = React.useState('');
   const [toDueDate, setToDueDate] = React.useState('');
   const [editingSchedule, setEditingSchedule] =
+    React.useState<RentScheduleDto | null>(null);
+  const [payingSchedule, setPayingSchedule] =
     React.useState<RentScheduleDto | null>(null);
 
   const propertiesQuery = useProperties({ status: 'ALL', limit: 100 });
@@ -313,15 +317,27 @@ export default function RentSchedulesPage() {
                     />
                   </TableCell>
                   <TableCell className="text-end">
-                    {!sched.isVoided ? (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setEditingSchedule(sched)}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                    ) : null}
+                    <div className="flex items-center justify-end gap-1">
+                      {!sched.isVoided && Number(sched.outstandingAmount) > 0 ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setPayingSchedule(sched)}
+                          title={tPay('recordPayment')}
+                        >
+                          <Wallet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                        </Button>
+                      ) : null}
+                      {!sched.isVoided ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setEditingSchedule(sched)}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                      ) : null}
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -338,6 +354,18 @@ export default function RentSchedulesPage() {
           }
         }}
         schedule={editingSchedule}
+      />
+      <RecordPaymentDialog
+        open={Boolean(payingSchedule)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPayingSchedule(null);
+          }
+        }}
+        defaultLeaseId={payingSchedule?.leaseId}
+        defaultAmount={
+          payingSchedule ? Number(payingSchedule.outstandingAmount) : undefined
+        }
       />
     </div>
   );
