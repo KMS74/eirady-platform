@@ -29,7 +29,10 @@
     "noResults": "No matching records found",
     "errorLoading": "Failed to load data. Please try again.",
     "retry": "Retry",
-    "back": "Back"
+    "back": "Back",
+    "pickDate": "Pick a date",
+    "today": "Today",
+    "clear": "Clear"
   },
   "attachments": {
     "dropPrompt": "Drop file here or click to browse",
