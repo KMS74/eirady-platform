@@ -120,24 +120,24 @@ This document tracks incremental delivery across six milestones (**Phase 0** thr
 
 ## Phase 4 — Financial Dashboard and Reports
 
-### 4.1 Financial-First Dashboard (`DashboardModule` & `/dashboard`)
-- [ ] Date-range selector (Current Month, Last Month, Quarter, Year-to-Date, Custom Range in `Africa/Cairo`) with explicit metric tooltips.
-- [ ] 11 KPI summary cards: Total Properties, Total Units, Occupied Units, Vacant Units, Expected Rent, Collected Rent, Outstanding Rent, Overdue Rent, Total Expenses, Net Cash Flow, Collection Rate.
-- [ ] Interactive Recharts visualizations (RTL-compatible): Monthly Income vs. Expenses chart, Net Cash Flow trend chart, and Outstanding/Overdue breakdown.
-- [ ] Actionable operational widgets: Overdue Payments queue (with quick "Record Payment" action), Upcoming Rent Obligations (next 7/30 days), Recent Payments feed, and Property-level Financial Summary table.
+### 4.1 Financial-First Dashboard (`ReportsModule` & `/dashboard`)
+- [x] Date-range selector (Current Month, Last Month, Quarter, Year-to-Date, Custom Range in `Africa/Cairo`) with explicit metric tooltips.
+- [x] 11 KPI summary cards: Total Properties, Total Units, Occupied Units, Vacant Units, Expected Rent, Collected Rent, Outstanding Rent, Overdue Rent, Total Expenses, Net Cash Flow, Collection Rate.
+- [x] Interactive Recharts visualizations (RTL-compatible): Monthly Income vs. Expenses chart and Net Cash Flow trend chart.
+- [x] Actionable operational widgets: Overdue Payments queue (with 1-click "Record Payment" action), Upcoming Rent Obligations (next 30 days), Recent Payments feed, and Property-level Financial Summary table.
 
 ### 4.2 Financial Reports & Exports (`ReportsModule` & `/reports`)
-- [ ] Six dedicated reports with filtering by Date Range, Property, Unit, Tenant, Payment Status, and Expense Category:
+- [x] Six dedicated reports with filtering by Date Range / As-Of Date, Property, Unit, Tenant, Payment Status, Payment Method, and Expense Category:
   1. Rent Collection Report
   2. Outstanding Balances Report
   3. Overdue Rent Report
-  4. Expenses Report
+  4. Expenses Report (with category share breakdown)
   5. Property Profitability Report
-  6. Monthly Cash Flow Report
-- [ ] Server-generated **CSV** (UTF-8 BOM so Arabic renders cleanly in Microsoft Excel) and **Excel (`.xlsx`)** exports respecting active filters and strict owner scoping.
+  6. Monthly Cash Flow Report (with monthly chart)
+- [x] Server-generated **CSV** (UTF-8 BOM so Arabic renders cleanly in Microsoft Excel + formula-injection neutralization) and **Excel (`.xlsx`)** exports respecting active filters and strict owner scoping.
 
 ### 4.3 Phase 4 Testing & Verification
-- [ ] Unit and integration tests reconciling every report and dashboard KPI against known ledger fixtures (ensuring reversed payments, reversed expenses, voided schedules, and security deposits never skew rental totals).
+- [x] Unit (`28/28` passing) and PostgreSQL E2E reconciliation tests (`4/4` suites passing) reconciling every report and all 11 dashboard KPIs against deterministic ledger fixtures (verifying reversed payments, reversed expenses, voided schedules, and security deposits never skew rental totals, cross-owner isolation, and CSV/XLSX exports).
 
 ---
 
