@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, Lint, Unit & PostgreSQL E2E Tests, Build
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: pms_user
+          POSTGRES_PASSWORD: pms_dev_password
+          POSTGRES_DB: pms_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd="pg_isready -U pms_user -d pms_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+
+      s3:
+        image: rustfs/rustfs:latest
+        env:
+          RUSTFS_ACCESS_KEY: pms_minio_admin
+          RUSTFS_SECRET_KEY: pms_minio_secret_key
+          RUSTFS_CONSOLE_ENABLE: "false"
+        ports:
+          - 9000:9000
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public
+      TEST_DATABASE_URL: postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public
+      JWT_ACCESS_SECRET: ci_test_jwt_access_secret_at_least_32_chars_long
+      JWT_REFRESH_SECRET: ci_test_jwt_refresh_secret_at_least_32_chars_long
+      REDIS_HOST: localhost
+      REDIS_PORT: 6379
+      ENABLE_NOTIFICATIONS_WORKER: "false"
+      S3_ENDPOINT: http://localhost:9000
+      S3_REGION: us-east-1
+      S3_ACCESS_KEY: pms_minio_admin
+      S3_SECRET_KEY: pms_minio_secret_key
+      S3_BUCKET: pms-attachments
+      S3_FORCE_PATH_STYLE: "true"
+      NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Enable Corepack & setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Activate pnpm
+        run: corepack enable && corepack prepare pnpm@11.13.1 --activate
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client & apply migrations
+        run: |
+          pnpm --filter @pms/api prisma:generate
+          pnpm --filter @pms/api prisma:deploy
+
+      - name: Typecheck all packages
+        run: pnpm typecheck
+
+      - name: Lint all packages
+        run: pnpm lint
+
+      - name: Run unit tests
+        run: pnpm test
+
+      - name: Run PostgreSQL + S3 E2E tests
+        run: pnpm test:e2e
+
+      - name: Build production bundles
+        run: pnpm build

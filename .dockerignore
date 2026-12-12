@@ -1,0 +1,13 @@
+.git
+.github
+node_modules
+**/node_modules
+apps/api/dist
+apps/web/.next
+apps/web/.next-*
+packages/shared/dist
+.env
+.env.*
+!.env.example
+*.log
+coverage
