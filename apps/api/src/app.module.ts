@@ -7,6 +7,7 @@ import { HealthController } from './health.controller';
 import { AttachmentsModule } from './modules/attachments/attachments.module';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { ExpensesModule } from './modules/expenses/expenses.module';
 import { LeasesModule } from './modules/leases/leases.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { PropertiesModule } from './modules/properties/properties.module';
@@ -38,6 +39,7 @@ import { UsersModule } from './modules/users/users.module';
     RentSchedulesModule,
     LeasesModule,
     PaymentsModule,
+    ExpensesModule,
   ],
   controllers: [HealthController],
 })
