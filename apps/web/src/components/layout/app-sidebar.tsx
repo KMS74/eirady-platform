@@ -63,7 +63,7 @@ const CORE_NAV: readonly NavItem[] = [
 const FINANCE_NAV: readonly NavItem[] = [
   { href: '/payments', labelKey: 'payments', icon: Wallet },
   { href: '/expenses', labelKey: 'expenses', icon: Receipt },
-  { href: '/reports', labelKey: 'reports', icon: BarChart3, badge: 'P4' },
+  { href: '/reports', labelKey: 'reports', icon: BarChart3 },
 ];
 
 export function AppSidebar() {
