@@ -18,6 +18,8 @@
     "test:e2e": "pnpm --filter @pms/api test:e2e",
     "db:generate": "pnpm --filter @pms/api prisma:generate",
     "db:migrate": "pnpm --filter @pms/api prisma:migrate",
+    "db:studio": "pnpm --filter @pms/api prisma:studio",
+    "prisma:studio": "pnpm --filter @pms/api prisma:studio",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down"
   },
