@@ -1,7 +1,7 @@
 'use client';
 
 import type { SupportedLocale } from '@pms/shared';
-import { ChevronDown, LogOut, Menu, Settings } from 'lucide-react';
+import { ChevronDown, LogOut, Settings } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -15,6 +15,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Separator } from '@/components/ui/separator';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 import {
   useCurrentUser,
   useLogout,
@@ -59,11 +61,7 @@ function resolveNavKey(
   return 'dashboard';
 }
 
-export function TopHeader({
-  onOpenMobileNav,
-}: {
-  onOpenMobileNav: () => void;
-}) {
+export function TopHeader() {
   const pathname = usePathname();
   const tNav = useTranslations('nav');
   const router = useRouter();
@@ -87,18 +85,9 @@ export function TopHeader({
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6 lg:px-8 print:hidden">
-      <div className="flex items-center gap-3">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={onOpenMobileNav}
-          className="h-9 w-9 lg:hidden"
-          aria-label="Open navigation"
-        >
-          <Menu className="h-5 w-5" />
-        </Button>
-
+      <div className="flex items-center gap-2.5">
+        <SidebarTrigger className="-ms-1" />
+        <Separator orientation="vertical" className="h-5" />
         <span className="font-display text-sm font-semibold text-foreground/90">
           {currentSection}
         </span>

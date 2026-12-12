@@ -58,7 +58,10 @@
     "reports": "Financial Reports",
     "settings": "Settings",
     "logout": "Sign out",
-    "comingInPhase": "Unlocks in upcoming milestone"
+    "comingInPhase": "Unlocks in upcoming milestone",
+    "groupPortfolio": "Portfolio & Leases",
+    "groupFinance": "Financial Ledger",
+    "toggleSidebar": "Toggle sidebar"
   },
   "auth": {
     "loginTitle": "Sign in to your account",
