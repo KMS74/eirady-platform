@@ -1,0 +1,202 @@
+import {
+  CreateBucketCommand,
+  GetObjectCommand,
+  HeadBucketCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type {
+  AttachmentDownloadUrlDto,
+  AttachmentDto,
+  AttachmentEntityType,
+} from '@pms/shared';
+import { AuditAction, type Attachment } from '@prisma/client';
+import { createHash, randomUUID } from 'crypto';
+import type { EnvConfig } from '../../config/env.config';
+import { PrismaService } from '../../database/prisma.service';
+import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import { validateAttachmentBuffer } from './domain/file-validator';
+
+export interface UploadedBufferFile {
+  originalname: string;
+  mimetype: string;
+  size: number;
+  buffer: Buffer;
+}
+
+const PRESIGNED_TTL_SECONDS = 900;
+
+@Injectable()
+export class AttachmentsService {
+  private readonly logger = new Logger(AttachmentsService.name);
+  private readonly s3: S3Client;
+  private readonly bucket: string;
+  private bucketEnsured = false;
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly configService: ConfigService<EnvConfig, true>,
+    private readonly auditLogs: AuditLogsService,
+  ) {
+    this.bucket = this.configService.get('S3_BUCKET', { infer: true });
+    this.s3 = new S3Client({
+      endpoint: this.configService.get('S3_ENDPOINT', { infer: true }),
+      region: this.configService.get('S3_REGION', { infer: true }),
+      forcePathStyle: this.configService.get('S3_FORCE_PATH_STYLE', {
+        infer: true,
+      }),
+      credentials: {
+        accessKeyId: this.configService.get('S3_ACCESS_KEY', { infer: true }),
+        secretAccessKey: this.configService.get('S3_SECRET_KEY', {
+          infer: true,
+        }),
+      },
+    });
+  }
+
+  toDto(attachment: Attachment, downloadUrl?: string): AttachmentDto {
+    return {
+      id: attachment.id,
+      entityType: attachment.entityType as AttachmentEntityType,
+      originalName: attachment.originalName,
+      mimeType: attachment.mimeType,
+      sizeBytes: attachment.sizeBytes,
+      createdAt: attachment.createdAt.toISOString(),
+      ...(downloadUrl ? { downloadUrl } : {}),
+    };
+  }
+
+  async upload(
+    ownerId: string,
+    entityType: AttachmentEntityType,
+    file: UploadedBufferFile | undefined,
+  ): Promise<AttachmentDto> {
+    if (!file || !file.buffer) {
+      throw new BadRequestException('A file upload is required');
+    }
+
+    const validated = validateAttachmentBuffer(file.buffer, file.originalname);
+    const checksumSha256 = createHash('sha256')
+      .update(file.buffer)
+      .digest('hex');
+    const objectId = randomUUID();
+    const storageKey = `owners/${ownerId}/${entityType.toLowerCase()}/${objectId}.${validated.extension}`;
+
+    await this.ensureBucketExists();
+
+    await this.s3.send(
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: storageKey,
+        Body: file.buffer,
+        ContentType: validated.detectedMimeType,
+        ContentLength: file.buffer.length,
+      }),
+    );
+
+    const created = await this.prisma.$transaction(async (tx) => {
+      const attachment = await tx.attachment.create({
+        data: {
+          ownerId,
+          uploadedByUserId: ownerId,
+          entityType,
+          originalName: validated.sanitizedOriginalName,
+          mimeType: validated.detectedMimeType,
+          sizeBytes: file.buffer.length,
+          storageBucket: this.bucket,
+          storageKey,
+          checksumSha256,
+        },
+      });
+
+      await this.auditLogs.record(
+        {
+          ownerId,
+          actorUserId: ownerId,
+          entityType: 'ATTACHMENT',
+          entityId: attachment.id,
+          action: AuditAction.CREATE,
+          afterSnapshot: {
+            entityType: attachment.entityType,
+            originalName: attachment.originalName,
+            mimeType: attachment.mimeType,
+            sizeBytes: attachment.sizeBytes,
+          },
+        },
+        tx,
+      );
+
+      return attachment;
+    });
+
+    const downloadUrl = await this.createSignedDownloadUrl(created);
+    return this.toDto(created, downloadUrl);
+  }
+
+  async assertOwnedAttachment(
+    ownerId: string,
+    attachmentId: string,
+  ): Promise<Attachment> {
+    const attachment = await this.prisma.attachment.findFirst({
+      where: { id: attachmentId, ownerId },
+    });
+    if (!attachment) {
+      throw new NotFoundException('Attachment not found');
+    }
+    return attachment;
+  }
+
+  async getDownloadUrl(
+    ownerId: string,
+    attachmentId: string,
+  ): Promise<AttachmentDownloadUrlDto> {
+    const attachment = await this.assertOwnedAttachment(ownerId, attachmentId);
+    const downloadUrl = await this.createSignedDownloadUrl(attachment);
+
+    return {
+      id: attachment.id,
+      originalName: attachment.originalName,
+      mimeType: attachment.mimeType,
+      downloadUrl,
+      expiresInSeconds: PRESIGNED_TTL_SECONDS,
+    };
+  }
+
+  private async createSignedDownloadUrl(
+    attachment: Attachment,
+  ): Promise<string> {
+    const command = new GetObjectCommand({
+      Bucket: attachment.storageBucket,
+      Key: attachment.storageKey,
+      ResponseContentDisposition: `inline; filename="${encodeURIComponent(attachment.originalName)}"`,
+      ResponseContentType: attachment.mimeType,
+    });
+
+    return getSignedUrl(this.s3, command, {
+      expiresIn: PRESIGNED_TTL_SECONDS,
+    });
+  }
+
+  private async ensureBucketExists(): Promise<void> {
+    if (this.bucketEnsured) {
+      return;
+    }
+
+    try {
+      await this.s3.send(new HeadBucketCommand({ Bucket: this.bucket }));
+      this.bucketEnsured = true;
+    } catch {
+      this.logger.log(`Creating S3 bucket "${this.bucket}"...`);
+      await this.s3.send(new CreateBucketCommand({ Bucket: this.bucket }));
+      this.bucketEnsured = true;
+    }
+  }
+}

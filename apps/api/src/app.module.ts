@@ -4,6 +4,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { validateEnv } from './config/env.config';
 import { DatabaseModule } from './database/database.module';
 import { HealthController } from './health.controller';
+import { AttachmentsModule } from './modules/attachments/attachments.module';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { PropertiesModule } from './modules/properties/properties.module';
@@ -27,6 +28,7 @@ import { UsersModule } from './modules/users/users.module';
     AuditLogsModule,
     UsersModule,
     AuthModule,
+    AttachmentsModule,
     UnitsModule,
     PropertiesModule,
     TenantsModule,

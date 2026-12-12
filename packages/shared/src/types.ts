@@ -1,8 +1,13 @@
 import type { SupportedCurrency, SupportedLocale } from './constants';
 import type {
+  AttachmentEntityType,
+  DepositTransactionType,
   LeaseStatus,
+  PaymentMethod,
   PropertyStatus,
   PropertyType,
+  RentScheduleStatus,
+  TransactionStatus,
   UnitAdministrativeStatus,
   UnitOccupancyStatus,
   UnitType,
@@ -123,4 +128,120 @@ export interface TenantDetailDto extends TenantDto {
       unitNumber: string;
     }
   >;
+}
+
+export interface AttachmentDto {
+  id: string;
+  entityType: AttachmentEntityType;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: string;
+  downloadUrl?: string;
+}
+
+export interface AttachmentDownloadUrlDto {
+  id: string;
+  originalName: string;
+  mimeType: string;
+  downloadUrl: string;
+  expiresInSeconds: number;
+}
+
+export interface RentScheduleDto {
+  id: string;
+  leaseId: string;
+  tenantId: string;
+  tenantName: string;
+  propertyId: string;
+  propertyName: string;
+  unitId: string;
+  unitNumber: string;
+  periodStart: string;
+  periodEnd: string;
+  dueDate: string;
+  amountDue: string;
+  allocatedAmount: string;
+  outstandingAmount: string;
+  currency: SupportedCurrency;
+  status: RentScheduleStatus;
+  isOverdueRemainder: boolean;
+  isVoided: boolean;
+  voidedAt: string | null;
+  voidReason: string | null;
+  notes: string | null;
+}
+
+export interface RentAmendmentDto {
+  id: string;
+  leaseId: string;
+  effectiveFromPeriodStart: string;
+  previousRent: string;
+  newRent: string;
+  reason: string;
+  createdAt: string;
+}
+
+export interface DepositTransactionDto {
+  id: string;
+  leaseId: string;
+  tenantId: string;
+  type: DepositTransactionType;
+  amount: string;
+  currency: SupportedCurrency;
+  transactionDate: string;
+  paymentMethod: PaymentMethod | null;
+  referenceNumber: string | null;
+  reason: string | null;
+  attachmentId: string | null;
+  status: TransactionStatus;
+  reversedAt: string | null;
+  reversalReason: string | null;
+  createdAt: string;
+}
+
+export interface DepositSummaryDto {
+  agreedDeposit: string;
+  collectedAmount: string;
+  deductedAmount: string;
+  refundedAmount: string;
+  heldBalance: string;
+  outstandingToCollect: string;
+  currency: SupportedCurrency;
+}
+
+export interface LeaseDto {
+  id: string;
+  propertyId: string;
+  propertyName: string;
+  unitId: string;
+  unitNumber: string;
+  tenantId: string;
+  tenantName: string;
+  tenantPhone: string;
+  startDate: string;
+  endDate: string;
+  monthlyRent: string;
+  dueDay: number;
+  securityDeposit: string;
+  currency: SupportedCurrency;
+  status: LeaseStatus;
+  terminatedAt: string | null;
+  terminationReason: string | null;
+  contractAttachmentId: string | null;
+  notes: string | null;
+  totalExpectedRent: string;
+  totalCollectedAllocations: string;
+  dueToDateOutstanding: string;
+  unallocatedCredit: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LeaseDetailDto extends LeaseDto {
+  contractAttachment: AttachmentDto | null;
+  rentSchedules: RentScheduleDto[];
+  rentAmendments: RentAmendmentDto[];
+  depositSummary: DepositSummaryDto;
+  depositTransactions: DepositTransactionDto[];
 }

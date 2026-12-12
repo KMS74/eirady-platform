@@ -1,0 +1,64 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  UploadedFile,
+  UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
+import type {
+  AttachmentDownloadUrlDto,
+  AttachmentDto,
+} from '@pms/shared';
+import {
+  type AuthenticatedUser,
+  CurrentUser,
+} from '../../common/decorators/current-user.decorator';
+import {
+  AttachmentsService,
+  type UploadedBufferFile,
+} from './attachments.service';
+import { MAX_ATTACHMENT_SIZE_BYTES } from './domain/file-validator';
+import { UploadAttachmentDto } from './dto/upload-attachment.dto';
+
+@ApiTags('Attachments')
+@Controller('attachments')
+export class AttachmentsController {
+  constructor(private readonly attachmentsService: AttachmentsService) {}
+
+  @Post('upload')
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({
+    summary:
+      'Validate and upload an attachment (PDF, JPEG, PNG, WEBP up to 10 MB) to S3 storage',
+  })
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: MAX_ATTACHMENT_SIZE_BYTES },
+    }),
+  )
+  async upload(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: UploadAttachmentDto,
+    @UploadedFile() file: UploadedBufferFile | undefined,
+  ): Promise<AttachmentDto> {
+    return this.attachmentsService.upload(user.userId, dto.entityType, file);
+  }
+
+  @Get(':id/download-url')
+  @ApiOperation({
+    summary: 'Generate a short-lived presigned download URL for an owned attachment',
+  })
+  async getDownloadUrl(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<AttachmentDownloadUrlDto> {
+    return this.attachmentsService.getDownloadUrl(user.userId, id);
+  }
+}
