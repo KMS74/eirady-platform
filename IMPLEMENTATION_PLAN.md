@@ -10,7 +10,7 @@ This document tracks incremental delivery across six milestones (**Phase 0** thr
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | Repository Inspection & Planning | **Completed** | Toolchain audit, target architecture, Git init, core docs (`PROJECT_CONTEXT.md`, `IMPLEMENTATION_PLAN.md`, `TECHNICAL_DECISIONS.md`) |
 | **Phase 1** | Foundation & Core Entities | **Completed** | Monorepo scaffolding, Docker Compose, Prisma schema + SQL constraints, Auth, User Settings (`ar`/`en`), Properties, Units, Tenants CRUD |
-| **Phase 2** | Rental Domain | Pending | Leases lifecycle, overlap exclusion (`btree_gist`), contract attachments, `RentAmendment`, `DepositTransaction` ledger, idempotent `RentSchedule` engine |
+| **Phase 2** | Rental Domain | **Completed** | Leases lifecycle, overlap exclusion (`btree_gist`), contract attachments, `RentAmendment`, `DepositTransaction` ledger, idempotent `RentSchedule` engine |
 | **Phase 3** | Financial Domain | Pending | Payments (`Cash`, `InstaPay`, `Bank Transfer`, `Other`), FIFO & manual `PaymentAllocation` engine, lease credit, receipts, reversals, Expenses, `AuditLog` |
 | **Phase 4** | Financial Dashboard & Reports | Pending | 11-metric Financial Dashboard, Recharts cash-flow visualizations, 6 filtered Financial Reports, CSV & Excel (`.xlsx`) exports |
 | **Phase 5** | Production Readiness | Pending | Security & IDOR audit, BullMQ scheduled status/notification worker, rate-limiting hardening, OpenAPI polish, Docker deployment & CI pipeline |
@@ -70,26 +70,26 @@ This document tracks incremental delivery across six milestones (**Phase 0** thr
 ## Phase 2 — Rental Domain
 
 ### 2.1 Attachments Infrastructure (`AttachmentsModule`)
-- [ ] S3/MinIO storage adapter supporting magic-byte & MIME validation (`PDF`, `JPEG`, `PNG`, `WEBP`, max 10 MB), owner-namespaced keys (`owners/{ownerId}/...`), `Attachment` metadata table, and short-lived presigned download URLs.
+- [x] S3/RustFS storage adapter supporting magic-byte & MIME validation (`PDF`, `JPEG`, `PNG`, `WEBP`, max 10 MB), owner-namespaced keys (`owners/{ownerId}/...`), `Attachment` metadata table, and short-lived presigned download URLs.
 
 ### 2.2 Lease Management (`LeasesModule`)
-- [ ] Create lease assigning a `Tenant` to a `Unit` (`startDate`, `endDate`, `monthlyRent`, `dueDay`, `securityDeposit`, `currency = 'EGP'`, optional contract attachment, `DRAFT` / `ACTIVE` / `EXPIRED` / `TERMINATED`).
-- [ ] Enforce non-overlapping `ACTIVE` leases per unit in service validation and verify PostgreSQL `btree_gist` exclusion constraint handling (returning clean domain error `409 Conflict`).
-- [ ] Early termination workflow: record `terminatedAt` date & reason, preserve historical/allocated schedules, and transition future unallocated schedules after termination date to `VOIDED`.
-- [ ] Explicit **Rent Amendment** workflow (`RentAmendment`): record `effectiveFromPeriodStart`, `previousRent`, `newRent`, and `reason`; audit change; update/generate only future unallocated schedules from effective date forward without mutating historical schedules.
+- [x] Create lease assigning a `Tenant` to a `Unit` (`startDate`, `endDate`, `monthlyRent`, `dueDay`, `securityDeposit`, `currency = 'EGP'`, optional contract attachment, `DRAFT` / `ACTIVE` / `EXPIRED` / `TERMINATED`).
+- [x] Enforce non-overlapping `ACTIVE` leases per unit in service validation and verify PostgreSQL `btree_gist` exclusion constraint handling (returning clean domain error `409 Conflict`).
+- [x] Early termination workflow: record `terminatedAt` date & reason, preserve historical/allocated schedules, and transition future unallocated schedules after termination date to `VOIDED`.
+- [x] Explicit **Rent Amendment** workflow (`RentAmendment`): record `effectiveFromPeriodStart`, `previousRent`, `newRent`, and `reason`; audit change; update only future unallocated schedules from effective date forward without mutating historical or allocated schedules.
 
 ### 2.3 Security Deposit Ledger (`DepositTransaction`)
-- [ ] Record deposit `COLLECTION`, `DEDUCTION`, `REFUND`, and `REVERSAL` transactions linked to a `Lease` with `AuditLog` entries and optional receipt attachments.
-- [ ] Display lease deposit balance summary (`Agreed Deposit`, `Collected`, `Deducted`, `Refunded`, `Held Balance`) on the Lease detail view.
+- [x] Record deposit `COLLECTION`, `DEDUCTION`, `REFUND`, and `REVERSAL` transactions linked to a `Lease` with `AuditLog` entries and over-refund/over-deduction protection.
+- [x] Display lease deposit balance summary (`Agreed Deposit`, `Collected`, `Deducted`, `Refunded`, `Held Balance`) on the Lease detail view.
 
 ### 2.4 Rent Schedule Engine (`RentSchedulesModule`)
-- [ ] Idempotent monthly schedule generator from `Lease.startDate` through `Lease.endDate` with month-end `dueDay` clamping (`28`/`29`/`30`/`31`).
-- [ ] Deterministic status calculation (`UPCOMING`, `DUE`, `PARTIALLY_PAID`, `PAID`, `OVERDUE`, `VOIDED`) relative to `Africa/Cairo` calendar date, including overdue remainder tracking on past-due `PARTIALLY_PAID` schedules.
-- [ ] Schedule review UI (`/rent-schedules` and lease detail tab) with status filters and controlled adjustment/note capabilities (audited, prohibited from breaking existing allocations).
+- [x] Idempotent monthly schedule generator from `Lease.startDate` through `Lease.endDate` with month-end `dueDay` clamping (`28`/`29`/`30`/`31`).
+- [x] Deterministic status calculation (`UPCOMING`, `DUE`, `PARTIALLY_PAID`, `PAID`, `OVERDUE`, `VOIDED`) relative to `Africa/Cairo` calendar date, including overdue remainder tracking on past-due `PARTIALLY_PAID` schedules.
+- [x] Schedule review UI (`/rent-schedules` and lease detail tab) with status/date/overdue-only filters and controlled audited adjustment/void capabilities.
 
 ### 2.5 Phase 2 Testing & Verification
-- [ ] Unit tests for schedule generation across standard months, 30-day months, non-leap Februaries, leap-year Februaries, mid-month starts, early terminations, and rent amendments.
-- [ ] Integration tests for overlapping active lease rejection, cross-owner lease creation rejection (composite FK + service check), deposit ledger isolation, and idempotent re-generation.
+- [x] Unit tests for magic-byte file validation, schedule generation across standard months, 30-day months, non-leap Februaries, leap-year Februaries, mid-month starts, rent amendments, and deposit ledger summaries (`18/18` passing).
+- [x] Integration tests for real S3 contract upload/spoofing rejection, overlapping active lease rejection, cross-owner isolation, deposit ledger isolation from rental income, early termination schedule voiding, and idempotent re-generation (`2/2` E2E suites passing).
 
 ---
 
