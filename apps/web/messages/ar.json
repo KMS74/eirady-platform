@@ -3,7 +3,13 @@
     "brand": "إيرادي",
     "tagline": "الإدارة المالية الاحترافية للأملاك الإيجارية",
     "switchLanguage": "English",
-    "currencyCode": "ج.م"
+    "currencyCode": "ج.م",
+    "theme": {
+      "label": "المظهر",
+      "light": "الوضع النهاري",
+      "dark": "الوضع الليلي",
+      "system": "تلقائي (النظام)"
+    }
   },
   "common": {
     "loading": "جاري التحميل...",

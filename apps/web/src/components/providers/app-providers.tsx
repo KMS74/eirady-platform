@@ -3,7 +3,22 @@
 import * as React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { SupportedLocale } from '@pms/shared';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
+import { ThemeProvider, useTheme } from 'next-themes';
 import { Toaster } from 'sonner';
+
+function ThemedToaster({ locale }: { locale: SupportedLocale }) {
+  const { resolvedTheme } = useTheme();
+  return (
+    <Toaster
+      theme={resolvedTheme === 'dark' ? 'dark' : 'light'}
+      dir={locale === 'ar' ? 'rtl' : 'ltr'}
+      position={locale === 'ar' ? 'bottom-left' : 'bottom-right'}
+      richColors
+      closeButton
+    />
+  );
+}
 
 export function AppProviders({
   children,
@@ -26,13 +41,18 @@ export function AppProviders({
   );
 
   return (
-    <QueryClientProvider client={queryClient}>
-      {children}
-      <Toaster
-        dir={locale === 'ar' ? 'rtl' : 'ltr'}
-        position={locale === 'ar' ? 'bottom-left' : 'bottom-right'}
-        richColors
-      />
-    </QueryClientProvider>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+    >
+      <QueryClientProvider client={queryClient}>
+        <TooltipPrimitive.Provider delayDuration={250}>
+          {children}
+          <ThemedToaster locale={locale} />
+        </TooltipPrimitive.Provider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }

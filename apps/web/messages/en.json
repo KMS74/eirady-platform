@@ -3,7 +3,13 @@
     "brand": "Eirady",
     "tagline": "Financial-First Rental Property Management",
     "switchLanguage": "العربية",
-    "currencyCode": "EGP"
+    "currencyCode": "EGP",
+    "theme": {
+      "label": "Appearance",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    }
   },
   "common": {
     "loading": "Loading...",
