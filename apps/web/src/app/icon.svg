@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#0F2D27"/>
+  <!-- Architectural Gabled Roofline -->
+  <path d="M12.5 24.5L32 12.5L51.5 24.5V28.6L32 16.6L12.5 28.6V24.5Z" fill="#F4F7F6"/>
+  <!-- Rising Financial Ledger Bars -->
+  <rect x="15.5" y="38" width="9.2" height="13.5" rx="1" fill="#10B981"/>
+  <rect x="27.4" y="33.5" width="9.2" height="18" rx="1" fill="#10B981"/>
+  <rect x="39.3" y="29" width="9.2" height="22.5" rx="1" fill="#10B981"/>
+  <!-- Integrated Center Doorway Arch -->
+  <path d="M29.7 51.5V46.6C29.7 45.3 30.73 44.3 32 44.3C33.27 44.3 34.3 45.3 34.3 46.6V51.5H29.7Z" fill="#0F2D27" stroke="#34D399" stroke-width="0.9"/>
+</svg>
