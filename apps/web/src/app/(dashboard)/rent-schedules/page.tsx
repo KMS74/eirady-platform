@@ -55,7 +55,10 @@ export default function RentSchedulesPage() {
   });
 
   const properties = propertiesQuery.data?.data ?? [];
-  const schedules = schedulesQuery.data?.data ?? [];
+  const schedules = React.useMemo(
+    () => schedulesQuery.data?.data ?? [],
+    [schedulesQuery.data?.data],
+  );
 
   const totals = React.useMemo(() => {
     let expected = 0;
