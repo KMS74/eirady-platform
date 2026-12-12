@@ -23,6 +23,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from '@/components/ui/input-group';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -60,6 +66,7 @@ export function AmendRentDialog({
   lease: LeaseDetailDto;
 }) {
   const tLeases = useTranslations('leases');
+  const tApp = useTranslations('app');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
@@ -147,13 +154,22 @@ export function AmendRentDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="amend-rent">{tLeases('newMonthlyRent')}</Label>
-            <Input
-              id="amend-rent"
-              type="number"
-              step="0.01"
-              dir="ltr"
-              {...register('newRent')}
-            />
+            <InputGroup>
+              <InputGroupInput
+                id="amend-rent"
+                type="number"
+                step="0.01"
+                min="0"
+                dir="ltr"
+                placeholder="0.00"
+                aria-invalid={Boolean(errors.newRent)}
+                className="font-semibold tabular-nums rtl:text-right"
+                {...register('newRent')}
+              />
+              <InputGroupAddon align="inline-end">
+                <InputGroupText>{tApp('currencyCode')}</InputGroupText>
+              </InputGroupAddon>
+            </InputGroup>
             {errors.newRent ? (
               <p className="text-xs text-destructive">
                 {errors.newRent.message}
@@ -355,6 +371,7 @@ export function RecordDepositDialog({
   leaseId: string;
 }) {
   const tLeases = useTranslations('leases');
+  const tApp = useTranslations('app');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
@@ -443,14 +460,23 @@ export function RecordDepositDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="dep-amount">EGP</Label>
-              <Input
-                id="dep-amount"
-                type="number"
-                step="0.01"
-                dir="ltr"
-                {...register('amount')}
-              />
+              <Label htmlFor="dep-amount">{tApp('currencyCode')}</Label>
+              <InputGroup>
+                <InputGroupInput
+                  id="dep-amount"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  dir="ltr"
+                  placeholder="0.00"
+                  aria-invalid={Boolean(errors.amount)}
+                  className="font-semibold tabular-nums rtl:text-right"
+                  {...register('amount')}
+                />
+                <InputGroupAddon align="inline-end">
+                  <InputGroupText>{tApp('currencyCode')}</InputGroupText>
+                </InputGroupAddon>
+              </InputGroup>
               {errors.amount ? (
                 <p className="text-xs text-destructive">
                   {errors.amount.message}

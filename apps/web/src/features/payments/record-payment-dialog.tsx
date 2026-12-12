@@ -41,6 +41,12 @@ import {
   type UploadedAttachmentValue,
 } from '@/components/ui/file-attachment-field';
 import { Input } from '@/components/ui/input';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from '@/components/ui/input-group';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -410,21 +416,22 @@ export function RecordPaymentDialog({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="pay-amount">{tPay('amount')}</Label>
-                  <div className="relative">
-                    <Input
+                  <InputGroup className="h-11">
+                    <InputGroupInput
                       id="pay-amount"
                       type="number"
                       step="0.01"
                       min="0"
                       dir="ltr"
                       placeholder="0.00"
-                      className="h-11 pe-14 text-base font-semibold tabular-nums"
+                      aria-invalid={Boolean(errors.amount)}
+                      className="text-base font-semibold tabular-nums rtl:text-right"
                       {...register('amount')}
                     />
-                    <span className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-3.5 text-xs font-semibold text-muted-foreground">
-                      {tApp('currencyCode')}
-                    </span>
-                  </div>
+                    <InputGroupAddon align="inline-end">
+                      <InputGroupText>{tApp('currencyCode')}</InputGroupText>
+                    </InputGroupAddon>
+                  </InputGroup>
                   {errors.amount ? (
                     <p className="text-xs text-destructive">
                       {errors.amount.message}

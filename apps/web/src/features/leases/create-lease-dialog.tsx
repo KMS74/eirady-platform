@@ -36,6 +36,12 @@ import {
   type UploadedAttachmentValue,
 } from '@/components/ui/file-attachment-field';
 import { Input } from '@/components/ui/input';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from '@/components/ui/input-group';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -499,21 +505,22 @@ export function CreateLeaseDialog({
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="lease-rent">{tLeases('monthlyRent')}</Label>
-                  <div className="relative">
-                    <Input
+                  <InputGroup>
+                    <InputGroupInput
                       id="lease-rent"
                       type="number"
                       step="0.01"
                       min="0"
                       dir="ltr"
                       placeholder="0.00"
-                      className="pe-14 font-semibold tabular-nums"
+                      aria-invalid={Boolean(errors.monthlyRent)}
+                      className="font-semibold tabular-nums rtl:text-right"
                       {...register('monthlyRent')}
                     />
-                    <span className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-3 text-xs font-medium text-muted-foreground">
-                      {tApp('currencyCode')}
-                    </span>
-                  </div>
+                    <InputGroupAddon align="inline-end">
+                      <InputGroupText>{tApp('currencyCode')}</InputGroupText>
+                    </InputGroupAddon>
+                  </InputGroup>
                   {errors.monthlyRent ? (
                     <p className="text-xs text-destructive">
                       {errors.monthlyRent.message}
@@ -525,21 +532,22 @@ export function CreateLeaseDialog({
                   <Label htmlFor="lease-deposit">
                     {tLeases('securityDeposit')}
                   </Label>
-                  <div className="relative">
-                    <Input
+                  <InputGroup>
+                    <InputGroupInput
                       id="lease-deposit"
                       type="number"
                       step="0.01"
                       min="0"
                       dir="ltr"
                       placeholder="0.00"
-                      className="pe-14 tabular-nums"
+                      aria-invalid={Boolean(errors.securityDeposit)}
+                      className="tabular-nums rtl:text-right"
                       {...register('securityDeposit')}
                     />
-                    <span className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-3 text-xs font-medium text-muted-foreground">
-                      {tApp('currencyCode')}
-                    </span>
-                  </div>
+                    <InputGroupAddon align="inline-end">
+                      <InputGroupText>{tApp('currencyCode')}</InputGroupText>
+                    </InputGroupAddon>
+                  </InputGroup>
                   {errors.securityDeposit ? (
                     <p className="text-xs text-destructive">
                       {errors.securityDeposit.message}
