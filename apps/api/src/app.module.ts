@@ -12,6 +12,7 @@ import { LeasesModule } from './modules/leases/leases.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { PropertiesModule } from './modules/properties/properties.module';
 import { RentSchedulesModule } from './modules/rent-schedules/rent-schedules.module';
+import { ReportsModule } from './modules/reports/reports.module';
 import { TenantsModule } from './modules/tenants/tenants.module';
 import { UnitsModule } from './modules/units/units.module';
 import { UsersModule } from './modules/users/users.module';
@@ -40,6 +41,7 @@ import { UsersModule } from './modules/users/users.module';
     LeasesModule,
     PaymentsModule,
     ExpensesModule,
+    ReportsModule,
   ],
   controllers: [HealthController],
 })
