@@ -2,6 +2,7 @@ import type { SupportedCurrency, SupportedLocale } from './constants';
 import type {
   AttachmentEntityType,
   DepositTransactionType,
+  ExpenseCategory,
   LeaseStatus,
   PaymentMethod,
   PropertyStatus,
@@ -244,4 +245,81 @@ export interface LeaseDetailDto extends LeaseDto {
   rentAmendments: RentAmendmentDto[];
   depositSummary: DepositSummaryDto;
   depositTransactions: DepositTransactionDto[];
+}
+
+export type PaymentAllocationStrategy = 'FIFO' | 'MANUAL';
+
+export interface PaymentAllocationItemDto {
+  id: string;
+  paymentId: string;
+  rentScheduleId: string;
+  periodStart: string;
+  periodEnd: string;
+  dueDate: string;
+  scheduleAmountDue: string;
+  allocatedAmount: string;
+  isReversed: boolean;
+  reversedAt: string | null;
+  createdAt: string;
+}
+
+export interface PaymentDto {
+  id: string;
+  leaseId: string;
+  tenantId: string;
+  tenantName: string;
+  tenantPhone: string;
+  propertyId: string;
+  propertyName: string;
+  unitId: string;
+  unitNumber: string;
+  amount: string;
+  allocatedAmount: string;
+  unallocatedAmount: string;
+  currency: SupportedCurrency;
+  paymentDate: string;
+  paymentMethod: PaymentMethod;
+  referenceNumber: string | null;
+  notes: string | null;
+  receiptAttachmentId: string | null;
+  status: TransactionStatus;
+  reversedAt: string | null;
+  reversalReason: string | null;
+  allocationsCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PaymentDetailDto extends PaymentDto {
+  landlordName: string;
+  landlordPhone: string | null;
+  propertyAddress: string;
+  propertyCity: string;
+  receiptAttachment: AttachmentDto | null;
+  allocations: PaymentAllocationItemDto[];
+}
+
+export interface ExpenseDto {
+  id: string;
+  propertyId: string;
+  propertyName: string;
+  unitId: string | null;
+  unitNumber: string | null;
+  amount: string;
+  currency: SupportedCurrency;
+  category: ExpenseCategory;
+  description: string;
+  expenseDate: string;
+  paymentMethod: PaymentMethod;
+  vendor: string | null;
+  attachmentId: string | null;
+  status: TransactionStatus;
+  reversedAt: string | null;
+  reversalReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ExpenseDetailDto extends ExpenseDto {
+  attachment: AttachmentDto | null;
 }
