@@ -23,6 +23,7 @@ import {
   useUpdateProfile,
 } from '@/features/auth/hooks';
 import { LocaleSwitcher } from './locale-switcher';
+import { NotificationCenter } from './notification-center';
 import { ThemeToggle } from './theme-toggle';
 
 function getInitials(fullName: string): string {
@@ -94,6 +95,7 @@ export function TopHeader() {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-2.5">
+        <NotificationCenter />
         <ThemeToggle />
         <LocaleSwitcher onLocaleSelected={handlePersistLocale} />
 

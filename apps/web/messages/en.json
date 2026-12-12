@@ -569,5 +569,14 @@
       "daysOverdue": "Days Overdue"
     },
     "emptyState": "No matching financial records found for the selected filters."
+  },
+  "notifications": {
+    "title": "Rent Alerts & Notifications",
+    "markAllRead": "Mark all read",
+    "refresh": "Check alerts",
+    "empty": "You're all caught up — no rent alerts right now.",
+    "viewSchedules": "Open Rent Schedules",
+    "scanCreated": "{count, plural, one {# new rent alert added} other {# new rent alerts added}}",
+    "scanNone": "Alerts are up to date — no new overdue or upcoming items."
   }
 }
