@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { PropertyDto } from '@pms/shared';
+import type { PropertyDto, SupportedLocale } from '@pms/shared';
 import {
   Archive,
   Building2,
@@ -12,14 +12,21 @@ import {
   RotateCcw,
   Search,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { ConfirmActionDialog } from '@/components/ui/confirm-action-dialog';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -39,6 +46,8 @@ import { PropertyFormDialog } from '@/features/properties/property-form-dialog';
 export default function PropertiesPage() {
   const tProp = useTranslations('properties');
   const tCommon = useTranslations('common');
+  const locale = useLocale() as SupportedLocale;
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const [search, setSearch] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<
@@ -46,6 +55,8 @@ export default function PropertiesPage() {
   >('ACTIVE');
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingProperty, setEditingProperty] =
+    React.useState<PropertyDto | null>(null);
+  const [archivingProperty, setArchivingProperty] =
     React.useState<PropertyDto | null>(null);
 
   const propertiesQuery = useProperties({
@@ -66,12 +77,13 @@ export default function PropertiesPage() {
     setDialogOpen(true);
   };
 
-  const handleArchive = async (property: PropertyDto) => {
-    if (!window.confirm(tProp('archiveConfirm'))) {
+  const handleConfirmArchive = async () => {
+    if (!archivingProperty) {
       return;
     }
     try {
-      await archiveMutation.mutateAsync(property.id);
+      await archiveMutation.mutateAsync(archivingProperty.id);
+      setArchivingProperty(null);
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : 'Failed to archive property',
@@ -93,9 +105,9 @@ export default function PropertiesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="font-display text-2xl font-bold tracking-tight">
             {tProp('title')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -119,17 +131,25 @@ export default function PropertiesPage() {
             className="ps-9"
           />
         </div>
-        <div className="w-full sm:w-48">
-          <NativeSelect
+        <div className="w-full sm:w-52">
+          <Select
+            dir={dir}
             value={statusFilter}
-            onChange={(e) =>
-              setStatusFilter(e.target.value as 'ACTIVE' | 'ARCHIVED' | 'ALL')
+            onValueChange={(val) =>
+              setStatusFilter(val as 'ACTIVE' | 'ARCHIVED' | 'ALL')
             }
           >
-            <option value="ACTIVE">{tProp('statuses.ACTIVE')}</option>
-            <option value="ARCHIVED">{tProp('statuses.ARCHIVED')}</option>
-            <option value="ALL">{tCommon('all')}</option>
-          </NativeSelect>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ACTIVE">{tProp('statuses.ACTIVE')}</SelectItem>
+              <SelectItem value="ARCHIVED">
+                {tProp('statuses.ARCHIVED')}
+              </SelectItem>
+              <SelectItem value="ALL">{tCommon('all')}</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
 
@@ -183,7 +203,7 @@ export default function PropertiesPage() {
                   <TableCell className="font-semibold">
                     <Link
                       href={`/properties/${property.id}`}
-                      className="hover:text-primary hover:underline"
+                      className="hover:text-brand hover:underline"
                     >
                       {property.name}
                     </Link>
@@ -196,7 +216,7 @@ export default function PropertiesPage() {
                   </TableCell>
                   <TableCell>
                     {property.city}
-                    {property.district ? ` • ${property.district}` : ''}
+                    {property.district ? ` (${property.district})` : ''}
                   </TableCell>
                   <TableCell className="tabular-nums">
                     {tProp('occupiedOfTotal', {
@@ -235,7 +255,7 @@ export default function PropertiesPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => void handleArchive(property)}
+                          onClick={() => setArchivingProperty(property)}
                           title={tCommon('archive')}
                         >
                           <Archive className="h-4 w-4 text-muted-foreground" />
@@ -247,7 +267,7 @@ export default function PropertiesPage() {
                           onClick={() => void handleRestore(property)}
                           title={tCommon('restore')}
                         >
-                          <RotateCcw className="h-4 w-4 text-emerald-600" />
+                          <RotateCcw className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                         </Button>
                       )}
                     </div>
@@ -263,6 +283,19 @@ export default function PropertiesPage() {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         property={editingProperty}
+      />
+
+      <ConfirmActionDialog
+        open={Boolean(archivingProperty)}
+        onOpenChange={(open) => {
+          if (!open) setArchivingProperty(null);
+        }}
+        title={`${tCommon('archive')} — ${archivingProperty?.name ?? ''}`}
+        description={tProp('archiveConfirm')}
+        confirmLabel={tCommon('archive')}
+        destructive
+        loading={archiveMutation.isPending}
+        onConfirm={handleConfirmArchive}
       />
     </div>
   );

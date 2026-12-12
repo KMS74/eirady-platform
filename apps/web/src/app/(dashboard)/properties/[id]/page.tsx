@@ -148,7 +148,7 @@ export default function PropertyDetailPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-lg font-bold text-emerald-700 tabular-nums">
+              <div className="font-display text-lg font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                 {formatEgp(fin.collectedRentCurrentMonth, locale)}
               </div>
             </CardContent>
@@ -164,8 +164,8 @@ export default function PropertyDetailPage() {
               <div
                 className={
                   Number(fin.outstandingRentTotal) > 0
-                    ? 'text-lg font-bold text-red-700 tabular-nums'
-                    : 'text-lg font-bold tabular-nums'
+                    ? 'font-display text-lg font-bold text-red-600 dark:text-red-400 tabular-nums'
+                    : 'font-display text-lg font-bold tabular-nums'
                 }
               >
                 {formatEgp(fin.outstandingRentTotal, locale)}
@@ -180,7 +180,7 @@ export default function PropertyDetailPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-lg font-bold text-amber-700 tabular-nums">
+              <div className="font-display text-lg font-bold text-amber-600 dark:text-amber-400 tabular-nums">
                 {formatEgp(fin.expensesCurrentMonth, locale)}
               </div>
             </CardContent>
@@ -196,8 +196,8 @@ export default function PropertyDetailPage() {
               <div
                 className={
                   netNumeric < 0
-                    ? 'text-lg font-bold text-red-700 tabular-nums'
-                    : 'text-lg font-bold text-emerald-700 tabular-nums'
+                    ? 'font-display text-lg font-bold text-red-600 dark:text-red-400 tabular-nums'
+                    : 'font-display text-lg font-bold text-emerald-600 dark:text-emerald-400 tabular-nums'
                 }
               >
                 {formatEgp(fin.netCashFlowCurrentMonth, locale)}

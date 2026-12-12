@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import type {
+  SupportedLocale,
   UnitDto,
   UnitOccupancyStatus,
 } from '@pms/shared';
@@ -13,13 +14,19 @@ import {
   Plus,
   Search,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -36,6 +43,8 @@ import { UnitFormDialog } from '@/features/units/unit-form-dialog';
 export default function UnitsPage() {
   const tUnits = useTranslations('units');
   const tCommon = useTranslations('common');
+  const locale = useLocale() as SupportedLocale;
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const [search, setSearch] = React.useState('');
   const [propertyIdFilter, setPropertyIdFilter] = React.useState('');
@@ -93,34 +102,50 @@ export default function UnitsPage() {
           />
         </div>
 
-        <NativeSelect
-          value={propertyIdFilter}
-          onChange={(e) => setPropertyIdFilter(e.target.value)}
+        <Select
+          dir={dir}
+          value={propertyIdFilter || '__all__'}
+          onValueChange={(v) => setPropertyIdFilter(v === '__all__' ? '' : v)}
         >
-          <option value="">
-            {tUnits('property')}: {tCommon('all')}
-          </option>
-          {activeProperties.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </NativeSelect>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="__all__">
+              {tUnits('property')}: {tCommon('all')}
+            </SelectItem>
+            {activeProperties.map((p) => (
+              <SelectItem key={p.id} value={p.id}>
+                {p.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-        <NativeSelect
-          value={occupancyFilter}
-          onChange={(e) =>
-            setOccupancyFilter(e.target.value as UnitOccupancyStatus | '')
+        <Select
+          dir={dir}
+          value={occupancyFilter || '__all__'}
+          onValueChange={(v) =>
+            setOccupancyFilter(
+              v === '__all__' ? '' : (v as UnitOccupancyStatus),
+            )
           }
         >
-          <option value="">
-            {tUnits('occupancy')}: {tCommon('all')}
-          </option>
-          <option value="OCCUPIED">
-            {tUnits('occupancyStatuses.OCCUPIED')}
-          </option>
-          <option value="VACANT">{tUnits('occupancyStatuses.VACANT')}</option>
-        </NativeSelect>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="__all__">
+              {tUnits('occupancy')}: {tCommon('all')}
+            </SelectItem>
+            <SelectItem value="OCCUPIED">
+              {tUnits('occupancyStatuses.OCCUPIED')}
+            </SelectItem>
+            <SelectItem value="VACANT">
+              {tUnits('occupancyStatuses.VACANT')}
+            </SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {unitsQuery.isLoading ? (
