@@ -2,9 +2,9 @@
 
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AttachmentEntityType } from '@pms/shared';
+import { AttachmentEntityType, type SupportedLocale } from '@pms/shared';
 import { FileText, Loader2, Upload } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -24,6 +24,7 @@ import { uploadAttachmentFile } from '@/features/attachments/api';
 import { useProperties } from '@/features/properties/hooks';
 import { useTenants } from '@/features/tenants/hooks';
 import { useUnits } from '@/features/units/hooks';
+import { localizeApiError } from '@/lib/api/error-messages';
 import { useCreateLease } from './hooks';
 
 const createLeaseSchema = z
@@ -40,7 +41,7 @@ const createLeaseSchema = z
     notes: z.string().max(3000).optional(),
   })
   .refine((data) => data.endDate >= data.startDate, {
-    message: 'End date must be on or after start date',
+    params: { i18nKey: 'endDateAfterStart' },
     path: ['endDate'],
   });
 
@@ -58,6 +59,7 @@ export function CreateLeaseDialog({
   const tLeases = useTranslations('leases');
   const tUnits = useTranslations('units');
   const tCommon = useTranslations('common');
+  const locale = useLocale() as SupportedLocale;
 
   const propertiesQuery = useProperties({ status: 'ACTIVE', limit: 100 });
   const tenantsQuery = useTenants({ limit: 100 });
@@ -133,9 +135,7 @@ export function CreateLeaseDialog({
       );
       setUploadedAttachment({ id: uploaded.id, name: uploaded.originalName });
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to upload contract',
-      );
+      toast.error(localizeApiError(error, locale));
     } finally {
       setUploadingFile(false);
     }
@@ -151,9 +151,7 @@ export function CreateLeaseDialog({
       onOpenChange(false);
       onCreated?.(created.id);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to create lease',
-      );
+      toast.error(localizeApiError(error, locale));
     }
   };
 

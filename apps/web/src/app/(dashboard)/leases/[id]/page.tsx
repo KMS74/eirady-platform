@@ -48,6 +48,7 @@ import {
   TerminateLeaseDialog,
 } from '@/features/leases/lease-action-dialogs';
 import { EditScheduleDialog } from '@/features/rent-schedules/edit-schedule-dialog';
+import { localizeApiError } from '@/lib/api/error-messages';
 import { formatCairoDate, formatEgp } from '@/lib/utils';
 
 export default function LeaseDetailPage() {
@@ -101,9 +102,7 @@ export default function LeaseDetailPage() {
     try {
       await activateMutation.mutateAsync(lease.id);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to activate lease',
-      );
+      toast.error(localizeApiError(error, locale));
     }
   };
 
@@ -119,9 +118,7 @@ export default function LeaseDetailPage() {
       });
       setReversingDepositId(null);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to reverse deposit',
-      );
+      toast.error(localizeApiError(error, locale));
     }
   };
 

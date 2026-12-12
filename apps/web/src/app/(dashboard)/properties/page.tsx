@@ -42,6 +42,7 @@ import {
   useRestoreProperty,
 } from '@/features/properties/hooks';
 import { PropertyFormDialog } from '@/features/properties/property-form-dialog';
+import { localizeApiError } from '@/lib/api/error-messages';
 
 export default function PropertiesPage() {
   const tProp = useTranslations('properties');
@@ -85,9 +86,7 @@ export default function PropertiesPage() {
       await archiveMutation.mutateAsync(archivingProperty.id);
       setArchivingProperty(null);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to archive property',
-      );
+      toast.error(localizeApiError(error, locale));
     }
   };
 
@@ -95,9 +94,7 @@ export default function PropertiesPage() {
     try {
       await restoreMutation.mutateAsync(property.id);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to restore property',
-      );
+      toast.error(localizeApiError(error, locale));
     }
   };
 

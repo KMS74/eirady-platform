@@ -2,9 +2,9 @@
 
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { SUPPORTED_LOCALES } from '@pms/shared';
+import { SUPPORTED_LOCALES, type SupportedLocale } from '@pms/shared';
 import { Loader2, Monitor, Moon, Sun } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -26,7 +26,9 @@ import {
   useCurrentUser,
   useUpdateProfile,
 } from '@/features/auth/hooks';
+import { localizeApiError } from '@/lib/api/error-messages';
 import { cn } from '@/lib/utils';
+import { applyLocalizedZodErrorMap } from '@/lib/validations/zod-error-map';
 
 const profileSchema = z.object({
   fullName: z.string().trim().min(2).max(150),
@@ -49,6 +51,7 @@ export function SettingsForms() {
   const tTheme = useTranslations('app.theme');
   const tAuth = useTranslations('auth');
   const tCommon = useTranslations('common');
+  const locale = useLocale() as SupportedLocale;
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
@@ -98,6 +101,7 @@ export function SettingsForms() {
         preferredLanguage: values.preferredLanguage,
         timezone: values.timezone,
       });
+      applyLocalizedZodErrorMap(values.preferredLanguage);
       if (typeof document !== 'undefined') {
         document.documentElement.lang = values.preferredLanguage;
         document.documentElement.dir =
@@ -106,9 +110,7 @@ export function SettingsForms() {
       toast.success(tSettings('profileSaved'));
       router.refresh();
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to update profile',
-      );
+      toast.error(localizeApiError(error, locale));
     }
   };
 
@@ -118,9 +120,7 @@ export function SettingsForms() {
       passwordForm.reset();
       toast.success(tSettings('passwordSaved'));
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to change password',
-      );
+      toast.error(localizeApiError(error, locale));
     }
   };
 
@@ -200,6 +200,11 @@ export function SettingsForms() {
                 id="settings-fullName"
                 {...profileForm.register('fullName')}
               />
+              {profileForm.formState.errors.fullName ? (
+                <p className="text-xs text-destructive">
+                  {profileForm.formState.errors.fullName.message}
+                </p>
+              ) : null}
             </div>
 
             <div className="space-y-1.5">
@@ -273,6 +278,11 @@ export function SettingsForms() {
                 dir="ltr"
                 {...passwordForm.register('currentPassword')}
               />
+              {passwordForm.formState.errors.currentPassword ? (
+                <p className="text-xs text-destructive">
+                  {passwordForm.formState.errors.currentPassword.message}
+                </p>
+              ) : null}
             </div>
 
             <div className="space-y-1.5">
@@ -283,6 +293,11 @@ export function SettingsForms() {
                 dir="ltr"
                 {...passwordForm.register('newPassword')}
               />
+              {passwordForm.formState.errors.newPassword ? (
+                <p className="text-xs text-destructive">
+                  {passwordForm.formState.errors.newPassword.message}
+                </p>
+              ) : null}
             </div>
 
             <div className="flex justify-end pt-2 sm:col-span-2">

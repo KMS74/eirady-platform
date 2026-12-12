@@ -1,8 +1,9 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import type { SupportedLocale } from '@pms/shared';
 import { Loader2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -20,6 +21,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useLogin } from '@/features/auth/hooks';
+import { localizeApiError } from '@/lib/api/error-messages';
 
 const loginSchema = z.object({
   email: z.string().trim().email(),
@@ -30,6 +32,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 export function LoginForm() {
   const t = useTranslations('auth');
+  const locale = useLocale() as SupportedLocale;
   const router = useRouter();
   const loginMutation = useLogin();
 
@@ -51,9 +54,7 @@ export function LoginForm() {
       router.replace('/dashboard');
       router.refresh();
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Authentication failed',
-      );
+      toast.error(localizeApiError(error, locale));
     }
   };
 

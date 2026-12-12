@@ -6,9 +6,10 @@ import {
   DepositTransactionType,
   PaymentMethod,
   type LeaseDetailDto,
+  type SupportedLocale,
 } from '@pms/shared';
 import { Loader2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -25,6 +26,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { localizeApiError } from '@/lib/api/error-messages';
 import {
   useAmendLeaseRent,
   useRecordDeposit,
@@ -53,6 +55,7 @@ export function AmendRentDialog({
 }) {
   const tLeases = useTranslations('leases');
   const tCommon = useTranslations('common');
+  const locale = useLocale() as SupportedLocale;
   const amendMutation = useAmendLeaseRent();
 
   const eligibleSchedules = React.useMemo(
@@ -95,9 +98,7 @@ export function AmendRentDialog({
       });
       onOpenChange(false);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to amend rent',
-      );
+      toast.error(localizeApiError(error, locale));
     }
   };
 
@@ -198,6 +199,7 @@ export function TerminateLeaseDialog({
 }) {
   const tLeases = useTranslations('leases');
   const tCommon = useTranslations('common');
+  const locale = useLocale() as SupportedLocale;
   const terminateMutation = useTerminateLease();
 
   const {
@@ -230,9 +232,7 @@ export function TerminateLeaseDialog({
       });
       onOpenChange(false);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to terminate lease',
-      );
+      toast.error(localizeApiError(error, locale));
     }
   };
 
@@ -337,6 +337,7 @@ export function RecordDepositDialog({
 }) {
   const tLeases = useTranslations('leases');
   const tCommon = useTranslations('common');
+  const locale = useLocale() as SupportedLocale;
   const recordMutation = useRecordDeposit();
 
   const {
@@ -381,11 +382,7 @@ export function RecordDepositDialog({
       });
       onOpenChange(false);
     } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Failed to record deposit entry',
-      );
+      toast.error(localizeApiError(error, locale));
     }
   };
 

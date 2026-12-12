@@ -287,5 +287,10 @@
     "updatePassword": "Update password",
     "profileSaved": "Account preferences saved",
     "passwordSaved": "Password updated successfully"
+  },
+  "validation": {
+    "positiveArea": "Area must be a positive number greater than zero",
+    "auditReasonMin": "Please enter an audit reason (at least 3 characters)",
+    "endDateAfterStart": "End date must be on or after start date"
   }
 }

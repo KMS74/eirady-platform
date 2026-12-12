@@ -1,0 +1,159 @@
+import type { SupportedLocale } from '@pms/shared';
+import { ApiClientError } from './client';
+
+const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
+  {
+    pattern: /invalid email or password/i,
+    message: 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
+  },
+  {
+    pattern: /account with this email already exists/i,
+    message: 'يوجد حساب مسجل بهذا البريد الإلكتروني بالفعل',
+  },
+  {
+    pattern: /current password is incorrect/i,
+    message: 'كلمة المرور الحالية غير صحيحة',
+  },
+  {
+    pattern: /new password must differ/i,
+    message: 'يجب أن تختلف كلمة المرور الجديدة عن كلمة المرور الحالية',
+  },
+  {
+    pattern: /authentication required|invalid or expired authentication token|refresh session/i,
+    message: 'انتهت الجلسة، يرجى تسجيل الدخول مرة أخرى',
+  },
+  {
+    pattern: /cannot archive a property that has active leases/i,
+    message: 'لا يمكن أرشفة عقار يحتوي على عقود إيجار نشطة',
+  },
+  {
+    pattern: /unit .* already exists in this property/i,
+    message: 'رقم الوحدة مسجل بالفعل داخل هذا العقار',
+  },
+  {
+    pattern: /active lease.*overlaps/i,
+    message: 'يوجد عقد إيجار نشط متداخل مع نفس الفترة لهذه الوحدة',
+  },
+  {
+    pattern: /cannot (create|activate) .* archived (property|unit)/i,
+    message: 'لا يمكن تفعيل عقد إيجار على عقار أو وحدة مؤرشفة',
+  },
+  {
+    pattern: /cannot be overwritten directly on a non-draft lease/i,
+    message:
+      'لا يمكن تعديل شروط العقد النشط مباشرة؛ استخدم ملحق تعديل الإيجار أو الإنهاء المبكر.',
+  },
+  {
+    pattern: /cannot amend rent across schedules that already have allocated payments/i,
+    message:
+      'لا يمكن تعديل الإيجار على أقساط بها مدفوعات مسددة بالفعل. اختر فترة مستقبلية لاحقة.',
+  },
+  {
+    pattern: /newRent must differ from the current monthly rent/i,
+    message: 'يجب أن يختلف الإيجار الجديد عن الإيجار الشهري الحالي',
+  },
+  {
+    pattern: /no future rent schedules exist on or after/i,
+    message: 'لا توجد أقساط مستقبلية تبدأ من هذا التاريخ أو بعده',
+  },
+  {
+    pattern: /terminatedAt must fall within/i,
+    message: 'يجب أن يقع تاريخ الإنهاء الفعلي ضمن مدة العقد',
+  },
+  {
+    pattern: /schedules starting after the termination date already have allocated payments/i,
+    message:
+      'توجد أقساط بعد تاريخ الإنهاء بها مدفوعات مخصصة؛ يرجى عكسها أولاً قبل الإنهاء.',
+  },
+  {
+    pattern: /deposit .* cannot exceed currently held deposit balance/i,
+    message: 'لا يمكن أن يتجاوز مبلغ الخصم أو الرد رصيد التأمين المحتجز حالياً',
+  },
+  {
+    pattern: /cannot reverse deposit collection while deductions or refunds/i,
+    message: 'لا يمكن عكس تحصيل التأمين لوجود خصومات أو عمليات رد مرتبطة به',
+  },
+  {
+    pattern: /cannot reduce amountDue .* below already allocated/i,
+    message: 'لا يمكن تقليل المبلغ المستحق عن المبلغ المسدد بالفعل',
+  },
+  {
+    pattern: /cannot void a rent schedule that has active payment allocations/i,
+    message: 'لا يمكن إلغاء قسط يحتوي على مدفوعات مسددة بالفعل',
+  },
+  {
+    pattern: /cannot modify a voided rent schedule/i,
+    message: 'لا يمكن تعديل قسط تم إلغاؤه مسبقاً',
+  },
+  {
+    pattern: /unsupported file format/i,
+    message: 'صيغة الملف غير مدعومة. الصيغ المسموحة: PDF أو JPEG أو PNG أو WEBP',
+  },
+  {
+    pattern: /exceeds maximum allowed size/i,
+    message: 'حجم الملف يتجاوز الحد الأقصى المسموح به (10 ميجابايت)',
+  },
+  {
+    pattern: /endDate must be on or after startDate/i,
+    message: 'يجب أن يكون تاريخ نهاية العقد مساوياً أو لاحقاً لتاريخ البداية',
+  },
+  {
+    pattern: /too many requests|throttler/i,
+    message: 'تم تجاوز عدد المحاولات المسموح به، يرجى الانتظار دقيقة ثم المحاولة مجدداً',
+  },
+  {
+    pattern: /not found/i,
+    message: 'العنصر المطلوب غير موجود أو لا تملك صلاحية الوصول إليه',
+  },
+  {
+    pattern: /same unique value already exists/i,
+    message: 'القيمة المدخلة مسجلة بالفعل ولا يمكن تكرارها',
+  },
+  {
+    pattern: /validation failed/i,
+    message: 'يرجى مراجعة البيانات المدخلة والتأكد من صحتها',
+  },
+  {
+    pattern: /failed to fetch|networkerror|load failed/i,
+    message: 'تعذر الاتصال بالخادم. تأكد من اتصالك وحاول مرة أخرى.',
+  },
+];
+
+export function localizeApiError(
+  error: unknown,
+  locale: SupportedLocale,
+): string {
+  const isAr = locale === 'ar';
+  const fallback = isAr
+    ? 'حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.'
+    : 'Something went wrong. Please try again.';
+
+  const rawMessage =
+    error instanceof ApiClientError || error instanceof Error
+      ? error.message
+      : '';
+
+  if (!rawMessage) {
+    return fallback;
+  }
+
+  if (!isAr) {
+    if (/failed to fetch|networkerror|load failed/i.test(rawMessage)) {
+      return 'Could not connect to the server. Please check your connection and try again.';
+    }
+    return rawMessage;
+  }
+
+  for (const rule of ARABIC_MESSAGE_RULES) {
+    if (rule.pattern.test(rawMessage)) {
+      return rule.message;
+    }
+  }
+
+  // If the backend already returned an Arabic message, preserve it verbatim
+  if (/[\u0600-\u06FF]/.test(rawMessage)) {
+    return rawMessage;
+  }
+
+  return fallback;
+}

@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { setClientLocaleCookie } from '@/lib/utils';
+import { applyLocalizedZodErrorMap } from '@/lib/validations/zod-error-map';
 
 export function LocaleSwitcher({
   onLocaleSelected,
@@ -21,6 +22,7 @@ export function LocaleSwitcher({
   const handleToggle = () => {
     const nextLocale: SupportedLocale = locale === 'ar' ? 'en' : 'ar';
     setClientLocaleCookie(nextLocale);
+    applyLocalizedZodErrorMap(nextLocale);
     if (typeof document !== 'undefined') {
       document.documentElement.lang = nextLocale;
       document.documentElement.dir = nextLocale === 'ar' ? 'rtl' : 'ltr';

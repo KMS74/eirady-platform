@@ -2,9 +2,9 @@
 
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { RentScheduleDto } from '@pms/shared';
+import type { RentScheduleDto, SupportedLocale } from '@pms/shared';
 import { Loader2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -20,6 +20,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { localizeApiError } from '@/lib/api/error-messages';
 import { useUpdateRentSchedule, useVoidRentSchedule } from './hooks';
 
 const editScheduleSchema = z.object({
@@ -43,6 +44,8 @@ export function EditScheduleDialog({
   const tSched = useTranslations('rentSchedules');
   const tLeases = useTranslations('leases');
   const tCommon = useTranslations('common');
+  const tValidation = useTranslations('validation');
+  const locale = useLocale() as SupportedLocale;
   const updateMutation = useUpdateRentSchedule();
   const voidMutation = useVoidRentSchedule();
   const [voidReason, setVoidReason] = React.useState('');
@@ -94,15 +97,13 @@ export function EditScheduleDialog({
       });
       onOpenChange(false);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to update schedule',
-      );
+      toast.error(localizeApiError(error, locale));
     }
   };
 
   const handleVoid = async () => {
     if (voidReason.trim().length < 3) {
-      toast.error('Please enter an audit reason (min 3 characters)');
+      toast.error(tValidation('auditReasonMin'));
       return;
     }
     try {
@@ -112,9 +113,7 @@ export function EditScheduleDialog({
       });
       onOpenChange(false);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to void schedule',
-      );
+      toast.error(localizeApiError(error, locale));
     }
   };
 

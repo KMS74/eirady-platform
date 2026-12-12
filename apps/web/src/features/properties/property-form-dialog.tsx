@@ -2,9 +2,13 @@
 
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { PropertyType, type PropertyDto } from '@pms/shared';
+import {
+  PropertyType,
+  type PropertyDto,
+  type SupportedLocale,
+} from '@pms/shared';
 import { Loader2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -20,6 +24,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { localizeApiError } from '@/lib/api/error-messages';
 import { useCreateProperty, useUpdateProperty } from './hooks';
 
 const PROPERTY_TYPE_VALUES = [
@@ -53,6 +58,7 @@ export function PropertyFormDialog({
 }) {
   const tProp = useTranslations('properties');
   const tCommon = useTranslations('common');
+  const locale = useLocale() as SupportedLocale;
 
   const createMutation = useCreateProperty();
   const updateMutation = useUpdateProperty();
@@ -120,9 +126,7 @@ export function PropertyFormDialog({
       }
       onOpenChange(false);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to save property',
-      );
+      toast.error(localizeApiError(error, locale));
     }
   };
 

@@ -6,10 +6,11 @@ import {
   UnitAdministrativeStatus,
   UnitType,
   type PropertyDto,
+  type SupportedLocale,
   type UnitDto,
 } from '@pms/shared';
 import { Loader2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -25,6 +26,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
+import { localizeApiError } from '@/lib/api/error-messages';
 import { useCreateUnit, useUpdateUnit } from './hooks';
 
 const UNIT_TYPE_VALUES = [
@@ -72,6 +74,8 @@ export function UnitFormDialog({
 }) {
   const tUnits = useTranslations('units');
   const tCommon = useTranslations('common');
+  const tValidation = useTranslations('validation');
+  const locale = useLocale() as SupportedLocale;
 
   const createMutation = useCreateUnit();
   const updateMutation = useUpdateUnit();
@@ -132,7 +136,7 @@ export function UnitFormDialog({
       parsedArea !== undefined &&
       (!Number.isFinite(parsedArea) || parsedArea <= 0)
     ) {
-      toast.error('Area must be a positive number');
+      toast.error(tValidation('positiveArea'));
       return;
     }
 
@@ -162,9 +166,7 @@ export function UnitFormDialog({
       }
       onOpenChange(false);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to save unit',
-      );
+      toast.error(localizeApiError(error, locale));
     }
   };
 

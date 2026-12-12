@@ -21,6 +21,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useRegister } from '@/features/auth/hooks';
+import { localizeApiError } from '@/lib/api/error-messages';
 
 const registerSchema = z.object({
   fullName: z.string().trim().min(2).max(150),
@@ -61,9 +62,7 @@ export function RegisterForm() {
       router.replace('/dashboard');
       router.refresh();
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Registration failed',
-      );
+      toast.error(localizeApiError(error, locale));
     }
   };
 

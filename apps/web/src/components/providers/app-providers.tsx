@@ -6,6 +6,7 @@ import type { SupportedLocale } from '@pms/shared';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import { ThemeProvider, useTheme } from 'next-themes';
 import { Toaster } from 'sonner';
+import { applyLocalizedZodErrorMap } from '@/lib/validations/zod-error-map';
 
 function ThemedToaster({ locale }: { locale: SupportedLocale }) {
   const { resolvedTheme } = useTheme();
@@ -27,6 +28,9 @@ export function AppProviders({
   children: React.ReactNode;
   locale: SupportedLocale;
 }) {
+  // Synchronize Zod's global validation messages with the active app language
+  applyLocalizedZodErrorMap(locale);
+
   const [queryClient] = React.useState(
     () =>
       new QueryClient({

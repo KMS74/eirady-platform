@@ -2,9 +2,9 @@
 
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { TenantDto } from '@pms/shared';
+import type { SupportedLocale, TenantDto } from '@pms/shared';
 import { Loader2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -19,6 +19,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { localizeApiError } from '@/lib/api/error-messages';
 import { useCreateTenant, useUpdateTenant } from './hooks';
 
 const tenantFormSchema = z.object({
@@ -41,6 +42,7 @@ export function TenantFormDialog({
 }) {
   const tTenants = useTranslations('tenants');
   const tCommon = useTranslations('common');
+  const locale = useLocale() as SupportedLocale;
 
   const createMutation = useCreateTenant();
   const updateMutation = useUpdateTenant();
@@ -104,9 +106,7 @@ export function TenantFormDialog({
       }
       onOpenChange(false);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Failed to save tenant',
-      );
+      toast.error(localizeApiError(error, locale));
     }
   };
 
