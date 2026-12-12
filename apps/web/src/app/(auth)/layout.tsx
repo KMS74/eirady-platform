@@ -1,44 +1,39 @@
-import type { SupportedLocale } from '@pms/shared';
-import {
-  BarChart3,
-  Building2,
-  CalendarClock,
-  Wallet,
-} from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
-import Image from 'next/image';
-import { BrandLogoMark } from '@/components/brand/brand-logo';
-import { LocaleSwitcher } from '@/components/layout/locale-switcher';
-import { ThemeToggle } from '@/components/layout/theme-toggle';
+import type { SupportedLocale } from "@pms/shared";
+import { BarChart3, Building2, CalendarClock, Wallet } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
+import { BrandLogoMark } from "@/components/brand/brand-logo";
+import { LocaleSwitcher } from "@/components/layout/locale-switcher";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 const CAPABILITY_NODES = [
   {
     icon: Building2,
-    titleAr: 'العقارات والعقود',
-    descAr: 'إشغال تلقائي من العقود ومنع التداخل',
-    titleEn: 'Properties & Leases',
-    descEn: 'Lease-driven occupancy & rent amendments',
+    titleAr: "العقارات والعقود",
+    descAr: "إشغال تلقائي من العقود ومنع التداخل",
+    titleEn: "Properties & Leases",
+    descEn: "Lease-driven occupancy & rent amendments",
   },
   {
     icon: CalendarClock,
-    titleAr: 'جداول الاستحقاق',
-    descAr: 'توليد شهري تلقائي وتتبع المتأخرات',
-    titleEn: 'Auto Rent Schedules',
-    descEn: 'Monthly due dates & partial arrears tracking',
+    titleAr: "جداول الاستحقاق",
+    descAr: "توليد شهري تلقائي وتتبع المتأخرات",
+    titleEn: "Auto Rent Schedules",
+    descEn: "Monthly due dates & partial arrears tracking",
   },
   {
     icon: Wallet,
-    titleAr: 'التحصيل والإيصالات',
-    descAr: 'تخصيص تلقائي أو يدوي وإيصالات PDF',
-    titleEn: 'Collection & Receipts',
-    descEn: 'FIFO/manual allocation & printable receipts',
+    titleAr: "التحصيل والإيصالات",
+    descAr: "تخصيص تلقائي أو يدوي وإيصالات PDF",
+    titleEn: "Collection & Receipts",
+    descEn: "FIFO/manual allocation & printable receipts",
   },
   {
     icon: BarChart3,
-    titleAr: 'التدفق النقدي والتقارير',
-    descAr: 'المصروفات، 6 تقارير، وتصدير Excel',
-    titleEn: 'Cash Flow & Reports',
-    descEn: 'Expenses, 6 reports & Excel/CSV exports',
+    titleAr: "التدفق النقدي والتقارير",
+    descAr: "المصروفات، 6 تقارير، وتصدير Excel",
+    titleEn: "Cash Flow & Reports",
+    descEn: "Expenses, 6 reports & Excel/CSV exports",
   },
 ] as const;
 
@@ -47,12 +42,33 @@ export default function AuthLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const tApp = useTranslations('app');
+  const tApp = useTranslations("app");
   const locale = useLocale() as SupportedLocale;
-  const isArabic = locale === 'ar';
+  const isArabic = locale === "ar";
 
   return (
     <div className="grid min-h-screen bg-background lg:grid-cols-12">
+      {/* Clean Authentication Surface */}
+      <div className="flex flex-col lg:col-span-6">
+        <header className="flex h-16 items-center justify-between px-6">
+          <div className="flex items-center gap-2.5 lg:invisible">
+            <BrandLogoMark size="sm" />
+            <span className="font-display text-base font-bold tracking-tight">
+              {tApp("brand")}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LocaleSwitcher />
+          </div>
+        </header>
+
+        <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-8">
+          <div className="w-full max-w-md">{children}</div>
+        </main>
+      </div>
+
       {/* Architectural Workflow & Capabilities Showcase */}
       <aside className="relative hidden overflow-hidden bg-[#0A1E1A] text-sidebar-foreground lg:col-span-6 lg:flex">
         {/* Subtle Ambient Depth */}
@@ -61,7 +77,7 @@ export default function AuthLayout({
           className="pointer-events-none absolute inset-0"
           style={{
             backgroundImage:
-              'radial-gradient(ellipse 70% 50% at 20% 15%, rgba(16, 185, 129, 0.14), transparent 65%), radial-gradient(ellipse 60% 45% at 85% 90%, rgba(20, 163, 127, 0.10), transparent 65%)',
+              "radial-gradient(ellipse 70% 50% at 20% 15%, rgba(16, 185, 129, 0.14), transparent 65%), radial-gradient(ellipse 60% 45% at 85% 90%, rgba(20, 163, 127, 0.10), transparent 65%)",
           }}
         />
 
@@ -72,9 +88,9 @@ export default function AuthLayout({
             <BrandLogoMark size="lg" className="h-10 w-10" />
             <div>
               <p className="font-display text-lg font-bold tracking-tight text-white">
-                {tApp('brand')}
+                {tApp("brand")}
               </p>
-              <p className="text-xs text-emerald-100/60">{tApp('tagline')}</p>
+              <p className="text-xs text-emerald-100/60">{tApp("tagline")}</p>
             </div>
           </div>
 
@@ -84,18 +100,18 @@ export default function AuthLayout({
               <h2
                 className={
                   isArabic
-                    ? 'font-display text-2xl font-bold leading-[1.45] tracking-tight text-white xl:text-[1.85rem]'
-                    : 'font-display text-2xl font-bold leading-[1.22] tracking-tight text-white xl:text-[2rem]'
+                    ? "font-display text-2xl font-bold leading-[1.45] tracking-tight text-white xl:text-[1.85rem]"
+                    : "font-display text-2xl font-bold leading-[1.22] tracking-tight text-white xl:text-[2rem]"
                 }
               >
                 {isArabic
-                  ? 'اعرف بدقة كم يجب تحصيله، وكم تم تحصيله، وما صافي عائد عقاراتك.'
-                  : 'Know exactly what rent is due, what has been collected, and what your properties generate.'}
+                  ? "اعرف بدقة كم يجب تحصيله، وكم تم تحصيله، وما صافي عائد عقاراتك."
+                  : "Know exactly what rent is due, what has been collected, and what your properties generate."}
               </h2>
               <p className="text-sm leading-relaxed text-emerald-100/65">
                 {isArabic
-                  ? 'منظومة مالية متكاملة تربط وحداتك وعقودك بتحصيل الإيجار والمصروفات والتقارير.'
-                  : 'One connected financial workflow linking your units, leases, collections, expenses, and reports.'}
+                  ? "منظومة مالية متكاملة تربط وحداتك وعقودك بتحصيل الإيجار والمصروفات والتقارير."
+                  : "One connected financial workflow linking your units, leases, collections, expenses, and reports."}
               </p>
             </div>
 
@@ -105,8 +121,8 @@ export default function AuthLayout({
                 src="/brand/auth-workflow-diagram.jpg"
                 alt={
                   isArabic
-                    ? 'مخطط تدفق العمل المالي في منصة إيرادي من العقار والعقود إلى التحصيل والتقارير'
-                    : 'Eirady financial workflow diagram connecting buildings, leases, rent schedules, payments, and cash flow analytics'
+                    ? "مخطط تدفق العمل المالي في منصة إيرادي من العقار والعقود إلى التحصيل والتقارير"
+                    : "Eirady financial workflow diagram connecting buildings, leases, rent schedules, payments, and cash flow analytics"
                 }
                 width={1200}
                 height={675}
@@ -144,36 +160,8 @@ export default function AuthLayout({
               })}
             </div>
           </div>
-
-          {/* Quiet Footer */}
-          <p className="text-xs text-emerald-100/50">
-            {isArabic
-              ? 'العملة الافتراضية: الجنيه المصري (EGP) • التوقيت: القاهرة'
-              : 'Default currency: Egyptian Pound (EGP) • Timezone: Africa/Cairo'}
-          </p>
         </div>
       </aside>
-
-      {/* Clean Authentication Surface */}
-      <div className="flex flex-col lg:col-span-6">
-        <header className="flex h-16 items-center justify-between px-6">
-          <div className="flex items-center gap-2.5 lg:invisible">
-            <BrandLogoMark size="sm" />
-            <span className="font-display text-base font-bold tracking-tight">
-              {tApp('brand')}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <LocaleSwitcher />
-          </div>
-        </header>
-
-        <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-8">
-          <div className="w-full max-w-md">{children}</div>
-        </main>
-      </div>
     </div>
   );
 }
