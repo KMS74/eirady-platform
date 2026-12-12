@@ -11,11 +11,17 @@ export class HealthController {
   @Public()
   @Get()
   @ApiOperation({ summary: 'API and PostgreSQL readiness check' })
-  async check(): Promise<{ status: 'ok'; database: 'connected'; timestamp: string }> {
+  async check(): Promise<{
+    status: 'ok';
+    database: 'connected';
+    uptimeSeconds: number;
+    timestamp: string;
+  }> {
     await this.prisma.$queryRaw`SELECT 1`;
     return {
       status: 'ok',
       database: 'connected',
+      uptimeSeconds: Math.round(process.uptime()),
       timestamp: new Date().toISOString(),
     };
   }

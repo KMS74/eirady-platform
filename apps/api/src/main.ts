@@ -7,14 +7,21 @@ import type { EnvConfig } from './config/env.config';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
-  configureNestApp(app, { enableSwagger: true });
+  app.enableShutdownHooks();
 
   const configService = app.get<ConfigService<EnvConfig, true>>(ConfigService);
+  const nodeEnv = configService.get('NODE_ENV', { infer: true });
   const port = configService.get('API_PORT', { infer: true });
+
+  configureNestApp(app, { enableSwagger: nodeEnv !== 'production' });
 
   await app.listen(port);
   Logger.log(
-    `API listening on http://localhost:${port}/api/v1 (Swagger: http://localhost:${port}/api/docs)`,
+    `API listening on http://localhost:${port}/api/v1 (${
+      nodeEnv !== 'production'
+        ? `Swagger: http://localhost:${port}/api/docs`
+        : 'production mode'
+    })`,
     'Bootstrap',
   );
 }

@@ -4,6 +4,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { requestLoggerMiddleware } from './common/middleware/request-logger.middleware';
 import type { EnvConfig } from './config/env.config';
 
 export function configureNestApp(
@@ -16,6 +17,7 @@ export function configureNestApp(
   app.setGlobalPrefix('api/v1');
   app.use(helmet());
   app.use(cookieParser());
+  app.use(requestLoggerMiddleware);
 
   app.enableCors({
     origin: corsOrigin.split(',').map((o) => o.trim()),
