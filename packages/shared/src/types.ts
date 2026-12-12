@@ -4,6 +4,7 @@ import type {
   DepositTransactionType,
   ExpenseCategory,
   LeaseStatus,
+  NotificationType,
   PaymentMethod,
   PropertyStatus,
   PropertyType,
@@ -558,4 +559,32 @@ export interface MonthlyCashFlowReportDto {
     monthsCount: number;
   };
   rows: MonthlyCashFlowPointDto[];
+}
+
+// =========================================================================
+// Phase 5 — Notifications Contracts
+// =========================================================================
+
+export interface NotificationDto {
+  id: string;
+  type: NotificationType;
+  titleAr: string;
+  titleEn: string;
+  bodyAr: string;
+  bodyEn: string;
+  entityType: string | null;
+  entityId: string | null;
+  readAt: string | null;
+  createdAt: string;
+}
+
+export interface NotificationsListResponseDto {
+  unreadCount: number;
+  items: NotificationDto[];
+}
+
+export interface NotificationScanResultDto {
+  createdCount: number;
+  checkedSchedulesCount: number;
+  asOfDate: string;
 }

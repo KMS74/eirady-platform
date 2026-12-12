@@ -134,3 +134,11 @@ export const ReportExportFormat = {
 } as const;
 export type ReportExportFormat =
   (typeof ReportExportFormat)[keyof typeof ReportExportFormat];
+
+export const NotificationType = {
+  RENT_DUE_SOON: 'RENT_DUE_SOON',
+  RENT_DUE_TODAY: 'RENT_DUE_TODAY',
+  RENT_OVERDUE: 'RENT_OVERDUE',
+} as const;
+export type NotificationType =
+  (typeof NotificationType)[keyof typeof NotificationType];
