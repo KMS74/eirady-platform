@@ -16,6 +16,7 @@ import {
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { BrandLogoMark } from '@/components/brand/brand-logo';
 import {
   Sidebar,
   SidebarContent,
@@ -119,35 +120,7 @@ export function AppSidebar() {
           onClick={closeMobile}
           className="flex min-w-0 items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 ring-1 ring-emerald-400/35">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              className="h-5 w-5 text-emerald-400"
-              aria-hidden="true"
-            >
-              <path
-                d="M4 20V8.5L12 3L20 8.5V20"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M9 20V13H15V20"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M8.5 9.5H15.5"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
+          <BrandLogoMark size="md" />
           <div className="flex min-w-0 flex-col leading-tight group-data-[collapsible=icon]:hidden">
             <span className="truncate font-display text-base font-bold tracking-tight text-white">
               {tApp('brand')}

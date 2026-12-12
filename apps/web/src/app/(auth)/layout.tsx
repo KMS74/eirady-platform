@@ -1,5 +1,6 @@
 import type { SupportedLocale } from '@pms/shared';
 import { useLocale, useTranslations } from 'next-intl';
+import { BrandLogoMark } from '@/components/brand/brand-logo';
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 
@@ -27,35 +28,7 @@ export default function AuthLayout({
         />
 
         <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 ring-1 ring-emerald-400/35">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              className="h-5 w-5 text-emerald-400"
-              aria-hidden="true"
-            >
-              <path
-                d="M4 20V8.5L12 3L20 8.5V20"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M9 20V13H15V20"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M8.5 9.5H15.5"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
+          <BrandLogoMark size="lg" className="h-10 w-10" />
           <div>
             <p className="font-display text-lg font-bold tracking-tight text-white">
               {tApp('brand')}
@@ -132,9 +105,7 @@ export default function AuthLayout({
       <div className="flex flex-col lg:col-span-7 xl:col-span-6">
         <header className="flex h-16 items-center justify-between px-6">
           <div className="flex items-center gap-2.5 lg:invisible">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sidebar font-display font-bold text-emerald-400">
-              £
-            </div>
+            <BrandLogoMark size="sm" />
             <span className="font-display text-base font-bold tracking-tight">
               {tApp('brand')}
             </span>

@@ -31,6 +31,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { toast } from 'sonner';
+import { BrandLogoMark } from '@/components/brand/brand-logo';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -240,35 +241,7 @@ export default function PaymentReceiptPage() {
         <header className="relative bg-sidebar px-6 py-6 text-white sm:px-9 sm:py-7 print:bg-slate-900 print:px-6 print:py-4 print:text-white">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center print:flex-row print:items-center print:gap-3">
             <div className="flex items-center gap-3.5 print:gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 ring-1 ring-emerald-400/40 print:h-9 print:w-9">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  className="h-6 w-6 text-emerald-400 print:h-5 print:w-5"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M4 20V8.5L12 3L20 8.5V20"
-                    stroke="currentColor"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M9 20V13H15V20"
-                    stroke="currentColor"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M8.5 9.5H15.5"
-                    stroke="currentColor"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </div>
+              <BrandLogoMark size="lg" className="print:h-9 print:w-9" />
               <div>
                 <p className="text-xs font-medium text-emerald-300/90 print:text-[11px]">
                   {tApp('brand')} — {tPay('receipt.officialSubtitle')}
