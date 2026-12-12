@@ -116,3 +116,21 @@ export const AuditAction = {
   REVERSE: 'REVERSE',
 } as const;
 export type AuditAction = (typeof AuditAction)[keyof typeof AuditAction];
+
+export const FinancialReportType = {
+  RENT_COLLECTION: 'rent-collection',
+  OUTSTANDING_BALANCES: 'outstanding-balances',
+  OVERDUE_RENT: 'overdue-rent',
+  EXPENSES: 'expenses',
+  PROPERTY_PROFITABILITY: 'property-profitability',
+  MONTHLY_CASH_FLOW: 'monthly-cash-flow',
+} as const;
+export type FinancialReportType =
+  (typeof FinancialReportType)[keyof typeof FinancialReportType];
+
+export const ReportExportFormat = {
+  CSV: 'csv',
+  XLSX: 'xlsx',
+} as const;
+export type ReportExportFormat =
+  (typeof ReportExportFormat)[keyof typeof ReportExportFormat];

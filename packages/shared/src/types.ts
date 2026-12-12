@@ -323,3 +323,239 @@ export interface ExpenseDto {
 export interface ExpenseDetailDto extends ExpenseDto {
   attachment: AttachmentDto | null;
 }
+
+// =========================================================================
+// Phase 4 — Financial Dashboard & Reports Contracts
+// =========================================================================
+
+export interface DashboardKpisDto {
+  totalProperties: number;
+  totalUnits: number;
+  occupiedUnits: number;
+  vacantUnits: number;
+  occupancyRate: number;
+  expectedRent: string;
+  allocatedForPeriod: string;
+  collectedRent: string;
+  outstandingRent: string;
+  overdueRent: string;
+  totalExpenses: string;
+  netCashFlow: string;
+  collectionRate: number;
+  currency: SupportedCurrency;
+}
+
+export interface MonthlyCashFlowPointDto {
+  month: string; // YYYY-MM
+  expectedRent: string;
+  collectedRent: string;
+  expenses: string;
+  netCashFlow: string;
+  collectionRate: number;
+}
+
+export interface DashboardQueueScheduleDto {
+  id: string;
+  leaseId: string;
+  tenantId: string;
+  tenantName: string;
+  tenantPhone: string;
+  propertyId: string;
+  propertyName: string;
+  unitId: string;
+  unitNumber: string;
+  periodStart: string;
+  periodEnd: string;
+  dueDate: string;
+  amountDue: string;
+  allocatedAmount: string;
+  outstandingAmount: string;
+  status: RentScheduleStatus;
+  isOverdueRemainder: boolean;
+  daysOverdue: number;
+  daysUntilDue: number;
+}
+
+export interface DashboardRecentPaymentDto {
+  id: string;
+  leaseId: string;
+  tenantName: string;
+  propertyName: string;
+  unitNumber: string;
+  amount: string;
+  allocatedAmount: string;
+  unallocatedAmount: string;
+  paymentDate: string;
+  paymentMethod: PaymentMethod;
+  referenceNumber: string | null;
+}
+
+export interface PropertyFinancialRowDto {
+  propertyId: string;
+  propertyName: string;
+  propertyType: PropertyType;
+  city: string;
+  district: string | null;
+  totalUnits: number;
+  occupiedUnits: number;
+  vacantUnits: number;
+  occupancyRate: number;
+  expectedRent: string;
+  allocatedForPeriod: string;
+  collectedRent: string;
+  outstandingRent: string;
+  overdueRent: string;
+  expenses: string;
+  netCashFlow: string;
+  collectionRate: number;
+}
+
+export interface DashboardSummaryDto {
+  dateRange: {
+    fromDate: string;
+    toDate: string;
+    asOfDate: string;
+  };
+  kpis: DashboardKpisDto;
+  monthlySeries: MonthlyCashFlowPointDto[];
+  overdueQueue: DashboardQueueScheduleDto[];
+  upcomingObligations: DashboardQueueScheduleDto[];
+  recentPayments: DashboardRecentPaymentDto[];
+  propertySummaries: PropertyFinancialRowDto[];
+}
+
+export interface RentCollectionReportRowDto {
+  paymentId: string;
+  paymentDate: string;
+  tenantId: string;
+  tenantName: string;
+  propertyId: string;
+  propertyName: string;
+  unitId: string;
+  unitNumber: string;
+  leaseId: string;
+  paymentMethod: PaymentMethod;
+  referenceNumber: string | null;
+  amount: string;
+  allocatedAmount: string;
+  unallocatedAmount: string;
+}
+
+export interface RentCollectionReportDto {
+  fromDate: string;
+  toDate: string;
+  summary: {
+    expectedRent: string;
+    collectedRent: string;
+    allocatedAmount: string;
+    unallocatedCredit: string;
+    collectionRate: number;
+    paymentsCount: number;
+  };
+  rows: RentCollectionReportRowDto[];
+}
+
+export interface OutstandingBalanceRowDto {
+  scheduleId: string;
+  leaseId: string;
+  tenantId: string;
+  tenantName: string;
+  tenantPhone: string;
+  propertyId: string;
+  propertyName: string;
+  unitId: string;
+  unitNumber: string;
+  periodStart: string;
+  periodEnd: string;
+  dueDate: string;
+  amountDue: string;
+  allocatedAmount: string;
+  outstandingAmount: string;
+  status: RentScheduleStatus;
+  isOverdueRemainder: boolean;
+  daysOverdue: number;
+}
+
+export interface OutstandingBalancesReportDto {
+  asOfDate: string;
+  summary: {
+    totalAmountDue: string;
+    totalAllocated: string;
+    totalOutstanding: string;
+    overdueOutstanding: string;
+    schedulesCount: number;
+    tenantsAffectedCount: number;
+  };
+  rows: OutstandingBalanceRowDto[];
+}
+
+export interface OverdueRentReportDto {
+  asOfDate: string;
+  summary: {
+    totalOverdueAmount: string;
+    overdueSchedulesCount: number;
+    tenantsInArrearsCount: number;
+    oldestDaysOverdue: number;
+  };
+  rows: OutstandingBalanceRowDto[];
+}
+
+export interface ExpenseCategoryBreakdownDto {
+  category: ExpenseCategory;
+  totalAmount: string;
+  count: number;
+  sharePercent: number;
+}
+
+export interface ExpenseReportRowDto {
+  expenseId: string;
+  expenseDate: string;
+  propertyId: string;
+  propertyName: string;
+  unitId: string | null;
+  unitNumber: string | null;
+  category: ExpenseCategory;
+  vendor: string | null;
+  description: string;
+  paymentMethod: PaymentMethod;
+  amount: string;
+}
+
+export interface ExpensesReportDto {
+  fromDate: string;
+  toDate: string;
+  summary: {
+    totalExpenses: string;
+    expensesCount: number;
+    categoryBreakdown: ExpenseCategoryBreakdownDto[];
+  };
+  rows: ExpenseReportRowDto[];
+}
+
+export interface PropertyProfitabilityReportDto {
+  fromDate: string;
+  toDate: string;
+  summary: {
+    totalExpectedRent: string;
+    totalCollectedRent: string;
+    totalOutstandingRent: string;
+    totalExpenses: string;
+    totalNetCashFlow: string;
+    averageCollectionRate: number;
+  };
+  rows: PropertyFinancialRowDto[];
+}
+
+export interface MonthlyCashFlowReportDto {
+  fromDate: string;
+  toDate: string;
+  summary: {
+    totalExpectedRent: string;
+    totalCollectedRent: string;
+    totalExpenses: string;
+    totalNetCashFlow: string;
+    averageCollectionRate: number;
+    monthsCount: number;
+  };
+  rows: MonthlyCashFlowPointDto[];
+}
