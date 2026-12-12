@@ -24,6 +24,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   Dialog,
   DialogContent,
@@ -463,12 +464,17 @@ export function CreateLeaseDialog({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="lease-start">{tLeases('startDate')}</Label>
-                  <Input
-                    id="lease-start"
-                    type="date"
-                    dir="ltr"
-                    className="tabular-nums"
-                    {...register('startDate')}
+                  <Controller
+                    control={control}
+                    name="startDate"
+                    render={({ field }) => (
+                      <DatePicker
+                        id="lease-start"
+                        value={field.value}
+                        onChange={field.onChange}
+                        aria-invalid={Boolean(errors.startDate)}
+                      />
+                    )}
                   />
                   {errors.startDate ? (
                     <p className="text-xs text-destructive">
@@ -479,12 +485,18 @@ export function CreateLeaseDialog({
 
                 <div className="space-y-1.5">
                   <Label htmlFor="lease-end">{tLeases('endDate')}</Label>
-                  <Input
-                    id="lease-end"
-                    type="date"
-                    dir="ltr"
-                    className="tabular-nums"
-                    {...register('endDate')}
+                  <Controller
+                    control={control}
+                    name="endDate"
+                    render={({ field }) => (
+                      <DatePicker
+                        id="lease-end"
+                        value={field.value}
+                        onChange={field.onChange}
+                        min={startDate || undefined}
+                        aria-invalid={Boolean(errors.endDate)}
+                      />
+                    )}
                   />
                   {errors.endDate ? (
                     <p className="text-xs text-destructive">

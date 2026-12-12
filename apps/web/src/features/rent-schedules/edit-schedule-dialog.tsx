@@ -5,10 +5,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import type { RentScheduleDto, SupportedLocale } from '@pms/shared';
 import { Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   Dialog,
   DialogContent,
@@ -18,6 +19,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from '@/components/ui/input-group';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { localizeApiError } from '@/lib/api/error-messages';
@@ -43,6 +50,7 @@ export function EditScheduleDialog({
 }) {
   const tSched = useTranslations('rentSchedules');
   const tLeases = useTranslations('leases');
+  const tApp = useTranslations('app');
   const tCommon = useTranslations('common');
   const tValidation = useTranslations('validation');
   const locale = useLocale() as SupportedLocale;
@@ -52,6 +60,7 @@ export function EditScheduleDialog({
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -129,23 +138,38 @@ export function EditScheduleDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="sched-due-date">{tSched('dueDate')}</Label>
-              <Input
-                id="sched-due-date"
-                type="date"
-                dir="ltr"
-                {...register('dueDate')}
+              <Controller
+                control={control}
+                name="dueDate"
+                render={({ field }) => (
+                  <DatePicker
+                    id="sched-due-date"
+                    value={field.value}
+                    onChange={field.onChange}
+                    aria-invalid={Boolean(errors.dueDate)}
+                  />
+                )}
               />
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="sched-amount">{tSched('amountDue')}</Label>
-              <Input
-                id="sched-amount"
-                type="number"
-                step="0.01"
-                dir="ltr"
-                {...register('amountDue')}
-              />
+              <InputGroup>
+                <InputGroupInput
+                  id="sched-amount"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  dir="ltr"
+                  placeholder="0.00"
+                  aria-invalid={Boolean(errors.amountDue)}
+                  className="font-semibold tabular-nums rtl:text-right"
+                  {...register('amountDue')}
+                />
+                <InputGroupAddon align="inline-end">
+                  <InputGroupText>{tApp('currencyCode')}</InputGroupText>
+                </InputGroupAddon>
+              </InputGroup>
               {errors.amountDue ? (
                 <p className="text-xs text-destructive">
                   {errors.amountDue.message}

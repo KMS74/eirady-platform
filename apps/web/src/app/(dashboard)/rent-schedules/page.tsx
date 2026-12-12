@@ -12,7 +12,7 @@ import Link from 'next/link';
 import { RentScheduleStatusBadge } from '@/components/leases/status-badges';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   Select,
   SelectContent,
@@ -149,20 +149,22 @@ export default function RentSchedulesPage() {
           </SelectContent>
         </Select>
 
-        <Input
-          type="date"
-          dir="ltr"
+        <DatePicker
           value={fromDueDate}
-          onChange={(e) => setFromDueDate(e.target.value)}
+          onChange={setFromDueDate}
+          placeholder={tSched('fromDueDate')}
           aria-label={tSched('fromDueDate')}
+          max={toDueDate || undefined}
+          clearable
         />
 
-        <Input
-          type="date"
-          dir="ltr"
+        <DatePicker
           value={toDueDate}
-          onChange={(e) => setToDueDate(e.target.value)}
+          onChange={setToDueDate}
+          placeholder={tSched('toDueDate')}
           aria-label={tSched('toDueDate')}
+          min={fromDueDate || undefined}
+          clearable
         />
 
         <div className="flex items-center justify-between gap-2 rounded-md border border-input bg-card px-3 py-2">

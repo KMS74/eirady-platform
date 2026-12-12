@@ -30,6 +30,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   Dialog,
   DialogContent,
@@ -404,12 +405,18 @@ export function RecordExpenseDialog({
 
                 <div className="space-y-1.5">
                   <Label htmlFor="exp-date">{tExp('expenseDate')}</Label>
-                  <Input
-                    id="exp-date"
-                    type="date"
-                    dir="ltr"
-                    className="h-11 tabular-nums"
-                    {...register('expenseDate')}
+                  <Controller
+                    control={control}
+                    name="expenseDate"
+                    render={({ field }) => (
+                      <DatePicker
+                        id="exp-date"
+                        value={field.value}
+                        onChange={field.onChange}
+                        className="h-11"
+                        aria-invalid={Boolean(errors.expenseDate)}
+                      />
+                    )}
                   />
                   {errors.expenseDate ? (
                     <p className="text-xs text-destructive">

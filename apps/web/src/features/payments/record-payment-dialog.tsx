@@ -29,6 +29,7 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 import { RentScheduleStatusBadge } from '@/components/leases/status-badges';
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   Dialog,
   DialogContent,
@@ -493,12 +494,18 @@ export function RecordPaymentDialog({
 
                 <div className="space-y-1.5">
                   <Label htmlFor="pay-date">{tPay('paymentDate')}</Label>
-                  <Input
-                    id="pay-date"
-                    type="date"
-                    dir="ltr"
-                    className="h-11 tabular-nums"
-                    {...register('paymentDate')}
+                  <Controller
+                    control={control}
+                    name="paymentDate"
+                    render={({ field }) => (
+                      <DatePicker
+                        id="pay-date"
+                        value={field.value}
+                        onChange={field.onChange}
+                        className="h-11"
+                        aria-invalid={Boolean(errors.paymentDate)}
+                      />
+                    )}
                   />
                   {errors.paymentDate ? (
                     <p className="text-xs text-destructive">

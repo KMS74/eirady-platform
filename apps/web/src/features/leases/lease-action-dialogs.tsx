@@ -14,6 +14,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
+import { DatePicker } from '@/components/ui/date-picker';
 import {
   Dialog,
   DialogContent,
@@ -239,6 +240,7 @@ export function TerminateLeaseDialog({
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -284,13 +286,19 @@ export function TerminateLeaseDialog({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="term-date">{tLeases('terminatedAt')}</Label>
-            <Input
-              id="term-date"
-              type="date"
-              dir="ltr"
-              min={lease.startDate}
-              max={lease.endDate}
-              {...register('terminatedAt')}
+            <Controller
+              control={control}
+              name="terminatedAt"
+              render={({ field }) => (
+                <DatePicker
+                  id="term-date"
+                  value={field.value}
+                  onChange={field.onChange}
+                  min={lease.startDate}
+                  max={lease.endDate}
+                  aria-invalid={Boolean(errors.terminatedAt)}
+                />
+              )}
             />
             {errors.terminatedAt ? (
               <p className="text-xs text-destructive">
@@ -488,11 +496,17 @@ export function RecordDepositDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="dep-date">{tLeases('transactionDate')}</Label>
-              <Input
-                id="dep-date"
-                type="date"
-                dir="ltr"
-                {...register('transactionDate')}
+              <Controller
+                control={control}
+                name="transactionDate"
+                render={({ field }) => (
+                  <DatePicker
+                    id="dep-date"
+                    value={field.value}
+                    onChange={field.onChange}
+                    aria-invalid={Boolean(errors.transactionDate)}
+                  />
+                )}
               />
             </div>
 
