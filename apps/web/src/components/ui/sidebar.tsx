@@ -139,7 +139,7 @@ export const SidebarProvider = React.forwardRef<
             } as React.CSSProperties
           }
           className={cn(
-            'group/sidebar-wrapper flex min-h-screen w-full bg-background',
+            'group/sidebar-wrapper flex min-h-screen w-full bg-background print:block print:min-h-0 print:bg-white',
             className,
           )}
           {...props}
@@ -287,7 +287,7 @@ export const SidebarInset = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'relative flex min-h-screen min-w-0 flex-1 flex-col bg-background',
+      'relative flex min-h-screen min-w-0 flex-1 flex-col bg-background print:block print:min-h-0 print:bg-white',
       className,
     )}
     {...props}

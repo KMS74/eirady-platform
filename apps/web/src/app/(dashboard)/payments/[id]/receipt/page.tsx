@@ -223,7 +223,7 @@ export default function PaymentReceiptPage() {
       </div>
 
       {/* Formal Printable Financial Voucher / Report */}
-      <article className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-md print:rounded-none print:border print:border-slate-300 print:bg-white print:text-slate-900 print:shadow-none">
+      <article className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-md print:break-inside-avoid print:rounded-xl print:border print:border-slate-300 print:bg-white print:text-slate-900 print:shadow-none">
         {/* Subtle Reversed Watermark Stamp */}
         {isReversed ? (
           <div
@@ -237,14 +237,14 @@ export default function PaymentReceiptPage() {
         ) : null}
 
         {/* 1. Architectural Branded Header Band */}
-        <header className="relative bg-sidebar px-6 py-6 text-white sm:px-9 sm:py-7 print:bg-slate-900 print:text-white">
-          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-            <div className="flex items-center gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 ring-1 ring-emerald-400/40">
+        <header className="relative bg-sidebar px-6 py-6 text-white sm:px-9 sm:py-7 print:bg-slate-900 print:px-6 print:py-4 print:text-white">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center print:flex-row print:items-center print:gap-3">
+            <div className="flex items-center gap-3.5 print:gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 ring-1 ring-emerald-400/40 print:h-9 print:w-9">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
-                  className="h-6 w-6 text-emerald-400"
+                  className="h-6 w-6 text-emerald-400 print:h-5 print:w-5"
                   aria-hidden="true"
                 >
                   <path
@@ -270,22 +270,22 @@ export default function PaymentReceiptPage() {
                 </svg>
               </div>
               <div>
-                <p className="text-xs font-medium text-emerald-300/90">
+                <p className="text-xs font-medium text-emerald-300/90 print:text-[11px]">
                   {tApp('brand')} — {tPay('receipt.officialSubtitle')}
                 </p>
-                <h1 className="mt-0.5 font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
+                <h1 className="mt-0.5 font-display text-xl font-bold tracking-tight text-white sm:text-2xl print:text-lg">
                   {tPay('receiptTitle')}
                 </h1>
               </div>
             </div>
 
-            <div className="flex flex-row items-center justify-between gap-3 border-t border-white/10 pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
-              <div className="text-start sm:text-end">
+            <div className="flex flex-row items-center justify-between gap-3 border-t border-white/10 pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0 print:flex-col print:items-end print:gap-1.5 print:border-t-0 print:pt-0">
+              <div className="text-start sm:text-end print:text-end">
                 <p className="text-[11px] text-white/60">
                   {tPay('receiptNumber')}
                 </p>
                 <p
-                  className="font-mono text-sm font-bold tracking-wider text-white"
+                  className="font-mono text-sm font-bold tracking-wider text-white print:text-xs"
                   dir="ltr"
                 >
                   {receiptShortNo}
@@ -294,7 +294,7 @@ export default function PaymentReceiptPage() {
 
               <span
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold',
+                  'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold print:px-2.5 print:py-0.5 print:text-[11px]',
                   isReversed
                     ? 'bg-red-500/20 text-red-200 ring-1 ring-red-400/40'
                     : 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40',
@@ -312,11 +312,11 @@ export default function PaymentReceiptPage() {
         </header>
 
         {/* Body Content */}
-        <div className="relative z-20 space-y-7 px-6 py-7 sm:px-9 sm:py-8">
+        <div className="relative z-20 space-y-7 px-6 py-7 sm:px-9 sm:py-8 print:space-y-4 print:px-6 print:py-4">
           {/* Reversed Audit Notice */}
           {isReversed ? (
-            <div className="flex items-start gap-3 rounded-xl border border-destructive/35 bg-destructive/10 p-4 text-sm text-destructive dark:text-red-300 print:border-red-300 print:bg-red-50 print:text-red-800">
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+            <div className="flex items-start gap-3 rounded-xl border border-destructive/35 bg-destructive/10 p-4 text-sm text-destructive dark:text-red-300 print:border-red-300 print:bg-red-50 print:p-3 print:text-xs print:text-red-800">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 print:h-4 print:w-4" />
               <div className="space-y-1">
                 <p className="font-semibold">{tPay('reversedBanner')}</p>
                 {payment.reversalReason ? (
@@ -333,14 +333,14 @@ export default function PaymentReceiptPage() {
           ) : null}
 
           {/* 2. Hero Amount & Transaction Meta Band */}
-          <section className="grid gap-5 rounded-xl border border-border bg-muted/30 p-5 sm:grid-cols-12 sm:items-center sm:p-6 print:border-slate-200 print:bg-slate-50">
-            <div className="space-y-1.5 sm:col-span-6">
-              <p className="text-xs font-medium text-muted-foreground print:text-slate-500">
+          <section className="grid gap-5 rounded-xl border border-border bg-muted/30 p-5 sm:grid-cols-12 sm:items-center sm:p-6 print:grid-cols-12 print:items-center print:gap-4 print:border-slate-200 print:bg-slate-50 print:p-4">
+            <div className="space-y-1.5 sm:col-span-6 print:col-span-6 print:space-y-1">
+              <p className="text-xs font-medium text-muted-foreground print:text-[11px] print:text-slate-500">
                 {tPay('receipt.amountReceived')}
               </p>
               <p
                 className={cn(
-                  'font-display text-3xl font-bold tracking-tight tabular-nums sm:text-4xl',
+                  'font-display text-3xl font-bold tracking-tight tabular-nums sm:text-4xl print:text-2xl',
                   isReversed
                     ? 'text-destructive line-through opacity-80'
                     : 'text-emerald-700 dark:text-emerald-400 print:text-emerald-700',
@@ -348,7 +348,7 @@ export default function PaymentReceiptPage() {
               >
                 {formatEgp(payment.amount, locale)}
               </p>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs text-muted-foreground tabular-nums print:text-slate-600">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs text-muted-foreground tabular-nums print:pt-0 print:text-[11px] print:text-slate-600">
                 <span>
                   {tPay('allocatedAmount')}:{' '}
                   <strong className="font-semibold text-foreground print:text-slate-900">
@@ -366,7 +366,7 @@ export default function PaymentReceiptPage() {
               </div>
             </div>
 
-            <div className="grid gap-2.5 border-t border-border/80 pt-4 text-xs sm:col-span-6 sm:border-s sm:border-t-0 sm:ps-5 sm:pt-0 print:border-slate-200">
+            <div className="grid gap-2.5 border-t border-border/80 pt-4 text-xs sm:col-span-6 sm:border-s sm:border-t-0 sm:ps-5 sm:pt-0 print:col-span-6 print:gap-1.5 print:border-s print:border-t-0 print:border-slate-200 print:ps-4 print:pt-0 print:text-[11px]">
               <div className="flex items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-1.5 text-muted-foreground print:text-slate-500">
                   <Calendar className="h-3.5 w-3.5" />
@@ -394,7 +394,7 @@ export default function PaymentReceiptPage() {
                     <span>{tPay('referenceNumber')}</span>
                   </span>
                   <span
-                    className="font-mono text-xs font-semibold text-foreground print:text-slate-900"
+                    className="font-mono text-xs font-semibold text-foreground print:text-[11px] print:text-slate-900"
                     dir="ltr"
                   >
                     {payment.referenceNumber}
@@ -405,14 +405,14 @@ export default function PaymentReceiptPage() {
           </section>
 
           {/* 3. Parties & Leased Unit Hairline Strip */}
-          <section className="grid divide-y divide-border/80 rounded-xl border border-border/80 md:grid-cols-3 md:divide-x md:divide-y-0 rtl:md:divide-x-reverse print:border-slate-200 print:divide-slate-200">
+          <section className="grid divide-y divide-border/80 rounded-xl border border-border/80 md:grid-cols-3 md:divide-x md:divide-y-0 rtl:md:divide-x-reverse print:grid-cols-3 print:divide-x print:divide-y-0 print:border-slate-200 print:divide-slate-200 rtl:print:divide-x-reverse">
             {/* Received From (Tenant) */}
-            <div className="space-y-1.5 p-4">
-              <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground print:text-slate-500">
+            <div className="space-y-1.5 p-4 print:space-y-1 print:p-3">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground print:text-[11px] print:text-slate-500">
                 <User className="h-3.5 w-3.5 text-brand" />
                 <span>{tPay('receivedFrom')}</span>
               </p>
-              <p className="text-sm font-semibold text-foreground print:text-slate-900">
+              <p className="text-sm font-semibold text-foreground print:text-xs print:text-slate-900">
                 <Link
                   href={`/tenants/${payment.tenantId}`}
                   className="hover:text-brand hover:underline print:no-underline"
@@ -421,7 +421,7 @@ export default function PaymentReceiptPage() {
                 </Link>
               </p>
               <p
-                className="text-xs text-muted-foreground tabular-nums print:text-slate-600"
+                className="text-xs text-muted-foreground tabular-nums print:text-[11px] print:text-slate-600"
                 dir="ltr"
               >
                 {payment.tenantPhone}
@@ -429,17 +429,17 @@ export default function PaymentReceiptPage() {
             </div>
 
             {/* Received By (Landlord) */}
-            <div className="space-y-1.5 p-4">
-              <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground print:text-slate-500">
+            <div className="space-y-1.5 p-4 print:space-y-1 print:p-3">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground print:text-[11px] print:text-slate-500">
                 <UserCheck className="h-3.5 w-3.5 text-brand" />
                 <span>{tPay('receivedBy')}</span>
               </p>
-              <p className="text-sm font-semibold text-foreground print:text-slate-900">
+              <p className="text-sm font-semibold text-foreground print:text-xs print:text-slate-900">
                 {payment.landlordName}
               </p>
               {payment.landlordPhone ? (
                 <p
-                  className="text-xs text-muted-foreground tabular-nums print:text-slate-600"
+                  className="text-xs text-muted-foreground tabular-nums print:text-[11px] print:text-slate-600"
                   dir="ltr"
                 >
                   {payment.landlordPhone}
@@ -448,20 +448,20 @@ export default function PaymentReceiptPage() {
             </div>
 
             {/* Property & Unit */}
-            <div className="space-y-1.5 p-4">
-              <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground print:text-slate-500">
+            <div className="space-y-1.5 p-4 print:space-y-1 print:p-3">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground print:text-[11px] print:text-slate-500">
                 <Building2 className="h-3.5 w-3.5 text-brand" />
                 <span>{tPay('propertyUnit')}</span>
               </p>
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-sm font-semibold text-foreground print:text-slate-900">
+                <span className="text-sm font-semibold text-foreground print:text-xs print:text-slate-900">
                   {payment.propertyName}
                 </span>
-                <span className="rounded bg-brand-subtle px-1.5 py-0.5 text-[11px] font-semibold text-brand print:bg-emerald-50 print:text-emerald-800">
+                <span className="rounded bg-brand-subtle px-1.5 py-0.5 text-[11px] font-semibold text-brand print:bg-emerald-50 print:text-[10px] print:text-emerald-800">
                   {payment.unitNumber}
                 </span>
               </div>
-              <p className="flex items-start gap-1 text-xs text-muted-foreground print:text-slate-600">
+              <p className="flex items-start gap-1 text-xs text-muted-foreground print:text-[11px] print:text-slate-600">
                 <MapPin className="mt-0.5 h-3 w-3 shrink-0" />
                 <span>
                   {payment.propertyAddress}, {payment.propertyCity}
@@ -471,8 +471,8 @@ export default function PaymentReceiptPage() {
           </section>
 
           {/* 4. Settled Rent Schedules Financial Statement */}
-          <section className="space-y-3">
-            <h2 className="text-sm font-semibold text-foreground print:text-slate-900">
+          <section className="space-y-3 print:space-y-2">
+            <h2 className="text-sm font-semibold text-foreground print:text-xs print:text-slate-900">
               {tPay('settledSchedules')}
             </h2>
 
@@ -481,16 +481,16 @@ export default function PaymentReceiptPage() {
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-muted/40 hover:bg-muted/40 print:bg-slate-100">
-                      <TableHead className="text-xs font-semibold">
+                      <TableHead className="text-xs font-semibold print:h-8 print:py-1.5 print:text-[11px]">
                         {tSched('rentalPeriod')}
                       </TableHead>
-                      <TableHead className="text-xs font-semibold">
+                      <TableHead className="text-xs font-semibold print:h-8 print:py-1.5 print:text-[11px]">
                         {tSched('dueDate')}
                       </TableHead>
-                      <TableHead className="text-xs font-semibold">
+                      <TableHead className="text-xs font-semibold print:h-8 print:py-1.5 print:text-[11px]">
                         {tSched('amountDue')}
                       </TableHead>
-                      <TableHead className="text-end text-xs font-semibold">
+                      <TableHead className="text-end text-xs font-semibold print:h-8 print:py-1.5 print:text-[11px]">
                         {tPay('allocatedAmount')}
                       </TableHead>
                     </TableRow>
@@ -504,17 +504,17 @@ export default function PaymentReceiptPage() {
                           alloc.isReversed && 'opacity-50 line-through',
                         )}
                       >
-                        <TableCell className="text-xs font-medium tabular-nums">
+                        <TableCell className="text-xs font-medium tabular-nums print:py-1.5 print:text-[11px]">
                           {formatCairoDate(alloc.periodStart, locale)} —{' '}
                           {formatCairoDate(alloc.periodEnd, locale)}
                         </TableCell>
-                        <TableCell className="text-xs text-muted-foreground tabular-nums print:text-slate-600">
+                        <TableCell className="text-xs text-muted-foreground tabular-nums print:py-1.5 print:text-[11px] print:text-slate-600">
                           {formatCairoDate(alloc.dueDate, locale)}
                         </TableCell>
-                        <TableCell className="text-xs text-muted-foreground tabular-nums print:text-slate-600">
+                        <TableCell className="text-xs text-muted-foreground tabular-nums print:py-1.5 print:text-[11px] print:text-slate-600">
                           {formatEgp(alloc.scheduleAmountDue, locale)}
                         </TableCell>
-                        <TableCell className="text-end text-xs font-semibold text-emerald-700 tabular-nums dark:text-emerald-400 print:text-emerald-700">
+                        <TableCell className="text-end text-xs font-semibold text-emerald-700 tabular-nums dark:text-emerald-400 print:py-1.5 print:text-[11px] print:text-emerald-700">
                           {formatEgp(alloc.allocatedAmount, locale)}
                         </TableCell>
                       </TableRow>
@@ -522,10 +522,13 @@ export default function PaymentReceiptPage() {
 
                     {/* Statement Total Row */}
                     <TableRow className="border-t-2 border-border bg-muted/35 font-semibold hover:bg-muted/35 print:border-slate-300 print:bg-slate-50">
-                      <TableCell colSpan={3} className="text-xs">
+                      <TableCell
+                        colSpan={3}
+                        className="text-xs print:py-2 print:text-[11px]"
+                      >
                         {tPay('receipt.totalAllocated')}
                       </TableCell>
-                      <TableCell className="text-end text-sm font-bold text-foreground tabular-nums print:text-slate-900">
+                      <TableCell className="text-end text-sm font-bold text-foreground tabular-nums print:py-2 print:text-xs print:text-slate-900">
                         {formatEgp(payment.allocatedAmount, locale)}
                       </TableCell>
                     </TableRow>
@@ -533,7 +536,7 @@ export default function PaymentReceiptPage() {
                 </Table>
               </div>
             ) : (
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.07] px-4 py-3.5 text-xs text-amber-900 dark:text-amber-300 print:border-amber-300 print:bg-amber-50 print:text-amber-900">
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.07] px-4 py-3.5 text-xs text-amber-900 dark:text-amber-300 print:border-amber-300 print:bg-amber-50 print:px-3 print:py-2.5 print:text-[11px] print:text-amber-900">
                 {tPay('receipt.advanceCreditNote')}
               </div>
             )}
@@ -541,20 +544,20 @@ export default function PaymentReceiptPage() {
 
           {/* 5. Attached Transfer Proof (Screen Interactive / Print Text Ref) */}
           {payment.receiptAttachment ? (
-            <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-muted/25 px-4 py-3 print:border-slate-200 print:bg-white">
+            <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-muted/25 px-4 py-3 print:border-slate-200 print:bg-white print:px-3 print:py-2">
               <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-brand print:border-slate-200">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-brand print:h-7 print:w-7 print:border-slate-200">
                   {payment.receiptAttachment.mimeType === 'application/pdf' ? (
-                    <FileText className="h-4 w-4" />
+                    <FileText className="h-4 w-4 print:h-3.5 print:w-3.5" />
                   ) : (
-                    <Paperclip className="h-4 w-4" />
+                    <Paperclip className="h-4 w-4 print:h-3.5 print:w-3.5" />
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-foreground print:text-slate-900">
+                  <p className="text-xs font-semibold text-foreground print:text-[11px] print:text-slate-900">
                     {tPay('receipt.attachedProofTitle')}
                   </p>
-                  <p className="truncate text-xs text-muted-foreground tabular-nums print:text-slate-600">
+                  <p className="truncate text-xs text-muted-foreground tabular-nums print:text-[10px] print:text-slate-600">
                     {payment.receiptAttachment.originalName} (
                     {formatFileSize(payment.receiptAttachment.sizeBytes)})
                   </p>
@@ -583,11 +586,11 @@ export default function PaymentReceiptPage() {
 
           {/* 6. Notes */}
           {payment.notes ? (
-            <section className="space-y-1.5 border-s-2 border-brand/50 ps-4">
-              <p className="text-xs font-semibold text-muted-foreground print:text-slate-500">
+            <section className="space-y-1.5 border-s-2 border-brand/50 ps-4 print:space-y-0.5 print:ps-3">
+              <p className="text-xs font-semibold text-muted-foreground print:text-[11px] print:text-slate-500">
                 {tCommon('notes')}
               </p>
-              <p className="whitespace-pre-line text-sm leading-relaxed text-foreground print:text-slate-800">
+              <p className="whitespace-pre-line text-sm leading-relaxed text-foreground print:text-xs print:text-slate-800">
                 {payment.notes}
               </p>
             </section>
@@ -595,7 +598,7 @@ export default function PaymentReceiptPage() {
         </div>
 
         {/* 7. Formal Verification Footer */}
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/25 px-6 py-4 text-[11px] text-muted-foreground sm:px-9 print:border-slate-200 print:bg-slate-50 print:text-slate-500">
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/25 px-6 py-4 text-[11px] text-muted-foreground sm:px-9 print:border-slate-200 print:bg-slate-50 print:px-6 print:py-2.5 print:text-[10px] print:text-slate-500">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 shrink-0 text-brand" />
             <span>{tPay('receipt.footerVerification')}</span>
