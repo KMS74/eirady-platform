@@ -8,6 +8,7 @@ import { AttachmentsModule } from './modules/attachments/attachments.module';
 import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { PropertiesModule } from './modules/properties/properties.module';
+import { RentSchedulesModule } from './modules/rent-schedules/rent-schedules.module';
 import { TenantsModule } from './modules/tenants/tenants.module';
 import { UnitsModule } from './modules/units/units.module';
 import { UsersModule } from './modules/users/users.module';
@@ -32,6 +33,7 @@ import { UsersModule } from './modules/users/users.module';
     UnitsModule,
     PropertiesModule,
     TenantsModule,
+    RentSchedulesModule,
   ],
   controllers: [HealthController],
 })
