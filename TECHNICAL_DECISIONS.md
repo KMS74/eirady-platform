@@ -115,7 +115,20 @@ This document captures significant architectural and domain modeling decisions f
 - **Context**: Arabic is the default operating language for Egyptian landlords, and switching between Arabic (`RTL`) and English (`LTR`) breaks UI alignment if directional CSS (`ml-*`, `mr-*`, `left-*`, `right-*`) is hardcoded. Additionally, Microsoft Excel on Windows garbles Arabic UTF-8 CSV exports unless a UTF-8 Byte Order Mark (`\uFEFF`) is prepended.
 - **Decision**:
   1. Default locale to `ar` (`dir="rtl"`) via `next-intl` with instant toggle to `en` (`dir="ltr"`), persisted per user profile and cookie.
-  2. Enforce logical Tailwind CSS utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `border-s-*`) and `tabular-nums` typography (`IBM Plex Sans Arabic` / `Cairo` + `Inter`).
-  3. Prepend UTF-8 BOM (`\uFEFF`) to all CSV exports alongside native `.xlsx` export generation.
+  2. Enforce logical Tailwind CSS utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `border-s-*`), `tabular-nums` alignment, and dynamic language-aware fonts (`Noto Kufi Arabic` for Arabic RTL; `Plus Jakarta Sans` + `DM Sans` for English LTR).
+  3. Prepend UTF-8 BOM (`\uFEFF`) and neutralize spreadsheet formula triggers (`=`, `+`, `-`, `@`) on all CSV exports alongside styled RTL-aware `exceljs` `.xlsx` workbooks.
 - **Consequences**:
   - Both RTL Arabic and LTR English layouts render natively without duplicate stylesheets, and exported financial reports open cleanly in Excel on Egyptian Windows machines.
+
+---
+
+## ADR-011: BullMQ Daily `Africa/Cairo` Notifications & Idempotent Alert Deduplication
+
+- **Status**: Accepted
+- **Context**: Rent obligations transition into `DUE` and `OVERDUE` states by calendar date in `Africa/Cairo`. Running background alert scans inside the modular monolith must never duplicate notifications on restarts/retries or leave open Redis handles during Jest E2E test suites.
+- **Decision**:
+  1. Run a BullMQ repeatable scheduler (`0 7 * * *`, `tz: 'Africa/Cairo'`) backed by Redis (`ioredis`) inside `NotificationsWorkerService`, automatically skipped when `NODE_ENV === 'test'` or `ENABLE_NOTIFICATIONS_WORKER=false`.
+  2. Deduplicate notifications per `(ownerId, entityType='RENT_SCHEDULE', entityId, type)` so daily runs and manual landlord refreshes (`POST /api/v1/notifications/scan`) are 100% idempotent.
+  3. Enable NestJS `enableShutdownHooks()` and structured `X-Request-Id` HTTP logging for clean Docker/container orchestration.
+- **Consequences**:
+  - Reliable daily Egyptian-timezone rent alerts with zero duplicate spam, zero test flakiness, and graceful container restarts.
