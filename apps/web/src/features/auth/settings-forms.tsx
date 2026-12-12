@@ -7,7 +7,7 @@ import { Loader2, Monitor, Moon, Sun } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -19,7 +19,13 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { NativeSelect } from '@/components/ui/native-select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   useChangePassword,
@@ -52,6 +58,7 @@ export function SettingsForms() {
   const tAuth = useTranslations('auth');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
@@ -218,27 +225,56 @@ export function SettingsForms() {
 
             <div className="space-y-1.5">
               <Label htmlFor="settings-language">{tSettings('language')}</Label>
-              <NativeSelect
-                id="settings-language"
-                {...profileForm.register('preferredLanguage')}
-              >
-                <option value="ar">{tSettings('languageAr')}</option>
-                <option value="en">{tSettings('languageEn')}</option>
-              </NativeSelect>
+              <Controller
+                control={profileForm.control}
+                name="preferredLanguage"
+                render={({ field }) => (
+                  <Select
+                    dir={dir}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <SelectTrigger id="settings-language">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ar">
+                        {tSettings('languageAr')}
+                      </SelectItem>
+                      <SelectItem value="en">
+                        {tSettings('languageEn')}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="settings-timezone">{tSettings('timezone')}</Label>
-              <NativeSelect
-                id="settings-timezone"
-                dir="ltr"
-                {...profileForm.register('timezone')}
-              >
-                <option value="Africa/Cairo">Africa/Cairo (Egypt)</option>
-                <option value="Asia/Riyadh">Asia/Riyadh</option>
-                <option value="Asia/Dubai">Asia/Dubai</option>
-                <option value="UTC">UTC</option>
-              </NativeSelect>
+              <Controller
+                control={profileForm.control}
+                name="timezone"
+                render={({ field }) => (
+                  <Select
+                    dir={dir}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <SelectTrigger id="settings-timezone" dir="ltr">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Africa/Cairo">
+                        Africa/Cairo (Egypt)
+                      </SelectItem>
+                      <SelectItem value="Asia/Riyadh">Asia/Riyadh</SelectItem>
+                      <SelectItem value="Asia/Dubai">Asia/Dubai</SelectItem>
+                      <SelectItem value="UTC">UTC</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </div>
 
             <div className="flex justify-end pt-2 sm:col-span-2">

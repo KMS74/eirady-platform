@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { AttachmentEntityType, type SupportedLocale } from '@pms/shared';
 import { FileText, Loader2, Upload } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -18,7 +18,13 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { NativeSelect } from '@/components/ui/native-select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { uploadAttachmentFile } from '@/features/attachments/api';
 import { useProperties } from '@/features/properties/hooks';
@@ -60,6 +66,7 @@ export function CreateLeaseDialog({
   const tUnits = useTranslations('units');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const propertiesQuery = useProperties({ status: 'ACTIVE', limit: 100 });
   const tenantsQuery = useTenants({ limit: 100 });
@@ -73,6 +80,7 @@ export function CreateLeaseDialog({
 
   const {
     register,
+    control,
     handleSubmit,
     watch,
     setValue,
@@ -170,14 +178,28 @@ export function CreateLeaseDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="lease-property">{tLeases('property')}</Label>
-              <NativeSelect id="lease-property" {...register('propertyId')}>
-                <option value="">{tLeases('selectProperty')}</option>
-                {properties.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </NativeSelect>
+              <Controller
+                control={control}
+                name="propertyId"
+                render={({ field }) => (
+                  <Select
+                    dir={dir}
+                    value={field.value || undefined}
+                    onValueChange={field.onChange}
+                  >
+                    <SelectTrigger id="lease-property">
+                      <SelectValue placeholder={tLeases('selectProperty')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {properties.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
               {errors.propertyId ? (
                 <p className="text-xs text-destructive">
                   {errors.propertyId.message}
@@ -187,19 +209,30 @@ export function CreateLeaseDialog({
 
             <div className="space-y-1.5">
               <Label htmlFor="lease-unit">{tLeases('unit')}</Label>
-              <NativeSelect
-                id="lease-unit"
-                disabled={!selectedPropertyId}
-                {...register('unitId')}
-              >
-                <option value="">{tLeases('selectUnit')}</option>
-                {units.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.unitNumber} (
-                    {tUnits(`occupancyStatuses.${u.occupancyStatus}`)})
-                  </option>
-                ))}
-              </NativeSelect>
+              <Controller
+                control={control}
+                name="unitId"
+                render={({ field }) => (
+                  <Select
+                    dir={dir}
+                    disabled={!selectedPropertyId}
+                    value={field.value || undefined}
+                    onValueChange={field.onChange}
+                  >
+                    <SelectTrigger id="lease-unit">
+                      <SelectValue placeholder={tLeases('selectUnit')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {units.map((u) => (
+                        <SelectItem key={u.id} value={u.id}>
+                          {u.unitNumber} (
+                          {tUnits(`occupancyStatuses.${u.occupancyStatus}`)})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
               {errors.unitId ? (
                 <p className="text-xs text-destructive">
                   {errors.unitId.message}
@@ -210,14 +243,28 @@ export function CreateLeaseDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="lease-tenant">{tLeases('tenant')}</Label>
-            <NativeSelect id="lease-tenant" {...register('tenantId')}>
-              <option value="">{tLeases('selectTenant')}</option>
-              {tenants.map((tenant) => (
-                <option key={tenant.id} value={tenant.id}>
-                  {tenant.fullName} — {tenant.phone}
-                </option>
-              ))}
-            </NativeSelect>
+            <Controller
+              control={control}
+              name="tenantId"
+              render={({ field }) => (
+                <Select
+                  dir={dir}
+                  value={field.value || undefined}
+                  onValueChange={field.onChange}
+                >
+                  <SelectTrigger id="lease-tenant">
+                    <SelectValue placeholder={tLeases('selectTenant')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {tenants.map((tenant) => (
+                      <SelectItem key={tenant.id} value={tenant.id}>
+                        {tenant.fullName} — {tenant.phone}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
             {errors.tenantId ? (
               <p className="text-xs text-destructive">
                 {errors.tenantId.message}
@@ -311,10 +358,29 @@ export function CreateLeaseDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="lease-status">{tLeases('initialStatus')}</Label>
-              <NativeSelect id="lease-status" {...register('status')}>
-                <option value="ACTIVE">{tLeases('statuses.ACTIVE')}</option>
-                <option value="DRAFT">{tLeases('statuses.DRAFT')}</option>
-              </NativeSelect>
+              <Controller
+                control={control}
+                name="status"
+                render={({ field }) => (
+                  <Select
+                    dir={dir}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <SelectTrigger id="lease-status">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ACTIVE">
+                        {tLeases('statuses.ACTIVE')}
+                      </SelectItem>
+                      <SelectItem value="DRAFT">
+                        {tLeases('statuses.DRAFT')}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </div>
 
             <div className="space-y-1.5">

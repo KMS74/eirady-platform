@@ -10,7 +10,7 @@ import {
 } from '@pms/shared';
 import { Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -24,7 +24,13 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { NativeSelect } from '@/components/ui/native-select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { localizeApiError } from '@/lib/api/error-messages';
 import {
@@ -56,6 +62,7 @@ export function AmendRentDialog({
   const tLeases = useTranslations('leases');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const amendMutation = useAmendLeaseRent();
 
   const eligibleSchedules = React.useMemo(
@@ -68,6 +75,7 @@ export function AmendRentDialog({
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -113,17 +121,28 @@ export function AmendRentDialog({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="amend-period">{tLeases('effectivePeriod')}</Label>
-            <NativeSelect
-              id="amend-period"
-              dir="ltr"
-              {...register('effectiveFromPeriodStart')}
-            >
-              {eligibleSchedules.map((s) => (
-                <option key={s.id} value={s.periodStart}>
-                  {s.periodStart} → {s.periodEnd} ({s.amountDue} EGP)
-                </option>
-              ))}
-            </NativeSelect>
+            <Controller
+              control={control}
+              name="effectiveFromPeriodStart"
+              render={({ field }) => (
+                <Select
+                  dir={dir}
+                  value={field.value || undefined}
+                  onValueChange={field.onChange}
+                >
+                  <SelectTrigger id="amend-period" dir="ltr">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {eligibleSchedules.map((s) => (
+                      <SelectItem key={s.id} value={s.periodStart}>
+                        {s.periodStart} → {s.periodEnd} ({s.amountDue} EGP)
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
           </div>
 
           <div className="space-y-1.5">
@@ -338,10 +357,12 @@ export function RecordDepositDialog({
   const tLeases = useTranslations('leases');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const recordMutation = useRecordDeposit();
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -397,13 +418,28 @@ export function RecordDepositDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="dep-type">{tLeases('depositType')}</Label>
-              <NativeSelect id="dep-type" {...register('type')}>
-                {DEPOSIT_TYPES.map((dt) => (
-                  <option key={dt} value={dt}>
-                    {tLeases(`depositTypes.${dt}`)}
-                  </option>
-                ))}
-              </NativeSelect>
+              <Controller
+                control={control}
+                name="type"
+                render={({ field }) => (
+                  <Select
+                    dir={dir}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <SelectTrigger id="dep-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {DEPOSIT_TYPES.map((dt) => (
+                        <SelectItem key={dt} value={dt}>
+                          {tLeases(`depositTypes.${dt}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </div>
 
             <div className="space-y-1.5">
@@ -436,13 +472,28 @@ export function RecordDepositDialog({
 
             <div className="space-y-1.5">
               <Label htmlFor="dep-method">{tLeases('paymentMethod')}</Label>
-              <NativeSelect id="dep-method" {...register('paymentMethod')}>
-                {PAYMENT_METHODS.map((pm) => (
-                  <option key={pm} value={pm}>
-                    {tLeases(`paymentMethods.${pm}`)}
-                  </option>
-                ))}
-              </NativeSelect>
+              <Controller
+                control={control}
+                name="paymentMethod"
+                render={({ field }) => (
+                  <Select
+                    dir={dir}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <SelectTrigger id="dep-method">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {PAYMENT_METHODS.map((pm) => (
+                        <SelectItem key={pm} value={pm}>
+                          {tLeases(`paymentMethods.${pm}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </div>
           </div>
 

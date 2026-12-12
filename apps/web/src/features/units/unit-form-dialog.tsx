@@ -11,7 +11,7 @@ import {
 } from '@pms/shared';
 import { Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -24,7 +24,13 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { NativeSelect } from '@/components/ui/native-select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { useCreateUnit, useUpdateUnit } from './hooks';
@@ -76,12 +82,14 @@ export function UnitFormDialog({
   const tCommon = useTranslations('common');
   const tValidation = useTranslations('validation');
   const locale = useLocale() as SupportedLocale;
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const createMutation = useCreateUnit();
   const updateMutation = useUpdateUnit();
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -183,20 +191,29 @@ export function UnitFormDialog({
           {!unit ? (
             <div className="space-y-1.5">
               <Label htmlFor="unit-property">{tUnits('property')}</Label>
-              <NativeSelect
-                id="unit-property"
-                disabled={Boolean(defaultPropertyId)}
-                {...register('propertyId')}
-              >
-                <option value="" disabled>
-                  {tUnits('selectProperty')}
-                </option>
-                {properties.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </NativeSelect>
+              <Controller
+                control={control}
+                name="propertyId"
+                render={({ field }) => (
+                  <Select
+                    dir={dir}
+                    disabled={Boolean(defaultPropertyId)}
+                    value={field.value || undefined}
+                    onValueChange={field.onChange}
+                  >
+                    <SelectTrigger id="unit-property">
+                      <SelectValue placeholder={tUnits('selectProperty')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {properties.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
               {errors.propertyId ? (
                 <p className="text-xs text-destructive">
                   {errors.propertyId.message}
@@ -227,13 +244,28 @@ export function UnitFormDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="unit-type">{tUnits('unitType')}</Label>
-              <NativeSelect id="unit-type" {...register('unitType')}>
-                {UNIT_TYPE_VALUES.map((ut) => (
-                  <option key={ut} value={ut}>
-                    {tUnits(`types.${ut}`)}
-                  </option>
-                ))}
-              </NativeSelect>
+              <Controller
+                control={control}
+                name="unitType"
+                render={({ field }) => (
+                  <Select
+                    dir={dir}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <SelectTrigger id="unit-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {UNIT_TYPE_VALUES.map((ut) => (
+                        <SelectItem key={ut} value={ut}>
+                          {tUnits(`types.${ut}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </div>
 
             <div className="space-y-1.5">
@@ -252,16 +284,28 @@ export function UnitFormDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="unit-admin">{tUnits('adminStatus')}</Label>
-            <NativeSelect
-              id="unit-admin"
-              {...register('administrativeStatus')}
-            >
-              {UNIT_ADMIN_VALUES.map((st) => (
-                <option key={st} value={st}>
-                  {tUnits(`adminStatuses.${st}`)}
-                </option>
-              ))}
-            </NativeSelect>
+            <Controller
+              control={control}
+              name="administrativeStatus"
+              render={({ field }) => (
+                <Select
+                  dir={dir}
+                  value={field.value}
+                  onValueChange={field.onChange}
+                >
+                  <SelectTrigger id="unit-admin">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {UNIT_ADMIN_VALUES.map((st) => (
+                      <SelectItem key={st} value={st}>
+                        {tUnits(`adminStatuses.${st}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
           </div>
 
           <div className="space-y-1.5">

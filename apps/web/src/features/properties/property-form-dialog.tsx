@@ -9,7 +9,7 @@ import {
 } from '@pms/shared';
 import { Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
@@ -22,7 +22,13 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { NativeSelect } from '@/components/ui/native-select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { useCreateProperty, useUpdateProperty } from './hooks';
@@ -59,12 +65,14 @@ export function PropertyFormDialog({
   const tProp = useTranslations('properties');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const createMutation = useCreateProperty();
   const updateMutation = useUpdateProperty();
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -151,13 +159,28 @@ export function PropertyFormDialog({
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="prop-type">{tProp('type')}</Label>
-              <NativeSelect id="prop-type" {...register('propertyType')}>
-                {PROPERTY_TYPE_VALUES.map((pt) => (
-                  <option key={pt} value={pt}>
-                    {tProp(`types.${pt}`)}
-                  </option>
-                ))}
-              </NativeSelect>
+              <Controller
+                control={control}
+                name="propertyType"
+                render={({ field }) => (
+                  <Select
+                    dir={dir}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <SelectTrigger id="prop-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {PROPERTY_TYPE_VALUES.map((pt) => (
+                        <SelectItem key={pt} value={pt}>
+                          {tProp(`types.${pt}`)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </div>
 
             <div className="space-y-1.5">
