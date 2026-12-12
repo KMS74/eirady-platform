@@ -1,17 +1,45 @@
 import type { SupportedLocale } from '@pms/shared';
-import { Building2, TrendingUp } from 'lucide-react';
+import {
+  BarChart3,
+  Building2,
+  CalendarClock,
+  Wallet,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import Image from 'next/image';
 import { BrandLogoMark } from '@/components/brand/brand-logo';
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 
-const MINI_CASHFLOW_BARS = [
-  { expected: 74, collected: 62 },
-  { expected: 78, collected: 74 },
-  { expected: 82, collected: 70 },
-  { expected: 85, collected: 82 },
-  { expected: 90, collected: 86 },
-  { expected: 96, collected: 92 },
+const CAPABILITY_NODES = [
+  {
+    icon: Building2,
+    titleAr: 'العقارات والعقود',
+    descAr: 'إشغال تلقائي من العقود ومنع التداخل',
+    titleEn: 'Properties & Leases',
+    descEn: 'Lease-driven occupancy & rent amendments',
+  },
+  {
+    icon: CalendarClock,
+    titleAr: 'جداول الاستحقاق',
+    descAr: 'توليد شهري تلقائي وتتبع المتأخرات',
+    titleEn: 'Auto Rent Schedules',
+    descEn: 'Monthly due dates & partial arrears tracking',
+  },
+  {
+    icon: Wallet,
+    titleAr: 'التحصيل والإيصالات',
+    descAr: 'تخصيص تلقائي أو يدوي وإيصالات PDF',
+    titleEn: 'Collection & Receipts',
+    descEn: 'FIFO/manual allocation & printable receipts',
+  },
+  {
+    icon: BarChart3,
+    titleAr: 'التدفق النقدي والتقارير',
+    descAr: 'المصروفات، 6 تقارير، وتصدير Excel',
+    titleEn: 'Cash Flow & Reports',
+    descEn: 'Expenses, 6 reports & Excel/CSV exports',
+  },
 ] as const;
 
 export default function AuthLayout({
@@ -25,9 +53,9 @@ export default function AuthLayout({
 
   return (
     <div className="grid min-h-screen bg-background lg:grid-cols-12">
-      {/* Architectural Financial Showcase Panel */}
+      {/* Architectural Workflow & Capabilities Showcase */}
       <aside className="relative hidden overflow-hidden bg-[#0A1E1A] text-sidebar-foreground lg:col-span-6 lg:flex">
-        {/* Subtle Radial Lighting */}
+        {/* Subtle Ambient Depth */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
@@ -37,24 +65,9 @@ export default function AuthLayout({
           }}
         />
 
-        {/* Subtle Masked Grid */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-20"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(52, 211, 153, 0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(52, 211, 153, 0.12) 1px, transparent 1px)',
-            backgroundSize: '44px 44px',
-            maskImage:
-              'radial-gradient(ellipse 80% 70% at 50% 45%, black 30%, transparent 100%)',
-            WebkitMaskImage:
-              'radial-gradient(ellipse 80% 70% at 50% 45%, black 30%, transparent 100%)',
-          }}
-        />
-
         {/* Balanced Centered Inner Container */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-lg flex-col justify-between px-10 py-10">
-          {/* Brand Header */}
+        <div className="relative z-10 mx-auto flex h-full w-full max-w-xl flex-col justify-between px-10 py-9 xl:px-12">
+          {/* Top Brand Header */}
           <div className="flex items-center gap-3">
             <BrandLogoMark size="lg" className="h-10 w-10" />
             <div>
@@ -65,107 +78,70 @@ export default function AuthLayout({
             </div>
           </div>
 
-          {/* Center Headline + Clean Ledger Card */}
-          <div className="my-auto space-y-8 py-10">
-            <div className="space-y-3.5">
+          {/* Center Headline + Generated Workflow Visual + 4-Node Diagram */}
+          <div className="my-auto space-y-6 py-6">
+            <div className="space-y-2.5">
               <h2
                 className={
                   isArabic
-                    ? 'font-display text-2xl font-bold leading-[1.45] tracking-tight text-white xl:text-[2rem]'
-                    : 'font-display text-3xl font-bold leading-[1.2] tracking-tight text-white xl:text-[2.2rem]'
+                    ? 'font-display text-2xl font-bold leading-[1.45] tracking-tight text-white xl:text-[1.85rem]'
+                    : 'font-display text-2xl font-bold leading-[1.22] tracking-tight text-white xl:text-[2rem]'
                 }
               >
                 {isArabic
                   ? 'اعرف بدقة كم يجب تحصيله، وكم تم تحصيله، وما صافي عائد عقاراتك.'
-                  : 'Know exactly what rent is due, what has been collected, and what your properties actually generate.'}
+                  : 'Know exactly what rent is due, what has been collected, and what your properties generate.'}
               </h2>
               <p className="text-sm leading-relaxed text-emerald-100/65">
                 {isArabic
-                  ? 'دفتر مالي متكامل لملاك العقارات في مصر لمتابعة الإيجارات، المتأخرات، المصروفات، وصافي التدفق النقدي.'
-                  : 'A disciplined financial ledger for landlords in Egypt to track rent schedules, arrears, expenses, and net cash flow.'}
+                  ? 'منظومة مالية متكاملة تربط وحداتك وعقودك بتحصيل الإيجار والمصروفات والتقارير.'
+                  : 'One connected financial workflow linking your units, leases, collections, expenses, and reports.'}
               </p>
             </div>
 
-            {/* Clean Portfolio Snapshot Card */}
-            <div className="overflow-hidden rounded-2xl border border-emerald-400/20 bg-gradient-to-b from-[#112F29]/90 to-[#0C211D]/95 shadow-2xl shadow-black/40">
-              <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-3.5">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <Building2 className="h-4 w-4 shrink-0 text-emerald-400" />
-                  <p className="truncate text-xs font-semibold text-white">
-                    {isArabic
-                      ? 'عمارة النيل السكنية — المعادي'
-                      : 'Al-Nil Residential Building — Maadi'}
-                  </p>
-                </div>
-                <span className="shrink-0 text-xs font-medium text-emerald-300 tabular-nums">
-                  {isArabic ? 'إشغال 80%' : '80% occupied'}
-                </span>
-              </div>
+            {/* Generated Architectural Fintech Workflow Visual */}
+            <div className="relative overflow-hidden rounded-2xl border border-emerald-400/20 bg-[#0A1E1A] shadow-2xl shadow-black/40">
+              <Image
+                src="/brand/auth-workflow-diagram.jpg"
+                alt={
+                  isArabic
+                    ? 'مخطط تدفق العمل المالي في منصة إيرادي من العقار والعقود إلى التحصيل والتقارير'
+                    : 'Eirady financial workflow diagram connecting buildings, leases, rent schedules, payments, and cash flow analytics'
+                }
+                width={1200}
+                height={675}
+                priority
+                className="h-auto w-full object-cover"
+              />
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/5"
+              />
+            </div>
 
-              <div className="flex items-end justify-between gap-4 px-5 py-5">
-                <div className="space-y-1">
-                  <p className="text-[11px] text-emerald-100/60">
-                    {isArabic
-                      ? 'صافي التدفق النقدي الشهري'
-                      : 'Monthly Net Cash Flow'}
-                  </p>
-                  <div className="flex items-baseline gap-2.5">
-                    <span className="font-display text-2xl font-bold text-white tabular-nums">
-                      {isArabic ? '55,000 ج.م' : 'EGP 55,000'}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 tabular-nums">
-                      <TrendingUp className="h-3.5 w-3.5" />
-                      <span>92%</span>
-                    </span>
+            {/* 4-Stage Capability Legend Matching the Visual */}
+            <div className="grid grid-cols-2 gap-3">
+              {CAPABILITY_NODES.map((node) => {
+                const Icon = node.icon;
+                return (
+                  <div
+                    key={node.titleEn}
+                    className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 transition-colors hover:border-emerald-400/25"
+                  >
+                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+                      <Icon className="h-3.5 w-3.5" />
+                    </div>
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="text-xs font-semibold text-white">
+                        {isArabic ? node.titleAr : node.titleEn}
+                      </p>
+                      <p className="text-[11px] leading-snug text-emerald-100/60">
+                        {isArabic ? node.descAr : node.descEn}
+                      </p>
+                    </div>
                   </div>
-                </div>
-
-                {/* Minimal 6-Month Bars */}
-                <div
-                  aria-hidden
-                  dir="ltr"
-                  className="flex h-12 items-end gap-1.5"
-                >
-                  {MINI_CASHFLOW_BARS.map((bar, idx) => (
-                    <div
-                      key={idx}
-                      className={
-                        idx === MINI_CASHFLOW_BARS.length - 1
-                          ? 'w-2.5 rounded-t-sm bg-emerald-400'
-                          : 'w-2.5 rounded-t-sm bg-emerald-500/45'
-                      }
-                      style={{ height: `${bar.collected}%` }}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 divide-x divide-white/10 border-t border-white/10 bg-black/20 rtl:divide-x-reverse">
-                <div className="px-4 py-3.5">
-                  <p className="text-[11px] text-emerald-100/55">
-                    {isArabic ? 'المحصل الشهري' : 'Collected'}
-                  </p>
-                  <p className="mt-1 font-display text-sm font-bold text-emerald-400 tabular-nums">
-                    {isArabic ? '55,000 ج.م' : 'EGP 55,000'}
-                  </p>
-                </div>
-                <div className="px-4 py-3.5">
-                  <p className="text-[11px] text-emerald-100/55">
-                    {isArabic ? 'متأخرات مستحقة' : 'Overdue'}
-                  </p>
-                  <p className="mt-1 font-display text-sm font-bold text-amber-300 tabular-nums">
-                    {isArabic ? '19,000 ج.م' : 'EGP 19,000'}
-                  </p>
-                </div>
-                <div className="px-4 py-3.5">
-                  <p className="text-[11px] text-emerald-100/55">
-                    {isArabic ? 'تأمين محتجز' : 'Held Deposits'}
-                  </p>
-                  <p className="mt-1 font-display text-sm font-bold text-white tabular-nums">
-                    {isArabic ? '87,000 ج.م' : 'EGP 87,000'}
-                  </p>
-                </div>
-              </div>
+                );
+              })}
             </div>
           </div>
 
