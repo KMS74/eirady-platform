@@ -14,6 +14,10 @@ export const envSchema = z.object({
   JWT_REFRESH_TTL_SECONDS: z.coerce.number().int().positive().default(604800),
   REDIS_HOST: z.string().default('localhost'),
   REDIS_PORT: z.coerce.number().int().positive().default(6379),
+  ENABLE_NOTIFICATIONS_WORKER: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((v) => v !== 'false'),
   S3_ENDPOINT: z.string().url().default('http://localhost:9000'),
   S3_REGION: z.string().default('us-east-1'),
   S3_ACCESS_KEY: z.string().min(1).default('pms_minio_admin'),
