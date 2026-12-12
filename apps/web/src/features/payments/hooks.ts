@@ -65,6 +65,8 @@ function useInvalidateFinancialQueries() {
     void queryClient.invalidateQueries({ queryKey: ['leases'] });
     void queryClient.invalidateQueries({ queryKey: ['properties'] });
     void queryClient.invalidateQueries({ queryKey: ['tenants'] });
+    void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+    void queryClient.invalidateQueries({ queryKey: ['report'] });
   };
 }
 

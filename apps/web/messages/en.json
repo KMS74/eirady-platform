@@ -80,20 +80,66 @@
     "signInLink": "Sign in"
   },
   "dashboard": {
-    "title": "Portfolio Overview",
-    "subtitle": "Real-time summary of your registered properties, units, and tenants",
+    "title": "Financial Dashboard",
+    "subtitle": "Real-time cash flow, rent collection, arrears, and property performance",
     "totalProperties": "Active Properties",
     "totalUnits": "Total Units",
     "occupiedUnits": "Occupied Units",
     "vacantUnits": "Vacant Units",
     "totalTenants": "Registered Tenants",
-    "outstandingRent": "Total Outstanding Rent",
+    "expectedRent": "Expected Rent",
+    "collectedRent": "Collected Rent",
+    "outstandingRent": "Outstanding Rent",
+    "overdueRent": "Overdue Rent",
+    "totalExpenses": "Total Expenses",
+    "netCashFlow": "Net Cash Flow",
+    "collectionRate": "Collection Rate",
+    "occupancyRate": "Occupancy Rate",
     "quickActions": "Quick Actions",
     "addProperty": "Add Property",
     "addUnit": "Add Unit",
     "addTenant": "Add Tenant",
     "financialEngineNoticeTitle": "Lease-Driven Occupancy & Financial Ledger",
-    "financialEngineNoticeBody": "Unit occupancy and outstanding rent balances are calculated deterministically from active lease contracts and rent schedules."
+    "financialEngineNoticeBody": "Unit occupancy and outstanding rent balances are calculated deterministically from active lease contracts and rent schedules.",
+    "allProperties": "All Properties",
+    "presets": {
+      "currentMonth": "This Month",
+      "lastMonth": "Last Month",
+      "thisQuarter": "This Quarter",
+      "yearToDate": "Year to Date",
+      "custom": "Custom"
+    },
+    "tooltips": {
+      "expectedRent": "Total non-voided rent schedules with due dates inside the selected period.",
+      "collectedRent": "Actual posted cash rent payments received during the selected period (excludes reversed payments and security deposits).",
+      "outstandingRent": "Total unpaid balance across all non-voided schedules due up to today.",
+      "overdueRent": "Unpaid balance on schedules strictly past their due date (includes partially paid overdue arrears).",
+      "totalExpenses": "Total posted property and unit expenses paid during the selected period.",
+      "netCashFlow": "Cash Collected Rent minus Posted Expenses during the selected period.",
+      "collectionRate": "Percentage of expected rent for the selected period that has been settled by valid allocations."
+    },
+    "charts": {
+      "incomeVsExpenses": "Monthly Collected Rent vs. Expenses",
+      "incomeVsExpensesDesc": "Cash basis rent received compared against posted expenses per month",
+      "netCashFlowTrend": "Monthly Net Cash Flow Trend",
+      "netCashFlowTrendDesc": "Net monthly surplus or deficit (Collected Rent − Expenses)",
+      "noChartData": "No financial activity recorded in this period yet."
+    },
+    "queues": {
+      "overdueTitle": "Overdue Rent Queue",
+      "overdueEmpty": "No overdue arrears — all past-due schedules are settled.",
+      "upcomingTitle": "Upcoming Obligations (Next 30 Days)",
+      "upcomingEmpty": "No unpaid rent schedules due in the next 30 days.",
+      "recentPaymentsTitle": "Recent Posted Payments",
+      "recentPaymentsEmpty": "No payments recorded yet.",
+      "propertySummaryTitle": "Property Financial Summary",
+      "propertySummaryEmpty": "Add an active property to view its financial performance.",
+      "daysOverdue": "{days}d overdue",
+      "dueToday": "Due today",
+      "dueInDays": "In {days}d",
+      "collectNow": "Collect",
+      "viewAllReports": "Open Reports"
+    }
   },
   "properties": {
     "title": "Properties",
@@ -471,5 +517,57 @@
       "invoiceUploadHint": "Attach a PDF invoice or photo of the vendor receipt.",
       "confirmCta": "Record Expense"
     }
+  },
+  "reports": {
+    "title": "Financial Reports",
+    "subtitle": "Audit-grade collection, arrears, expense, property profitability, and monthly cash flow reports with Excel & CSV exports",
+    "exportCsv": "Export CSV",
+    "exportXlsx": "Export Excel (.xlsx)",
+    "exporting": "Exporting...",
+    "exportSuccess": "Report downloaded successfully",
+    "asOfDate": "As of date",
+    "fromDate": "From date",
+    "toDate": "To date",
+    "allProperties": "All Properties",
+    "allUnits": "All Units",
+    "allTenants": "All Tenants",
+    "allMethods": "All Methods",
+    "allCategories": "All Categories",
+    "allStatuses": "All Unpaid Statuses",
+    "resetFilters": "Reset",
+    "tabs": {
+      "rentCollection": "Rent Collection",
+      "outstandingBalances": "Outstanding Balances",
+      "overdueRent": "Overdue Rent",
+      "expenses": "Expenses",
+      "propertyProfitability": "Property Profitability",
+      "monthlyCashFlow": "Monthly Cash Flow"
+    },
+    "descriptions": {
+      "rentCollection": "Actual posted rent payments received during the selected period (cash basis, excluding security deposits and reversals).",
+      "outstandingBalances": "All unpaid or partially paid non-voided rent schedules due up to the selected as-of date.",
+      "overdueRent": "Arrears strictly past their due date as of the selected date, including overdue remainders on partially paid schedules.",
+      "expenses": "Posted property and unit expenses paid during the selected period with category cost distribution.",
+      "propertyProfitability": "Side-by-side expected rent, cash collected, outstanding arrears, expenses, and net cash flow per property.",
+      "monthlyCashFlow": "Month-by-month expected rent, cash collected, posted expenses, and net cash flow across the selected timeframe."
+    },
+    "metrics": {
+      "paymentsCount": "Posted Payments",
+      "unallocatedCredit": "Unallocated Credit",
+      "schedulesCount": "Unpaid Schedules",
+      "tenantsAffected": "Tenants Affected",
+      "tenantsInArrears": "Tenants in Arrears",
+      "oldestArrears": "Oldest Overdue",
+      "daysCount": "{days} days",
+      "expensesCount": "Posted Expenses",
+      "categoryBreakdown": "Expense Breakdown by Category",
+      "monthsCount": "Months Covered",
+      "avgCollectionRate": "Period Collection Rate"
+    },
+    "columns": {
+      "month": "Month",
+      "daysOverdue": "Days Overdue"
+    },
+    "emptyState": "No matching financial records found for the selected filters."
   }
 }

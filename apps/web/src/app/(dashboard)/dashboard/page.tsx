@@ -3,80 +3,164 @@
 import * as React from 'react';
 import type { SupportedLocale } from '@pms/shared';
 import {
-  AlertCircle,
+  AlertTriangle,
+  ArrowDownRight,
   ArrowUpLeft,
   ArrowUpRight,
+  Banknote,
+  BarChart3,
   Building2,
+  CalendarClock,
   CheckCircle2,
   DoorOpen,
   FileSignature,
-  Plus,
-  Users,
+  Info,
+  Receipt,
+  TrendingUp,
+  Wallet,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
+import {
+  MonthlyIncomeExpensesChart,
+  NetCashFlowTrendChart,
+} from '@/components/dashboard/financial-charts';
+import { RentScheduleStatusBadge } from '@/components/leases/status-badges';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { DatePicker } from '@/components/ui/date-picker';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useLeases } from '@/features/leases/hooks';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { RecordExpenseDialog } from '@/features/expenses/record-expense-dialog';
+import { CreateLeaseDialog } from '@/features/leases/create-lease-dialog';
+import { RecordPaymentDialog } from '@/features/payments/record-payment-dialog';
 import { useProperties } from '@/features/properties/hooks';
-import { PropertyFormDialog } from '@/features/properties/property-form-dialog';
-import { useTenants } from '@/features/tenants/hooks';
-import { TenantFormDialog } from '@/features/tenants/tenant-form-dialog';
-import { useUnits } from '@/features/units/hooks';
-import { UnitFormDialog } from '@/features/units/unit-form-dialog';
-import { formatEgp } from '@/lib/utils';
+import {
+  getDateRangeForPreset,
+  useDashboardSummary,
+  type DatePresetKey,
+} from '@/features/reports/hooks';
+import { cn, formatCairoDate, formatEgp } from '@/lib/utils';
 
-export default function DashboardOverviewPage() {
+const PRESET_KEYS: readonly DatePresetKey[] = [
+  'currentMonth',
+  'lastMonth',
+  'thisQuarter',
+  'yearToDate',
+  'custom',
+];
+
+function MetricInfoTooltip({ text }: { text: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground/70 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label={text}
+        >
+          <Info className="h-3.5 w-3.5" />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-xs leading-relaxed">
+        {text}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+export default function FinancialDashboardPage() {
   const t = useTranslations('dashboard');
   const tProp = useTranslations('properties');
+  const tPay = useTranslations('payments');
+  const tExp = useTranslations('expenses');
+  const tLeases = useTranslations('leases');
   const tNav = useTranslations('nav');
+  const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const ArrowCorner = locale === 'ar' ? ArrowUpLeft : ArrowUpRight;
 
+  const initialBounds = React.useMemo(
+    () => getDateRangeForPreset('currentMonth'),
+    [],
+  );
+  const [preset, setPreset] = React.useState<DatePresetKey>('currentMonth');
+  const [fromDate, setFromDate] = React.useState(initialBounds.fromDate);
+  const [toDate, setToDate] = React.useState(initialBounds.toDate);
+  const [propertyId, setPropertyId] = React.useState('');
+
+  // Quick action dialogs
+  const [paymentDialogOpen, setPaymentDialogOpen] = React.useState(false);
+  const [quickPayLeaseId, setQuickPayLeaseId] = React.useState<
+    string | undefined
+  >(undefined);
+  const [quickPayAmount, setQuickPayAmount] = React.useState<
+    number | undefined
+  >(undefined);
+  const [expenseDialogOpen, setExpenseDialogOpen] = React.useState(false);
+  const [leaseDialogOpen, setLeaseDialogOpen] = React.useState(false);
+
   const propertiesQuery = useProperties({ status: 'ACTIVE', limit: 100 });
-  const unitsQuery = useUnits({ limit: 100 });
-  const tenantsQuery = useTenants({ limit: 100 });
-  const activeLeasesQuery = useLeases({ status: 'ACTIVE', limit: 100 });
+  const dashboardQuery = useDashboardSummary({
+    fromDate,
+    toDate,
+    propertyId: propertyId || undefined,
+    chartMonths: 6,
+  });
 
-  const [propertyDialogOpen, setPropertyDialogOpen] = React.useState(false);
-  const [unitDialogOpen, setUnitDialogOpen] = React.useState(false);
-  const [tenantDialogOpen, setTenantDialogOpen] = React.useState(false);
+  const handleSelectPreset = (nextPreset: DatePresetKey) => {
+    setPreset(nextPreset);
+    if (nextPreset !== 'custom') {
+      const range = getDateRangeForPreset(nextPreset);
+      setFromDate(range.fromDate);
+      setToDate(range.toDate);
+    }
+  };
 
-  const isLoading =
-    propertiesQuery.isLoading ||
-    unitsQuery.isLoading ||
-    tenantsQuery.isLoading ||
-    activeLeasesQuery.isLoading;
+  const openQuickPayment = (leaseId?: string, amount?: number) => {
+    setQuickPayLeaseId(leaseId);
+    setQuickPayAmount(amount);
+    setPaymentDialogOpen(true);
+  };
 
   const activeProperties = propertiesQuery.data?.data ?? [];
-  const totalProperties = propertiesQuery.data?.meta.total ?? 0;
-  const activeLeasesCount = activeLeasesQuery.data?.meta.total ?? 0;
-
-  let totalUnits = 0;
-  let occupiedUnits = 0;
-  let vacantUnits = 0;
-  for (const prop of activeProperties) {
-    totalUnits += prop.totalUnitsCount;
-    occupiedUnits += prop.occupiedUnitsCount;
-    vacantUnits += prop.vacantUnitsCount;
-  }
-
-  const occupancyRate =
-    totalUnits > 0 ? Math.round((occupiedUnits / totalUnits) * 100) : 0;
-
-  const totalTenants = tenantsQuery.data?.meta.total ?? 0;
-  const totalOutstanding = (tenantsQuery.data?.data ?? []).reduce(
-    (acc, tenant) => acc + Number(tenant.outstandingBalance || 0),
-    0,
-  );
+  const data = dashboardQuery.data;
+  const kpis = data?.kpis;
+  const netCashFlowNum = Number(kpis?.netCashFlow ?? 0);
+  const overdueNum = Number(kpis?.overdueRent ?? 0);
 
   return (
-    <div className="space-y-8">
-      {/* Page Title & Primary Actions */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-6">
+      {/* Header & Quick Financial Actions */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1">
           <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
             {t('title')}
@@ -85,93 +169,259 @@ export default function DashboardOverviewPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" onClick={() => setPropertyDialogOpen(true)}>
-            <Plus className="h-4 w-4" />
-            <span>{t('addProperty')}</span>
+          <Button size="sm" onClick={() => openQuickPayment()} className="gap-1.5">
+            <Wallet className="h-4 w-4" />
+            <span>{tPay('recordPayment')}</span>
           </Button>
           <Button
             size="sm"
             variant="outline"
-            disabled={activeProperties.length === 0}
-            onClick={() => setUnitDialogOpen(true)}
+            onClick={() => setExpenseDialogOpen(true)}
+            className="gap-1.5"
           >
-            <Plus className="h-4 w-4" />
-            <span>{t('addUnit')}</span>
+            <Receipt className="h-4 w-4" />
+            <span>{tExp('recordExpense')}</span>
           </Button>
           <Button
             size="sm"
             variant="outline"
-            onClick={() => setTenantDialogOpen(true)}
+            onClick={() => setLeaseDialogOpen(true)}
+            className="gap-1.5"
           >
-            <Plus className="h-4 w-4" />
-            <span>{t('addTenant')}</span>
+            <FileSignature className="h-4 w-4" />
+            <span>{tLeases('addLease')}</span>
+          </Button>
+          <Button asChild size="sm" variant="ghost" className="gap-1.5">
+            <Link href="/reports">
+              <BarChart3 className="h-4 w-4 text-brand" />
+              <span>{t('queues.viewAllReports')}</span>
+            </Link>
           </Button>
         </div>
       </div>
 
-      {isLoading ? (
-        <div className="space-y-4">
-          <Skeleton className="h-40 w-full rounded-xl" />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, idx) => (
-              <Skeleton key={idx} className="h-28 w-full rounded-xl" />
+      {/* Period Preset & Property Filter Toolbar */}
+      <Card className="border-border">
+        <CardContent className="flex flex-col gap-3 p-3.5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {PRESET_KEYS.map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => handleSelectPreset(key)}
+                className={cn(
+                  'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
+                  preset === key
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground',
+                )}
+              >
+                {t(`presets.${key}`)}
+              </button>
             ))}
           </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {preset === 'custom' ? (
+              <>
+                <div className="w-40">
+                  <DatePicker
+                    value={fromDate}
+                    onChange={(v) => {
+                      if (v) setFromDate(v);
+                    }}
+                    max={toDate}
+                    className="h-9 text-xs"
+                  />
+                </div>
+                <div className="w-40">
+                  <DatePicker
+                    value={toDate}
+                    onChange={(v) => {
+                      if (v) setToDate(v);
+                    }}
+                    min={fromDate}
+                    className="h-9 text-xs"
+                  />
+                </div>
+              </>
+            ) : (
+              <span className="rounded-md bg-muted/50 px-2.5 py-1.5 text-xs text-muted-foreground tabular-nums">
+                {formatCairoDate(fromDate, locale)} —{' '}
+                {formatCairoDate(toDate, locale)}
+              </span>
+            )}
+
+            <div className="w-48">
+              <Select
+                dir={dir}
+                value={propertyId || '__all__'}
+                onValueChange={(v) => setPropertyId(v === '__all__' ? '' : v)}
+              >
+                <SelectTrigger className="h-9 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__all__">
+                    {t('allProperties')}
+                  </SelectItem>
+                  {activeProperties.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {dashboardQuery.isLoading ? (
+        <div className="space-y-4">
+          <Skeleton className="h-44 w-full rounded-xl" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-28 w-full rounded-xl" />
+            ))}
+          </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Skeleton className="h-80 w-full rounded-xl" />
+            <Skeleton className="h-80 w-full rounded-xl" />
+          </div>
         </div>
+      ) : dashboardQuery.isError || !data || !kpis ? (
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center gap-3 py-12">
+            <p className="text-sm text-destructive">{tCommon('errorLoading')}</p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void dashboardQuery.refetch()}
+            >
+              {tCommon('retry')}
+            </Button>
+          </CardContent>
+        </Card>
       ) : (
         <>
-          {/* Architectural Lead Financial & Occupancy Band */}
+          {/* Architectural Lead Financial Band: Net Cash Flow + Collection Rate + Occupancy */}
           <Card className="overflow-hidden border-border">
             <div className="grid divide-y divide-border lg:grid-cols-12 lg:divide-x lg:divide-y-0 rtl:lg:divide-x-reverse">
-              <div className="flex flex-col justify-between p-6 lg:col-span-7">
+              {/* Primary Cash Flow Focus */}
+              <div className="flex flex-col justify-between p-6 lg:col-span-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-muted-foreground">
-                    {t('outstandingRent')}
+                  <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+                    <span>{t('netCashFlow')}</span>
+                    <MetricInfoTooltip text={t('tooltips.netCashFlow')} />
                   </span>
-                  <Link
-                    href="/rent-schedules"
-                    className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+                  <Badge
+                    variant={netCashFlowNum >= 0 ? 'positive' : 'destructive'}
+                    className="gap-1 tabular-nums"
                   >
-                    <span>{tNav('rentSchedules')}</span>
-                    <ArrowCorner className="h-3.5 w-3.5" />
-                  </Link>
+                    {netCashFlowNum >= 0 ? (
+                      <TrendingUp className="h-3 w-3" />
+                    ) : (
+                      <ArrowDownRight className="h-3 w-3" />
+                    )}
+                    <span>{kpis.collectionRate}%</span>
+                  </Badge>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-baseline gap-3">
-                  <span
-                    className={
-                      totalOutstanding > 0
-                        ? 'font-display text-3xl font-bold text-red-600 dark:text-red-400 tabular-nums sm:text-4xl'
-                        : 'font-display text-3xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums sm:text-4xl'
-                    }
+                <div className="mt-3">
+                  <p
+                    className={cn(
+                      'font-display text-3xl font-bold tracking-tight tabular-nums sm:text-4xl',
+                      netCashFlowNum >= 0
+                        ? 'text-emerald-700 dark:text-emerald-400'
+                        : 'text-destructive',
+                    )}
                   >
-                    {formatEgp(totalOutstanding, locale)}
-                  </span>
-                  {totalOutstanding > 0 ? (
-                    <Badge variant="destructive">
-                      <AlertCircle className="h-3 w-3" />
-                      <span>{tNav('rentSchedules')}</span>
-                    </Badge>
-                  ) : (
-                    <Badge variant="positive">
-                      <CheckCircle2 className="h-3 w-3" />
-                      <span>0%</span>
-                    </Badge>
-                  )}
+                    {formatEgp(kpis.netCashFlow, locale)}
+                  </p>
                 </div>
 
-                <p className="mt-4 max-w-xl text-xs leading-relaxed text-muted-foreground">
-                  {t('financialEngineNoticeBody')}
-                </p>
+                <div className="mt-5 grid grid-cols-2 gap-3 border-t border-border/80 pt-4 text-xs">
+                  <div>
+                    <p className="inline-flex items-center gap-1 text-muted-foreground">
+                      <span>{t('collectedRent')}</span>
+                      <MetricInfoTooltip text={t('tooltips.collectedRent')} />
+                    </p>
+                    <p className="mt-1 font-display text-base font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+                      {formatEgp(kpis.collectedRent, locale)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="inline-flex items-center gap-1 text-muted-foreground">
+                      <span>{t('totalExpenses')}</span>
+                      <MetricInfoTooltip text={t('tooltips.totalExpenses')} />
+                    </p>
+                    <p className="mt-1 font-display text-base font-bold text-rose-600 tabular-nums dark:text-rose-400">
+                      {formatEgp(kpis.totalExpenses, locale)}
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              <div className="flex flex-col justify-between bg-muted/35 p-6 lg:col-span-5">
+              {/* Collection Rate & Expected vs Settled */}
+              <div className="flex flex-col justify-between bg-muted/20 p-6 lg:col-span-4">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+                    <span>{t('collectionRate')}</span>
+                    <MetricInfoTooltip text={t('tooltips.collectionRate')} />
+                  </span>
+                  <span className="font-display text-2xl font-bold text-foreground tabular-nums">
+                    {kpis.collectionRate}%
+                  </span>
+                </div>
+
+                <div className="my-4 space-y-2">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-secondary">
+                    <div
+                      className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                      style={{
+                        width: `${Math.min(100, Math.max(0, kpis.collectionRate))}%`,
+                      }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
+                    <span className="inline-flex items-center gap-1">
+                      <span>{t('expectedRent')}:</span>
+                      <strong className="text-foreground">
+                        {formatEgp(kpis.expectedRent, locale)}
+                      </strong>
+                    </span>
+                  </div>
+                </div>
+
+                <Separator className="my-1" />
+
+                <div className="flex items-center justify-between text-xs">
+                  <span className="inline-flex items-center gap-1 text-muted-foreground">
+                    <span>{t('overdueRent')}</span>
+                    <MetricInfoTooltip text={t('tooltips.overdueRent')} />
+                  </span>
+                  <span
+                    className={cn(
+                      'font-semibold tabular-nums',
+                      overdueNum > 0
+                        ? 'text-red-600 dark:text-red-400'
+                        : 'text-emerald-700 dark:text-emerald-400',
+                    )}
+                  >
+                    {formatEgp(kpis.overdueRent, locale)}
+                  </span>
+                </div>
+              </div>
+
+              {/* Portfolio Occupancy Summary (4 Portfolio KPIs) */}
+              <div className="flex flex-col justify-between bg-muted/35 p-6 lg:col-span-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-muted-foreground">
-                    {tProp('unitsSummary')}
+                    {t('occupancyRate')}
                   </span>
-                  <span className="font-display text-xl font-bold text-foreground tabular-nums">
-                    {occupancyRate}%
+                  <span className="font-display text-2xl font-bold text-foreground tabular-nums">
+                    {kpis.occupancyRate}%
                   </span>
                 </div>
 
@@ -179,187 +429,506 @@ export default function DashboardOverviewPage() {
                   <div className="h-2.5 w-full overflow-hidden rounded-full bg-secondary">
                     <div
                       className="h-full rounded-full bg-brand transition-all duration-300"
-                      style={{ width: `${occupancyRate}%` }}
+                      style={{
+                        width: `${Math.min(100, Math.max(0, kpis.occupancyRate))}%`,
+                      }}
                     />
                   </div>
                   <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
-                    <span className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-brand" />
-                      {t('occupiedUnits')}: {occupiedUnits}
+                    <span>
+                      {t('occupiedUnits')}:{' '}
+                      <strong className="text-foreground">
+                        {kpis.occupiedUnits}
+                      </strong>
                     </span>
-                    <span className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-amber-500" />
-                      {t('vacantUnits')}: {vacantUnits}
+                    <span>
+                      {t('vacantUnits')}:{' '}
+                      <strong className="text-amber-600 dark:text-amber-400">
+                        {kpis.vacantUnits}
+                      </strong>
                     </span>
                   </div>
                 </div>
 
-                <Separator className="my-2" />
+                <Separator className="my-1" />
 
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-muted-foreground">
-                    {t('totalUnits')}
-                  </span>
+                <div className="flex items-center justify-between text-xs tabular-nums">
+                  <Link
+                    href="/properties"
+                    className="inline-flex items-center gap-1 text-muted-foreground hover:text-brand"
+                  >
+                    <Building2 className="h-3.5 w-3.5" />
+                    <span>
+                      {t('totalProperties')}: <strong>{kpis.totalProperties}</strong>
+                    </span>
+                  </Link>
                   <Link
                     href="/units"
-                    className="inline-flex items-center gap-1 font-semibold text-foreground hover:text-brand tabular-nums"
+                    className="inline-flex items-center gap-1 text-muted-foreground hover:text-brand"
                   >
-                    <span>{totalUnits}</span>
-                    <ArrowCorner className="h-3.5 w-3.5" />
+                    <DoorOpen className="h-3.5 w-3.5" />
+                    <span>
+                      {t('totalUnits')}: <strong>{kpis.totalUnits}</strong>
+                    </span>
                   </Link>
                 </div>
               </div>
             </div>
           </Card>
 
-          {/* Secondary Metric Row */}
+          {/* 4 Focused Financial KPI Cards */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Link href="/properties" className="group block">
-              <Card className="transition-colors group-hover:border-brand/50">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-xs font-medium text-muted-foreground">
-                    {t('totalProperties')}
-                  </CardTitle>
-                  <Building2 className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-brand" />
-                </CardHeader>
-                <CardContent>
-                  <div className="font-display text-2xl font-bold tabular-nums">
-                    {totalProperties}
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <span>{t('expectedRent')}</span>
+                  <MetricInfoTooltip text={t('tooltips.expectedRent')} />
+                </CardTitle>
+                <CalendarClock className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="font-display text-2xl font-bold tabular-nums">
+                  {formatEgp(kpis.expectedRent, locale)}
+                </div>
+              </CardContent>
+            </Card>
 
-            <Link href="/leases" className="group block">
-              <Card className="transition-colors group-hover:border-brand/50">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-xs font-medium text-muted-foreground">
-                    {tNav('leases')}
-                  </CardTitle>
-                  <FileSignature className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                </CardHeader>
-                <CardContent>
-                  <div className="font-display text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                    {activeLeasesCount}
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <span>{t('collectedRent')}</span>
+                  <MetricInfoTooltip text={t('tooltips.collectedRent')} />
+                </CardTitle>
+                <Banknote className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              </CardHeader>
+              <CardContent>
+                <div className="font-display text-2xl font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+                  {formatEgp(kpis.collectedRent, locale)}
+                </div>
+              </CardContent>
+            </Card>
 
-            <Link href="/units" className="group block">
-              <Card className="transition-colors group-hover:border-brand/50">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-xs font-medium text-muted-foreground">
-                    {t('vacantUnits')}
-                  </CardTitle>
-                  <DoorOpen className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                </CardHeader>
-                <CardContent>
-                  <div className="font-display text-2xl font-bold text-amber-600 dark:text-amber-400 tabular-nums">
-                    {vacantUnits}
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <span>{t('outstandingRent')}</span>
+                  <MetricInfoTooltip text={t('tooltips.outstandingRent')} />
+                </CardTitle>
+                <Wallet className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              </CardHeader>
+              <CardContent>
+                <div className="font-display text-2xl font-bold text-amber-700 tabular-nums dark:text-amber-400">
+                  {formatEgp(kpis.outstandingRent, locale)}
+                </div>
+              </CardContent>
+            </Card>
 
-            <Link href="/tenants" className="group block">
-              <Card className="transition-colors group-hover:border-brand/50">
-                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                  <CardTitle className="text-xs font-medium text-muted-foreground">
-                    {t('totalTenants')}
-                  </CardTitle>
-                  <Users className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-brand" />
-                </CardHeader>
-                <CardContent>
-                  <div className="font-display text-2xl font-bold tabular-nums">
-                    {totalTenants}
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <span>{t('overdueRent')}</span>
+                  <MetricInfoTooltip text={t('tooltips.overdueRent')} />
+                </CardTitle>
+                <AlertTriangle
+                  className={cn(
+                    'h-4 w-4',
+                    overdueNum > 0
+                      ? 'text-red-600 dark:text-red-400'
+                      : 'text-emerald-600 dark:text-emerald-400',
+                  )}
+                />
+              </CardHeader>
+              <CardContent>
+                <div
+                  className={cn(
+                    'font-display text-2xl font-bold tabular-nums',
+                    overdueNum > 0
+                      ? 'text-red-600 dark:text-red-400'
+                      : 'text-emerald-700 dark:text-emerald-400',
+                  )}
+                >
+                  {formatEgp(kpis.overdueRent, locale)}
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
-          {/* Active Properties Breakdown */}
-          {activeProperties.length > 0 ? (
+          {/* Interactive Financial Charts (Recharts) */}
+          <div className="grid gap-4 lg:grid-cols-2">
             <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <CardHeader className="pb-2">
                 <CardTitle className="font-display text-base font-semibold">
-                  {tProp('title')}
+                  {t('charts.incomeVsExpenses')}
                 </CardTitle>
+                <CardDescription className="text-xs">
+                  {t('charts.incomeVsExpensesDesc')}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <MonthlyIncomeExpensesChart
+                  series={data.monthlySeries}
+                  locale={locale}
+                />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="font-display text-base font-semibold">
+                  {t('charts.netCashFlowTrend')}
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  {t('charts.netCashFlowTrendDesc')}
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <NetCashFlowTrendChart
+                  series={data.monthlySeries}
+                  locale={locale}
+                />
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Actionable Operational Queues: Overdue + Upcoming */}
+          <div className="grid gap-4 lg:grid-cols-2">
+            {/* Overdue Rent Queue */}
+            <Card className="flex flex-col">
+              <CardHeader className="flex flex-row items-center justify-between pb-3">
+                <div className="flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400" />
+                  <CardTitle className="font-display text-base font-semibold">
+                    {t('queues.overdueTitle')}
+                  </CardTitle>
+                </div>
                 <Link
-                  href="/properties"
+                  href="/rent-schedules"
                   className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
                 >
-                  <span>{tNav('properties')}</span>
+                  <span>{tNav('rentSchedules')}</span>
                   <ArrowCorner className="h-3.5 w-3.5" />
                 </Link>
               </CardHeader>
-              <CardContent className="divide-y divide-border p-0">
-                {activeProperties.map((prop) => {
-                  const pct =
-                    prop.totalUnitsCount > 0
-                      ? Math.round(
-                          (prop.occupiedUnitsCount / prop.totalUnitsCount) *
-                            100,
-                        )
-                      : 0;
-                  return (
-                    <Link
-                      key={prop.id}
-                      href={`/properties/${prop.id}`}
-                      className="flex flex-col gap-3 px-6 py-4 transition-colors hover:bg-muted/40 sm:flex-row sm:items-center sm:justify-between"
+              <CardContent className="flex-1 p-0">
+                {data.overdueQueue.length === 0 ? (
+                  <div className="flex items-center gap-2 px-6 py-8 text-xs text-emerald-700 dark:text-emerald-400">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span>{t('queues.overdueEmpty')}</span>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-border">
+                    {data.overdueQueue.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5"
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Link
+                              href={`/leases/${item.leaseId}`}
+                              className="truncate text-sm font-semibold text-foreground hover:text-brand"
+                            >
+                              {item.tenantName}
+                            </Link>
+                            <RentScheduleStatusBadge
+                              status={item.status}
+                              isOverdueRemainder={item.isOverdueRemainder}
+                            />
+                          </div>
+                          <p className="text-xs text-muted-foreground tabular-nums">
+                            {item.propertyName} — {item.unitNumber} ·{' '}
+                            {formatCairoDate(item.dueDate, locale)} (
+                            <span className="font-medium text-red-600 dark:text-red-400">
+                              {t('queues.daysOverdue', {
+                                days: item.daysOverdue,
+                              })}
+                            </span>
+                            )
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                          <span className="font-display text-sm font-bold text-red-600 tabular-nums dark:text-red-400">
+                            {formatEgp(item.outstandingAmount, locale)}
+                          </span>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 px-2.5 text-xs"
+                            onClick={() =>
+                              openQuickPayment(
+                                item.leaseId,
+                                Number(item.outstandingAmount),
+                              )
+                            }
+                          >
+                            {t('queues.collectNow')}
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Upcoming Obligations (Next 30 Days) */}
+            <Card className="flex flex-col">
+              <CardHeader className="flex flex-row items-center justify-between pb-3">
+                <div className="flex items-center gap-2">
+                  <CalendarClock className="h-4 w-4 text-brand" />
+                  <CardTitle className="font-display text-base font-semibold">
+                    {t('queues.upcomingTitle')}
+                  </CardTitle>
+                </div>
+                <Link
+                  href="/rent-schedules"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+                >
+                  <span>{tNav('rentSchedules')}</span>
+                  <ArrowCorner className="h-3.5 w-3.5" />
+                </Link>
+              </CardHeader>
+              <CardContent className="flex-1 p-0">
+                {data.upcomingObligations.length === 0 ? (
+                  <p className="px-6 py-8 text-xs text-muted-foreground">
+                    {t('queues.upcomingEmpty')}
+                  </p>
+                ) : (
+                  <div className="divide-y divide-border">
+                    {data.upcomingObligations.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5"
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Link
+                              href={`/leases/${item.leaseId}`}
+                              className="truncate text-sm font-semibold text-foreground hover:text-brand"
+                            >
+                              {item.tenantName}
+                            </Link>
+                            <Badge variant="outline" className="text-[11px] tabular-nums">
+                              {item.daysUntilDue === 0
+                                ? t('queues.dueToday')
+                                : t('queues.dueInDays', {
+                                    days: item.daysUntilDue,
+                                  })}
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground tabular-nums">
+                            {item.propertyName} — {item.unitNumber} ·{' '}
+                            {formatCairoDate(item.dueDate, locale)}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                          <span className="font-display text-sm font-bold text-foreground tabular-nums">
+                            {formatEgp(item.outstandingAmount, locale)}
+                          </span>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 px-2.5 text-xs"
+                            onClick={() =>
+                              openQuickPayment(
+                                item.leaseId,
+                                Number(item.outstandingAmount),
+                              )
+                            }
+                          >
+                            {t('queues.collectNow')}
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Property-Level Financial Summary Table */}
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <CardTitle className="font-display text-base font-semibold">
+                {t('queues.propertySummaryTitle')}
+              </CardTitle>
+              <Link
+                href="/reports?tab=property-profitability"
+                className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+              >
+                <span>{t('queues.viewAllReports')}</span>
+                <ArrowCorner className="h-3.5 w-3.5" />
+              </Link>
+            </CardHeader>
+            <CardContent className="p-0">
+              {data.propertySummaries.length === 0 ? (
+                <p className="px-6 py-8 text-xs text-muted-foreground">
+                  {t('queues.propertySummaryEmpty')}
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>{tProp('name')}</TableHead>
+                        <TableHead>{tProp('unitsSummary')}</TableHead>
+                        <TableHead className="text-end">
+                          {t('expectedRent')}
+                        </TableHead>
+                        <TableHead className="text-end">
+                          {t('collectedRent')}
+                        </TableHead>
+                        <TableHead className="text-end">
+                          {t('outstandingRent')}
+                        </TableHead>
+                        <TableHead className="text-end">
+                          {t('totalExpenses')}
+                        </TableHead>
+                        <TableHead className="text-end">
+                          {t('netCashFlow')}
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {data.propertySummaries.map((prop) => {
+                        const propNet = Number(prop.netCashFlow);
+                        return (
+                          <TableRow key={prop.propertyId}>
+                            <TableCell>
+                              <Link
+                                href={`/properties/${prop.propertyId}`}
+                                className="font-semibold text-foreground hover:text-brand"
+                              >
+                                {prop.propertyName}
+                              </Link>
+                              <p className="text-xs text-muted-foreground">
+                                {prop.city}
+                                {prop.district ? ` — ${prop.district}` : ''}
+                              </p>
+                            </TableCell>
+                            <TableCell className="tabular-nums">
+                              <div className="w-28 space-y-1">
+                                <div className="flex justify-between text-xs">
+                                  <span>
+                                    {prop.occupiedUnits}/{prop.totalUnits}
+                                  </span>
+                                  <span className="text-muted-foreground">
+                                    {prop.occupancyRate}%
+                                  </span>
+                                </div>
+                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                                  <div
+                                    className="h-full rounded-full bg-brand"
+                                    style={{ width: `${prop.occupancyRate}%` }}
+                                  />
+                                </div>
+                              </div>
+                            </TableCell>
+                            <TableCell className="text-end text-xs tabular-nums">
+                              {formatEgp(prop.expectedRent, locale)}
+                            </TableCell>
+                            <TableCell className="text-end text-xs font-semibold text-emerald-700 tabular-nums dark:text-emerald-400">
+                              {formatEgp(prop.collectedRent, locale)}
+                            </TableCell>
+                            <TableCell className="text-end text-xs text-amber-700 tabular-nums dark:text-amber-400">
+                              {formatEgp(prop.outstandingRent, locale)}
+                            </TableCell>
+                            <TableCell className="text-end text-xs text-rose-600 tabular-nums dark:text-rose-400">
+                              {formatEgp(prop.expenses, locale)}
+                            </TableCell>
+                            <TableCell
+                              className={cn(
+                                'text-end text-xs font-bold tabular-nums',
+                                propNet >= 0
+                                  ? 'text-emerald-700 dark:text-emerald-400'
+                                  : 'text-destructive',
+                              )}
+                            >
+                              {formatEgp(prop.netCashFlow, locale)}
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Recent Posted Payments Feed */}
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <CardTitle className="font-display text-base font-semibold">
+                {t('queues.recentPaymentsTitle')}
+              </CardTitle>
+              <Link
+                href="/payments"
+                className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline"
+              >
+                <span>{tNav('payments')}</span>
+                <ArrowCorner className="h-3.5 w-3.5" />
+              </Link>
+            </CardHeader>
+            <CardContent className="p-0">
+              {data.recentPayments.length === 0 ? (
+                <p className="px-6 py-8 text-xs text-muted-foreground">
+                  {t('queues.recentPaymentsEmpty')}
+                </p>
+              ) : (
+                <div className="divide-y divide-border">
+                  {data.recentPayments.map((pay) => (
+                    <div
+                      key={pay.id}
+                      className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5"
                     >
                       <div className="min-w-0 space-y-0.5">
-                        <p className="truncate font-semibold text-foreground">
-                          {prop.name}
+                        <p className="truncate text-sm font-semibold text-foreground">
+                          {pay.tenantName}
                         </p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {tProp(`types.${prop.propertyType}`)} — {prop.city}
-                          {prop.district ? `, ${prop.district}` : ''}
+                        <p className="text-xs text-muted-foreground tabular-nums">
+                          {pay.propertyName} — {pay.unitNumber} ·{' '}
+                          {formatCairoDate(pay.paymentDate, locale)} ·{' '}
+                          {tLeases(`paymentMethods.${pay.paymentMethod}`)}
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-4 sm:w-64">
-                        <div className="flex-1 space-y-1">
-                          <div className="flex justify-between text-xs tabular-nums">
-                            <span className="text-muted-foreground">
-                              {tProp('occupiedOfTotal', {
-                                occupied: prop.occupiedUnitsCount,
-                                total: prop.totalUnitsCount,
-                              })}
-                            </span>
-                            <span className="font-medium">{pct}%</span>
-                          </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
-                            <div
-                              className="h-full rounded-full bg-brand"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                        </div>
-                        <ArrowCorner className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <div className="flex items-center gap-3">
+                        <span className="font-display text-sm font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+                          {formatEgp(pay.amount, locale)}
+                        </span>
+                        <Button asChild size="sm" variant="ghost" className="h-8 px-2.5 text-xs">
+                          <Link href={`/payments/${pay.id}/receipt`}>
+                            {tPay('viewReceipt')}
+                          </Link>
+                        </Button>
                       </div>
-                    </Link>
-                  );
-                })}
-              </CardContent>
-            </Card>
-          ) : null}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </>
       )}
 
-      <PropertyFormDialog
-        open={propertyDialogOpen}
-        onOpenChange={setPropertyDialogOpen}
+      {/* Quick Action Modals */}
+      <RecordPaymentDialog
+        open={paymentDialogOpen}
+        onOpenChange={setPaymentDialogOpen}
+        defaultLeaseId={quickPayLeaseId}
+        defaultAmount={quickPayAmount}
       />
-      <UnitFormDialog
-        open={unitDialogOpen}
-        onOpenChange={setUnitDialogOpen}
-        properties={activeProperties}
+      <RecordExpenseDialog
+        open={expenseDialogOpen}
+        onOpenChange={setExpenseDialogOpen}
       />
-      <TenantFormDialog
-        open={tenantDialogOpen}
-        onOpenChange={setTenantDialogOpen}
+      <CreateLeaseDialog
+        open={leaseDialogOpen}
+        onOpenChange={setLeaseDialogOpen}
       />
     </div>
   );
