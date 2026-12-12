@@ -434,6 +434,18 @@
     "statuses": {
       "POSTED": "معتمد",
       "REVERSED": "معكوس"
+    },
+    "form": {
+      "subtitle": "سجّل مصروفات العقار أو الوحدة مع الفاتورة لحساب صافي التدفق النقدي بدقة.",
+      "sectionScope": "العقار ونطاق المصروف",
+      "sectionCategory": "تصنيف المصروف",
+      "sectionDetails": "القيمة والتاريخ ووسيلة الدفع",
+      "sectionAttachment": "الفاتورة أو الإيصال",
+      "vendorPlaceholder": "مثال: م. حسن للسباكة، شركة الكهرباء",
+      "descriptionPlaceholder": "وصف مختصر لأعمال الصيانة أو فترة الفاتورة...",
+      "invoiceUploadLabel": "صورة الفاتورة أو إيصال السداد",
+      "invoiceUploadHint": "أرفق فاتورة PDF أو صورة واضحة لإيصال الفني أو المورد.",
+      "confirmCta": "تأكيد وتسجيل المصروف"
     }
   }
 }

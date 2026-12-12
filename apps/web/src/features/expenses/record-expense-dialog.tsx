@@ -8,7 +8,23 @@ import {
   PaymentMethod,
   type SupportedLocale,
 } from '@pms/shared';
-import { Loader2 } from 'lucide-react';
+import {
+  Banknote,
+  Building,
+  Building2,
+  CircleDollarSign,
+  Hammer,
+  Landmark,
+  Loader2,
+  Paperclip,
+  Receipt,
+  ReceiptText,
+  Smartphone,
+  Sparkles,
+  Tag,
+  Wrench,
+  Zap,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -17,7 +33,7 @@ import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
-  DialogFooter,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -38,6 +54,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useProperties } from '@/features/properties/hooks';
 import { useUnits } from '@/features/units/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
+import { cn, formatEgp } from '@/lib/utils';
 import { useCreateExpense } from './hooks';
 
 const CATEGORY_VALUES = [
@@ -50,12 +67,35 @@ const CATEGORY_VALUES = [
   ExpenseCategory.OTHER,
 ] as const;
 
+const CATEGORY_ICONS: Record<
+  (typeof CATEGORY_VALUES)[number],
+  React.ComponentType<{ className?: string }>
+> = {
+  [ExpenseCategory.MAINTENANCE]: Wrench,
+  [ExpenseCategory.REPAIRS]: Hammer,
+  [ExpenseCategory.UTILITIES]: Zap,
+  [ExpenseCategory.CLEANING]: Sparkles,
+  [ExpenseCategory.PROPERTY_FEES]: Building,
+  [ExpenseCategory.TAXES_AND_GOV_FEES]: Landmark,
+  [ExpenseCategory.OTHER]: Receipt,
+};
+
 const PAYMENT_METHOD_VALUES = [
   PaymentMethod.CASH,
   PaymentMethod.INSTAPAY,
   PaymentMethod.BANK_TRANSFER,
   PaymentMethod.OTHER,
 ] as const;
+
+const PAYMENT_METHOD_ICONS: Record<
+  (typeof PAYMENT_METHOD_VALUES)[number],
+  React.ComponentType<{ className?: string }>
+> = {
+  [PaymentMethod.CASH]: Banknote,
+  [PaymentMethod.INSTAPAY]: Smartphone,
+  [PaymentMethod.BANK_TRANSFER]: Landmark,
+  [PaymentMethod.OTHER]: CircleDollarSign,
+};
 
 const createExpenseSchema = z.object({
   propertyId: z.string().uuid(),
@@ -79,6 +119,7 @@ export function RecordExpenseDialog({
 }) {
   const tExp = useTranslations('expenses');
   const tLeases = useTranslations('leases');
+  const tApp = useTranslations('app');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
@@ -114,6 +155,7 @@ export function RecordExpenseDialog({
   });
 
   const selectedPropertyId = watch('propertyId');
+  const enteredAmount = Number(watch('amount') || 0);
   const unitsQuery = useUnits({
     propertyId: selectedPropertyId || undefined,
     limit: 100,
@@ -172,207 +214,335 @@ export function RecordExpenseDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>{tExp('recordExpense')}</DialogTitle>
-        </DialogHeader>
-
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="exp-property">{tExp('property')}</Label>
-              <Controller
-                control={control}
-                name="propertyId"
-                render={({ field }) => (
-                  <Select
-                    dir={dir}
-                    value={field.value || undefined}
-                    onValueChange={field.onChange}
-                  >
-                    <SelectTrigger id="exp-property">
-                      <SelectValue placeholder={tLeases('selectProperty')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {properties.map((p) => (
-                        <SelectItem key={p.id} value={p.id}>
-                          {p.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              {errors.propertyId ? (
-                <p className="text-xs text-destructive">
-                  {errors.propertyId.message}
-                </p>
-              ) : null}
+      <DialogContent className="flex max-h-[90vh] max-w-3xl flex-col gap-0 overflow-hidden p-0">
+        {/* Sticky Header */}
+        <DialogHeader className="shrink-0 border-b border-border bg-card px-6 py-5 pe-12">
+          <div className="flex items-start gap-3.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-500/25 bg-rose-500/10 text-rose-600 dark:text-rose-400">
+              <ReceiptText className="h-5 w-5" />
             </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="exp-unit">{tExp('unitOptional')}</Label>
-              <Controller
-                control={control}
-                name="unitId"
-                render={({ field }) => (
-                  <Select
-                    dir={dir}
-                    disabled={!selectedPropertyId}
-                    value={field.value || '__whole__'}
-                    onValueChange={field.onChange}
-                  >
-                    <SelectTrigger id="exp-unit">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="__whole__">
-                        {tExp('wholeProperty')}
-                      </SelectItem>
-                      {units.map((u) => (
-                        <SelectItem key={u.id} value={u.id}>
-                          {u.unitNumber}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
+            <div className="space-y-1">
+              <DialogTitle className="text-lg font-semibold tracking-tight">
+                {tExp('recordExpense')}
+              </DialogTitle>
+              <DialogDescription className="text-xs sm:text-sm">
+                {tExp('form.subtitle')}
+              </DialogDescription>
             </div>
           </div>
+        </DialogHeader>
 
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="exp-category">{tExp('category')}</Label>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          {/* Scrollable Form Body */}
+          <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+            {/* Section 1: Property & Unit Scope */}
+            <section className="space-y-4">
+              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <Building2 className="h-4 w-4 text-brand" />
+                <h3>{tExp('form.sectionScope')}</h3>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="exp-property">{tExp('property')}</Label>
+                  <Controller
+                    control={control}
+                    name="propertyId"
+                    render={({ field }) => (
+                      <Select
+                        dir={dir}
+                        value={field.value || undefined}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger id="exp-property">
+                          <SelectValue
+                            placeholder={tLeases('selectProperty')}
+                          />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {properties.map((p) => (
+                            <SelectItem key={p.id} value={p.id}>
+                              {p.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                  {errors.propertyId ? (
+                    <p className="text-xs text-destructive">
+                      {errors.propertyId.message}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="exp-unit">{tExp('unitOptional')}</Label>
+                  <Controller
+                    control={control}
+                    name="unitId"
+                    render={({ field }) => (
+                      <Select
+                        dir={dir}
+                        disabled={!selectedPropertyId}
+                        value={field.value || '__whole__'}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger id="exp-unit">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="__whole__">
+                            {tExp('wholeProperty')}
+                          </SelectItem>
+                          {units.map((u) => (
+                            <SelectItem key={u.id} value={u.id}>
+                              {u.unitNumber}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                </div>
+              </div>
+            </section>
+
+            {/* Section 2: Expense Category */}
+            <section className="space-y-3.5 border-t border-border/70 pt-5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <Tag className="h-4 w-4 text-brand" />
+                <h3>{tExp('form.sectionCategory')}</h3>
+              </div>
+
               <Controller
                 control={control}
                 name="category"
                 render={({ field }) => (
-                  <Select
-                    dir={dir}
-                    value={field.value}
-                    onValueChange={field.onChange}
+                  <div
+                    role="radiogroup"
+                    aria-label={tExp('category')}
+                    className="grid grid-cols-2 gap-2.5 sm:grid-cols-4"
                   >
-                    <SelectTrigger id="exp-category">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {CATEGORY_VALUES.map((cat) => (
-                        <SelectItem key={cat} value={cat}>
-                          {tExp(`categories.${cat}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    {CATEGORY_VALUES.map((cat) => {
+                      const Icon = CATEGORY_ICONS[cat];
+                      const isSelected = field.value === cat;
+                      return (
+                        <button
+                          key={cat}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          onClick={() => field.onChange(cat)}
+                          className={cn(
+                            'flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-start text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                            isSelected
+                              ? 'border-brand bg-brand-subtle/40 text-foreground shadow-sm'
+                              : 'border-border bg-card text-muted-foreground hover:border-brand/40 hover:text-foreground',
+                          )}
+                        >
+                          <Icon
+                            className={cn(
+                              'h-4 w-4 shrink-0',
+                              isSelected
+                                ? 'text-brand'
+                                : 'text-muted-foreground',
+                            )}
+                          />
+                          <span className="line-clamp-2 leading-tight">
+                            {tExp(`categories.${cat}`)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 )}
               />
-            </div>
+            </section>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="exp-amount">{tExp('amount')}</Label>
-              <Input
-                id="exp-amount"
-                type="number"
-                step="0.01"
-                dir="ltr"
-                {...register('amount')}
+            {/* Section 3: Amount, Date, Payment Method & Description */}
+            <section className="space-y-4 border-t border-border/70 pt-5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <Banknote className="h-4 w-4 text-brand" />
+                <h3>{tExp('form.sectionDetails')}</h3>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="exp-amount">{tExp('amount')}</Label>
+                  <div className="relative">
+                    <Input
+                      id="exp-amount"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      dir="ltr"
+                      placeholder="0.00"
+                      className="h-11 pe-14 text-base font-semibold tabular-nums"
+                      {...register('amount')}
+                    />
+                    <span className="pointer-events-none absolute inset-y-0 end-0 flex items-center pe-3.5 text-xs font-semibold text-muted-foreground">
+                      {tApp('currencyCode')}
+                    </span>
+                  </div>
+                  {errors.amount ? (
+                    <p className="text-xs text-destructive">
+                      {errors.amount.message}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="exp-date">{tExp('expenseDate')}</Label>
+                  <Input
+                    id="exp-date"
+                    type="date"
+                    dir="ltr"
+                    className="h-11 tabular-nums"
+                    {...register('expenseDate')}
+                  />
+                  {errors.expenseDate ? (
+                    <p className="text-xs text-destructive">
+                      {errors.expenseDate.message}
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+
+              {/* Payment Method Cards */}
+              <div className="space-y-2">
+                <Label>{tExp('paymentMethod')}</Label>
+                <Controller
+                  control={control}
+                  name="paymentMethod"
+                  render={({ field }) => (
+                    <div
+                      role="radiogroup"
+                      aria-label={tExp('paymentMethod')}
+                      className="grid grid-cols-2 gap-2.5 sm:grid-cols-4"
+                    >
+                      {PAYMENT_METHOD_VALUES.map((pm) => {
+                        const Icon = PAYMENT_METHOD_ICONS[pm];
+                        const isSelected = field.value === pm;
+                        return (
+                          <button
+                            key={pm}
+                            type="button"
+                            role="radio"
+                            aria-checked={isSelected}
+                            onClick={() => field.onChange(pm)}
+                            className={cn(
+                              'flex flex-col items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-center text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                              isSelected
+                                ? 'border-brand bg-brand-subtle/40 text-foreground shadow-sm'
+                                : 'border-border bg-card text-muted-foreground hover:border-brand/40 hover:text-foreground',
+                            )}
+                          >
+                            <Icon
+                              className={cn(
+                                'h-4 w-4',
+                                isSelected
+                                  ? 'text-brand'
+                                  : 'text-muted-foreground',
+                              )}
+                            />
+                            <span className="leading-tight">
+                              {tLeases(`paymentMethods.${pm}`)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="exp-vendor">
+                  {tExp('vendor')}{' '}
+                  <span className="text-xs font-normal text-muted-foreground">
+                    ({tCommon('optional')})
+                  </span>
+                </Label>
+                <Input
+                  id="exp-vendor"
+                  placeholder={tExp('form.vendorPlaceholder')}
+                  {...register('vendor')}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="exp-desc">{tExp('description')}</Label>
+                <Textarea
+                  id="exp-desc"
+                  rows={2}
+                  className="resize-none"
+                  placeholder={tExp('form.descriptionPlaceholder')}
+                  {...register('description')}
+                />
+                {errors.description ? (
+                  <p className="text-xs text-destructive">
+                    {errors.description.message}
+                  </p>
+                ) : null}
+              </div>
+            </section>
+
+            {/* Section 4: Invoice / Receipt Attachment */}
+            <section className="space-y-3.5 border-t border-border/70 pt-5">
+              <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <Paperclip className="h-4 w-4 text-brand" />
+                <h3>{tExp('form.sectionAttachment')}</h3>
+              </div>
+
+              <FileAttachmentField
+                id="exp-invoice"
+                entityType={AttachmentEntityType.EXPENSE}
+                label={tExp('form.invoiceUploadLabel')}
+                description={tExp('form.invoiceUploadHint')}
+                optionalLabel={tCommon('optional')}
+                value={invoiceAttachment}
+                onChange={setInvoiceAttachment}
+                onUploadingChange={setUploading}
+                disabled={createExpenseMutation.isPending}
               />
-              {errors.amount ? (
-                <p className="text-xs text-destructive">
-                  {errors.amount.message}
-                </p>
+            </section>
+          </div>
+
+          {/* Sticky Footer */}
+          <div className="flex shrink-0 flex-col-reverse gap-3 border-t border-border bg-card px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="text-xs text-muted-foreground">
+              {enteredAmount > 0 ? (
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-rose-500/10 px-2.5 py-1 font-semibold text-rose-700 tabular-nums dark:text-rose-400">
+                  <ReceiptText className="h-3.5 w-3.5" />
+                  <span>- {formatEgp(enteredAmount, locale)}</span>
+                </span>
               ) : null}
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="exp-date">{tExp('expenseDate')}</Label>
-              <Input
-                id="exp-date"
-                type="date"
-                dir="ltr"
-                {...register('expenseDate')}
-              />
-              {errors.expenseDate ? (
-                <p className="text-xs text-destructive">
-                  {errors.expenseDate.message}
-                </p>
-              ) : null}
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+              >
+                {tCommon('cancel')}
+              </Button>
+              <Button
+                type="submit"
+                disabled={createExpenseMutation.isPending || uploading}
+                className="gap-2"
+              >
+                {createExpenseMutation.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : null}
+                <span>{tExp('form.confirmCta')}</span>
+              </Button>
             </div>
           </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="exp-method">{tExp('paymentMethod')}</Label>
-              <Controller
-                control={control}
-                name="paymentMethod"
-                render={({ field }) => (
-                  <Select
-                    dir={dir}
-                    value={field.value}
-                    onValueChange={field.onChange}
-                  >
-                    <SelectTrigger id="exp-method">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {PAYMENT_METHOD_VALUES.map((pm) => (
-                        <SelectItem key={pm} value={pm}>
-                          {tLeases(`paymentMethods.${pm}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="exp-vendor">
-                {tExp('vendor')} ({tCommon('optional')})
-              </Label>
-              <Input id="exp-vendor" {...register('vendor')} />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="exp-desc">{tExp('description')}</Label>
-            <Textarea id="exp-desc" {...register('description')} />
-            {errors.description ? (
-              <p className="text-xs text-destructive">
-                {errors.description.message}
-              </p>
-            ) : null}
-          </div>
-
-          <FileAttachmentField
-            id="exp-invoice"
-            entityType={AttachmentEntityType.EXPENSE}
-            label={tExp('invoiceFile')}
-            value={invoiceAttachment}
-            onChange={setInvoiceAttachment}
-            onUploadingChange={setUploading}
-            disabled={createExpenseMutation.isPending}
-          />
-
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
-              {tCommon('cancel')}
-            </Button>
-            <Button
-              type="submit"
-              disabled={createExpenseMutation.isPending || uploading}
-            >
-              {createExpenseMutation.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : null}
-              <span>{tCommon('save')}</span>
-            </Button>
-          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

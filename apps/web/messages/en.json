@@ -434,6 +434,18 @@
     "statuses": {
       "POSTED": "Posted",
       "REVERSED": "Reversed"
+    },
+    "form": {
+      "subtitle": "Log property or unit expenses with invoice receipts for accurate net cash flow.",
+      "sectionScope": "Property & Unit Scope",
+      "sectionCategory": "Expense Category",
+      "sectionDetails": "Amount, Date & Payment",
+      "sectionAttachment": "Invoice or Receipt",
+      "vendorPlaceholder": "e.g., Hassan Plumbing, Cairo Electricity",
+      "descriptionPlaceholder": "Brief breakdown of the work performed or bill period...",
+      "invoiceUploadLabel": "Invoice or payment receipt",
+      "invoiceUploadHint": "Attach a PDF invoice or photo of the vendor receipt.",
+      "confirmCta": "Record Expense"
     }
   }
 }
