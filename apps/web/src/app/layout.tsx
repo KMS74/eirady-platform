@@ -3,20 +3,12 @@ import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
 import {
-  Cairo,
   DM_Sans,
   IBM_Plex_Sans_Arabic,
   Plus_Jakarta_Sans,
 } from 'next/font/google';
 import { AppProviders } from '@/components/providers/app-providers';
 import './globals.css';
-
-const cairo = Cairo({
-  subsets: ['arabic'],
-  weight: ['500', '600', '700'],
-  variable: '--font-cairo',
-  display: 'swap',
-});
 
 const ibmPlexArabic = IBM_Plex_Sans_Arabic({
   subsets: ['arabic'],
@@ -59,7 +51,7 @@ export default async function RootLayout({
       lang={locale}
       dir={dir}
       suppressHydrationWarning
-      className={`${cairo.variable} ${ibmPlexArabic.variable} ${plusJakartaSans.variable} ${dmSans.variable}`}
+      className={`${ibmPlexArabic.variable} ${plusJakartaSans.variable} ${dmSans.variable}`}
     >
       <body className="min-h-screen font-sans">
         <NextIntlClientProvider locale={locale} messages={messages}>

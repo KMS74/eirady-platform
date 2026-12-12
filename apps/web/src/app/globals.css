@@ -64,7 +64,7 @@
 
   /* Dynamic language-aware font switching */
   html[lang='ar'] {
-    --font-display: var(--font-cairo);
+    --font-display: var(--font-ibm-arabic);
     --font-body: var(--font-ibm-arabic);
   }
 
