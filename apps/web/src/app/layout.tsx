@@ -4,16 +4,16 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
 import {
   DM_Sans,
-  IBM_Plex_Sans_Arabic,
+  Noto_Kufi_Arabic,
   Plus_Jakarta_Sans,
 } from 'next/font/google';
 import { AppProviders } from '@/components/providers/app-providers';
 import './globals.css';
 
-const ibmPlexArabic = IBM_Plex_Sans_Arabic({
+const notoKufiArabic = Noto_Kufi_Arabic({
   subsets: ['arabic'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-ibm-arabic',
+  variable: '--font-noto-kufi-arabic',
   display: 'swap',
 });
 
@@ -51,7 +51,7 @@ export default async function RootLayout({
       lang={locale}
       dir={dir}
       suppressHydrationWarning
-      className={`${ibmPlexArabic.variable} ${plusJakartaSans.variable} ${dmSans.variable}`}
+      className={`${notoKufiArabic.variable} ${plusJakartaSans.variable} ${dmSans.variable}`}
     >
       <body className="min-h-screen font-sans">
         <NextIntlClientProvider locale={locale} messages={messages}>

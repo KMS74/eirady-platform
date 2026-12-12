@@ -64,8 +64,8 @@
 
   /* Dynamic language-aware font switching */
   html[lang='ar'] {
-    --font-display: var(--font-ibm-arabic);
-    --font-body: var(--font-ibm-arabic);
+    --font-display: var(--font-noto-kufi-arabic);
+    --font-body: var(--font-noto-kufi-arabic);
   }
 
   html[lang='en'] {
