@@ -13,8 +13,15 @@ import { RentScheduleStatusBadge } from '@/components/leases/status-badges';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
 import {
   Table,
   TableBody,
@@ -33,6 +40,7 @@ export default function RentSchedulesPage() {
   const tLeases = useTranslations('leases');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const [propertyId, setPropertyId] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<
@@ -86,38 +94,56 @@ export default function RentSchedulesPage() {
 
       {/* Filters */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <NativeSelect
-          value={propertyId}
-          onChange={(e) => setPropertyId(e.target.value)}
+        <Select
+          dir={dir}
+          value={propertyId || '__all__'}
+          onValueChange={(v) => setPropertyId(v === '__all__' ? '' : v)}
         >
-          <option value="">
-            {tLeases('property')}: {tCommon('all')}
-          </option>
-          {properties.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </NativeSelect>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="__all__">
+              {tLeases('property')}: {tCommon('all')}
+            </SelectItem>
+            {properties.map((p) => (
+              <SelectItem key={p.id} value={p.id}>
+                {p.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-        <NativeSelect
-          value={statusFilter}
-          onChange={(e) =>
-            setStatusFilter(e.target.value as RentScheduleStatus | '')
+        <Select
+          dir={dir}
+          value={statusFilter || '__all__'}
+          onValueChange={(v) =>
+            setStatusFilter(
+              v === '__all__' ? '' : (v as RentScheduleStatus),
+            )
           }
         >
-          <option value="">
-            {tSched('status')}: {tCommon('all')}
-          </option>
-          <option value="OVERDUE">{tSched('statuses.OVERDUE')}</option>
-          <option value="PARTIALLY_PAID">
-            {tSched('statuses.PARTIALLY_PAID')}
-          </option>
-          <option value="DUE">{tSched('statuses.DUE')}</option>
-          <option value="UPCOMING">{tSched('statuses.UPCOMING')}</option>
-          <option value="PAID">{tSched('statuses.PAID')}</option>
-          <option value="VOIDED">{tSched('statuses.VOIDED')}</option>
-        </NativeSelect>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="__all__">
+              {tSched('status')}: {tCommon('all')}
+            </SelectItem>
+            <SelectItem value="OVERDUE">
+              {tSched('statuses.OVERDUE')}
+            </SelectItem>
+            <SelectItem value="PARTIALLY_PAID">
+              {tSched('statuses.PARTIALLY_PAID')}
+            </SelectItem>
+            <SelectItem value="DUE">{tSched('statuses.DUE')}</SelectItem>
+            <SelectItem value="UPCOMING">
+              {tSched('statuses.UPCOMING')}
+            </SelectItem>
+            <SelectItem value="PAID">{tSched('statuses.PAID')}</SelectItem>
+            <SelectItem value="VOIDED">{tSched('statuses.VOIDED')}</SelectItem>
+          </SelectContent>
+        </Select>
 
         <Input
           type="date"
@@ -135,15 +161,19 @@ export default function RentSchedulesPage() {
           aria-label={tSched('toDueDate')}
         />
 
-        <label className="flex cursor-pointer items-center gap-2 rounded-md border border-input bg-card px-3 py-2 text-xs font-medium">
-          <input
-            type="checkbox"
+        <div className="flex items-center justify-between gap-2 rounded-md border border-input bg-card px-3 py-2">
+          <label
+            htmlFor="overdue-only-switch"
+            className="cursor-pointer text-xs font-medium"
+          >
+            {tSched('overdueOnly')}
+          </label>
+          <Switch
+            id="overdue-only-switch"
             checked={overdueOnly}
-            onChange={(e) => setOverdueOnly(e.target.checked)}
-            className="h-4 w-4 accent-red-600"
+            onCheckedChange={setOverdueOnly}
           />
-          <span>{tSched('overdueOnly')}</span>
-        </label>
+        </div>
       </div>
 
       {/* Filtered Totals */}
@@ -154,7 +184,7 @@ export default function RentSchedulesPage() {
               {tSched('filteredExpected')}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xl font-bold tabular-nums">
+          <CardContent className="font-display text-xl font-bold tabular-nums">
             {formatEgp(totals.expected, locale)}
           </CardContent>
         </Card>
@@ -165,7 +195,7 @@ export default function RentSchedulesPage() {
               {tSched('filteredAllocated')}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xl font-bold text-emerald-700 tabular-nums">
+          <CardContent className="font-display text-xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
             {formatEgp(totals.allocated, locale)}
           </CardContent>
         </Card>
@@ -179,8 +209,8 @@ export default function RentSchedulesPage() {
           <CardContent
             className={
               totals.outstanding > 0
-                ? 'text-xl font-bold text-red-700 tabular-nums'
-                : 'text-xl font-bold tabular-nums'
+                ? 'font-display text-xl font-bold text-red-600 dark:text-red-400 tabular-nums'
+                : 'font-display text-xl font-bold tabular-nums'
             }
           >
             {formatEgp(totals.outstanding, locale)}
@@ -264,13 +294,13 @@ export default function RentSchedulesPage() {
                   <TableCell className="tabular-nums">
                     {formatEgp(sched.amountDue, locale)}
                   </TableCell>
-                  <TableCell className="text-emerald-700 tabular-nums">
+                  <TableCell className="text-emerald-600 dark:text-emerald-400 tabular-nums">
                     {formatEgp(sched.allocatedAmount, locale)}
                   </TableCell>
                   <TableCell
                     className={
                       Number(sched.outstandingAmount) > 0
-                        ? 'font-semibold text-red-700 tabular-nums'
+                        ? 'font-semibold text-red-600 dark:text-red-400 tabular-nums'
                         : 'tabular-nums'
                     }
                   >

@@ -17,7 +17,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -36,6 +42,7 @@ export default function LeasesPage() {
   const tLeases = useTranslations('leases');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const router = useRouter();
 
   const [search, setSearch] = React.useState('');
@@ -83,30 +90,48 @@ export default function LeasesPage() {
           />
         </div>
 
-        <NativeSelect
-          value={propertyId}
-          onChange={(e) => setPropertyId(e.target.value)}
+        <Select
+          dir={dir}
+          value={propertyId || '__all__'}
+          onValueChange={(v) => setPropertyId(v === '__all__' ? '' : v)}
         >
-          <option value="">
-            {tLeases('property')}: {tCommon('all')}
-          </option>
-          {properties.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </NativeSelect>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="__all__">
+              {tLeases('property')}: {tCommon('all')}
+            </SelectItem>
+            {properties.map((p) => (
+              <SelectItem key={p.id} value={p.id}>
+                {p.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-        <NativeSelect
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value as LeaseStatus | '')}
+        <Select
+          dir={dir}
+          value={statusFilter || '__all__'}
+          onValueChange={(v) =>
+            setStatusFilter(v === '__all__' ? '' : (v as LeaseStatus))
+          }
         >
-          <option value="">{tCommon('all')}</option>
-          <option value="ACTIVE">{tLeases('statuses.ACTIVE')}</option>
-          <option value="DRAFT">{tLeases('statuses.DRAFT')}</option>
-          <option value="EXPIRED">{tLeases('statuses.EXPIRED')}</option>
-          <option value="TERMINATED">{tLeases('statuses.TERMINATED')}</option>
-        </NativeSelect>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="__all__">{tCommon('all')}</SelectItem>
+            <SelectItem value="ACTIVE">{tLeases('statuses.ACTIVE')}</SelectItem>
+            <SelectItem value="DRAFT">{tLeases('statuses.DRAFT')}</SelectItem>
+            <SelectItem value="EXPIRED">
+              {tLeases('statuses.EXPIRED')}
+            </SelectItem>
+            <SelectItem value="TERMINATED">
+              {tLeases('statuses.TERMINATED')}
+            </SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {leasesQuery.isLoading ? (
@@ -198,12 +223,12 @@ export default function LeasesPage() {
                             </span>
                           </Badge>
                         ) : (
-                          <span className="text-sm text-emerald-700">
+                          <span className="text-sm text-emerald-600 dark:text-emerald-400">
                             {formatEgp(0, locale)}
                           </span>
                         )}
                         {hasCredit ? (
-                          <span className="text-xs text-emerald-700">
+                          <span className="text-xs text-emerald-600 dark:text-emerald-400">
                             + {formatEgp(lease.unallocatedCredit, locale)}{' '}
                             ({tLeases('unallocatedCredit')})
                           </span>

@@ -3,8 +3,9 @@
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SUPPORTED_LOCALES } from '@pms/shared';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Monitor, Moon, Sun } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -25,6 +26,7 @@ import {
   useCurrentUser,
   useUpdateProfile,
 } from '@/features/auth/hooks';
+import { cn } from '@/lib/utils';
 
 const profileSchema = z.object({
   fullName: z.string().trim().min(2).max(150),
@@ -44,9 +46,16 @@ type PasswordFormValues = z.infer<typeof passwordSchema>;
 
 export function SettingsForms() {
   const tSettings = useTranslations('settings');
+  const tTheme = useTranslations('app.theme');
   const tAuth = useTranslations('auth');
   const tCommon = useTranslations('common');
   const router = useRouter();
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = React.useState(false);
+
+  React.useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const { data: user, isLoading } = useCurrentUser();
   const updateProfileMutation = useUpdateProfile();
@@ -89,6 +98,11 @@ export function SettingsForms() {
         preferredLanguage: values.preferredLanguage,
         timezone: values.timezone,
       });
+      if (typeof document !== 'undefined') {
+        document.documentElement.lang = values.preferredLanguage;
+        document.documentElement.dir =
+          values.preferredLanguage === 'ar' ? 'rtl' : 'ltr';
+      }
       toast.success(tSettings('profileSaved'));
       router.refresh();
     } catch (error) {
@@ -113,17 +127,65 @@ export function SettingsForms() {
   if (isLoading) {
     return (
       <div className="space-y-6">
+        <Skeleton className="h-40 w-full rounded-xl" />
         <Skeleton className="h-64 w-full rounded-xl" />
         <Skeleton className="h-52 w-full rounded-xl" />
       </div>
     );
   }
 
+  const activeTheme = mounted ? (theme ?? 'system') : 'system';
+
   return (
     <div className="space-y-6">
+      {/* Appearance Selector Card */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">
+          <CardTitle className="font-display text-lg">
+            {tTheme('label')}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {(
+              [
+                { value: 'light', label: tTheme('light'), icon: Sun },
+                { value: 'dark', label: tTheme('dark'), icon: Moon },
+                { value: 'system', label: tTheme('system'), icon: Monitor },
+              ] as const
+            ).map((option) => {
+              const Icon = option.icon;
+              const isSelected = activeTheme === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setTheme(option.value)}
+                  className={cn(
+                    'flex items-center gap-3 rounded-lg border p-3.5 text-start text-sm font-medium transition-colors',
+                    isSelected
+                      ? 'border-brand bg-brand-subtle/50 text-foreground'
+                      : 'border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground',
+                  )}
+                >
+                  <Icon
+                    className={cn(
+                      'h-4 w-4 shrink-0',
+                      isSelected ? 'text-brand' : 'text-muted-foreground',
+                    )}
+                  />
+                  <span>{option.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Profile & Regional Preferences */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-display text-lg">
             {tSettings('profileSection')}
           </CardTitle>
         </CardHeader>
@@ -174,7 +236,7 @@ export function SettingsForms() {
               </NativeSelect>
             </div>
 
-            <div className="sm:col-span-2 flex justify-end pt-2">
+            <div className="flex justify-end pt-2 sm:col-span-2">
               <Button
                 type="submit"
                 disabled={updateProfileMutation.isPending}
@@ -189,9 +251,10 @@ export function SettingsForms() {
         </CardContent>
       </Card>
 
+      {/* Password Security */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">
+          <CardTitle className="font-display text-lg">
             {tSettings('securitySection')}
           </CardTitle>
         </CardHeader>
@@ -222,7 +285,7 @@ export function SettingsForms() {
               />
             </div>
 
-            <div className="sm:col-span-2 flex justify-end pt-2">
+            <div className="flex justify-end pt-2 sm:col-span-2">
               <Button
                 type="submit"
                 variant="outline"
