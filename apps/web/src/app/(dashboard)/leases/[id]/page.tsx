@@ -1,0 +1,568 @@
+'use client';
+
+import * as React from 'react';
+import type { RentScheduleDto, SupportedLocale } from '@pms/shared';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Ban,
+  CheckCircle2,
+  Download,
+  FilePenLine,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Shield,
+} from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { toast } from 'sonner';
+import {
+  LeaseStatusBadge,
+  RentScheduleStatusBadge,
+} from '@/components/leases/status-badges';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  useActivateLease,
+  useLeaseDetail,
+  useReverseDeposit,
+} from '@/features/leases/hooks';
+import {
+  AmendRentDialog,
+  RecordDepositDialog,
+  TerminateLeaseDialog,
+} from '@/features/leases/lease-action-dialogs';
+import { EditScheduleDialog } from '@/features/rent-schedules/edit-schedule-dialog';
+import { formatCairoDate, formatEgp } from '@/lib/utils';
+
+export default function LeaseDetailPage() {
+  const params = useParams<{ id: string }>();
+  const leaseId = params.id;
+  const locale = useLocale() as SupportedLocale;
+  const tLeases = useTranslations('leases');
+  const tSched = useTranslations('rentSchedules');
+  const tCommon = useTranslations('common');
+
+  const { data: lease, isLoading, isError, refetch } = useLeaseDetail(leaseId);
+  const activateMutation = useActivateLease();
+  const reverseDepositMutation = useReverseDeposit();
+
+  const [amendOpen, setAmendOpen] = React.useState(false);
+  const [terminateOpen, setTerminateOpen] = React.useState(false);
+  const [depositOpen, setDepositOpen] = React.useState(false);
+  const [editingSchedule, setEditingSchedule] =
+    React.useState<RentScheduleDto | null>(null);
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-24 w-full rounded-xl" />
+        <Skeleton className="h-32 w-full rounded-xl" />
+        <Skeleton className="h-80 w-full rounded-xl" />
+      </div>
+    );
+  }
+
+  if (isError || !lease) {
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-center justify-center gap-3 py-12">
+          <p className="text-sm text-destructive">{tCommon('errorLoading')}</p>
+          <Button variant="outline" size="sm" onClick={() => void refetch()}>
+            {tCommon('retry')}
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const BackIcon = locale === 'ar' ? ArrowRight : ArrowLeft;
+
+  const handleActivate = async () => {
+    try {
+      await activateMutation.mutateAsync(lease.id);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'Failed to activate lease',
+      );
+    }
+  };
+
+  const handleReverseDeposit = async (depositId: string) => {
+    const reason = window.prompt(tLeases('reason'));
+    if (!reason || reason.trim().length < 3) {
+      return;
+    }
+    try {
+      await reverseDepositMutation.mutateAsync({
+        leaseId: lease.id,
+        depositId,
+        reason: reason.trim(),
+      });
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'Failed to reverse deposit',
+      );
+    }
+  };
+
+  return (
+    <div className="space-y-8">
+      {/* Header & Lifecycle Actions */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="space-y-1">
+          <Link
+            href="/leases"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+          >
+            <BackIcon className="h-3.5 w-3.5" />
+            <span>{tCommon('back')}</span>
+          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-bold tracking-tight">
+              {lease.tenantName} — {lease.unitNumber}
+            </h1>
+            <LeaseStatusBadge status={lease.status} />
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {lease.propertyName} •{' '}
+            <span className="tabular-nums">
+              {formatCairoDate(lease.startDate, locale)} →{' '}
+              {formatCairoDate(lease.endDate, locale)}
+            </span>{' '}
+            •{' '}
+            <span className="font-semibold text-foreground tabular-nums">
+              {formatEgp(lease.monthlyRent, locale)}
+            </span>
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {lease.contractAttachment?.downloadUrl ? (
+            <Button asChild variant="outline" size="sm">
+              <a
+                href={lease.contractAttachment.downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Download className="h-4 w-4" />
+                <span>{tLeases('downloadContract')}</span>
+              </a>
+            </Button>
+          ) : null}
+
+          {lease.status === 'DRAFT' ? (
+            <Button
+              size="sm"
+              disabled={activateMutation.isPending}
+              onClick={() => void handleActivate()}
+            >
+              <CheckCircle2 className="h-4 w-4" />
+              <span>{tLeases('activateLease')}</span>
+            </Button>
+          ) : null}
+
+          {lease.status === 'ACTIVE' ? (
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setAmendOpen(true)}
+              >
+                <FilePenLine className="h-4 w-4" />
+                <span>{tLeases('amendRent')}</span>
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => setTerminateOpen(true)}
+              >
+                <Ban className="h-4 w-4" />
+                <span>{tLeases('terminateLease')}</span>
+              </Button>
+            </>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Lease Financial Summary Cards */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
+              {tLeases('totalExpected')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-xl font-bold tabular-nums">
+              {formatEgp(lease.totalExpectedRent, locale)}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
+              {tLeases('totalAllocated')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-xl font-bold text-emerald-700 tabular-nums">
+              {formatEgp(lease.totalCollectedAllocations, locale)}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
+              {tLeases('dueOutstanding')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div
+              className={
+                Number(lease.dueToDateOutstanding) > 0
+                  ? 'text-xl font-bold text-red-700 tabular-nums'
+                  : 'text-xl font-bold tabular-nums'
+              }
+            >
+              {formatEgp(lease.dueToDateOutstanding, locale)}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
+              {tLeases('unallocatedCredit')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-xl font-bold text-emerald-700 tabular-nums">
+              {formatEgp(lease.unallocatedCredit, locale)}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Monthly Rent Schedules Table */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">
+            {tLeases('schedulesSection')} ({lease.rentSchedules.length})
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          {lease.rentSchedules.length === 0 ? (
+            <div className="py-10 text-center text-sm text-muted-foreground">
+              {tSched('emptyDescription')}
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{tSched('rentalPeriod')}</TableHead>
+                  <TableHead>{tSched('dueDate')}</TableHead>
+                  <TableHead>{tSched('amountDue')}</TableHead>
+                  <TableHead>{tSched('allocatedAmount')}</TableHead>
+                  <TableHead>{tSched('outstandingAmount')}</TableHead>
+                  <TableHead>{tSched('status')}</TableHead>
+                  <TableHead className="text-end">
+                    {tCommon('actions')}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {lease.rentSchedules.map((sched) => (
+                  <TableRow
+                    key={sched.id}
+                    className={sched.isVoided ? 'opacity-55' : undefined}
+                  >
+                    <TableCell className="text-xs tabular-nums">
+                      {formatCairoDate(sched.periodStart, locale)} →{' '}
+                      {formatCairoDate(sched.periodEnd, locale)}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {formatCairoDate(sched.dueDate, locale)}
+                    </TableCell>
+                    <TableCell className="font-medium tabular-nums">
+                      {formatEgp(sched.amountDue, locale)}
+                    </TableCell>
+                    <TableCell className="text-emerald-700 tabular-nums">
+                      {formatEgp(sched.allocatedAmount, locale)}
+                    </TableCell>
+                    <TableCell
+                      className={
+                        Number(sched.outstandingAmount) > 0
+                          ? 'font-semibold text-red-700 tabular-nums'
+                          : 'tabular-nums'
+                      }
+                    >
+                      {formatEgp(sched.outstandingAmount, locale)}
+                    </TableCell>
+                    <TableCell>
+                      <RentScheduleStatusBadge
+                        status={sched.status}
+                        isOverdueRemainder={sched.isOverdueRemainder}
+                      />
+                    </TableCell>
+                    <TableCell className="text-end">
+                      {!sched.isVoided ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setEditingSchedule(sched)}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                      ) : null}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Isolated Security Deposit Ledger */}
+      <div className="space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2">
+            <Shield className="h-5 w-5 text-slate-700" />
+            <h2 className="text-lg font-semibold">
+              {tLeases('depositsSection')}
+            </h2>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setDepositOpen(true)}
+          >
+            <Plus className="h-4 w-4" />
+            <span>{tLeases('recordDeposit')}</span>
+          </Button>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <Card>
+            <CardHeader className="pb-1">
+              <CardTitle className="text-xs text-muted-foreground">
+                {tLeases('depositAgreed')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="font-bold tabular-nums">
+              {formatEgp(lease.depositSummary.agreedDeposit, locale)}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-1">
+              <CardTitle className="text-xs text-muted-foreground">
+                {tLeases('depositCollected')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="font-bold text-emerald-700 tabular-nums">
+              {formatEgp(lease.depositSummary.collectedAmount, locale)}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-1">
+              <CardTitle className="text-xs text-muted-foreground">
+                {tLeases('depositDeducted')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="font-bold text-amber-700 tabular-nums">
+              {formatEgp(lease.depositSummary.deductedAmount, locale)}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-1">
+              <CardTitle className="text-xs text-muted-foreground">
+                {tLeases('depositRefunded')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="font-bold tabular-nums">
+              {formatEgp(lease.depositSummary.refundedAmount, locale)}
+            </CardContent>
+          </Card>
+
+          <Card className="border-slate-300 bg-slate-50/70">
+            <CardHeader className="pb-1">
+              <CardTitle className="text-xs text-slate-700">
+                {tLeases('depositHeld')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="font-bold text-slate-900 tabular-nums">
+              {formatEgp(lease.depositSummary.heldBalance, locale)}
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card>
+          <CardContent className="p-0">
+            {lease.depositTransactions.length === 0 ? (
+              <div className="py-8 text-center text-sm text-muted-foreground">
+                {tLeases('noDeposits')}
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>{tLeases('transactionDate')}</TableHead>
+                    <TableHead>{tLeases('depositType')}</TableHead>
+                    <TableHead>EGP</TableHead>
+                    <TableHead>{tLeases('paymentMethod')}</TableHead>
+                    <TableHead>{tCommon('notes')}</TableHead>
+                    <TableHead className="text-end">
+                      {tCommon('actions')}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {lease.depositTransactions.map((dt) => (
+                    <TableRow
+                      key={dt.id}
+                      className={
+                        dt.status === 'REVERSED'
+                          ? 'opacity-50 line-through'
+                          : undefined
+                      }
+                    >
+                      <TableCell className="tabular-nums">
+                        {formatCairoDate(dt.transactionDate, locale)}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            dt.type === 'COLLECTION'
+                              ? 'positive'
+                              : dt.type === 'DEDUCTION'
+                                ? 'warning'
+                                : 'neutral'
+                          }
+                        >
+                          {tLeases(`depositTypes.${dt.type}`)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="font-semibold tabular-nums">
+                        {formatEgp(dt.amount, locale)}
+                      </TableCell>
+                      <TableCell>
+                        {dt.paymentMethod
+                          ? tLeases(`paymentMethods.${dt.paymentMethod}`)
+                          : '—'}
+                      </TableCell>
+                      <TableCell className="max-w-xs truncate text-xs text-muted-foreground">
+                        {dt.status === 'REVERSED'
+                          ? dt.reversalReason
+                          : (dt.reason ?? dt.referenceNumber ?? '—')}
+                      </TableCell>
+                      <TableCell className="text-end">
+                        {dt.status === 'POSTED' ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => void handleReverseDeposit(dt.id)}
+                            title={tLeases('reverseDeposit')}
+                          >
+                            <RotateCcw className="h-4 w-4 text-destructive" />
+                          </Button>
+                        ) : (
+                          <Badge variant="destructive">REVERSED</Badge>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Rent Amendments History */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">
+            {tLeases('amendmentsSection')} ({lease.rentAmendments.length})
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="p-0">
+          {lease.rentAmendments.length === 0 ? (
+            <div className="py-8 text-center text-sm text-muted-foreground">
+              {tLeases('noAmendments')}
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{tLeases('effectivePeriod')}</TableHead>
+                  <TableHead>{tLeases('previousRent')}</TableHead>
+                  <TableHead>{tLeases('newMonthlyRent')}</TableHead>
+                  <TableHead>{tLeases('reason')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {lease.rentAmendments.map((a) => (
+                  <TableRow key={a.id}>
+                    <TableCell className="tabular-nums">
+                      {formatCairoDate(a.effectiveFromPeriodStart, locale)}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground tabular-nums">
+                      {formatEgp(a.previousRent, locale)}
+                    </TableCell>
+                    <TableCell className="font-semibold text-emerald-700 tabular-nums">
+                      {formatEgp(a.newRent, locale)}
+                    </TableCell>
+                    <TableCell className="text-sm">{a.reason}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      <AmendRentDialog
+        open={amendOpen}
+        onOpenChange={setAmendOpen}
+        lease={lease}
+      />
+      <TerminateLeaseDialog
+        open={terminateOpen}
+        onOpenChange={setTerminateOpen}
+        lease={lease}
+      />
+      <RecordDepositDialog
+        open={depositOpen}
+        onOpenChange={setDepositOpen}
+        leaseId={lease.id}
+      />
+      <EditScheduleDialog
+        open={Boolean(editingSchedule)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setEditingSchedule(null);
+          }
+        }}
+        schedule={editingSchedule}
+      />
+    </div>
+  );
+}

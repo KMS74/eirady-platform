@@ -1,0 +1,485 @@
+'use client';
+
+import * as React from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  DepositTransactionType,
+  PaymentMethod,
+  type LeaseDetailDto,
+} from '@pms/shared';
+import { Loader2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+import { z } from 'zod';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  useAmendLeaseRent,
+  useRecordDeposit,
+  useTerminateLease,
+} from './hooks';
+
+// =========================================================================
+// 1. Rent Amendment Dialog
+// =========================================================================
+const amendRentSchema = z.object({
+  effectiveFromPeriodStart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  newRent: z.coerce.number().positive(),
+  reason: z.string().trim().min(3).max(1000),
+});
+
+type AmendRentValues = z.infer<typeof amendRentSchema>;
+
+export function AmendRentDialog({
+  open,
+  onOpenChange,
+  lease,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  lease: LeaseDetailDto;
+}) {
+  const tLeases = useTranslations('leases');
+  const tCommon = useTranslations('common');
+  const amendMutation = useAmendLeaseRent();
+
+  const eligibleSchedules = React.useMemo(
+    () =>
+      lease.rentSchedules.filter(
+        (s) => !s.isVoided && Number(s.allocatedAmount) === 0,
+      ),
+    [lease.rentSchedules],
+  );
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<AmendRentValues>({
+    resolver: zodResolver(amendRentSchema),
+    defaultValues: {
+      effectiveFromPeriodStart: eligibleSchedules[0]?.periodStart ?? '',
+      newRent: Number(lease.monthlyRent),
+      reason: '',
+    },
+  });
+
+  React.useEffect(() => {
+    if (open) {
+      reset({
+        effectiveFromPeriodStart: eligibleSchedules[0]?.periodStart ?? '',
+        newRent: Number(lease.monthlyRent),
+        reason: '',
+      });
+    }
+  }, [open, eligibleSchedules, lease.monthlyRent, reset]);
+
+  const onSubmit = async (values: AmendRentValues) => {
+    try {
+      await amendMutation.mutateAsync({
+        leaseId: lease.id,
+        ...values,
+      });
+      onOpenChange(false);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'Failed to amend rent',
+      );
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{tLeases('amendTitle')}</DialogTitle>
+          <DialogDescription>{tLeases('amendDescription')}</DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="amend-period">{tLeases('effectivePeriod')}</Label>
+            <NativeSelect
+              id="amend-period"
+              dir="ltr"
+              {...register('effectiveFromPeriodStart')}
+            >
+              {eligibleSchedules.map((s) => (
+                <option key={s.id} value={s.periodStart}>
+                  {s.periodStart} → {s.periodEnd} ({s.amountDue} EGP)
+                </option>
+              ))}
+            </NativeSelect>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="amend-rent">{tLeases('newMonthlyRent')}</Label>
+            <Input
+              id="amend-rent"
+              type="number"
+              step="0.01"
+              dir="ltr"
+              {...register('newRent')}
+            />
+            {errors.newRent ? (
+              <p className="text-xs text-destructive">
+                {errors.newRent.message}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="amend-reason">{tLeases('reason')}</Label>
+            <Textarea id="amend-reason" {...register('reason')} />
+            {errors.reason ? (
+              <p className="text-xs text-destructive">
+                {errors.reason.message}
+              </p>
+            ) : null}
+          </div>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="submit"
+              disabled={
+                amendMutation.isPending || eligibleSchedules.length === 0
+              }
+            >
+              {amendMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : null}
+              <span>{tCommon('save')}</span>
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// =========================================================================
+// 2. Early Terminate Lease Dialog
+// =========================================================================
+const terminateSchema = z.object({
+  terminatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  reason: z.string().trim().min(3).max(1000),
+});
+
+type TerminateValues = z.infer<typeof terminateSchema>;
+
+export function TerminateLeaseDialog({
+  open,
+  onOpenChange,
+  lease,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  lease: LeaseDetailDto;
+}) {
+  const tLeases = useTranslations('leases');
+  const tCommon = useTranslations('common');
+  const terminateMutation = useTerminateLease();
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<TerminateValues>({
+    resolver: zodResolver(terminateSchema),
+    defaultValues: {
+      terminatedAt: new Date().toISOString().slice(0, 10),
+      reason: '',
+    },
+  });
+
+  React.useEffect(() => {
+    if (open) {
+      reset({
+        terminatedAt: new Date().toISOString().slice(0, 10),
+        reason: '',
+      });
+    }
+  }, [open, reset]);
+
+  const onSubmit = async (values: TerminateValues) => {
+    try {
+      await terminateMutation.mutateAsync({
+        leaseId: lease.id,
+        ...values,
+      });
+      onOpenChange(false);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'Failed to terminate lease',
+      );
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{tLeases('terminateTitle')}</DialogTitle>
+          <DialogDescription>
+            {tLeases('terminateDescription')}
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="term-date">{tLeases('terminatedAt')}</Label>
+            <Input
+              id="term-date"
+              type="date"
+              dir="ltr"
+              min={lease.startDate}
+              max={lease.endDate}
+              {...register('terminatedAt')}
+            />
+            {errors.terminatedAt ? (
+              <p className="text-xs text-destructive">
+                {errors.terminatedAt.message}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="term-reason">{tLeases('reason')}</Label>
+            <Textarea id="term-reason" {...register('reason')} />
+            {errors.reason ? (
+              <p className="text-xs text-destructive">
+                {errors.reason.message}
+              </p>
+            ) : null}
+          </div>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              type="submit"
+              variant="destructive"
+              disabled={terminateMutation.isPending}
+            >
+              {terminateMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : null}
+              <span>{tLeases('terminateLease')}</span>
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// =========================================================================
+// 3. Record Security Deposit Transaction Dialog
+// =========================================================================
+const DEPOSIT_TYPES = [
+  DepositTransactionType.COLLECTION,
+  DepositTransactionType.DEDUCTION,
+  DepositTransactionType.REFUND,
+] as const;
+
+const PAYMENT_METHODS = [
+  PaymentMethod.CASH,
+  PaymentMethod.INSTAPAY,
+  PaymentMethod.BANK_TRANSFER,
+  PaymentMethod.OTHER,
+] as const;
+
+const depositSchema = z.object({
+  type: z.enum(DEPOSIT_TYPES),
+  amount: z.coerce.number().positive(),
+  transactionDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  paymentMethod: z.enum(PAYMENT_METHODS),
+  referenceNumber: z.string().trim().max(120).optional(),
+  reason: z.string().trim().max(1000).optional(),
+});
+
+type DepositFormValues = z.infer<typeof depositSchema>;
+
+export function RecordDepositDialog({
+  open,
+  onOpenChange,
+  leaseId,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  leaseId: string;
+}) {
+  const tLeases = useTranslations('leases');
+  const tCommon = useTranslations('common');
+  const recordMutation = useRecordDeposit();
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<DepositFormValues>({
+    resolver: zodResolver(depositSchema),
+    defaultValues: {
+      type: DepositTransactionType.COLLECTION,
+      amount: 0,
+      transactionDate: new Date().toISOString().slice(0, 10),
+      paymentMethod: PaymentMethod.INSTAPAY,
+      referenceNumber: '',
+      reason: '',
+    },
+  });
+
+  React.useEffect(() => {
+    if (open) {
+      reset({
+        type: DepositTransactionType.COLLECTION,
+        amount: 0,
+        transactionDate: new Date().toISOString().slice(0, 10),
+        paymentMethod: PaymentMethod.INSTAPAY,
+        referenceNumber: '',
+        reason: '',
+      });
+    }
+  }, [open, reset]);
+
+  const onSubmit = async (values: DepositFormValues) => {
+    try {
+      await recordMutation.mutateAsync({
+        leaseId,
+        payload: {
+          ...values,
+          referenceNumber: values.referenceNumber || undefined,
+          reason: values.reason || undefined,
+        },
+      });
+      onOpenChange(false);
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Failed to record deposit entry',
+      );
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{tLeases('recordDeposit')}</DialogTitle>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="dep-type">{tLeases('depositType')}</Label>
+              <NativeSelect id="dep-type" {...register('type')}>
+                {DEPOSIT_TYPES.map((dt) => (
+                  <option key={dt} value={dt}>
+                    {tLeases(`depositTypes.${dt}`)}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="dep-amount">EGP</Label>
+              <Input
+                id="dep-amount"
+                type="number"
+                step="0.01"
+                dir="ltr"
+                {...register('amount')}
+              />
+              {errors.amount ? (
+                <p className="text-xs text-destructive">
+                  {errors.amount.message}
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="dep-date">{tLeases('transactionDate')}</Label>
+              <Input
+                id="dep-date"
+                type="date"
+                dir="ltr"
+                {...register('transactionDate')}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="dep-method">{tLeases('paymentMethod')}</Label>
+              <NativeSelect id="dep-method" {...register('paymentMethod')}>
+                {PAYMENT_METHODS.map((pm) => (
+                  <option key={pm} value={pm}>
+                    {tLeases(`paymentMethods.${pm}`)}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="dep-ref">
+              {tLeases('referenceNumber')} ({tCommon('optional')})
+            </Label>
+            <Input id="dep-ref" dir="ltr" {...register('referenceNumber')} />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="dep-reason">
+              {tCommon('notes')} ({tCommon('optional')})
+            </Label>
+            <Textarea id="dep-reason" {...register('reason')} />
+          </div>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button type="submit" disabled={recordMutation.isPending}>
+              {recordMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : null}
+              <span>{tCommon('save')}</span>
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

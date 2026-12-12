@@ -1,7 +1,311 @@
-import { UpcomingModulePlaceholder } from '@/components/layout/upcoming-module-placeholder';
+'use client';
 
-export default function RentSchedulesPlaceholderPage() {
+import * as React from 'react';
+import type {
+  RentScheduleDto,
+  RentScheduleStatus,
+  SupportedLocale,
+} from '@pms/shared';
+import { CalendarClock, Pencil } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { RentScheduleStatusBadge } from '@/components/leases/status-badges';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { useProperties } from '@/features/properties/hooks';
+import { EditScheduleDialog } from '@/features/rent-schedules/edit-schedule-dialog';
+import { useRentSchedules } from '@/features/rent-schedules/hooks';
+import { formatCairoDate, formatEgp } from '@/lib/utils';
+
+export default function RentSchedulesPage() {
+  const tSched = useTranslations('rentSchedules');
+  const tLeases = useTranslations('leases');
+  const tCommon = useTranslations('common');
+  const locale = useLocale() as SupportedLocale;
+
+  const [propertyId, setPropertyId] = React.useState('');
+  const [statusFilter, setStatusFilter] = React.useState<
+    RentScheduleStatus | ''
+  >('');
+  const [overdueOnly, setOverdueOnly] = React.useState(false);
+  const [fromDueDate, setFromDueDate] = React.useState('');
+  const [toDueDate, setToDueDate] = React.useState('');
+  const [editingSchedule, setEditingSchedule] =
+    React.useState<RentScheduleDto | null>(null);
+
+  const propertiesQuery = useProperties({ status: 'ALL', limit: 100 });
+  const schedulesQuery = useRentSchedules({
+    propertyId: propertyId || undefined,
+    status: statusFilter || undefined,
+    overdueOnly: overdueOnly || undefined,
+    fromDueDate: fromDueDate || undefined,
+    toDueDate: toDueDate || undefined,
+    limit: 200,
+  });
+
+  const properties = propertiesQuery.data?.data ?? [];
+  const schedules = schedulesQuery.data?.data ?? [];
+
+  const totals = React.useMemo(() => {
+    let expected = 0;
+    let allocated = 0;
+    let outstanding = 0;
+    for (const s of schedules) {
+      if (s.isVoided) {
+        continue;
+      }
+      expected += Number(s.amountDue || 0);
+      allocated += Number(s.allocatedAmount || 0);
+      outstanding += Number(s.outstandingAmount || 0);
+    }
+    return { expected, allocated, outstanding };
+  }, [schedules]);
+
   return (
-    <UpcomingModulePlaceholder navKey="rentSchedules" phaseLabel="Phase 2" />
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight">{tSched('title')}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {tSched('subtitle')}
+        </p>
+      </div>
+
+      {/* Filters */}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <NativeSelect
+          value={propertyId}
+          onChange={(e) => setPropertyId(e.target.value)}
+        >
+          <option value="">
+            {tLeases('property')}: {tCommon('all')}
+          </option>
+          {properties.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </NativeSelect>
+
+        <NativeSelect
+          value={statusFilter}
+          onChange={(e) =>
+            setStatusFilter(e.target.value as RentScheduleStatus | '')
+          }
+        >
+          <option value="">
+            {tSched('status')}: {tCommon('all')}
+          </option>
+          <option value="OVERDUE">{tSched('statuses.OVERDUE')}</option>
+          <option value="PARTIALLY_PAID">
+            {tSched('statuses.PARTIALLY_PAID')}
+          </option>
+          <option value="DUE">{tSched('statuses.DUE')}</option>
+          <option value="UPCOMING">{tSched('statuses.UPCOMING')}</option>
+          <option value="PAID">{tSched('statuses.PAID')}</option>
+          <option value="VOIDED">{tSched('statuses.VOIDED')}</option>
+        </NativeSelect>
+
+        <Input
+          type="date"
+          dir="ltr"
+          value={fromDueDate}
+          onChange={(e) => setFromDueDate(e.target.value)}
+          aria-label={tSched('fromDueDate')}
+        />
+
+        <Input
+          type="date"
+          dir="ltr"
+          value={toDueDate}
+          onChange={(e) => setToDueDate(e.target.value)}
+          aria-label={tSched('toDueDate')}
+        />
+
+        <label className="flex cursor-pointer items-center gap-2 rounded-md border border-input bg-card px-3 py-2 text-xs font-medium">
+          <input
+            type="checkbox"
+            checked={overdueOnly}
+            onChange={(e) => setOverdueOnly(e.target.checked)}
+            className="h-4 w-4 accent-red-600"
+          />
+          <span>{tSched('overdueOnly')}</span>
+        </label>
+      </div>
+
+      {/* Filtered Totals */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
+              {tSched('filteredExpected')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-xl font-bold tabular-nums">
+            {formatEgp(totals.expected, locale)}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
+              {tSched('filteredAllocated')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="text-xl font-bold text-emerald-700 tabular-nums">
+            {formatEgp(totals.allocated, locale)}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
+              {tSched('filteredOutstanding')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent
+            className={
+              totals.outstanding > 0
+                ? 'text-xl font-bold text-red-700 tabular-nums'
+                : 'text-xl font-bold tabular-nums'
+            }
+          >
+            {formatEgp(totals.outstanding, locale)}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Schedules Table */}
+      {schedulesQuery.isLoading ? (
+        <Skeleton className="h-64 w-full rounded-xl" />
+      ) : schedulesQuery.isError ? (
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center gap-3 py-12">
+            <p className="text-sm text-destructive">{tCommon('errorLoading')}</p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void schedulesQuery.refetch()}
+            >
+              {tCommon('retry')}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : schedules.length === 0 ? (
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+              <CalendarClock className="h-6 w-6 text-muted-foreground" />
+            </div>
+            <h3 className="text-base font-semibold">{tSched('emptyTitle')}</h3>
+            <p className="max-w-md text-sm text-muted-foreground">
+              {tSched('emptyDescription')}
+            </p>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{tSched('dueDate')}</TableHead>
+                <TableHead>{tLeases('tenant')}</TableHead>
+                <TableHead>
+                  {tLeases('property')} / {tLeases('unit')}
+                </TableHead>
+                <TableHead>{tSched('amountDue')}</TableHead>
+                <TableHead>{tSched('allocatedAmount')}</TableHead>
+                <TableHead>{tSched('outstandingAmount')}</TableHead>
+                <TableHead>{tSched('status')}</TableHead>
+                <TableHead className="text-end">{tCommon('actions')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {schedules.map((sched) => (
+                <TableRow
+                  key={sched.id}
+                  className={sched.isVoided ? 'opacity-55' : undefined}
+                >
+                  <TableCell className="tabular-nums">
+                    <div className="font-medium">
+                      {formatCairoDate(sched.dueDate, locale)}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {sched.periodStart} → {sched.periodEnd}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Link
+                      href={`/leases/${sched.leaseId}`}
+                      className="font-semibold hover:text-primary hover:underline"
+                    >
+                      {sched.tenantName}
+                    </Link>
+                  </TableCell>
+                  <TableCell>
+                    <div className="font-medium">{sched.unitNumber}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {sched.propertyName}
+                    </div>
+                  </TableCell>
+                  <TableCell className="tabular-nums">
+                    {formatEgp(sched.amountDue, locale)}
+                  </TableCell>
+                  <TableCell className="text-emerald-700 tabular-nums">
+                    {formatEgp(sched.allocatedAmount, locale)}
+                  </TableCell>
+                  <TableCell
+                    className={
+                      Number(sched.outstandingAmount) > 0
+                        ? 'font-semibold text-red-700 tabular-nums'
+                        : 'tabular-nums'
+                    }
+                  >
+                    {formatEgp(sched.outstandingAmount, locale)}
+                  </TableCell>
+                  <TableCell>
+                    <RentScheduleStatusBadge
+                      status={sched.status}
+                      isOverdueRemainder={sched.isOverdueRemainder}
+                    />
+                  </TableCell>
+                  <TableCell className="text-end">
+                    {!sched.isVoided ? (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setEditingSchedule(sched)}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                    ) : null}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+
+      <EditScheduleDialog
+        open={Boolean(editingSchedule)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setEditingSchedule(null);
+          }
+        }}
+        schedule={editingSchedule}
+      />
+    </div>
   );
 }

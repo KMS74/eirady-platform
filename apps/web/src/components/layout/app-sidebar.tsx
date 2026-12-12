@@ -41,17 +41,11 @@ const NAV_ITEMS: readonly NavItem[] = [
   { href: '/properties', labelKey: 'properties', icon: Building2 },
   { href: '/units', labelKey: 'units', icon: DoorOpen },
   { href: '/tenants', labelKey: 'tenants', icon: Users },
-  {
-    href: '/leases',
-    labelKey: 'leases',
-    icon: FileSignature,
-    upcoming: true,
-  },
+  { href: '/leases', labelKey: 'leases', icon: FileSignature },
   {
     href: '/rent-schedules',
     labelKey: 'rentSchedules',
     icon: CalendarClock,
-    upcoming: true,
   },
   {
     href: '/payments',

@@ -1,0 +1,185 @@
+'use client';
+
+import type {
+  DepositTransactionType,
+  LeaseDetailDto,
+  LeaseDto,
+  LeaseStatus,
+  PaginatedResponse,
+  PaymentMethod,
+} from '@pms/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiFetch, buildQueryString } from '@/lib/api/client';
+
+export interface ListLeasesParams {
+  propertyId?: string;
+  unitId?: string;
+  tenantId?: string;
+  status?: LeaseStatus;
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export function useLeases(params: ListLeasesParams = {}) {
+  return useQuery({
+    queryKey: ['leases', params],
+    queryFn: () =>
+      apiFetch<PaginatedResponse<LeaseDto>>(
+        `/leases${buildQueryString({ ...params })}`,
+      ),
+  });
+}
+
+export function useLeaseDetail(leaseId: string) {
+  return useQuery({
+    queryKey: ['leases', 'detail', leaseId],
+    queryFn: () => apiFetch<LeaseDetailDto>(`/leases/${leaseId}`),
+    enabled: Boolean(leaseId),
+  });
+}
+
+export interface CreateLeasePayload {
+  propertyId: string;
+  unitId: string;
+  tenantId: string;
+  startDate: string;
+  endDate: string;
+  monthlyRent: number;
+  dueDay: number;
+  securityDeposit?: number;
+  contractAttachmentId?: string;
+  status?: 'DRAFT' | 'ACTIVE';
+  notes?: string;
+}
+
+function useInvalidateRentalDomain() {
+  const queryClient = useQueryClient();
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: ['leases'] });
+    void queryClient.invalidateQueries({ queryKey: ['rent-schedules'] });
+    void queryClient.invalidateQueries({ queryKey: ['units'] });
+    void queryClient.invalidateQueries({ queryKey: ['properties'] });
+    void queryClient.invalidateQueries({ queryKey: ['tenants'] });
+  };
+}
+
+export function useCreateLease() {
+  const invalidate = useInvalidateRentalDomain();
+  return useMutation({
+    mutationFn: (payload: CreateLeasePayload) =>
+      apiFetch<LeaseDetailDto>('/leases', {
+        method: 'POST',
+        body: payload,
+      }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useActivateLease() {
+  const invalidate = useInvalidateRentalDomain();
+  return useMutation({
+    mutationFn: (leaseId: string) =>
+      apiFetch<LeaseDetailDto>(`/leases/${leaseId}/activate`, {
+        method: 'POST',
+      }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useTerminateLease() {
+  const invalidate = useInvalidateRentalDomain();
+  return useMutation({
+    mutationFn: ({
+      leaseId,
+      terminatedAt,
+      reason,
+    }: {
+      leaseId: string;
+      terminatedAt: string;
+      reason: string;
+    }) =>
+      apiFetch<LeaseDetailDto>(`/leases/${leaseId}/terminate`, {
+        method: 'POST',
+        body: { terminatedAt, reason },
+      }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useAmendLeaseRent() {
+  const invalidate = useInvalidateRentalDomain();
+  return useMutation({
+    mutationFn: ({
+      leaseId,
+      effectiveFromPeriodStart,
+      newRent,
+      reason,
+    }: {
+      leaseId: string;
+      effectiveFromPeriodStart: string;
+      newRent: number;
+      reason: string;
+    }) =>
+      apiFetch<LeaseDetailDto>(`/leases/${leaseId}/amend-rent`, {
+        method: 'POST',
+        body: { effectiveFromPeriodStart, newRent, reason },
+      }),
+    onSuccess: invalidate,
+  });
+}
+
+export interface RecordDepositPayload {
+  type: DepositTransactionType;
+  amount: number;
+  transactionDate: string;
+  paymentMethod?: PaymentMethod;
+  referenceNumber?: string;
+  reason?: string;
+  attachmentId?: string;
+}
+
+export function useRecordDeposit() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      leaseId,
+      payload,
+    }: {
+      leaseId: string;
+      payload: RecordDepositPayload;
+    }) =>
+      apiFetch<LeaseDetailDto>(`/leases/${leaseId}/deposits`, {
+        method: 'POST',
+        body: payload,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['leases'] });
+    },
+  });
+}
+
+export function useReverseDeposit() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      leaseId,
+      depositId,
+      reason,
+    }: {
+      leaseId: string;
+      depositId: string;
+      reason: string;
+    }) =>
+      apiFetch<LeaseDetailDto>(
+        `/leases/${leaseId}/deposits/${depositId}/reverse`,
+        {
+          method: 'POST',
+          body: { reason },
+        },
+      ),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['leases'] });
+    },
+  });
+}

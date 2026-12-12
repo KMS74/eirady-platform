@@ -1,0 +1,218 @@
+'use client';
+
+import * as React from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import type { RentScheduleDto } from '@pms/shared';
+import { Loader2 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+import { z } from 'zod';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { useUpdateRentSchedule, useVoidRentSchedule } from './hooks';
+
+const editScheduleSchema = z.object({
+  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  amountDue: z.coerce.number().positive(),
+  notes: z.string().max(2000).optional(),
+  reason: z.string().trim().min(3).max(500),
+});
+
+type EditScheduleValues = z.infer<typeof editScheduleSchema>;
+
+export function EditScheduleDialog({
+  open,
+  onOpenChange,
+  schedule,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  schedule: RentScheduleDto | null;
+}) {
+  const tSched = useTranslations('rentSchedules');
+  const tLeases = useTranslations('leases');
+  const tCommon = useTranslations('common');
+  const updateMutation = useUpdateRentSchedule();
+  const voidMutation = useVoidRentSchedule();
+  const [voidReason, setVoidReason] = React.useState('');
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<EditScheduleValues>({
+    resolver: zodResolver(editScheduleSchema),
+    defaultValues: {
+      dueDate: '',
+      amountDue: 0,
+      notes: '',
+      reason: '',
+    },
+  });
+
+  React.useEffect(() => {
+    if (open && schedule) {
+      setVoidReason('');
+      reset({
+        dueDate: schedule.dueDate,
+        amountDue: Number(schedule.amountDue),
+        notes: schedule.notes ?? '',
+        reason: '',
+      });
+    }
+  }, [open, schedule, reset]);
+
+  if (!schedule) {
+    return null;
+  }
+
+  const canVoid =
+    !schedule.isVoided && Number(schedule.allocatedAmount) === 0;
+
+  const onSubmit = async (values: EditScheduleValues) => {
+    try {
+      await updateMutation.mutateAsync({
+        id: schedule.id,
+        payload: {
+          dueDate: values.dueDate,
+          amountDue: values.amountDue,
+          notes: values.notes?.trim() || null,
+          reason: values.reason,
+        },
+      });
+      onOpenChange(false);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'Failed to update schedule',
+      );
+    }
+  };
+
+  const handleVoid = async () => {
+    if (voidReason.trim().length < 3) {
+      toast.error('Please enter an audit reason (min 3 characters)');
+      return;
+    }
+    try {
+      await voidMutation.mutateAsync({
+        id: schedule.id,
+        reason: voidReason.trim(),
+      });
+      onOpenChange(false);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'Failed to void schedule',
+      );
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{tSched('editSchedule')}</DialogTitle>
+          <DialogDescription>{tSched('editDescription')}</DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="sched-due-date">{tSched('dueDate')}</Label>
+              <Input
+                id="sched-due-date"
+                type="date"
+                dir="ltr"
+                {...register('dueDate')}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="sched-amount">{tSched('amountDue')}</Label>
+              <Input
+                id="sched-amount"
+                type="number"
+                step="0.01"
+                dir="ltr"
+                {...register('amountDue')}
+              />
+              {errors.amountDue ? (
+                <p className="text-xs text-destructive">
+                  {errors.amountDue.message}
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="sched-notes">
+              {tCommon('notes')} ({tCommon('optional')})
+            </Label>
+            <Textarea id="sched-notes" {...register('notes')} />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="sched-reason">{tLeases('reason')}</Label>
+            <Input id="sched-reason" {...register('reason')} />
+            {errors.reason ? (
+              <p className="text-xs text-destructive">
+                {errors.reason.message}
+              </p>
+            ) : null}
+          </div>
+
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button type="submit" disabled={updateMutation.isPending}>
+              {updateMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : null}
+              <span>{tCommon('save')}</span>
+            </Button>
+          </DialogFooter>
+        </form>
+
+        {canVoid ? (
+          <div className="mt-4 space-y-3 border-t border-border pt-4">
+            <p className="text-xs font-semibold text-destructive">
+              {tSched('voidSchedule')} — {tSched('voidDescription')}
+            </p>
+            <div className="flex gap-2">
+              <Input
+                value={voidReason}
+                onChange={(e) => setVoidReason(e.target.value)}
+                placeholder={tLeases('reason')}
+              />
+              <Button
+                type="button"
+                variant="destructive"
+                size="sm"
+                disabled={voidMutation.isPending}
+                onClick={() => void handleVoid()}
+              >
+                {tSched('voidSchedule')}
+              </Button>
+            </div>
+          </div>
+        ) : null}
+      </DialogContent>
+    </Dialog>
+  );
+}
