@@ -8,7 +8,7 @@ import {
   PaymentMethod,
   type SupportedLocale,
 } from '@pms/shared';
-import { FileText, Loader2, Upload } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -21,6 +21,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  FileAttachmentField,
+  type UploadedAttachmentValue,
+} from '@/components/ui/file-attachment-field';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -31,7 +35,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { uploadAttachmentFile } from '@/features/attachments/api';
 import { useProperties } from '@/features/properties/hooks';
 import { useUnits } from '@/features/units/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
@@ -84,10 +87,8 @@ export function RecordExpenseDialog({
   const createExpenseMutation = useCreateExpense();
 
   const [uploading, setUploading] = React.useState(false);
-  const [invoiceAttachment, setInvoiceAttachment] = React.useState<{
-    id: string;
-    name: string;
-  } | null>(null);
+  const [invoiceAttachment, setInvoiceAttachment] =
+    React.useState<UploadedAttachmentValue | null>(null);
   const [idempotencyKey, setIdempotencyKey] = React.useState('');
 
   const {
@@ -142,25 +143,6 @@ export function RecordExpenseDialog({
   React.useEffect(() => {
     setValue('unitId', '__whole__');
   }, [selectedPropertyId, setValue]);
-
-  const handleUploadInvoice = async (
-    e: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploading(true);
-    try {
-      const uploaded = await uploadAttachmentFile(
-        AttachmentEntityType.EXPENSE,
-        file,
-      );
-      setInvoiceAttachment({ id: uploaded.id, name: uploaded.originalName });
-    } catch (error) {
-      toast.error(localizeApiError(error, locale));
-    } finally {
-      setUploading(false);
-    }
-  };
 
   const onSubmit = async (values: CreateExpenseValues) => {
     try {
@@ -363,29 +345,15 @@ export function RecordExpenseDialog({
             ) : null}
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="exp-invoice">{tExp('invoiceFile')}</Label>
-            <div className="flex items-center gap-2">
-              <Input
-                id="exp-invoice"
-                type="file"
-                accept=".pdf,image/jpeg,image/png,image/webp"
-                disabled={uploading}
-                onChange={(e) => void handleUploadInvoice(e)}
-              />
-              {uploading ? (
-                <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
-              ) : (
-                <Upload className="h-4 w-4 shrink-0 text-muted-foreground" />
-              )}
-            </div>
-            {invoiceAttachment ? (
-              <p className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
-                <FileText className="h-3.5 w-3.5" />
-                <span>{invoiceAttachment.name}</span>
-              </p>
-            ) : null}
-          </div>
+          <FileAttachmentField
+            id="exp-invoice"
+            entityType={AttachmentEntityType.EXPENSE}
+            label={tExp('invoiceFile')}
+            value={invoiceAttachment}
+            onChange={setInvoiceAttachment}
+            onUploadingChange={setUploading}
+            disabled={createExpenseMutation.isPending}
+          />
 
           <DialogFooter>
             <Button

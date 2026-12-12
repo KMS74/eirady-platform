@@ -31,6 +31,18 @@
     "retry": "إعادة المحاولة",
     "back": "رجوع"
   },
+  "attachments": {
+    "dropPrompt": "اسحب الملف هنا أو اضغط للاختيار",
+    "dropActive": "أفلت الملف لبدء الرفع",
+    "formatsHint": "PDF أو JPG أو PNG أو WEBP بحد أقصى 10 ميجابايت",
+    "uploading": "جاري رفع الملف...",
+    "uploaded": "تم الإرفاق",
+    "replace": "استبدال",
+    "remove": "حذف",
+    "preview": "معاينة",
+    "invalidType": "صيغة الملف غير مدعومة. يرجى رفع ملف PDF أو صورة JPG / PNG / WEBP.",
+    "fileTooLarge": "حجم الملف يتجاوز الحد الأقصى (10 ميجابايت). اختر ملفاً أصغر."
+  },
   "nav": {
     "dashboard": "لوحة التحكم المالية",
     "properties": "العقارات",
@@ -240,6 +252,30 @@
       "INSTAPAY": "إنستاباي (InstaPay)",
       "BANK_TRANSFER": "تحويل بنكي",
       "OTHER": "أخرى"
+    },
+    "form": {
+      "subtitle": "اربط المستأجر بالوحدة، حدد شروط الإيجار وموعد الاستحقاق، وأرفق نسخة العقد.",
+      "sectionParties": "العقار والوحدة والمستأجر",
+      "sectionTerm": "مدة العقد",
+      "sectionFinancials": "الإيجار ويوم الاستحقاق والتأمين",
+      "sectionDocuments": "نسخة العقد والملاحظات",
+      "quickDuration": "مدة سريعة",
+      "duration6m": "6 أشهر",
+      "duration1y": "سنة واحدة",
+      "duration2y": "سنتان",
+      "duration3y": "3 سنوات",
+      "termLengthMonths": "{count} شهر",
+      "occupiedUnitHint": "هذه الوحدة عليها عقد نشط حالياً. تأكد من عدم تداخل تواريخ العقد الجديد مع العقد القائم.",
+      "activeDesc": "يولّد جدول الاستحقاقات الشهرية تلقائياً فور الحفظ.",
+      "draftDesc": "يحفظ بيانات العقد كمسودة دون توليد أقساط حالياً.",
+      "summaryTerm": "مدة التعاقد",
+      "summaryMonthly": "الإيجار الشهري",
+      "summaryEstimatedTotal": "إجمالي القيمة التقديرية",
+      "summaryDepositNote": "التأمين يُسجل في دفتر مستقل عن إيراد الإيجار",
+      "createActiveCta": "إنشاء وتفعيل العقد",
+      "saveDraftCta": "حفظ العقد كمسودة",
+      "contractUploadLabel": "نسخة عقد الإيجار الموقع",
+      "contractUploadHint": "أرفق ملف PDF للعقد أو صورة واضحة له."
     }
   },
   "rentSchedules": {
@@ -339,6 +375,31 @@
     "statuses": {
       "POSTED": "معتمد",
       "REVERSED": "معكوس"
+    },
+    "form": {
+      "subtitle": "سجّل المبلغ المستلم وخصّصه تلقائياً أو يدوياً على الأقساط المستحقة أو كرصيد مقدم.",
+      "sectionLease": "عقد الإيجار والرصيد المستحق",
+      "sectionDetails": "تفاصيل الدفعة",
+      "sectionAllocation": "تخصيص الدفعة على الأقساط",
+      "sectionReceipt": "إيصال التحويل والملاحظات",
+      "totalOutstanding": "إجمالي المتبقي على العقد",
+      "unpaidCount": "{count} قسط غير مسدد",
+      "allSettled": "جميع الأقساط مسددة بالكامل",
+      "quickFillNext": "القسط التالي ({amount})",
+      "quickFillAll": "كامل المستحق ({amount})",
+      "modeFifoShort": "تلقائي (الأقدم أولاً)",
+      "modeManualShort": "تخصيص يدوي",
+      "fifoPreviewTitle": "معاينة التوزيع التلقائي المتوقع",
+      "willSettleFull": "سداد كامل",
+      "willSettlePartial": "سداد جزئي ({amount})",
+      "remainingAsCredit": "المتبقي يُحفظ كرصيد مقدم للعقد",
+      "overAllocatedWarning": "إجمالي المبالغ المخصصة يتجاوز المبلغ المستلم.",
+      "remainingToAllocate": "المتبقي غير مخصص",
+      "clearAllocations": "مسح",
+      "referencePlaceholder": "مثال: IPN-2026-88412",
+      "receiptUploadLabel": "إيصال الدفع أو لقطة شاشة التحويل",
+      "receiptUploadHint": "أرفق لقطة شاشة إنستاباي أو إشعار التحويل البنكي أو ملف PDF.",
+      "confirmCta": "تأكيد وتسجيل الدفعة"
     }
   },
   "expenses": {

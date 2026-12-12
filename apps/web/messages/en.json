@@ -31,6 +31,18 @@
     "retry": "Retry",
     "back": "Back"
   },
+  "attachments": {
+    "dropPrompt": "Drop file here or click to browse",
+    "dropActive": "Release to upload file",
+    "formatsHint": "PDF, JPG, PNG, or WEBP up to 10 MB",
+    "uploading": "Uploading file...",
+    "uploaded": "Attached",
+    "replace": "Replace",
+    "remove": "Remove",
+    "preview": "Preview",
+    "invalidType": "Unsupported file type. Upload a PDF, JPG, PNG, or WEBP file.",
+    "fileTooLarge": "File exceeds the 10 MB limit. Choose a smaller file."
+  },
   "nav": {
     "dashboard": "Financial Dashboard",
     "properties": "Properties",
@@ -240,6 +252,30 @@
       "INSTAPAY": "InstaPay",
       "BANK_TRANSFER": "Bank Transfer",
       "OTHER": "Other"
+    },
+    "form": {
+      "subtitle": "Assign a tenant to a unit, set rent terms, and attach the signed contract.",
+      "sectionParties": "Property, Unit & Tenant",
+      "sectionTerm": "Contract Term",
+      "sectionFinancials": "Rent, Due Day & Deposit",
+      "sectionDocuments": "Signed Contract & Notes",
+      "quickDuration": "Quick duration",
+      "duration6m": "6 Months",
+      "duration1y": "1 Year",
+      "duration2y": "2 Years",
+      "duration3y": "3 Years",
+      "termLengthMonths": "{count, plural, one {# month} other {# months}}",
+      "occupiedUnitHint": "This unit currently has an active lease. Ensure dates do not overlap with the existing contract.",
+      "activeDesc": "Generates monthly rent schedules immediately upon saving.",
+      "draftDesc": "Saves contract details without generating schedules yet.",
+      "summaryTerm": "Term",
+      "summaryMonthly": "Monthly rent",
+      "summaryEstimatedTotal": "Estimated contract value",
+      "summaryDepositNote": "Deposit tracked separately from rental income",
+      "createActiveCta": "Create & Activate Lease",
+      "saveDraftCta": "Save Draft Lease",
+      "contractUploadLabel": "Signed lease contract",
+      "contractUploadHint": "Attach a scanned PDF or clear photo of the signed contract."
     }
   },
   "rentSchedules": {
@@ -339,6 +375,31 @@
     "statuses": {
       "POSTED": "Posted",
       "REVERSED": "Reversed"
+    },
+    "form": {
+      "subtitle": "Log received rent and allocate it to due schedules or keep advance credit on the lease.",
+      "sectionLease": "Lease & Balance",
+      "sectionDetails": "Payment Details",
+      "sectionAllocation": "Schedule Allocation",
+      "sectionReceipt": "Receipt & Notes",
+      "totalOutstanding": "Total unpaid on lease",
+      "unpaidCount": "{count, plural, one {# unpaid schedule} other {# unpaid schedules}}",
+      "allSettled": "All schedules settled",
+      "quickFillNext": "Next due ({amount})",
+      "quickFillAll": "Full unpaid ({amount})",
+      "modeFifoShort": "Auto (Oldest First)",
+      "modeManualShort": "Manual Selection",
+      "fifoPreviewTitle": "Estimated FIFO settlement preview",
+      "willSettleFull": "Settled in full",
+      "willSettlePartial": "Partial ({amount})",
+      "remainingAsCredit": "Remaining saved as lease credit",
+      "overAllocatedWarning": "Allocated total exceeds the received payment amount.",
+      "remainingToAllocate": "Remaining unallocated",
+      "clearAllocations": "Clear",
+      "referencePlaceholder": "e.g., IPN-2026-88412",
+      "receiptUploadLabel": "Payment receipt or transfer screenshot",
+      "receiptUploadHint": "Attach an InstaPay screenshot, bank slip, or PDF receipt.",
+      "confirmCta": "Record Payment"
     }
   },
   "expenses": {
