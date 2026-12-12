@@ -1,22 +1,38 @@
 'use client';
 
-import type { SupportedLocale } from '@pms/shared';
+import * as React from 'react';
+import { PaymentMethod, type SupportedLocale } from '@pms/shared';
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  Banknote,
+  Building2,
+  Calendar,
+  Check,
+  CheckCircle2,
+  CircleDollarSign,
   Copy,
-  Download,
+  ExternalLink,
+  FileSignature,
+  FileText,
+  Hash,
+  Landmark,
+  MapPin,
+  MessageCircle,
+  Paperclip,
   Printer,
+  ShieldCheck,
+  Smartphone,
+  User,
+  UserCheck,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -27,7 +43,34 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { usePaymentDetail } from '@/features/payments/hooks';
-import { formatCairoDate, formatEgp } from '@/lib/utils';
+import { cn, formatCairoDate, formatEgp } from '@/lib/utils';
+
+const METHOD_ICONS: Record<
+  PaymentMethod,
+  React.ComponentType<{ className?: string }>
+> = {
+  [PaymentMethod.INSTAPAY]: Smartphone,
+  [PaymentMethod.CASH]: Banknote,
+  [PaymentMethod.BANK_TRANSFER]: Landmark,
+  [PaymentMethod.OTHER]: CircleDollarSign,
+};
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function buildWhatsAppPhone(rawPhone?: string | null): string | null {
+  if (!rawPhone) return null;
+  const digits = rawPhone.replace(/\D/g, '');
+  if (!digits) return null;
+  // Convert Egyptian local mobile format (01xxxxxxxxx) to international (201xxxxxxxxx)
+  if (digits.length === 11 && digits.startsWith('01')) {
+    return `2${digits}`;
+  }
+  return digits;
+}
 
 export default function PaymentReceiptPage() {
   const params = useParams<{ id: string }>();
@@ -39,11 +82,28 @@ export default function PaymentReceiptPage() {
   const tSched = useTranslations('rentSchedules');
   const tCommon = useTranslations('common');
 
-  const { data: payment, isLoading, isError, refetch } =
-    usePaymentDetail(paymentId);
+  const [copied, setCopied] = React.useState(false);
+
+  const {
+    data: payment,
+    isLoading,
+    isError,
+    refetch,
+  } = usePaymentDetail(paymentId);
 
   if (isLoading) {
-    return <Skeleton className="mx-auto h-96 max-w-2xl rounded-xl" />;
+    return (
+      <div className="mx-auto max-w-[780px] space-y-5">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-9 w-28 rounded-lg" />
+          <div className="flex gap-2">
+            <Skeleton className="h-9 w-32 rounded-lg" />
+            <Skeleton className="h-9 w-32 rounded-lg" />
+          </div>
+        </div>
+        <Skeleton className="h-[640px] w-full rounded-2xl" />
+      </div>
+    );
   }
 
   if (isError || !payment) {
@@ -60,13 +120,16 @@ export default function PaymentReceiptPage() {
   }
 
   const BackIcon = locale === 'ar' ? ArrowRight : ArrowLeft;
+  const MethodIcon = METHOD_ICONS[payment.paymentMethod] ?? CircleDollarSign;
   const receiptShortNo = `RCP-${payment.id.slice(0, 8).toUpperCase()}`;
+  const isReversed = payment.status === 'REVERSED';
+  const unallocatedNum = Number(payment.unallocatedAmount);
 
-  const handleCopyWhatsApp = async () => {
+  const buildWhatsAppSummary = () => {
     const lines = [
-      `${tPay('receiptTitle')} (${receiptShortNo})`,
+      `*${tPay('receiptTitle')}* (${receiptShortNo})`,
       `${tPay('receivedFrom')}: ${payment.tenantName}`,
-      `${tPay('propertyUnit')}: ${payment.propertyName} - ${payment.unitNumber}`,
+      `${tPay('propertyUnit')}: ${payment.propertyName} — ${payment.unitNumber}`,
       `${tPay('amount')}: ${formatEgp(payment.amount, locale)}`,
       `${tPay('paymentDate')}: ${formatCairoDate(payment.paymentDate, locale)}`,
       `${tPay('paymentMethod')}: ${tLeases(`paymentMethods.${payment.paymentMethod}`)}`,
@@ -75,115 +138,308 @@ export default function PaymentReceiptPage() {
         : []),
       `${tPay('receivedBy')}: ${payment.landlordName}`,
     ];
-    await navigator.clipboard.writeText(lines.join('\n'));
-    toast.success(tPay('copiedWhatsApp'));
+    return lines.join('\n');
   };
 
+  const handleCopyWhatsApp = async () => {
+    await navigator.clipboard.writeText(buildWhatsAppSummary());
+    setCopied(true);
+    toast.success(tPay('copiedWhatsApp'));
+    window.setTimeout(() => setCopied(false), 2000);
+  };
+
+  const whatsAppDigits = buildWhatsAppPhone(payment.tenantPhone);
+  const whatsAppHref = whatsAppDigits
+    ? `https://wa.me/${whatsAppDigits}?text=${encodeURIComponent(buildWhatsAppSummary())}`
+    : null;
+
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      {/* Toolbar hidden during printing */}
-      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link
-          href="/payments"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
-        >
-          <BackIcon className="h-4 w-4" />
-          <span>{tCommon('back')}</span>
-        </Link>
+    <div className="mx-auto max-w-[780px] space-y-5 print:max-w-none print:space-y-0">
+      {/* Screen-only Action Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-sm print:hidden">
+        <div className="flex items-center gap-3">
+          <Button asChild variant="ghost" size="sm" className="gap-1.5 px-2">
+            <Link href="/payments">
+              <BackIcon className="h-4 w-4" />
+              <span>{tCommon('back')}</span>
+            </Link>
+          </Button>
+          <span className="h-4 w-px bg-border" />
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="gap-1.5 px-2 text-muted-foreground hover:text-foreground"
+          >
+            <Link href={`/leases/${payment.leaseId}`}>
+              <FileSignature className="h-3.5 w-3.5" />
+              <span>{tPay('receipt.viewLease')}</span>
+            </Link>
+          </Button>
+        </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {payment.receiptAttachment?.downloadUrl ? (
-            <Button asChild variant="outline" size="sm">
-              <a
-                href={payment.receiptAttachment.downloadUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Download className="h-4 w-4" />
-                <span>{tPay('receiptFile')}</span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="gap-1.5"
+            onClick={() => void handleCopyWhatsApp()}
+          >
+            {copied ? (
+              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" />
+            )}
+            <span>
+              {copied ? tPay('receipt.copied') : tPay('copyWhatsApp')}
+            </span>
+          </Button>
+
+          {whatsAppHref ? (
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="gap-1.5 border-emerald-500/35 text-emerald-700 hover:bg-emerald-500/10 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+            >
+              <a href={whatsAppHref} target="_blank" rel="noopener noreferrer">
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span>{tPay('receipt.shareWhatsApp')}</span>
               </a>
             </Button>
           ) : null}
+
           <Button
-            variant="outline"
+            type="button"
             size="sm"
-            onClick={() => void handleCopyWhatsApp()}
+            className="gap-1.5"
+            onClick={() => window.print()}
           >
-            <Copy className="h-4 w-4" />
-            <span>{tPay('copyWhatsApp')}</span>
-          </Button>
-          <Button size="sm" onClick={() => window.print()}>
-            <Printer className="h-4 w-4" />
+            <Printer className="h-3.5 w-3.5" />
             <span>{tPay('printReceipt')}</span>
           </Button>
         </div>
       </div>
 
-      {/* Printable Formal Receipt Card */}
-      <Card className="overflow-hidden border-border shadow-sm print:border-slate-300 print:shadow-none">
-        <CardContent className="space-y-6 p-6 sm:p-10">
-          {payment.status === 'REVERSED' ? (
-            <div className="flex items-center gap-2.5 rounded-lg border border-red-300 bg-red-50 p-3.5 text-sm font-medium text-red-800 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300">
-              <AlertTriangle className="h-5 w-5 shrink-0" />
+      {/* Formal Printable Financial Voucher / Report */}
+      <article className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-md print:rounded-none print:border print:border-slate-300 print:bg-white print:text-slate-900 print:shadow-none">
+        {/* Subtle Reversed Watermark Stamp */}
+        {isReversed ? (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center overflow-hidden"
+          >
+            <span className="-rotate-12 select-none rounded-xl border-4 border-destructive/20 px-8 py-2 font-display text-5xl font-black tracking-widest text-destructive/15 sm:text-7xl">
+              {tPay('receipt.reversedStamp')}
+            </span>
+          </div>
+        ) : null}
+
+        {/* 1. Architectural Branded Header Band */}
+        <header className="relative bg-sidebar px-6 py-6 text-white sm:px-9 sm:py-7 print:bg-slate-900 print:text-white">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 ring-1 ring-emerald-400/40">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  className="h-6 w-6 text-emerald-400"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M4 20V8.5L12 3L20 8.5V20"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M9 20V13H15V20"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M8.5 9.5H15.5"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
               <div>
-                <p>{tPay('reversedBanner')}</p>
+                <p className="text-xs font-medium text-emerald-300/90">
+                  {tApp('brand')} — {tPay('receipt.officialSubtitle')}
+                </p>
+                <h1 className="mt-0.5 font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
+                  {tPay('receiptTitle')}
+                </h1>
+              </div>
+            </div>
+
+            <div className="flex flex-row items-center justify-between gap-3 border-t border-white/10 pt-3 sm:flex-col sm:items-end sm:border-t-0 sm:pt-0">
+              <div className="text-start sm:text-end">
+                <p className="text-[11px] text-white/60">
+                  {tPay('receiptNumber')}
+                </p>
+                <p
+                  className="font-mono text-sm font-bold tracking-wider text-white"
+                  dir="ltr"
+                >
+                  {receiptShortNo}
+                </p>
+              </div>
+
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold',
+                  isReversed
+                    ? 'bg-red-500/20 text-red-200 ring-1 ring-red-400/40'
+                    : 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40',
+                )}
+              >
+                {isReversed ? (
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                ) : (
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                )}
+                <span>{tPay(`statuses.${payment.status}`)}</span>
+              </span>
+            </div>
+          </div>
+        </header>
+
+        {/* Body Content */}
+        <div className="relative z-20 space-y-7 px-6 py-7 sm:px-9 sm:py-8">
+          {/* Reversed Audit Notice */}
+          {isReversed ? (
+            <div className="flex items-start gap-3 rounded-xl border border-destructive/35 bg-destructive/10 p-4 text-sm text-destructive dark:text-red-300 print:border-red-300 print:bg-red-50 print:text-red-800">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+              <div className="space-y-1">
+                <p className="font-semibold">{tPay('reversedBanner')}</p>
                 {payment.reversalReason ? (
-                  <p className="mt-0.5 text-xs font-normal opacity-90">
-                    {payment.reversalReason}
+                  <p className="text-xs opacity-90">{payment.reversalReason}</p>
+                ) : null}
+                {payment.reversedAt ? (
+                  <p className="text-[11px] opacity-80 tabular-nums">
+                    {tPay('receipt.reversedAtLabel')}:{' '}
+                    {formatCairoDate(payment.reversedAt.slice(0, 10), locale)}
                   </p>
                 ) : null}
               </div>
             </div>
           ) : null}
 
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-            <div>
-              <p className="font-display text-xl font-bold tracking-tight">
-                {tApp('brand')}
+          {/* 2. Hero Amount & Transaction Meta Band */}
+          <section className="grid gap-5 rounded-xl border border-border bg-muted/30 p-5 sm:grid-cols-12 sm:items-center sm:p-6 print:border-slate-200 print:bg-slate-50">
+            <div className="space-y-1.5 sm:col-span-6">
+              <p className="text-xs font-medium text-muted-foreground print:text-slate-500">
+                {tPay('receipt.amountReceived')}
               </p>
-              <h1 className="mt-1 font-display text-2xl font-bold">
-                {tPay('receiptTitle')}
-              </h1>
-            </div>
-
-            <div className="space-y-1 text-start sm:text-end">
-              <p className="text-xs text-muted-foreground">
-                {tPay('receiptNumber')}
-              </p>
-              <p className="font-mono text-sm font-bold" dir="ltr">
-                {receiptShortNo}
-              </p>
-              <Badge
-                variant={
-                  payment.status === 'POSTED' ? 'positive' : 'destructive'
-                }
+              <p
+                className={cn(
+                  'font-display text-3xl font-bold tracking-tight tabular-nums sm:text-4xl',
+                  isReversed
+                    ? 'text-destructive line-through opacity-80'
+                    : 'text-emerald-700 dark:text-emerald-400 print:text-emerald-700',
+                )}
               >
-                {tPay(`statuses.${payment.status}`)}
-              </Badge>
-            </div>
-          </div>
-
-          <Separator />
-
-          <div className="grid gap-6 sm:grid-cols-2">
-            <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">
-                {tPay('receivedFrom')}
+                {formatEgp(payment.amount, locale)}
               </p>
-              <p className="font-semibold">{payment.tenantName}</p>
-              <p className="text-xs text-muted-foreground tabular-nums" dir="ltr">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs text-muted-foreground tabular-nums print:text-slate-600">
+                <span>
+                  {tPay('allocatedAmount')}:{' '}
+                  <strong className="font-semibold text-foreground print:text-slate-900">
+                    {formatEgp(payment.allocatedAmount, locale)}
+                  </strong>
+                </span>
+                {unallocatedNum > 0 ? (
+                  <span className="text-amber-700 dark:text-amber-400 print:text-amber-700">
+                    {tPay('unallocatedCredit')}:{' '}
+                    <strong className="font-semibold">
+                      {formatEgp(payment.unallocatedAmount, locale)}
+                    </strong>
+                  </span>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="grid gap-2.5 border-t border-border/80 pt-4 text-xs sm:col-span-6 sm:border-s sm:border-t-0 sm:ps-5 sm:pt-0 print:border-slate-200">
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-1.5 text-muted-foreground print:text-slate-500">
+                  <Calendar className="h-3.5 w-3.5" />
+                  <span>{tPay('receipt.issuedOn')}</span>
+                </span>
+                <span className="font-semibold text-foreground tabular-nums print:text-slate-900">
+                  {formatCairoDate(payment.paymentDate, locale)}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-1.5 text-muted-foreground print:text-slate-500">
+                  <MethodIcon className="h-3.5 w-3.5" />
+                  <span>{tPay('receipt.methodLabel')}</span>
+                </span>
+                <span className="font-semibold text-foreground print:text-slate-900">
+                  {tLeases(`paymentMethods.${payment.paymentMethod}`)}
+                </span>
+              </div>
+
+              {payment.referenceNumber ? (
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-1.5 text-muted-foreground print:text-slate-500">
+                    <Hash className="h-3.5 w-3.5" />
+                    <span>{tPay('referenceNumber')}</span>
+                  </span>
+                  <span
+                    className="font-mono text-xs font-semibold text-foreground print:text-slate-900"
+                    dir="ltr"
+                  >
+                    {payment.referenceNumber}
+                  </span>
+                </div>
+              ) : null}
+            </div>
+          </section>
+
+          {/* 3. Parties & Leased Unit Hairline Strip */}
+          <section className="grid divide-y divide-border/80 rounded-xl border border-border/80 md:grid-cols-3 md:divide-x md:divide-y-0 rtl:md:divide-x-reverse print:border-slate-200 print:divide-slate-200">
+            {/* Received From (Tenant) */}
+            <div className="space-y-1.5 p-4">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground print:text-slate-500">
+                <User className="h-3.5 w-3.5 text-brand" />
+                <span>{tPay('receivedFrom')}</span>
+              </p>
+              <p className="text-sm font-semibold text-foreground print:text-slate-900">
+                <Link
+                  href={`/tenants/${payment.tenantId}`}
+                  className="hover:text-brand hover:underline print:no-underline"
+                >
+                  {payment.tenantName}
+                </Link>
+              </p>
+              <p
+                className="text-xs text-muted-foreground tabular-nums print:text-slate-600"
+                dir="ltr"
+              >
                 {payment.tenantPhone}
               </p>
             </div>
 
-            <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">
-                {tPay('receivedBy')}
+            {/* Received By (Landlord) */}
+            <div className="space-y-1.5 p-4">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground print:text-slate-500">
+                <UserCheck className="h-3.5 w-3.5 text-brand" />
+                <span>{tPay('receivedBy')}</span>
               </p>
-              <p className="font-semibold">{payment.landlordName}</p>
+              <p className="text-sm font-semibold text-foreground print:text-slate-900">
+                {payment.landlordName}
+              </p>
               {payment.landlordPhone ? (
                 <p
-                  className="text-xs text-muted-foreground tabular-nums"
+                  className="text-xs text-muted-foreground tabular-nums print:text-slate-600"
                   dir="ltr"
                 >
                   {payment.landlordPhone}
@@ -191,72 +447,50 @@ export default function PaymentReceiptPage() {
               ) : null}
             </div>
 
-            <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">
-                {tPay('propertyUnit')}
+            {/* Property & Unit */}
+            <div className="space-y-1.5 p-4">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground print:text-slate-500">
+                <Building2 className="h-3.5 w-3.5 text-brand" />
+                <span>{tPay('propertyUnit')}</span>
               </p>
-              <p className="font-semibold">
-                {payment.propertyName} — {payment.unitNumber}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {payment.propertyAddress}, {payment.propertyCity}
-              </p>
-            </div>
-
-            <div className="space-y-1">
-              <p className="text-xs text-muted-foreground">
-                {tPay('paymentDate')} / {tPay('paymentMethod')}
-              </p>
-              <p className="font-semibold tabular-nums">
-                {formatCairoDate(payment.paymentDate, locale)} —{' '}
-                {tLeases(`paymentMethods.${payment.paymentMethod}`)}
-              </p>
-              {payment.referenceNumber ? (
-                <p className="text-xs text-muted-foreground" dir="ltr">
-                  {tPay('referenceNumber')}: {payment.referenceNumber}
-                </p>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-muted/35 p-5 sm:flex-row sm:items-center">
-            <div>
-              <p className="text-xs text-muted-foreground">{tPay('amount')}</p>
-              <p className="mt-1 font-display text-3xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                {formatEgp(payment.amount, locale)}
-              </p>
-            </div>
-
-            <div className="space-y-1 text-xs tabular-nums sm:text-end">
-              <div>
-                {tPay('allocatedAmount')}:{' '}
-                <strong>{formatEgp(payment.allocatedAmount, locale)}</strong>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-sm font-semibold text-foreground print:text-slate-900">
+                  {payment.propertyName}
+                </span>
+                <span className="rounded bg-brand-subtle px-1.5 py-0.5 text-[11px] font-semibold text-brand print:bg-emerald-50 print:text-emerald-800">
+                  {payment.unitNumber}
+                </span>
               </div>
-              {Number(payment.unallocatedAmount) > 0 ? (
-                <div className="text-amber-600 dark:text-amber-400">
-                  {tPay('unallocatedCredit')}:{' '}
-                  <strong>
-                    {formatEgp(payment.unallocatedAmount, locale)}
-                  </strong>
-                </div>
-              ) : null}
+              <p className="flex items-start gap-1 text-xs text-muted-foreground print:text-slate-600">
+                <MapPin className="mt-0.5 h-3 w-3 shrink-0" />
+                <span>
+                  {payment.propertyAddress}, {payment.propertyCity}
+                </span>
+              </p>
             </div>
-          </div>
+          </section>
 
-          {/* Settled Schedules Breakdown */}
-          {payment.allocations.length > 0 ? (
-            <div className="space-y-2">
-              <h2 className="text-sm font-semibold">
-                {tPay('settledSchedules')}
-              </h2>
-              <div className="overflow-hidden rounded-lg border border-border">
+          {/* 4. Settled Rent Schedules Financial Statement */}
+          <section className="space-y-3">
+            <h2 className="text-sm font-semibold text-foreground print:text-slate-900">
+              {tPay('settledSchedules')}
+            </h2>
+
+            {payment.allocations.length > 0 ? (
+              <div className="overflow-hidden rounded-xl border border-border print:border-slate-200">
                 <Table>
                   <TableHeader>
-                    <TableRow>
-                      <TableHead>{tSched('rentalPeriod')}</TableHead>
-                      <TableHead>{tSched('dueDate')}</TableHead>
-                      <TableHead>{tSched('amountDue')}</TableHead>
-                      <TableHead className="text-end">
+                    <TableRow className="bg-muted/40 hover:bg-muted/40 print:bg-slate-100">
+                      <TableHead className="text-xs font-semibold">
+                        {tSched('rentalPeriod')}
+                      </TableHead>
+                      <TableHead className="text-xs font-semibold">
+                        {tSched('dueDate')}
+                      </TableHead>
+                      <TableHead className="text-xs font-semibold">
+                        {tSched('amountDue')}
+                      </TableHead>
+                      <TableHead className="text-end text-xs font-semibold">
                         {tPay('allocatedAmount')}
                       </TableHead>
                     </TableRow>
@@ -265,41 +499,115 @@ export default function PaymentReceiptPage() {
                     {payment.allocations.map((alloc) => (
                       <TableRow
                         key={alloc.id}
-                        className={
-                          alloc.isReversed ? 'opacity-50 line-through' : undefined
-                        }
+                        className={cn(
+                          'border-border/70 print:border-slate-200',
+                          alloc.isReversed && 'opacity-50 line-through',
+                        )}
                       >
-                        <TableCell className="text-xs tabular-nums">
-                          {formatCairoDate(alloc.periodStart, locale)} →{' '}
+                        <TableCell className="text-xs font-medium tabular-nums">
+                          {formatCairoDate(alloc.periodStart, locale)} —{' '}
                           {formatCairoDate(alloc.periodEnd, locale)}
                         </TableCell>
-                        <TableCell className="text-xs tabular-nums">
+                        <TableCell className="text-xs text-muted-foreground tabular-nums print:text-slate-600">
                           {formatCairoDate(alloc.dueDate, locale)}
                         </TableCell>
-                        <TableCell className="text-xs tabular-nums">
+                        <TableCell className="text-xs text-muted-foreground tabular-nums print:text-slate-600">
                           {formatEgp(alloc.scheduleAmountDue, locale)}
                         </TableCell>
-                        <TableCell className="text-end font-semibold tabular-nums">
+                        <TableCell className="text-end text-xs font-semibold text-emerald-700 tabular-nums dark:text-emerald-400 print:text-emerald-700">
                           {formatEgp(alloc.allocatedAmount, locale)}
                         </TableCell>
                       </TableRow>
                     ))}
+
+                    {/* Statement Total Row */}
+                    <TableRow className="border-t-2 border-border bg-muted/35 font-semibold hover:bg-muted/35 print:border-slate-300 print:bg-slate-50">
+                      <TableCell colSpan={3} className="text-xs">
+                        {tPay('receipt.totalAllocated')}
+                      </TableCell>
+                      <TableCell className="text-end text-sm font-bold text-foreground tabular-nums print:text-slate-900">
+                        {formatEgp(payment.allocatedAmount, locale)}
+                      </TableCell>
+                    </TableRow>
                   </TableBody>
                 </Table>
               </div>
-            </div>
+            ) : (
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.07] px-4 py-3.5 text-xs text-amber-900 dark:text-amber-300 print:border-amber-300 print:bg-amber-50 print:text-amber-900">
+                {tPay('receipt.advanceCreditNote')}
+              </div>
+            )}
+          </section>
+
+          {/* 5. Attached Transfer Proof (Screen Interactive / Print Text Ref) */}
+          {payment.receiptAttachment ? (
+            <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-muted/25 px-4 py-3 print:border-slate-200 print:bg-white">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-brand print:border-slate-200">
+                  {payment.receiptAttachment.mimeType === 'application/pdf' ? (
+                    <FileText className="h-4 w-4" />
+                  ) : (
+                    <Paperclip className="h-4 w-4" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-foreground print:text-slate-900">
+                    {tPay('receipt.attachedProofTitle')}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground tabular-nums print:text-slate-600">
+                    {payment.receiptAttachment.originalName} (
+                    {formatFileSize(payment.receiptAttachment.sizeBytes)})
+                  </p>
+                </div>
+              </div>
+
+              {payment.receiptAttachment.downloadUrl ? (
+                <Button
+                  asChild
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 print:hidden"
+                >
+                  <a
+                    href={payment.receiptAttachment.downloadUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    <span>{tPay('receipt.openProof')}</span>
+                  </a>
+                </Button>
+              ) : null}
+            </section>
           ) : null}
 
+          {/* 6. Notes */}
           {payment.notes ? (
-            <div className="space-y-1 text-xs">
-              <p className="font-semibold text-muted-foreground">
+            <section className="space-y-1.5 border-s-2 border-brand/50 ps-4">
+              <p className="text-xs font-semibold text-muted-foreground print:text-slate-500">
                 {tCommon('notes')}
               </p>
-              <p>{payment.notes}</p>
-            </div>
+              <p className="whitespace-pre-line text-sm leading-relaxed text-foreground print:text-slate-800">
+                {payment.notes}
+              </p>
+            </section>
           ) : null}
-        </CardContent>
-      </Card>
+        </div>
+
+        {/* 7. Formal Verification Footer */}
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/25 px-6 py-4 text-[11px] text-muted-foreground sm:px-9 print:border-slate-200 print:bg-slate-50 print:text-slate-500">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-brand" />
+            <span>{tPay('receipt.footerVerification')}</span>
+          </div>
+          <div className="flex items-center gap-3 tabular-nums">
+            <span>{tPay('receipt.footerTimezone')}</span>
+            <span className="font-mono" dir="ltr">
+              {receiptShortNo}
+            </span>
+          </div>
+        </footer>
+      </article>
     </div>
   );
 }

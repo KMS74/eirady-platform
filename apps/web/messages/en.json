@@ -406,6 +406,24 @@
       "receiptUploadLabel": "Payment receipt or transfer screenshot",
       "receiptUploadHint": "Attach an InstaPay screenshot, bank slip, or PDF receipt.",
       "confirmCta": "Record Payment"
+    },
+    "receipt": {
+      "officialSubtitle": "Official Rent Collection Voucher",
+      "viewLease": "View Lease",
+      "shareWhatsApp": "Send via WhatsApp",
+      "copied": "Copied",
+      "downloadProof": "Transfer Proof",
+      "issuedOn": "Payment Date",
+      "methodLabel": "Payment Method",
+      "amountReceived": "Total Amount Received",
+      "totalAllocated": "Total Settled",
+      "advanceCreditNote": "No rent schedules were settled by this payment. The full amount is held as advance credit on this lease.",
+      "attachedProofTitle": "Attached Transfer Receipt",
+      "openProof": "Open Attachment",
+      "footerVerification": "Electronically issued via Eirady — recorded in the landlord's financial ledger.",
+      "footerTimezone": "Africa/Cairo",
+      "reversedStamp": "REVERSED",
+      "reversedAtLabel": "Reversed on"
     }
   },
   "expenses": {

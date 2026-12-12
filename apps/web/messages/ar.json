@@ -406,6 +406,24 @@
       "receiptUploadLabel": "إيصال الدفع أو لقطة شاشة التحويل",
       "receiptUploadHint": "أرفق لقطة شاشة إنستاباي أو إشعار التحويل البنكي أو ملف PDF.",
       "confirmCta": "تأكيد وتسجيل الدفعة"
+    },
+    "receipt": {
+      "officialSubtitle": "سند قبض وتحصيل إيجار رسمي",
+      "viewLease": "عرض العقد",
+      "shareWhatsApp": "إرسال عبر واتساب",
+      "copied": "تم النسخ",
+      "downloadProof": "إثبات التحويل",
+      "issuedOn": "تاريخ الاستلام",
+      "methodLabel": "وسيلة السداد",
+      "amountReceived": "إجمالي المبلغ المستلم",
+      "totalAllocated": "إجمالي المخصص",
+      "advanceCreditNote": "لم يتم تخصيص هذه الدفعة على أقساط قائمة بعد — تم حفظ المبلغ بالكامل كرصيد مقدم على هذا العقد.",
+      "attachedProofTitle": "مرفق إثبات الدفع / التحويل",
+      "openProof": "فتح المرفق",
+      "footerVerification": "إيصال صادر إلكترونياً عبر منصة إيرادي — موثّق في سجل التحصيل المالي للمالك.",
+      "footerTimezone": "توقيت القاهرة",
+      "reversedStamp": "معكوس",
+      "reversedAtLabel": "تاريخ العكس"
     }
   },
   "expenses": {
