@@ -9,7 +9,7 @@ This document tracks incremental delivery across six milestones (**Phase 0** thr
 | Phase | Name | Status | Primary Focus |
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | Repository Inspection & Planning | **Completed** | Toolchain audit, target architecture, Git init, core docs (`PROJECT_CONTEXT.md`, `IMPLEMENTATION_PLAN.md`, `TECHNICAL_DECISIONS.md`) |
-| **Phase 1** | Foundation & Core Entities | Pending | Monorepo scaffolding, Docker Compose, Prisma schema + SQL constraints, Auth, User Settings (`ar`/`en`), Properties, Units, Tenants CRUD |
+| **Phase 1** | Foundation & Core Entities | **Completed** | Monorepo scaffolding, Docker Compose, Prisma schema + SQL constraints, Auth, User Settings (`ar`/`en`), Properties, Units, Tenants CRUD |
 | **Phase 2** | Rental Domain | Pending | Leases lifecycle, overlap exclusion (`btree_gist`), contract attachments, `RentAmendment`, `DepositTransaction` ledger, idempotent `RentSchedule` engine |
 | **Phase 3** | Financial Domain | Pending | Payments (`Cash`, `InstaPay`, `Bank Transfer`, `Other`), FIFO & manual `PaymentAllocation` engine, lease credit, receipts, reversals, Expenses, `AuditLog` |
 | **Phase 4** | Financial Dashboard & Reports | Pending | 11-metric Financial Dashboard, Recharts cash-flow visualizations, 6 filtered Financial Reports, CSV & Excel (`.xlsx`) exports |
@@ -33,37 +33,37 @@ This document tracks incremental delivery across six milestones (**Phase 0** thr
 ## Phase 1 — Foundation & Core Entities
 
 ### 1.1 Monorepo & Infrastructure Setup
-- [ ] Configure `pnpm-workspace.yaml`, root `package.json` scripts (`dev`, `build`, `lint`, `typecheck`, `test`), shared `tsconfig.base.json` (`"strict": true`, no implicit `any`), and ESLint/Prettier config.
-- [ ] Create `docker-compose.yml` with health-checked services:
-  - PostgreSQL 16 (`5432`)
+- [x] Configure `pnpm-workspace.yaml`, root `package.json` scripts (`dev`, `build`, `lint`, `typecheck`, `test`), shared `tsconfig.base.json` (`"strict": true`, no implicit `any`), and ESLint/Prettier config.
+- [x] Create `docker-compose.yml` with health-checked services:
+  - PostgreSQL 16 (`5433:5432`, with `pms_dev` and `pms_test` databases)
   - Redis 7 (`6379`)
-  - MinIO S3-compatible object storage (`9000` API / `9001` Console) + bucket initializer
-- [ ] Create `.env.example` and Zod-validated environment loaders for `apps/api` and `apps/web`.
-- [ ] Scaffold `packages/shared` (enums, locale/currency constants, error codes, shared DTO interfaces).
-- [ ] Scaffold `apps/api` (NestJS modular monolith, global `ValidationPipe`, centralized exception filter, Swagger/OpenAPI at `/api/docs`, CORS, cookie parser).
-- [ ] Scaffold `apps/web` (Next.js App Router, Tailwind CSS logical RTL setup, `shadcn/ui` primitives, `next-intl` with Arabic `ar` default RTL and English `en` LTR, TanStack Query provider, centralized typed API client).
+  - RustFS S3-compatible object storage (`9000` API / `9001` Console)
+- [x] Create `.env.example` and Zod-validated environment loaders for `apps/api` and `apps/web`.
+- [x] Scaffold `packages/shared` (enums, locale/currency constants, error codes, shared DTO interfaces).
+- [x] Scaffold `apps/api` (NestJS modular monolith, global `ValidationPipe`, centralized exception filter, Swagger/OpenAPI at `/api/docs`, CORS, cookie parser).
+- [x] Scaffold `apps/web` (Next.js App Router, Tailwind CSS logical RTL setup, `shadcn/ui` primitives, `next-intl` with Arabic `ar` default RTL and English `en` LTR, TanStack Query provider, centralized typed API client).
 
 ### 1.2 Database Schema & Constraints
-- [ ] Author initial `apps/api/prisma/schema.prisma` for all core entities (`User`, `RefreshToken`, `Property`, `Unit`, `Tenant`, `Lease`, `RentAmendment`, `RentSchedule`, `Payment`, `PaymentAllocation`, `DepositTransaction`, `Expense`, `Attachment`, `Notification`, `AuditLog`) using UUID primary keys, `Decimal(14, 2)` money columns, `DATE` calendar columns, and composite `(id, ownerId)` unique keys + composite foreign keys.
-- [ ] Author custom SQL migration adding:
+- [x] Author initial `apps/api/prisma/schema.prisma` for all core entities (`User`, `RefreshToken`, `Property`, `Unit`, `Tenant`, `Lease`, `RentAmendment`, `RentSchedule`, `Payment`, `PaymentAllocation`, `DepositTransaction`, `Expense`, `Attachment`, `Notification`, `AuditLog`) using UUID primary keys, `Decimal(14, 2)` money columns, `DATE` calendar columns, and composite `(id, ownerId)` unique keys + composite foreign keys.
+- [x] Author custom SQL migration adding:
   - `CREATE EXTENSION IF NOT EXISTS btree_gist;`
   - Active lease non-overlap exclusion constraint on `leases`.
   - Positivity and date-order `CHECK` constraints across financial tables.
 
 ### 1.3 Authentication & User Management (`AuthModule`, `UsersModule`)
-- [ ] Registration, login, token refresh, and logout endpoints using Argon2id password hashing and `HttpOnly` JWT Access + rotating Refresh Token cookies.
-- [ ] Rate limiting (`@nestjs/throttler`) on `/auth/register`, `/auth/login`, and `/auth/refresh`.
-- [ ] User profile & account settings endpoints + UI (`fullName`, `phone`, `preferredLanguage` default `'ar'`, `timezone` default `'Africa/Cairo'`, password change).
-- [ ] Auth pages (`/login`, `/register`) and protected `(dashboard)` shell (responsive RTL/LTR Sidebar, Top Header, language switcher, user menu).
+- [x] Registration, login, token refresh, and logout endpoints using Argon2id password hashing and `HttpOnly` JWT Access + rotating Refresh Token cookies.
+- [x] Rate limiting (`@nestjs/throttler`) on `/auth/register`, `/auth/login`, and `/auth/refresh`.
+- [x] User profile & account settings endpoints + UI (`fullName`, `phone`, `preferredLanguage` default `'ar'`, `timezone` default `'Africa/Cairo'`, password change).
+- [x] Auth pages (`/login`, `/register`) and protected `(dashboard)` shell (responsive RTL/LTR Sidebar, Top Header, language switcher, user menu).
 
 ### 1.4 Properties, Units & Tenants CRUD (`PropertiesModule`, `UnitsModule`, `TenantsModule`)
-- [ ] **Properties**: Create, list/filter, view details (units list + financial summary placeholders wired for Phase 3/4), edit, and archive (`ACTIVE`, `ARCHIVED`).
-- [ ] **Units**: Create multiple units per property, edit details (`unitNumber`, `floor`, `type`, `area`, `notes`, `administrativeStatus`), view unit lease history, and compute real-time occupancy (`OCCUPIED` vs. `VACANT`) from active lease dates.
-- [ ] **Tenants**: Create, edit, list/search (`fullName`, `phone`, `email`, `notes`), and view tenant profile shell (leases, payment history, outstanding balance).
+- [x] **Properties**: Create, list/filter, view details (units list + real `Decimal` financial summary rollups), edit, and archive/restore (`ACTIVE`, `ARCHIVED`).
+- [x] **Units**: Create multiple units per property, edit details (`unitNumber`, `floor`, `type`, `area`, `notes`, `administrativeStatus`), view unit lease history, and compute real-time occupancy (`OCCUPIED` vs. `VACANT`) from active lease dates.
+- [x] **Tenants**: Create, edit, list/search (`fullName`, `phone`, `email`, `notes`), and view tenant profile shell (leases, active lease counts, batched `Decimal` outstanding balance).
 
 ### 1.5 Phase 1 Testing & Verification
-- [ ] Unit tests for auth token hashing/rotation and derived unit occupancy logic.
-- [ ] Integration tests verifying registration/login flow, CRUD validation, and strict owner-level data isolation (Owner A receives `404`/`403` when accessing or linking Owner B's Property, Unit, or Tenant).
+- [x] Unit tests for auth token hashing/rotation, `Africa/Cairo` calendar date boundaries, and derived unit occupancy logic (`11/11` passing).
+- [x] Integration tests verifying registration/login/refresh-replay flow, CRUD validation, `btree_gist` overlap exclusion, and strict owner-level data isolation (`2/2` E2E suites passing against PostgreSQL 16).
 
 ---
 
