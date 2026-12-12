@@ -86,6 +86,34 @@ const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
     message: 'لا يمكن تعديل قسط تم إلغاؤه مسبقاً',
   },
   {
+    pattern: /allocation .* exceeds remaining balance/i,
+    message: 'المبلغ المخصص يتجاوز الرصيد المتبقي على القسط المحدد',
+  },
+  {
+    pattern: /total allocations .* exceed available payment amount/i,
+    message: 'مجموع التخصيصات يتجاوز قيمة الدفعة المتاحة',
+  },
+  {
+    pattern: /payment is already reversed/i,
+    message: 'تم عكس هذه الدفعة مسبقاً',
+  },
+  {
+    pattern: /expense is already reversed/i,
+    message: 'تم عكس هذا المصروف مسبقاً',
+  },
+  {
+    pattern: /no remaining unallocated credit/i,
+    message: 'لا يوجد رصيد مقدم متبقٍ في هذه الدفعة للتخصيص',
+  },
+  {
+    pattern: /no unpaid rent schedules are available/i,
+    message: 'لا توجد أقساط غير مدفوعة على هذا العقد لتخصيص الرصيد عليها',
+  },
+  {
+    pattern: /cannot allocate payment to a voided rent schedule/i,
+    message: 'لا يمكن تخصيص دفعة على قسط ملغى',
+  },
+  {
     pattern: /unsupported file format/i,
     message: 'صيغة الملف غير مدعومة. الصيغ المسموحة: PDF أو JPEG أو PNG أو WEBP',
   },

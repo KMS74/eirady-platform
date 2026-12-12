@@ -1,5 +1,456 @@
-import { UpcomingModulePlaceholder } from '@/components/layout/upcoming-module-placeholder';
+'use client';
 
-export default function PaymentsPlaceholderPage() {
-  return <UpcomingModulePlaceholder navKey="payments" phaseLabel="Phase 3" />;
+import * as React from 'react';
+import type {
+  PaymentDto,
+  PaymentMethod,
+  SupportedLocale,
+  TransactionStatus,
+} from '@pms/shared';
+import {
+  CheckCircle2,
+  Coins,
+  Plus,
+  Printer,
+  RotateCcw,
+  Search,
+  Wallet,
+  XCircle,
+} from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { toast } from 'sonner';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ConfirmActionDialog } from '@/components/ui/confirm-action-dialog';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { AllocateCreditDialog } from '@/features/payments/allocate-credit-dialog';
+import { usePayments, useReversePayment } from '@/features/payments/hooks';
+import { RecordPaymentDialog } from '@/features/payments/record-payment-dialog';
+import { useProperties } from '@/features/properties/hooks';
+import { localizeApiError } from '@/lib/api/error-messages';
+import { formatCairoDate, formatEgp } from '@/lib/utils';
+
+export default function PaymentsPage() {
+  const tPay = useTranslations('payments');
+  const tLeases = useTranslations('leases');
+  const tCommon = useTranslations('common');
+  const locale = useLocale() as SupportedLocale;
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
+
+  const [search, setSearch] = React.useState('');
+  const [propertyId, setPropertyId] = React.useState('');
+  const [paymentMethod, setPaymentMethod] = React.useState<PaymentMethod | ''>(
+    '',
+  );
+  const [statusFilter, setStatusFilter] = React.useState<
+    TransactionStatus | ''
+  >('');
+  const [hasCreditOnly, setHasCreditOnly] = React.useState(false);
+
+  const [recordOpen, setRecordOpen] = React.useState(false);
+  const [creditPayment, setCreditPayment] = React.useState<PaymentDto | null>(
+    null,
+  );
+  const [reversingPayment, setReversingPayment] =
+    React.useState<PaymentDto | null>(null);
+
+  const propertiesQuery = useProperties({ status: 'ALL', limit: 100 });
+  const paymentsQuery = usePayments({
+    propertyId: propertyId || undefined,
+    paymentMethod: paymentMethod || undefined,
+    status: statusFilter || undefined,
+    hasUnallocatedCredit: hasCreditOnly || undefined,
+    search: search.trim() || undefined,
+    limit: 100,
+  });
+  const reverseMutation = useReversePayment();
+
+  const properties = propertiesQuery.data?.data ?? [];
+  const payments = React.useMemo(
+    () => paymentsQuery.data?.data ?? [],
+    [paymentsQuery.data?.data],
+  );
+
+  const totals = React.useMemo(() => {
+    let collected = 0;
+    let allocated = 0;
+    let unallocated = 0;
+    for (const p of payments) {
+      if (p.status !== 'POSTED') continue;
+      collected += Number(p.amount || 0);
+      allocated += Number(p.allocatedAmount || 0);
+      unallocated += Number(p.unallocatedAmount || 0);
+    }
+    return { collected, allocated, unallocated };
+  }, [payments]);
+
+  const handleConfirmReverse = async (reason: string) => {
+    if (!reversingPayment) return;
+    try {
+      await reverseMutation.mutateAsync({
+        paymentId: reversingPayment.id,
+        reason,
+      });
+      setReversingPayment(null);
+    } catch (error) {
+      toast.error(localizeApiError(error, locale));
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-2xl font-bold tracking-tight">
+            {tPay('title')}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {tPay('subtitle')}
+          </p>
+        </div>
+
+        <Button onClick={() => setRecordOpen(true)}>
+          <Plus className="h-4 w-4" />
+          <span>{tPay('recordPayment')}</span>
+        </Button>
+      </div>
+
+      {/* Filters */}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="relative">
+          <Search className="pointer-events-none absolute start-3 top-3 h-4 w-4 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={tCommon('search')}
+            className="ps-9"
+          />
+        </div>
+
+        <Select
+          dir={dir}
+          value={propertyId || '__all__'}
+          onValueChange={(v) => setPropertyId(v === '__all__' ? '' : v)}
+        >
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="__all__">
+              {tLeases('property')}: {tCommon('all')}
+            </SelectItem>
+            {properties.map((p) => (
+              <SelectItem key={p.id} value={p.id}>
+                {p.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select
+          dir={dir}
+          value={paymentMethod || '__all__'}
+          onValueChange={(v) =>
+            setPaymentMethod(v === '__all__' ? '' : (v as PaymentMethod))
+          }
+        >
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="__all__">
+              {tPay('paymentMethod')}: {tCommon('all')}
+            </SelectItem>
+            <SelectItem value="INSTAPAY">
+              {tLeases('paymentMethods.INSTAPAY')}
+            </SelectItem>
+            <SelectItem value="CASH">
+              {tLeases('paymentMethods.CASH')}
+            </SelectItem>
+            <SelectItem value="BANK_TRANSFER">
+              {tLeases('paymentMethods.BANK_TRANSFER')}
+            </SelectItem>
+            <SelectItem value="OTHER">
+              {tLeases('paymentMethods.OTHER')}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+
+        <Select
+          dir={dir}
+          value={statusFilter || '__all__'}
+          onValueChange={(v) =>
+            setStatusFilter(v === '__all__' ? '' : (v as TransactionStatus))
+          }
+        >
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="__all__">{tCommon('all')}</SelectItem>
+            <SelectItem value="POSTED">{tPay('statuses.POSTED')}</SelectItem>
+            <SelectItem value="REVERSED">
+              {tPay('statuses.REVERSED')}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+
+        <div className="flex items-center justify-between gap-2 rounded-md border border-input bg-card px-3 py-2">
+          <label
+            htmlFor="has-credit-switch"
+            className="cursor-pointer text-xs font-medium"
+          >
+            {tPay('hasCreditOnly')}
+          </label>
+          <Switch
+            id="has-credit-switch"
+            checked={hasCreditOnly}
+            onCheckedChange={setHasCreditOnly}
+          />
+        </div>
+      </div>
+
+      {/* Live Summary Totals */}
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
+              {tPay('filteredCollected')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="font-display text-xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+            {formatEgp(totals.collected, locale)}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
+              {tPay('filteredAllocated')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="font-display text-xl font-bold tabular-nums">
+            {formatEgp(totals.allocated, locale)}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-xs font-medium text-muted-foreground">
+              {tPay('filteredUnallocated')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="font-display text-xl font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+            {formatEgp(totals.unallocated, locale)}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Payments Table */}
+      {paymentsQuery.isLoading ? (
+        <Skeleton className="h-64 w-full rounded-xl" />
+      ) : paymentsQuery.isError ? (
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center gap-3 py-12">
+            <p className="text-sm text-destructive">{tCommon('errorLoading')}</p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void paymentsQuery.refetch()}
+            >
+              {tCommon('retry')}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : payments.length === 0 ? (
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
+              <Wallet className="h-6 w-6 text-muted-foreground" />
+            </div>
+            <h3 className="text-base font-semibold">{tPay('emptyTitle')}</h3>
+            <p className="max-w-md text-sm text-muted-foreground">
+              {tPay('emptyDescription')}
+            </p>
+            <Button size="sm" onClick={() => setRecordOpen(true)}>
+              <Plus className="h-4 w-4" />
+              <span>{tPay('recordPayment')}</span>
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{tPay('paymentDate')}</TableHead>
+                <TableHead>{tLeases('tenant')}</TableHead>
+                <TableHead>
+                  {tLeases('property')} / {tLeases('unit')}
+                </TableHead>
+                <TableHead>{tPay('amount')}</TableHead>
+                <TableHead>{tPay('paymentMethod')}</TableHead>
+                <TableHead>{tPay('unallocatedCredit')}</TableHead>
+                <TableHead className="text-end">{tCommon('actions')}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {payments.map((payment) => {
+                const isReversed = payment.status === 'REVERSED';
+                const hasCredit =
+                  !isReversed && Number(payment.unallocatedAmount) > 0;
+
+                return (
+                  <TableRow
+                    key={payment.id}
+                    className={isReversed ? 'opacity-55' : undefined}
+                  >
+                    <TableCell className="tabular-nums">
+                      <div className="font-medium">
+                        {formatCairoDate(payment.paymentDate, locale)}
+                      </div>
+                      {payment.referenceNumber ? (
+                        <div
+                          className="text-xs text-muted-foreground"
+                          dir="ltr"
+                        >
+                          {payment.referenceNumber}
+                        </div>
+                      ) : null}
+                    </TableCell>
+                    <TableCell>
+                      <Link
+                        href={`/leases/${payment.leaseId}`}
+                        className="font-semibold hover:text-brand hover:underline"
+                      >
+                        {payment.tenantName}
+                      </Link>
+                      <div className="mt-1">
+                        {isReversed ? (
+                          <Badge variant="destructive">
+                            <XCircle className="h-3 w-3" />
+                            <span>{tPay('statuses.REVERSED')}</span>
+                          </Badge>
+                        ) : (
+                          <Badge variant="positive">
+                            <CheckCircle2 className="h-3 w-3" />
+                            <span>{tPay('statuses.POSTED')}</span>
+                          </Badge>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="font-medium">{payment.unitNumber}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {payment.propertyName}
+                      </div>
+                    </TableCell>
+                    <TableCell
+                      className={
+                        isReversed
+                          ? 'line-through tabular-nums'
+                          : 'font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums'
+                      }
+                    >
+                      {formatEgp(payment.amount, locale)}
+                    </TableCell>
+                    <TableCell>
+                      {tLeases(`paymentMethods.${payment.paymentMethod}`)}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {hasCredit ? (
+                        <Badge variant="warning">
+                          <Coins className="h-3 w-3" />
+                          <span>
+                            {formatEgp(payment.unallocatedAmount, locale)}
+                          </span>
+                        </Badge>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-end">
+                      <div className="flex items-center justify-end gap-1">
+                        <Button
+                          asChild
+                          variant="ghost"
+                          size="sm"
+                          title={tPay('viewReceipt')}
+                        >
+                          <Link href={`/payments/${payment.id}/receipt`}>
+                            <Printer className="h-4 w-4" />
+                          </Link>
+                        </Button>
+                        {hasCredit ? (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setCreditPayment(payment)}
+                          >
+                            {tPay('allocateCredit')}
+                          </Button>
+                        ) : null}
+                        {!isReversed ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setReversingPayment(payment)}
+                            title={tPay('reversePayment')}
+                          >
+                            <RotateCcw className="h-4 w-4 text-destructive" />
+                          </Button>
+                        ) : null}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+
+      <RecordPaymentDialog open={recordOpen} onOpenChange={setRecordOpen} />
+      <AllocateCreditDialog
+        open={Boolean(creditPayment)}
+        onOpenChange={(open) => {
+          if (!open) setCreditPayment(null);
+        }}
+        payment={creditPayment}
+      />
+      <ConfirmActionDialog
+        open={Boolean(reversingPayment)}
+        onOpenChange={(open) => {
+          if (!open) setReversingPayment(null);
+        }}
+        title={tPay('reversePayment')}
+        description={tPay('reverseDescription')}
+        confirmLabel={tPay('reversePayment')}
+        destructive
+        requireReason
+        reasonLabel={tLeases('reason')}
+        loading={reverseMutation.isPending}
+        onConfirm={handleConfirmReverse}
+      />
+    </div>
+  );
 }

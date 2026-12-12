@@ -46,8 +46,8 @@ const CORE_NAV: readonly NavItem[] = [
 ];
 
 const FINANCE_NAV: readonly NavItem[] = [
-  { href: '/payments', labelKey: 'payments', icon: Wallet, badge: 'P3' },
-  { href: '/expenses', labelKey: 'expenses', icon: Receipt, badge: 'P3' },
+  { href: '/payments', labelKey: 'payments', icon: Wallet },
+  { href: '/expenses', labelKey: 'expenses', icon: Receipt },
   { href: '/reports', labelKey: 'reports', icon: BarChart3, badge: 'P4' },
 ];
 
@@ -185,7 +185,7 @@ export function AppSidebar({
 
   return (
     <>
-      <aside className="hidden w-64 shrink-0 border-e border-sidebar-border lg:block">
+      <aside className="hidden w-64 shrink-0 border-e border-sidebar-border lg:block print:hidden">
         <div className="sticky top-0 h-screen">{navContent}</div>
       </aside>
 

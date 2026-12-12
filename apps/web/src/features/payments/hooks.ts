@@ -1,0 +1,119 @@
+'use client';
+
+import type {
+  PaginatedResponse,
+  PaymentAllocationStrategy,
+  PaymentDetailDto,
+  PaymentDto,
+  PaymentMethod,
+  TransactionStatus,
+} from '@pms/shared';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiFetch, buildQueryString } from '@/lib/api/client';
+
+export interface ListPaymentsParams {
+  leaseId?: string;
+  propertyId?: string;
+  unitId?: string;
+  tenantId?: string;
+  paymentMethod?: PaymentMethod;
+  status?: TransactionStatus;
+  hasUnallocatedCredit?: boolean;
+  fromDate?: string;
+  toDate?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export function usePayments(params: ListPaymentsParams = {}) {
+  return useQuery({
+    queryKey: ['payments', params],
+    queryFn: () =>
+      apiFetch<PaginatedResponse<PaymentDto>>(
+        `/payments${buildQueryString({ ...params })}`,
+      ),
+  });
+}
+
+export function usePaymentDetail(paymentId: string) {
+  return useQuery({
+    queryKey: ['payments', 'detail', paymentId],
+    queryFn: () => apiFetch<PaymentDetailDto>(`/payments/${paymentId}`),
+    enabled: Boolean(paymentId),
+  });
+}
+
+export interface CreatePaymentPayload {
+  leaseId: string;
+  amount: number;
+  paymentDate: string;
+  paymentMethod: PaymentMethod;
+  referenceNumber?: string;
+  notes?: string;
+  receiptAttachmentId?: string;
+  idempotencyKey?: string;
+  allocationStrategy?: PaymentAllocationStrategy;
+  manualAllocations?: Array<{ rentScheduleId: string; amount: number }>;
+}
+
+function useInvalidateFinancialQueries() {
+  const queryClient = useQueryClient();
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: ['payments'] });
+    void queryClient.invalidateQueries({ queryKey: ['rent-schedules'] });
+    void queryClient.invalidateQueries({ queryKey: ['leases'] });
+    void queryClient.invalidateQueries({ queryKey: ['properties'] });
+    void queryClient.invalidateQueries({ queryKey: ['tenants'] });
+  };
+}
+
+export function useCreatePayment() {
+  const invalidate = useInvalidateFinancialQueries();
+  return useMutation({
+    mutationFn: (payload: CreatePaymentPayload) =>
+      apiFetch<PaymentDetailDto>('/payments', {
+        method: 'POST',
+        body: payload,
+      }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useAllocatePaymentCredit() {
+  const invalidate = useInvalidateFinancialQueries();
+  return useMutation({
+    mutationFn: ({
+      paymentId,
+      allocationStrategy,
+      manualAllocations,
+    }: {
+      paymentId: string;
+      allocationStrategy: PaymentAllocationStrategy;
+      manualAllocations?: Array<{ rentScheduleId: string; amount: number }>;
+    }) =>
+      apiFetch<PaymentDetailDto>(`/payments/${paymentId}/allocate`, {
+        method: 'POST',
+        body: { allocationStrategy, manualAllocations },
+      }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useReversePayment() {
+  const invalidate = useInvalidateFinancialQueries();
+  return useMutation({
+    mutationFn: ({
+      paymentId,
+      reason,
+    }: {
+      paymentId: string;
+      reason: string;
+    }) =>
+      apiFetch<PaymentDetailDto>(`/payments/${paymentId}/reverse`, {
+        method: 'POST',
+        body: { reason },
+      }),
+    onSuccess: invalidate,
+  });
+}
