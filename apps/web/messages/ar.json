@@ -364,13 +364,12 @@
   },
   "settings": {
     "title": "إعدادات الحساب",
-    "subtitle": "تحديث البيانات الشخصية وتفضيلات اللغة والمنطقة الزمنية والأمان",
+    "subtitle": "تحديث البيانات الشخصية وتفضيلات اللغة والأمان",
     "profileSection": "البيانات الشخصية والتفضيلات",
     "securitySection": "تغيير كلمة المرور",
     "language": "لغة الواجهة",
     "languageAr": "العربية (RTL - افتراضي)",
     "languageEn": "English (LTR)",
-    "timezone": "المنطقة الزمنية للحسابات والاستحقاقات",
     "currentPassword": "كلمة المرور الحالية",
     "newPassword": "كلمة المرور الجديدة",
     "updatePassword": "تحديث كلمة المرور",
@@ -468,7 +467,6 @@
       "attachedProofTitle": "مرفق إثبات الدفع / التحويل",
       "openProof": "فتح المرفق",
       "footerVerification": "إيصال صادر إلكترونياً عبر منصة إيرادي — موثّق في سجل التحصيل المالي للمالك.",
-      "footerTimezone": "توقيت القاهرة",
       "reversedStamp": "معكوس",
       "reversedAtLabel": "تاريخ العكس"
     }

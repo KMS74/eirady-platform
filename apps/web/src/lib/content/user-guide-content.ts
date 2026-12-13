@@ -499,7 +499,7 @@ export const USER_GUIDE_CONTENT: Record<SupportedLocale, UserGuideContent> = {
           {
             title: 'Administrative Status vs. Derived Occupancy',
             detail:
-              'You control Administrative Status (Active, Under Maintenance, Archived). Occupancy (Occupied vs. Vacant) is never toggled manually — it is derived automatically from whether an ACTIVE lease covers today in Cairo.',
+              'You control Administrative Status (Active, Under Maintenance, Archived). Occupancy (Occupied vs. Vacant) is never toggled manually — it is derived automatically from whether an ACTIVE lease covers today.',
           },
         ],
         tipTitle: 'Why occupancy is derived automatically',
@@ -583,7 +583,7 @@ export const USER_GUIDE_CONTENT: Record<SupportedLocale, UserGuideContent> = {
               'Adjust a due date or amount due (or void an unallocated schedule) using the row actions — every change requires an explicit audit reason.',
           },
           {
-            title: 'Daily 07:00 Cairo Notification Center',
+            title: 'Daily Notification Center',
             detail:
               'Every morning, the system checks your leases for upcoming, due-today, and overdue rent and posts alerts to the header bell icon. You can also check alerts manually anytime.',
           },

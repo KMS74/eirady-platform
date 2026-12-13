@@ -364,13 +364,12 @@
   },
   "settings": {
     "title": "Account Settings",
-    "subtitle": "Manage your personal profile, language, timezone, and account security",
-    "profileSection": "Profile & Regional Preferences",
+    "subtitle": "Manage your personal profile, language, and account security",
+    "profileSection": "Profile & Preferences",
     "securitySection": "Change Password",
     "language": "Interface Language",
     "languageAr": "العربية (RTL - Default)",
     "languageEn": "English (LTR)",
-    "timezone": "Accounting & Due-Date Timezone",
     "currentPassword": "Current password",
     "newPassword": "New password",
     "updatePassword": "Update password",
@@ -468,7 +467,6 @@
       "attachedProofTitle": "Attached Transfer Receipt",
       "openProof": "Open Attachment",
       "footerVerification": "Electronically issued via Eirady — recorded in the landlord's financial ledger.",
-      "footerTimezone": "Africa/Cairo",
       "reversedStamp": "REVERSED",
       "reversedAtLabel": "Reversed on"
     }

@@ -40,7 +40,6 @@ const profileSchema = z.object({
   fullName: z.string().trim().min(2).max(150),
   phone: z.string().trim().max(30).optional(),
   preferredLanguage: z.enum(SUPPORTED_LOCALES),
-  timezone: z.string().min(3).max(64),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -77,7 +76,6 @@ export function SettingsForms() {
       fullName: '',
       phone: '',
       preferredLanguage: 'ar',
-      timezone: 'Africa/Cairo',
     },
   });
 
@@ -95,7 +93,6 @@ export function SettingsForms() {
         fullName: user.fullName,
         phone: user.phone ?? '',
         preferredLanguage: user.preferredLanguage,
-        timezone: user.timezone,
       });
     }
   }, [user, profileForm]);
@@ -106,7 +103,6 @@ export function SettingsForms() {
         fullName: values.fullName,
         phone: values.phone && values.phone.length > 0 ? values.phone : null,
         preferredLanguage: values.preferredLanguage,
-        timezone: values.timezone,
       });
       applyLocalizedZodErrorMap(values.preferredLanguage);
       if (typeof document !== 'undefined') {
@@ -243,41 +239,6 @@ export function SettingsForms() {
                       </SelectItem>
                       <SelectItem value="en">
                         {tSettings('languageEn')}
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="settings-timezone">{tSettings('timezone')}</Label>
-              <Controller
-                control={profileForm.control}
-                name="timezone"
-                render={({ field }) => (
-                  <Select
-                    dir={dir}
-                    value={field.value}
-                    onValueChange={field.onChange}
-                  >
-                    <SelectTrigger id="settings-timezone">
-                      <span dir="ltr" className="truncate">
-                        <SelectValue />
-                      </span>
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Africa/Cairo">
-                        <span dir="ltr">Africa/Cairo (Egypt)</span>
-                      </SelectItem>
-                      <SelectItem value="Asia/Riyadh">
-                        <span dir="ltr">Asia/Riyadh</span>
-                      </SelectItem>
-                      <SelectItem value="Asia/Dubai">
-                        <span dir="ltr">Asia/Dubai</span>
-                      </SelectItem>
-                      <SelectItem value="UTC">
-                        <span dir="ltr">UTC</span>
                       </SelectItem>
                     </SelectContent>
                   </Select>
