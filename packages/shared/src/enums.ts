@@ -108,6 +108,7 @@ export type AttachmentEntityType =
 export const AuditAction = {
   CREATE: 'CREATE',
   UPDATE: 'UPDATE',
+  DELETE: 'DELETE',
   ARCHIVE: 'ARCHIVE',
   ACTIVATE: 'ACTIVATE',
   TERMINATE: 'TERMINATE',

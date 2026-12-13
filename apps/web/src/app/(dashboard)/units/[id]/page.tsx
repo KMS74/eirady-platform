@@ -6,16 +6,20 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Copy,
   DoorOpen,
   Pencil,
+  Trash2,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 import { LeaseStatusBadge } from '@/components/leases/status-badges';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ConfirmActionDialog } from '@/components/ui/confirm-action-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -25,13 +29,21 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { useProperties } from '@/features/properties/hooks';
-import { useUnitDetail } from '@/features/units/hooks';
+import { useDeleteUnit, useUnitDetail } from '@/features/units/hooks';
+import { DuplicateUnitDialog } from '@/features/units/duplicate-unit-dialog';
 import { UnitFormDialog } from '@/features/units/unit-form-dialog';
+import { localizeApiError } from '@/lib/api/error-messages';
 import { formatCairoDate, formatEgp } from '@/lib/utils';
 
 export default function UnitDetailPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const unitId = params.id;
   const locale = useLocale() as SupportedLocale;
   const tUnits = useTranslations('units');
@@ -42,6 +54,10 @@ export default function UnitDetailPage() {
   const { data: unit, isLoading, isError, refetch } = useUnitDetail(unitId);
   const propertiesQuery = useProperties({ status: 'ALL', limit: 100 });
   const [editOpen, setEditOpen] = React.useState(false);
+  const [duplicateOpen, setDuplicateOpen] = React.useState(false);
+  const [deleteOpen, setDeleteOpen] = React.useState(false);
+
+  const deleteUnitMutation = useDeleteUnit();
 
   if (isLoading) {
     return (
@@ -101,10 +117,41 @@ export default function UnitDetailPage() {
           </p>
         </div>
 
-        <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
-          <Pencil className="h-4 w-4" />
-          <span>{tCommon('edit')}</span>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setDuplicateOpen(true)}
+          >
+            <Copy className="h-4 w-4" />
+            <span>{tUnits('duplicate.action')}</span>
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+            <Pencil className="h-4 w-4" />
+            <span>{tCommon('edit')}</span>
+          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="inline-flex">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={unit.leases.length > 0}
+                  className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive disabled:pointer-events-none"
+                  onClick={() => setDeleteOpen(true)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                  <span>{tUnits('delete.action')}</span>
+                </Button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>
+              {unit.leases.length > 0
+                ? tUnits('delete.hasLeasesDisabledHint')
+                : tUnits('delete.action')}
+            </TooltipContent>
+          </Tooltip>
+        </div>
       </div>
 
       <Card className="overflow-hidden">
@@ -163,6 +210,35 @@ export default function UnitDetailPage() {
         onOpenChange={setEditOpen}
         properties={propertiesQuery.data?.data ?? []}
         unit={unit}
+      />
+
+      <DuplicateUnitDialog
+        open={duplicateOpen}
+        onOpenChange={setDuplicateOpen}
+        sourceUnit={unit}
+        properties={propertiesQuery.data?.data ?? []}
+      />
+
+      <ConfirmActionDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title={tUnits('delete.title', { unitNumber: unit.unitNumber })}
+        description={tUnits('delete.description')}
+        confirmLabel={tUnits('delete.confirmCta')}
+        destructive
+        loading={deleteUnitMutation.isPending}
+        onConfirm={async () => {
+          try {
+            await deleteUnitMutation.mutateAsync(unit.id);
+            toast.success(
+              tUnits('delete.successToast', { unitNumber: unit.unitNumber }),
+            );
+            setDeleteOpen(false);
+            router.push('/units');
+          } catch (error) {
+            toast.error(localizeApiError(error, locale));
+          }
+        }}
       />
     </div>
   );

@@ -84,6 +84,7 @@ enum AttachmentEntityType {
 enum AuditAction {
   CREATE
   UPDATE
+  DELETE
   ARCHIVE
   ACTIVATE
   TERMINATE

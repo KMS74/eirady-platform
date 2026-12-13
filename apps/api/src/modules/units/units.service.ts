@@ -1,9 +1,12 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import type {
+  DeleteUnitResponseDto,
+  DuplicateUnitsResponseDto,
   PaginatedResponse,
   UnitAdministrativeStatus,
   UnitDetailDto,
@@ -19,7 +22,10 @@ import {
   toUnitLeaseBriefDto,
   type LeaseCandidateForOccupancy,
 } from './domain/unit-occupancy';
+import { evaluateUnitDeletionEligibility } from './domain/unit-deletion';
+import { normalizeDuplicateUnitNumbers } from './domain/unit-duplication';
 import type { CreateUnitDto } from './dto/create-unit.dto';
+import type { DuplicateUnitDto } from './dto/duplicate-unit.dto';
 import type { ListUnitsQueryDto } from './dto/list-units-query.dto';
 import type { UpdateUnitDto } from './dto/update-unit.dto';
 
@@ -350,5 +356,204 @@ export class UnitsService {
 
     const todayIso = getTodayIsoInTimezone(timezone);
     return this.mapUnitToDto(updated, todayIso);
+  }
+
+  async duplicate(
+    ownerId: string,
+    timezone: string,
+    sourceUnitId: string,
+    dto: DuplicateUnitDto,
+  ): Promise<DuplicateUnitsResponseDto> {
+    const sourceUnit = await this.prisma.unit.findFirst({
+      where: { id: sourceUnitId, ownerId },
+    });
+    if (!sourceUnit) {
+      throw new NotFoundException('Unit not found');
+    }
+
+    const targetPropertyId = dto.propertyId ?? sourceUnit.propertyId;
+    if (targetPropertyId !== sourceUnit.propertyId) {
+      const targetProperty = await this.prisma.property.findFirst({
+        where: { id: targetPropertyId, ownerId },
+      });
+      if (!targetProperty) {
+        throw new NotFoundException('Property not found');
+      }
+    }
+
+    const { normalized, duplicatesInBatch, hasEmpty } =
+      normalizeDuplicateUnitNumbers(dto.unitNumbers);
+
+    if (hasEmpty || normalized.length === 0) {
+      throw new BadRequestException('Unit numbers must not be empty');
+    }
+
+    if (duplicatesInBatch.length > 0) {
+      throw new BadRequestException(
+        `Duplicate unit numbers in request: ${duplicatesInBatch.join(', ')}`,
+      );
+    }
+
+    const existingConflicts = await this.prisma.unit.findMany({
+      where: {
+        propertyId: targetPropertyId,
+        unitNumber: { in: normalized },
+      },
+      select: { unitNumber: true },
+    });
+
+    const [firstConflict] = existingConflicts;
+    if (existingConflicts.length === 1 && firstConflict) {
+      throw new ConflictException(
+        `Unit "${firstConflict.unitNumber}" already exists in this property`,
+      );
+    }
+    if (existingConflicts.length > 1) {
+      const conflictNumbers = existingConflicts
+        .map((c) => c.unitNumber)
+        .join(', ');
+      throw new ConflictException(
+        `Units already exist in this property: ${conflictNumbers}`,
+      );
+    }
+
+    const targetFloor =
+      dto.floor !== undefined
+        ? dto.floor && dto.floor.trim().length > 0
+          ? dto.floor.trim()
+          : null
+        : sourceUnit.floor;
+
+    const createdUnits = await this.prisma.$transaction(async (tx) => {
+      const results: UnitWithRelations[] = [];
+
+      for (const unitNumber of normalized) {
+        const unit = await tx.unit.create({
+          data: {
+            ownerId,
+            propertyId: targetPropertyId,
+            unitNumber,
+            floor: targetFloor,
+            unitType: sourceUnit.unitType,
+            areaSqm: sourceUnit.areaSqm,
+            notes: sourceUnit.notes,
+            administrativeStatus: sourceUnit.administrativeStatus,
+          },
+          include: {
+            property: { select: { name: true } },
+            leases: {
+              include: { tenant: { select: { fullName: true } } },
+              orderBy: { startDate: 'desc' },
+            },
+          },
+        });
+
+        await this.auditLogs.record(
+          {
+            ownerId,
+            actorUserId: ownerId,
+            entityType: 'UNIT',
+            entityId: unit.id,
+            action: AuditAction.CREATE,
+            reason: `Duplicated from unit "${sourceUnit.unitNumber}"`,
+            afterSnapshot: {
+              propertyId: unit.propertyId,
+              unitNumber: unit.unitNumber,
+              unitType: unit.unitType,
+              administrativeStatus: unit.administrativeStatus,
+              duplicatedFromUnitId: sourceUnit.id,
+            },
+          },
+          tx,
+        );
+
+        results.push(unit);
+      }
+
+      return results;
+    });
+
+    const todayIso = getTodayIsoInTimezone(timezone);
+    const data = createdUnits.map((u) => this.mapUnitToDto(u, todayIso));
+
+    return {
+      data,
+      count: data.length,
+    };
+  }
+
+  async remove(
+    ownerId: string,
+    unitId: string,
+  ): Promise<DeleteUnitResponseDto> {
+    const existing = await this.prisma.unit.findFirst({
+      where: { id: unitId, ownerId },
+    });
+    if (!existing) {
+      throw new NotFoundException('Unit not found');
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      const [
+        activeLeasesCount,
+        draftLeasesCount,
+        historicalLeasesCount,
+        rentSchedulesCount,
+        expensesCount,
+      ] = await Promise.all([
+        tx.lease.count({ where: { ownerId, unitId, status: 'ACTIVE' } }),
+        tx.lease.count({ where: { ownerId, unitId, status: 'DRAFT' } }),
+        tx.lease.count({
+          where: {
+            ownerId,
+            unitId,
+            status: { in: ['EXPIRED', 'TERMINATED'] },
+          },
+        }),
+        tx.rentSchedule.count({ where: { ownerId, unitId } }),
+        tx.expense.count({ where: { ownerId, unitId } }),
+      ]);
+
+      const eligibility = evaluateUnitDeletionEligibility({
+        activeLeasesCount,
+        draftLeasesCount,
+        historicalLeasesCount,
+        rentSchedulesCount,
+        expensesCount,
+      });
+
+      if (!eligibility.allowed) {
+        throw new ConflictException(eligibility.message);
+      }
+
+      await tx.unit.delete({
+        where: { id: unitId },
+      });
+
+      await this.auditLogs.record(
+        {
+          ownerId,
+          actorUserId: ownerId,
+          entityType: 'UNIT',
+          entityId: unitId,
+          action: AuditAction.DELETE,
+          beforeSnapshot: {
+            propertyId: existing.propertyId,
+            unitNumber: existing.unitNumber,
+            floor: existing.floor,
+            unitType: existing.unitType,
+            areaSqm: existing.areaSqm ? existing.areaSqm.toFixed(2) : null,
+            administrativeStatus: existing.administrativeStatus,
+            notes: existing.notes,
+          },
+        },
+        tx,
+      );
+    });
+
+    return {
+      id: unitId,
+      deleted: true,
+    };
   }
 }

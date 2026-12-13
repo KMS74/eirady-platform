@@ -1,6 +1,8 @@
 'use client';
 
 import type {
+  DeleteUnitResponseDto,
+  DuplicateUnitsResponseDto,
   PaginatedResponse,
   UnitAdministrativeStatus,
   UnitDetailDto,
@@ -57,6 +59,12 @@ export interface UpdateUnitPayload {
   administrativeStatus?: UnitAdministrativeStatus;
 }
 
+export interface DuplicateUnitPayload {
+  unitNumbers: string[];
+  propertyId?: string;
+  floor?: string | null;
+}
+
 export function useCreateUnit() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -85,6 +93,41 @@ export function useUpdateUnit() {
       apiFetch<UnitDto>(`/units/${id}`, {
         method: 'PATCH',
         body: payload,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['units'] });
+      void queryClient.invalidateQueries({ queryKey: ['properties'] });
+    },
+  });
+}
+
+export function useDuplicateUnit() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: DuplicateUnitPayload;
+    }) =>
+      apiFetch<DuplicateUnitsResponseDto>(`/units/${id}/duplicate`, {
+        method: 'POST',
+        body: payload,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['units'] });
+      void queryClient.invalidateQueries({ queryKey: ['properties'] });
+    },
+  });
+}
+
+export function useDeleteUnit() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      apiFetch<DeleteUnitResponseDto>(`/units/${id}`, {
+        method: 'DELETE',
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['units'] });

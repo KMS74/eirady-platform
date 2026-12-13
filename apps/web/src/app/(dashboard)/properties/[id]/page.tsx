@@ -6,17 +6,21 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  Copy,
   DoorOpen,
   Eye,
   Pencil,
   Plus,
+  Trash2,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ConfirmActionDialog } from '@/components/ui/confirm-action-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -26,9 +30,17 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { usePropertyDetail } from '@/features/properties/hooks';
 import { PropertyFormDialog } from '@/features/properties/property-form-dialog';
+import { DuplicateUnitDialog } from '@/features/units/duplicate-unit-dialog';
+import { useDeleteUnit } from '@/features/units/hooks';
 import { UnitFormDialog } from '@/features/units/unit-form-dialog';
+import { localizeApiError } from '@/lib/api/error-messages';
 import { formatEgp } from '@/lib/utils';
 
 export default function PropertyDetailPage() {
@@ -45,6 +57,13 @@ export default function PropertyDetailPage() {
   const [editPropertyOpen, setEditPropertyOpen] = React.useState(false);
   const [unitDialogOpen, setUnitDialogOpen] = React.useState(false);
   const [editingUnit, setEditingUnit] = React.useState<UnitDto | null>(null);
+  const [duplicateDialogOpen, setDuplicateDialogOpen] = React.useState(false);
+  const [duplicatingUnit, setDuplicatingUnit] = React.useState<UnitDto | null>(
+    null,
+  );
+  const [deletingUnit, setDeletingUnit] = React.useState<UnitDto | null>(null);
+
+  const deleteUnitMutation = useDeleteUnit();
 
   if (isLoading) {
     return (
@@ -271,21 +290,79 @@ export default function PropertyDetailPage() {
                     </TableCell>
                     <TableCell className="text-end">
                       <div className="flex items-center justify-end gap-1">
-                        <Button asChild variant="ghost" size="sm">
-                          <Link href={`/units/${unit.id}`}>
-                            <Eye className="h-4 w-4" />
-                          </Link>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            setEditingUnit(unit);
-                            setUnitDialogOpen(true);
-                          }}
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              asChild
+                              variant="ghost"
+                              size="sm"
+                              aria-label={tCommon('view')}
+                            >
+                              <Link href={`/units/${unit.id}`}>
+                                <Eye className="h-4 w-4" />
+                              </Link>
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>{tCommon('view')}</TooltipContent>
+                        </Tooltip>
+
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-label={tUnits('duplicate.action')}
+                              onClick={() => {
+                                setDuplicatingUnit(unit);
+                                setDuplicateDialogOpen(true);
+                              }}
+                            >
+                              <Copy className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            {tUnits('duplicate.action')}
+                          </TooltipContent>
+                        </Tooltip>
+
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-label={tCommon('edit')}
+                              onClick={() => {
+                                setEditingUnit(unit);
+                                setUnitDialogOpen(true);
+                              }}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>{tCommon('edit')}</TooltipContent>
+                        </Tooltip>
+
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <span className="inline-flex">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                disabled={unit.occupancyStatus === 'OCCUPIED'}
+                                aria-label={tUnits('delete.action')}
+                                className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:pointer-events-none"
+                                onClick={() => setDeletingUnit(unit)}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </span>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            {unit.occupancyStatus === 'OCCUPIED'
+                              ? tUnits('delete.occupiedDisabledHint')
+                              : tUnits('delete.action')}
+                          </TooltipContent>
+                        </Tooltip>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -308,6 +385,43 @@ export default function PropertyDetailPage() {
         properties={[property]}
         defaultPropertyId={property.id}
         unit={editingUnit}
+      />
+
+      <DuplicateUnitDialog
+        open={duplicateDialogOpen}
+        onOpenChange={setDuplicateDialogOpen}
+        sourceUnit={duplicatingUnit}
+        properties={[property]}
+        lockProperty
+        existingUnitNumbers={property.units.map((u) => u.unitNumber)}
+      />
+
+      <ConfirmActionDialog
+        open={Boolean(deletingUnit)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingUnit(null);
+        }}
+        title={tUnits('delete.title', {
+          unitNumber: deletingUnit?.unitNumber ?? '',
+        })}
+        description={tUnits('delete.description')}
+        confirmLabel={tUnits('delete.confirmCta')}
+        destructive
+        loading={deleteUnitMutation.isPending}
+        onConfirm={async () => {
+          if (!deletingUnit) return;
+          try {
+            await deleteUnitMutation.mutateAsync(deletingUnit.id);
+            toast.success(
+              tUnits('delete.successToast', {
+                unitNumber: deletingUnit.unitNumber,
+              }),
+            );
+            setDeletingUnit(null);
+          } catch (error) {
+            toast.error(localizeApiError(error, locale));
+          }
+        }}
       />
     </div>
   );

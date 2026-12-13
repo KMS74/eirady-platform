@@ -31,6 +31,37 @@ const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
     message: 'رقم الوحدة مسجل بالفعل داخل هذا العقار',
   },
   {
+    pattern: /units already exist in this property/i,
+    message: 'توجد أرقام وحدات مسجلة بالفعل داخل هذا العقار',
+  },
+  {
+    pattern: /duplicate unit numbers in request/i,
+    message: 'توجد أرقام وحدات مكررة داخل نفس الطلب',
+  },
+  {
+    pattern: /unit numbers must not be empty/i,
+    message: 'يجب إدخال رقم لكل وحدة وعدم ترك أي رقم فارغاً',
+  },
+  {
+    pattern: /cannot delete a unit that has an active lease/i,
+    message:
+      'لا يمكن حذف وحدة مرتبطة بعقد إيجار نشط. يرجى إنهاء العقد وأرشفة الوحدة بدلاً من ذلك.',
+  },
+  {
+    pattern: /cannot delete a unit that has draft leases/i,
+    message: 'لا يمكن حذف وحدة مرتبطة بعقود إيجار مسودة.',
+  },
+  {
+    pattern: /cannot delete a unit with historical lease or rent schedule/i,
+    message:
+      'لا يمكن حذف وحدة لها سجل عقود أو أقساط سابقة. استخدم الأرشفة بدلاً من ذلك للحفاظ على السجل المالي.',
+  },
+  {
+    pattern: /cannot delete a unit that has linked expense records/i,
+    message:
+      'لا يمكن حذف وحدة مرتبطة بمصروفات مسجلة. استخدم الأرشفة بدلاً من ذلك للحفاظ على السجل المالي.',
+  },
+  {
     pattern: /active lease.*overlaps/i,
     message: 'يوجد عقد إيجار نشط متداخل مع نفس الفترة لهذه الوحدة',
   },

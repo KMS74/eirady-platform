@@ -108,6 +108,16 @@ export interface UnitDetailDto extends UnitDto {
   leases: UnitLeaseBriefDto[];
 }
 
+export interface DuplicateUnitsResponseDto {
+  data: UnitDto[];
+  count: number;
+}
+
+export interface DeleteUnitResponseDto {
+  id: string;
+  deleted: true;
+}
+
 export interface TenantDto {
   id: string;
   fullName: string;

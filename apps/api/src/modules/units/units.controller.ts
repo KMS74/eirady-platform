@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
@@ -10,6 +11,8 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type {
+  DeleteUnitResponseDto,
+  DuplicateUnitsResponseDto,
   PaginatedResponse,
   UnitDetailDto,
   UnitDto,
@@ -19,6 +22,7 @@ import {
   CurrentUser,
 } from '../../common/decorators/current-user.decorator';
 import { CreateUnitDto } from './dto/create-unit.dto';
+import { DuplicateUnitDto } from './dto/duplicate-unit.dto';
 import { ListUnitsQueryDto } from './dto/list-units-query.dto';
 import { UpdateUnitDto } from './dto/update-unit.dto';
 import { UnitsService } from './units.service';
@@ -67,5 +71,29 @@ export class UnitsController {
     @Body() dto: UpdateUnitDto,
   ): Promise<UnitDto> {
     return this.unitsService.update(user.userId, user.timezone, id, dto);
+  }
+
+  @Post(':id/duplicate')
+  @ApiOperation({
+    summary: 'Duplicate a unit one or more times with shared properties',
+  })
+  async duplicate(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DuplicateUnitDto,
+  ): Promise<DuplicateUnitsResponseDto> {
+    return this.unitsService.duplicate(user.userId, user.timezone, id, dto);
+  }
+
+  @Delete(':id')
+  @ApiOperation({
+    summary:
+      'Permanently delete a unit if it has no leases, rent schedules, or expenses',
+  })
+  async remove(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<DeleteUnitResponseDto> {
+    return this.unitsService.remove(user.userId, id);
   }
 }
