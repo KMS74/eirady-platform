@@ -111,7 +111,7 @@ export default function OpenGraphImage() {
             color: 'rgba(244, 247, 246, 0.65)',
           }}
         >
-          <span>Egypt • EGP • Africa/Cairo</span>
+          <span>Financial-First Property Management</span>
           <span style={{ color: '#34D399', fontWeight: 600 }}>
             Arabic RTL & English LTR
           </span>

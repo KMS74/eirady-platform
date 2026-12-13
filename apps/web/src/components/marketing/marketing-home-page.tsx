@@ -1,0 +1,29 @@
+import { CapabilitiesAndReportsSection } from './capabilities-and-reports-section';
+import { FinancialEngineDiagrams } from './financial-engine-diagrams';
+import { HeroLedgerShowcase } from './hero-ledger-showcase';
+import { MarketingFooter } from './marketing-footer';
+import { MarketingNavbar } from './marketing-navbar';
+import { OperationalLifecycleDiagram } from './operational-lifecycle-diagram';
+import { PdfGuideSection } from './pdf-guide-section';
+
+export interface MarketingHomePageProps {
+  isAuthenticated: boolean;
+}
+
+export function MarketingHomePage({
+  isAuthenticated,
+}: MarketingHomePageProps) {
+  return (
+    <div className="flex min-h-dvh flex-col bg-transparent text-foreground">
+      <MarketingNavbar isAuthenticated={isAuthenticated} />
+      <main className="flex-1">
+        <HeroLedgerShowcase isAuthenticated={isAuthenticated} />
+        <OperationalLifecycleDiagram />
+        <FinancialEngineDiagrams />
+        <CapabilitiesAndReportsSection />
+        <PdfGuideSection />
+      </main>
+      <MarketingFooter isAuthenticated={isAuthenticated} />
+    </div>
+  );
+}

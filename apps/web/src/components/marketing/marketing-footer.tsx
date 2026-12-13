@@ -1,0 +1,99 @@
+'use client';
+
+import type { SupportedLocale } from '@pms/shared';
+import { Download } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import Link from 'next/link';
+import { BrandLogoMark } from '@/components/brand/brand-logo';
+import { Button } from '@/components/ui/button';
+import { MARKETING_CONTENT } from '@/lib/content/marketing-content';
+
+export interface MarketingFooterProps {
+  isAuthenticated: boolean;
+}
+
+export function MarketingFooter({ isAuthenticated }: MarketingFooterProps) {
+  const locale = useLocale() as SupportedLocale;
+  const tApp = useTranslations('app');
+  const content = MARKETING_CONTENT[locale];
+  const cta = content.finalCta;
+  const footer = content.footer;
+
+  return (
+    <>
+      {/* Clean Final CTA Band */}
+      <section className="bg-[#0A1E1A] py-12 text-white sm:py-14">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
+          <div className="max-w-xl space-y-1.5">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-white">
+              {cta.title}
+            </h2>
+            <p className="text-sm text-emerald-100/75">{cta.subtitle}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              asChild
+              size="lg"
+              className="h-11 bg-emerald-500 px-6 text-sm font-semibold text-[#061814] hover:bg-emerald-400"
+            >
+              <Link href={isAuthenticated ? '/dashboard' : '/register'}>
+                {isAuthenticated ? cta.primaryAuth : cta.primaryGuest}
+              </Link>
+            </Button>
+
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="h-11 gap-2 border-emerald-400/35 bg-white/[0.04] px-5 text-sm font-medium text-white hover:bg-white/10 hover:text-white"
+            >
+              <a href={content.guideSection.primaryPdfHref} download>
+                <Download className="h-4 w-4 text-emerald-300" />
+                <span>{cta.secondaryPdf}</span>
+              </a>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Simple Footer */}
+      <footer className="border-t border-border bg-card text-card-foreground">
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 py-8 sm:px-6 md:flex-row md:items-center lg:px-8">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2.5">
+              <BrandLogoMark size="sm" />
+              <span className="font-display text-sm font-bold text-foreground">
+                {tApp('brand')}
+              </span>
+            </div>
+            <p className="max-w-md text-xs text-muted-foreground">
+              {footer.description}
+            </p>
+            <p className="text-xs text-muted-foreground">{footer.copyright}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground">
+            <Link href="/guide" className="hover:text-foreground">
+              {footer.webGuideLabel}
+            </Link>
+            <a
+              href="/docs/eirady-user-guide-ar.pdf"
+              download
+              className="hover:text-foreground"
+            >
+              {footer.arabicPdfLabel}
+            </a>
+            <a
+              href="/docs/eirady-user-guide-en.pdf"
+              download
+              className="hover:text-foreground"
+            >
+              {footer.englishPdfLabel}
+            </a>
+          </div>
+        </div>
+      </footer>
+    </>
+  );
+}
