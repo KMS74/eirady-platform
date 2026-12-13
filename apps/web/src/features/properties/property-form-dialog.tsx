@@ -31,6 +31,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { localizeApiError } from '@/lib/api/error-messages';
+import { requiredTextSchema } from '@/lib/validations/schemas';
 import { useCreateProperty, useUpdateProperty } from './hooks';
 
 const PROPERTY_TYPE_VALUES = [
@@ -43,11 +44,11 @@ const PROPERTY_TYPE_VALUES = [
 ] as const;
 
 const propertyFormSchema = z.object({
-  name: z.string().trim().min(2).max(180),
+  name: requiredTextSchema(2, 180, 'propertyNameRequired'),
   propertyType: z.enum(PROPERTY_TYPE_VALUES),
-  city: z.string().trim().min(2).max(100),
+  city: requiredTextSchema(2, 100, 'cityRequired'),
   district: z.string().trim().max(100).optional(),
-  address: z.string().trim().min(3).max(300),
+  address: requiredTextSchema(3, 300, 'addressRequired'),
   description: z.string().trim().max(3000).optional(),
 });
 
@@ -147,7 +148,7 @@ export function PropertyFormDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="prop-name">{tProp('name')}</Label>
             <Input id="prop-name" {...register('name')} />

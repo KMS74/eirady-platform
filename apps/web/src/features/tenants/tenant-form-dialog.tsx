@@ -20,12 +20,17 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { localizeApiError } from '@/lib/api/error-messages';
+import {
+  fullNameSchema,
+  optionalEmailSchema,
+  requiredPhoneSchema,
+} from '@/lib/validations/schemas';
 import { useCreateTenant, useUpdateTenant } from './hooks';
 
 const tenantFormSchema = z.object({
-  fullName: z.string().trim().min(2).max(160),
-  phone: z.string().trim().min(6).max(30),
-  email: z.string().trim().email().max(255).optional().or(z.literal('')),
+  fullName: fullNameSchema(160),
+  phone: requiredPhoneSchema,
+  email: optionalEmailSchema(255),
   notes: z.string().trim().max(3000).optional(),
 });
 
@@ -119,7 +124,7 @@ export function TenantFormDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="tenant-name">{tTenants('fullName')}</Label>
             <Input id="tenant-name" {...register('fullName')} />
@@ -169,6 +174,9 @@ export function TenantFormDialog({
               {tCommon('notes')} ({tCommon('optional')})
             </Label>
             <Textarea id="tenant-notes" {...register('notes')} />
+            {errors.notes ? (
+              <p className="text-xs text-destructive">{errors.notes.message}</p>
+            ) : null}
           </div>
 
           <DialogFooter>

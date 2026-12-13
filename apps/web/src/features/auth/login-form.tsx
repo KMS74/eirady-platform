@@ -22,10 +22,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useLogin } from '@/features/auth/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
+import {
+  requiredEmailSchema,
+  requiredPasswordSchema,
+} from '@/lib/validations/schemas';
 
 const loginSchema = z.object({
-  email: z.string().trim().email(),
-  password: z.string().min(1),
+  email: requiredEmailSchema(255),
+  password: requiredPasswordSchema,
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;

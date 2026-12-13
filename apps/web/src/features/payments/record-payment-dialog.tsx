@@ -61,6 +61,11 @@ import { useLeases } from '@/features/leases/hooks';
 import { useRentSchedules } from '@/features/rent-schedules/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { cn, formatCairoDate, formatEgp } from '@/lib/utils';
+import {
+  isoDateSchema,
+  moneyAmountSchema,
+  requiredUuidSchema,
+} from '@/lib/validations/schemas';
 import { useCreatePayment } from './hooks';
 
 const PAYMENT_METHOD_VALUES = [
@@ -81,9 +86,9 @@ const PAYMENT_METHOD_ICONS: Record<
 };
 
 const recordPaymentSchema = z.object({
-  leaseId: z.string().uuid(),
-  amount: z.coerce.number().positive(),
-  paymentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  leaseId: requiredUuidSchema('selectLease'),
+  amount: moneyAmountSchema(),
+  paymentDate: isoDateSchema,
   paymentMethod: z.enum(PAYMENT_METHOD_VALUES),
   referenceNumber: z.string().trim().max(120).optional(),
   notes: z.string().trim().max(3000).optional(),
@@ -310,6 +315,7 @@ export function RecordPaymentDialog({
 
         <form
           onSubmit={handleSubmit(onSubmit)}
+          noValidate
           className="flex min-h-0 flex-1 flex-col"
         >
           {/* Scrollable Form Body */}

@@ -62,6 +62,12 @@ import { useProperties } from '@/features/properties/hooks';
 import { useUnits } from '@/features/units/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { cn, formatEgp } from '@/lib/utils';
+import {
+  isoDateSchema,
+  moneyAmountSchema,
+  requiredTextSchema,
+  requiredUuidSchema,
+} from '@/lib/validations/schemas';
 import { useCreateExpense } from './hooks';
 
 const CATEGORY_VALUES = [
@@ -105,14 +111,19 @@ const PAYMENT_METHOD_ICONS: Record<
 };
 
 const createExpenseSchema = z.object({
-  propertyId: z.string().uuid(),
+  propertyId: requiredUuidSchema('selectProperty'),
   unitId: z.string().optional(),
   category: z.enum(CATEGORY_VALUES),
-  amount: z.coerce.number().positive(),
-  expenseDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  amount: moneyAmountSchema(),
+  expenseDate: isoDateSchema,
   paymentMethod: z.enum(PAYMENT_METHOD_VALUES),
   vendor: z.string().trim().max(160).optional(),
-  description: z.string().trim().min(3).max(3000),
+  description: requiredTextSchema(
+    3,
+    3000,
+    'descriptionMin',
+    'descriptionRequired',
+  ),
 });
 
 type CreateExpenseValues = z.infer<typeof createExpenseSchema>;
@@ -241,6 +252,7 @@ export function RecordExpenseDialog({
 
         <form
           onSubmit={handleSubmit(onSubmit)}
+          noValidate
           className="flex min-h-0 flex-1 flex-col"
         >
           {/* Scrollable Form Body */}

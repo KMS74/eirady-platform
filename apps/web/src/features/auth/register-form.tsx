@@ -22,12 +22,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useRegister } from '@/features/auth/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
+import {
+  fullNameSchema,
+  newPasswordSchema,
+  optionalPhoneSchema,
+  requiredEmailSchema,
+} from '@/lib/validations/schemas';
 
 const registerSchema = z.object({
-  fullName: z.string().trim().min(2).max(150),
-  email: z.string().trim().email().max(255),
-  phone: z.string().trim().max(30).optional(),
-  password: z.string().min(8).max(128),
+  fullName: fullNameSchema(150),
+  email: requiredEmailSchema(255),
+  phone: optionalPhoneSchema,
+  password: newPasswordSchema,
 });
 
 type RegisterFormValues = z.infer<typeof registerSchema>;

@@ -34,20 +34,31 @@ import {
 } from '@/features/auth/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { cn } from '@/lib/utils';
+import {
+  fullNameSchema,
+  newPasswordSchema,
+  optionalPhoneSchema,
+  requiredPasswordSchema,
+} from '@/lib/validations/schemas';
 import { applyLocalizedZodErrorMap } from '@/lib/validations/zod-error-map';
 
 const profileSchema = z.object({
-  fullName: z.string().trim().min(2).max(150),
-  phone: z.string().trim().max(30).optional(),
+  fullName: fullNameSchema(150),
+  phone: optionalPhoneSchema,
   preferredLanguage: z.enum(SUPPORTED_LOCALES),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
-const passwordSchema = z.object({
-  currentPassword: z.string().min(1),
-  newPassword: z.string().min(8).max(128),
-});
+const passwordSchema = z
+  .object({
+    currentPassword: requiredPasswordSchema,
+    newPassword: newPasswordSchema,
+  })
+  .refine((data) => data.newPassword !== data.currentPassword, {
+    params: { i18nKey: 'newPasswordMustDiffer' },
+    path: ['newPassword'],
+  });
 
 type PasswordFormValues = z.infer<typeof passwordSchema>;
 
@@ -214,9 +225,15 @@ export function SettingsForms() {
               <Label htmlFor="settings-phone">{tAuth('phone')}</Label>
               <Input
                 id="settings-phone"
+                type="tel"
                 dir="ltr"
                 {...profileForm.register('phone')}
               />
+              {profileForm.formState.errors.phone ? (
+                <p className="text-xs text-destructive">
+                  {profileForm.formState.errors.phone.message}
+                </p>
+              ) : null}
             </div>
 
             <div className="space-y-1.5">

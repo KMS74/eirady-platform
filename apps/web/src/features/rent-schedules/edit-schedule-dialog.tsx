@@ -28,13 +28,18 @@ import {
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { localizeApiError } from '@/lib/api/error-messages';
+import {
+  auditReasonSchema,
+  isoDateSchema,
+  moneyAmountSchema,
+} from '@/lib/validations/schemas';
 import { useUpdateRentSchedule, useVoidRentSchedule } from './hooks';
 
 const editScheduleSchema = z.object({
-  dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  amountDue: z.coerce.number().positive(),
+  dueDate: isoDateSchema,
+  amountDue: moneyAmountSchema(),
   notes: z.string().max(2000).optional(),
-  reason: z.string().trim().min(3).max(500),
+  reason: auditReasonSchema(500),
 });
 
 type EditScheduleValues = z.infer<typeof editScheduleSchema>;
@@ -134,7 +139,7 @@ export function EditScheduleDialog({
           <DialogDescription>{tSched('editDescription')}</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="sched-due-date">{tSched('dueDate')}</Label>

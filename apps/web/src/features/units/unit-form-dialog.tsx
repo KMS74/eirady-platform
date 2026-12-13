@@ -33,6 +33,11 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { localizeApiError } from '@/lib/api/error-messages';
+import {
+  optionalPositiveAreaSchema,
+  requiredTextSchema,
+  requiredUuidSchema,
+} from '@/lib/validations/schemas';
 import { useCreateUnit, useUpdateUnit } from './hooks';
 
 const UNIT_TYPE_VALUES = [
@@ -54,11 +59,11 @@ const UNIT_ADMIN_VALUES = [
 ] as const;
 
 const unitFormSchema = z.object({
-  propertyId: z.string().uuid(),
-  unitNumber: z.string().trim().min(1).max(60),
+  propertyId: requiredUuidSchema('selectProperty'),
+  unitNumber: requiredTextSchema(1, 60, 'unitNumberRequired'),
   floor: z.string().trim().max(30).optional(),
   unitType: z.enum(UNIT_TYPE_VALUES),
-  areaSqm: z.string().trim().optional(),
+  areaSqm: optionalPositiveAreaSchema,
   administrativeStatus: z.enum(UNIT_ADMIN_VALUES),
   notes: z.string().trim().max(2000).optional(),
 });
@@ -80,7 +85,6 @@ export function UnitFormDialog({
 }) {
   const tUnits = useTranslations('units');
   const tCommon = useTranslations('common');
-  const tValidation = useTranslations('validation');
   const locale = useLocale() as SupportedLocale;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
@@ -140,14 +144,6 @@ export function UnitFormDialog({
         ? Number(values.areaSqm)
         : undefined;
 
-    if (
-      parsedArea !== undefined &&
-      (!Number.isFinite(parsedArea) || parsedArea <= 0)
-    ) {
-      toast.error(tValidation('positiveArea'));
-      return;
-    }
-
     try {
       if (unit) {
         await updateMutation.mutateAsync({
@@ -187,7 +183,7 @@ export function UnitFormDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
           {!unit ? (
             <div className="space-y-1.5">
               <Label htmlFor="unit-property">{tUnits('property')}</Label>
@@ -279,6 +275,11 @@ export function UnitFormDialog({
                 dir="ltr"
                 {...register('areaSqm')}
               />
+              {errors.areaSqm ? (
+                <p className="text-xs text-destructive">
+                  {errors.areaSqm.message}
+                </p>
+              ) : null}
             </div>
           </div>
 

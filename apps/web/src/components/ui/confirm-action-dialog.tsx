@@ -41,6 +41,7 @@ export function ConfirmActionDialog({
   onConfirm: (reason: string) => void | Promise<void>;
 }) {
   const tCommon = useTranslations('common');
+  const tValidation = useTranslations('validation');
   const [reason, setReason] = React.useState('');
 
   React.useEffect(() => {
@@ -69,6 +70,11 @@ export function ConfirmActionDialog({
               placeholder={reasonPlaceholder}
               autoFocus
             />
+            {reason.trim().length > 0 && reason.trim().length < 3 ? (
+              <p className="text-xs text-destructive">
+                {tValidation('auditReasonMin')}
+              </p>
+            ) : null}
           </div>
         ) : null}
 

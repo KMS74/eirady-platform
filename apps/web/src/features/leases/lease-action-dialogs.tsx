@@ -42,6 +42,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { formatDateRange, formatEgp } from '@/lib/utils';
 import {
+  auditReasonSchema,
+  isoDateSchema,
+  moneyAmountSchema,
+} from '@/lib/validations/schemas';
+import {
   useAmendLeaseRent,
   useRecordDeposit,
   useTerminateLease,
@@ -51,9 +56,9 @@ import {
 // 1. Rent Amendment Dialog
 // =========================================================================
 const amendRentSchema = z.object({
-  effectiveFromPeriodStart: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  newRent: z.coerce.number().positive(),
-  reason: z.string().trim().min(3).max(1000),
+  effectiveFromPeriodStart: isoDateSchema,
+  newRent: moneyAmountSchema(),
+  reason: auditReasonSchema(1000),
 });
 
 type AmendRentValues = z.infer<typeof amendRentSchema>;
@@ -127,7 +132,7 @@ export function AmendRentDialog({
           <DialogDescription>{tLeases('amendDescription')}</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="amend-period">{tLeases('effectivePeriod')}</Label>
             <Controller
@@ -222,8 +227,8 @@ export function AmendRentDialog({
 // 2. Early Terminate Lease Dialog
 // =========================================================================
 const terminateSchema = z.object({
-  terminatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  reason: z.string().trim().min(3).max(1000),
+  terminatedAt: isoDateSchema,
+  reason: auditReasonSchema(1000),
 });
 
 type TerminateValues = z.infer<typeof terminateSchema>;
@@ -287,7 +292,7 @@ export function TerminateLeaseDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="term-date">{tLeases('terminatedAt')}</Label>
             <Controller
@@ -364,8 +369,8 @@ const PAYMENT_METHODS = [
 
 const depositSchema = z.object({
   type: z.enum(DEPOSIT_TYPES),
-  amount: z.coerce.number().positive(),
-  transactionDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  amount: moneyAmountSchema(),
+  transactionDate: isoDateSchema,
   paymentMethod: z.enum(PAYMENT_METHODS),
   referenceNumber: z.string().trim().max(120).optional(),
   reason: z.string().trim().max(1000).optional(),
@@ -444,7 +449,7 @@ export function RecordDepositDialog({
           <DialogTitle>{tLeases('recordDeposit')}</DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="dep-type">{tLeases('depositType')}</Label>

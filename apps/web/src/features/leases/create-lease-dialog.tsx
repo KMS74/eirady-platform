@@ -57,18 +57,24 @@ import { useTenants } from '@/features/tenants/hooks';
 import { useUnits } from '@/features/units/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { cn, formatEgp } from '@/lib/utils';
+import {
+  dueDaySchema,
+  isoDateSchema,
+  moneyAmountSchema,
+  requiredUuidSchema,
+} from '@/lib/validations/schemas';
 import { useCreateLease } from './hooks';
 
 const createLeaseSchema = z
   .object({
-    propertyId: z.string().uuid(),
-    unitId: z.string().uuid(),
-    tenantId: z.string().uuid(),
-    startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    monthlyRent: z.coerce.number().positive(),
-    dueDay: z.coerce.number().int().min(1).max(31),
-    securityDeposit: z.coerce.number().min(0),
+    propertyId: requiredUuidSchema('selectProperty'),
+    unitId: requiredUuidSchema('selectUnit'),
+    tenantId: requiredUuidSchema('selectTenant'),
+    startDate: isoDateSchema,
+    endDate: isoDateSchema,
+    monthlyRent: moneyAmountSchema(),
+    dueDay: dueDaySchema,
+    securityDeposit: moneyAmountSchema({ allowZero: true }),
     status: z.enum(['ACTIVE', 'DRAFT']),
     notes: z.string().max(3000).optional(),
   })
@@ -260,6 +266,7 @@ export function CreateLeaseDialog({
 
         <form
           onSubmit={handleSubmit(onSubmit)}
+          noValidate
           className="flex min-h-0 flex-1 flex-col"
         >
           {/* Scrollable Body */}
