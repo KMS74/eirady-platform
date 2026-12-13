@@ -40,6 +40,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { localizeApiError } from '@/lib/api/error-messages';
+import { formatDateRange, formatEgp } from '@/lib/utils';
 import {
   useAmendLeaseRent,
   useRecordDeposit,
@@ -138,13 +139,16 @@ export function AmendRentDialog({
                   value={field.value || undefined}
                   onValueChange={field.onChange}
                 >
-                  <SelectTrigger id="amend-period" dir="ltr">
+                  <SelectTrigger id="amend-period">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     {eligibleSchedules.map((s) => (
                       <SelectItem key={s.id} value={s.periodStart}>
-                        {s.periodStart} → {s.periodEnd} ({s.amountDue} EGP)
+                        <span className="tabular-nums">
+                          {formatDateRange(s.periodStart, s.periodEnd, locale)}{' '}
+                          ({formatEgp(s.amountDue, locale)})
+                        </span>
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -379,6 +383,7 @@ export function RecordDepositDialog({
   leaseId: string;
 }) {
   const tLeases = useTranslations('leases');
+  const tExp = useTranslations('expenses');
   const tApp = useTranslations('app');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
@@ -468,7 +473,7 @@ export function RecordDepositDialog({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="dep-amount">{tApp('currencyCode')}</Label>
+              <Label htmlFor="dep-amount">{tExp('amount')}</Label>
               <InputGroup>
                 <InputGroupInput
                   id="dep-amount"

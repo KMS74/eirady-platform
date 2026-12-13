@@ -73,7 +73,10 @@ export function NotificationCenter() {
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent align="end" className="w-80 overflow-hidden sm:w-96">
+      <PopoverContent
+        align="end"
+        className="w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden sm:w-96"
+      >
         {/* Header */}
         <div className="flex items-center justify-between gap-2 border-b border-border bg-muted/30 px-4 py-3">
           <div className="flex items-center gap-2">

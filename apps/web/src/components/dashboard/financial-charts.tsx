@@ -93,9 +93,9 @@ function FinancialTooltipCard({
   return (
     <div
       dir={locale === 'ar' ? 'rtl' : 'ltr'}
-      className="min-w-[180px] rounded-xl border border-border bg-popover p-3 text-xs text-popover-foreground shadow-lg"
+      className="glass-floating min-w-[190px] rounded-2xl p-3.5 text-xs text-popover-foreground"
     >
-      <p className="mb-2 border-b border-border/70 pb-1.5 font-semibold text-foreground">
+      <p className="mb-2 border-b border-border/65 pb-1.5 font-semibold text-foreground">
         {label}
       </p>
       <div className="space-y-1.5">
@@ -132,6 +132,7 @@ export function MonthlyIncomeExpensesChart({
 }) {
   const t = useTranslations('dashboard');
   const data = React.useMemo(() => toChartData(series, locale), [series, locale]);
+  const barIdPrefix = React.useId();
 
   if (data.length === 0) {
     return (
@@ -169,23 +170,42 @@ export function MonthlyIncomeExpensesChart({
             margin={{ top: 6, right: 8, left: 0, bottom: 2 }}
             barGap={4}
           >
+            <defs>
+              <linearGradient id={`${barIdPrefix}-collected`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#10b981" stopOpacity={0.95} />
+                <stop offset="100%" stopColor="#059669" stopOpacity={0.72} />
+              </linearGradient>
+              <linearGradient id={`${barIdPrefix}-expenses`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#f43f5e" stopOpacity={0.92} />
+                <stop offset="100%" stopColor="#e11d48" stopOpacity={0.7} />
+              </linearGradient>
+            </defs>
             <CartesianGrid
               strokeDasharray="3 3"
               vertical={false}
-              stroke="hsl(var(--border))"
+              stroke="hsl(var(--border) / 0.65)"
             />
             <XAxis
               dataKey="monthLabel"
               tickLine={false}
               axisLine={false}
-              tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
+              tick={{
+                fontSize: 11,
+                fill: 'hsl(var(--muted-foreground))',
+                fontFamily: 'var(--font-body), system-ui, sans-serif',
+              }}
             />
             <YAxis
               tickLine={false}
               axisLine={false}
               width={48}
               tickFormatter={formatCompactTick}
-              tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
+              tick={{
+                fontSize: 11,
+                fill: 'hsl(var(--muted-foreground))',
+                fontFamily: 'var(--font-body), system-ui, sans-serif',
+              }}
+              style={{ fontVariantNumeric: 'tabular-nums' }}
             />
             <Tooltip
               cursor={{ fill: 'hsl(var(--muted) / 0.45)' }}
@@ -202,15 +222,15 @@ export function MonthlyIncomeExpensesChart({
             <Bar
               dataKey="collectedRent"
               name={t('collectedRent')}
-              fill="#10b981"
-              radius={[4, 4, 0, 0]}
+              fill={`url(#${barIdPrefix}-collected)`}
+              radius={[5, 5, 0, 0]}
               maxBarSize={22}
             />
             <Bar
               dataKey="expenses"
               name={t('totalExpenses')}
-              fill="#f43f5e"
-              radius={[4, 4, 0, 0]}
+              fill={`url(#${barIdPrefix}-expenses)`}
+              radius={[5, 5, 0, 0]}
               maxBarSize={22}
             />
           </BarChart>
@@ -274,14 +294,23 @@ export function NetCashFlowTrendChart({
               dataKey="monthLabel"
               tickLine={false}
               axisLine={false}
-              tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
+              tick={{
+                fontSize: 11,
+                fill: 'hsl(var(--muted-foreground))',
+                fontFamily: 'var(--font-body), system-ui, sans-serif',
+              }}
             />
             <YAxis
               tickLine={false}
               axisLine={false}
               width={48}
               tickFormatter={formatCompactTick}
-              tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
+              tick={{
+                fontSize: 11,
+                fill: 'hsl(var(--muted-foreground))',
+                fontFamily: 'var(--font-body), system-ui, sans-serif',
+              }}
+              style={{ fontVariantNumeric: 'tabular-nums' }}
             />
             <ReferenceLine
               y={0}

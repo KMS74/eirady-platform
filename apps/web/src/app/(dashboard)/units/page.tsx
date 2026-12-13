@@ -72,9 +72,9 @@ export default function UnitsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="font-display text-2xl font-bold tracking-tight">
             {tUnits('title')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -182,7 +182,7 @@ export default function UnitsPage() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
+        <Card className="overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -201,7 +201,7 @@ export default function UnitsPage() {
                   <TableCell className="font-semibold">
                     <Link
                       href={`/units/${unit.id}`}
-                      className="hover:text-primary hover:underline"
+                      className="hover:text-brand hover:underline"
                     >
                       {unit.unitNumber}
                     </Link>

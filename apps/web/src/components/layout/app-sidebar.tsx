@@ -3,6 +3,7 @@
 import * as React from 'react';
 import {
   BarChart3,
+  BookOpen,
   Building2,
   CalendarClock,
   DoorOpen,
@@ -47,6 +48,7 @@ interface NavItem {
     | 'payments'
     | 'expenses'
     | 'reports'
+    | 'userGuide'
     | 'settings';
   icon: React.ComponentType<{ className?: string }>;
   badge?: string;
@@ -88,7 +90,7 @@ export function AppSidebar() {
             {isActive ? (
               <span
                 aria-hidden
-                className="absolute inset-y-2 start-0 w-1 rounded-e-full bg-emerald-400 group-data-[collapsible=icon]:inset-y-2.5"
+                className="absolute inset-y-2 start-0 w-1 rounded-e-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)] group-data-[collapsible=icon]:inset-y-2.5"
               />
             ) : null}
             <Icon
@@ -125,9 +127,6 @@ export function AppSidebar() {
             <span className="truncate font-display text-base font-bold tracking-tight text-white">
               {tApp('brand')}
             </span>
-            <span className="truncate text-[11px] text-sidebar-foreground/55">
-              EGP • Cairo
-            </span>
           </div>
         </Link>
       </SidebarHeader>
@@ -151,9 +150,14 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      {/* Settings Footer */}
+      {/* User Guide & Settings Footer */}
       <SidebarFooter>
         <SidebarMenu>
+          {renderNavItem({
+            href: '/guide',
+            labelKey: 'userGuide',
+            icon: BookOpen,
+          })}
           {renderNavItem({
             href: '/settings',
             labelKey: 'settings',

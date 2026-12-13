@@ -2,6 +2,7 @@ import type { SupportedLocale } from "@pms/shared";
 import { BarChart3, Building2, CalendarClock, Wallet } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
+import Link from "next/link";
 import { BrandLogoMark } from "@/components/brand/brand-logo";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -47,23 +48,26 @@ export default function AuthLayout({
   const isArabic = locale === "ar";
 
   return (
-    <div className="grid min-h-screen bg-background lg:grid-cols-12">
+    <div className="grid min-h-dvh bg-transparent lg:grid-cols-12">
       {/* Architectural Workflow & Capabilities Showcase */}
-      <aside className="relative hidden overflow-hidden bg-[#0A1E1A] text-sidebar-foreground lg:col-span-6 lg:flex">
+      <aside className="glass-sidebar relative hidden overflow-y-auto border-e border-white/10 text-sidebar-foreground lg:col-span-6 lg:flex">
         {/* Subtle Ambient Depth */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
           style={{
             backgroundImage:
-              "radial-gradient(ellipse 70% 50% at 20% 15%, rgba(16, 185, 129, 0.14), transparent 65%), radial-gradient(ellipse 60% 45% at 85% 90%, rgba(20, 163, 127, 0.10), transparent 65%)",
+              "radial-gradient(ellipse 70% 50% at 20% 15%, rgba(16, 185, 129, 0.18), transparent 65%), radial-gradient(ellipse 60% 45% at 85% 90%, rgba(20, 163, 127, 0.14), transparent 65%)",
           }}
         />
 
         {/* Balanced Centered Inner Container */}
-        <div className="relative z-10 mx-auto flex h-full w-full max-w-xl flex-col justify-between px-10 py-9 xl:px-12">
+        <div className="relative z-10 mx-auto flex min-h-full w-full max-w-xl flex-col justify-between px-8 py-7 xl:px-12 xl:py-9">
           {/* Top Brand Header */}
-          <div className="flex items-center gap-3">
+          <Link
+            href="/"
+            className="flex w-fit items-center gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+          >
             <BrandLogoMark size="lg" className="h-10 w-10" />
             <div>
               <p className="font-display text-lg font-bold tracking-tight text-white">
@@ -71,7 +75,7 @@ export default function AuthLayout({
               </p>
               <p className="text-xs text-emerald-100/60">{tApp("tagline")}</p>
             </div>
-          </div>
+          </Link>
 
           {/* Center Headline + Generated Workflow Visual + 4-Node Diagram */}
           <div className="my-auto space-y-6 py-6">
@@ -106,7 +110,7 @@ export default function AuthLayout({
                 width={1200}
                 height={675}
                 priority
-                className="h-auto w-full object-cover"
+                className="max-h-56 w-full object-cover xl:max-h-64"
               />
               <div
                 aria-hidden
@@ -121,9 +125,9 @@ export default function AuthLayout({
                 return (
                   <div
                     key={node.titleEn}
-                    className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3 transition-colors hover:border-emerald-400/25"
+                    className="flex items-start gap-2.5 rounded-xl border border-white/12 bg-white/[0.045] px-3.5 py-3 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-all hover:border-emerald-400/35 hover:bg-white/[0.08]"
                   >
-                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+                    <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/25">
                       <Icon className="h-3.5 w-3.5" />
                     </div>
                     <div className="min-w-0 space-y-0.5">
@@ -142,23 +146,32 @@ export default function AuthLayout({
         </div>
       </aside>
 
-      {/* Clean Authentication Surface */}
-      <div className="flex flex-col lg:col-span-6">
-        <header className="flex h-16 items-center justify-between px-6">
-          <div className="flex items-center gap-2.5 lg:invisible">
+      {/* Clean Frosted Glass Authentication Surface */}
+      <div className="relative flex min-w-0 flex-col overflow-hidden lg:col-span-6">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10"
+        >
+          <div className="absolute top-1/4 start-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-emerald-400/14 blur-3xl dark:bg-emerald-500/15" />
+        </div>
+        <header className="flex h-14 items-center justify-between px-4 sm:h-16 sm:px-6">
+          <Link
+            href="/"
+            className="flex min-w-0 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring lg:invisible"
+          >
             <BrandLogoMark size="sm" />
-            <span className="font-display text-base font-bold tracking-tight">
+            <span className="truncate font-display text-base font-bold tracking-tight">
               {tApp("brand")}
             </span>
-          </div>
+          </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
             <LocaleSwitcher />
           </div>
         </header>
 
-        <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-8">
+        <main className="flex flex-1 items-center justify-center px-4 py-6 sm:px-8 sm:py-8">
           <div className="w-full max-w-md">{children}</div>
         </main>
       </div>

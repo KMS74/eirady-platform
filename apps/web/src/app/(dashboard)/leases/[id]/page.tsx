@@ -51,7 +51,7 @@ import {
 import { RecordPaymentDialog } from '@/features/payments/record-payment-dialog';
 import { EditScheduleDialog } from '@/features/rent-schedules/edit-schedule-dialog';
 import { localizeApiError } from '@/lib/api/error-messages';
-import { formatCairoDate, formatEgp } from '@/lib/utils';
+import { formatCairoDate, formatDateRange, formatEgp } from '@/lib/utils';
 
 export default function LeaseDetailPage() {
   const params = useParams<{ id: string }>();
@@ -60,6 +60,7 @@ export default function LeaseDetailPage() {
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const tLeases = useTranslations('leases');
   const tPay = useTranslations('payments');
+  const tExp = useTranslations('expenses');
   const tSched = useTranslations('rentSchedules');
   const tCommon = useTranslations('common');
 
@@ -147,8 +148,7 @@ export default function LeaseDetailPage() {
           <p className="text-sm text-muted-foreground">
             {lease.propertyName} —{' '}
             <span className="tabular-nums">
-              {formatCairoDate(lease.startDate, locale)} →{' '}
-              {formatCairoDate(lease.endDate, locale)}
+              {formatDateRange(lease.startDate, lease.endDate, locale)}
             </span>{' '}
             —{' '}
             <span className="font-semibold text-foreground tabular-nums">
@@ -300,6 +300,7 @@ export default function LeaseDetailPage() {
           <Button
             size="sm"
             variant="outline"
+            className="w-full shrink-0 sm:w-auto"
             onClick={() => setDepositOpen(true)}
           >
             <Plus className="h-4 w-4" />
@@ -309,7 +310,7 @@ export default function LeaseDetailPage() {
 
         {/* Tab 1: Monthly Rent Schedules */}
         <TabsContent value="schedules">
-          <Card>
+          <Card className="overflow-hidden">
             <CardContent className="p-0">
               {lease.rentSchedules.length === 0 ? (
                 <div className="py-12 text-center text-sm text-muted-foreground">
@@ -336,9 +337,12 @@ export default function LeaseDetailPage() {
                         key={sched.id}
                         className={sched.isVoided ? 'opacity-55' : undefined}
                       >
-                        <TableCell className="text-xs tabular-nums">
-                          {formatCairoDate(sched.periodStart, locale)} →{' '}
-                          {formatCairoDate(sched.periodEnd, locale)}
+                        <TableCell className="whitespace-nowrap text-xs tabular-nums">
+                          {formatDateRange(
+                            sched.periodStart,
+                            sched.periodEnd,
+                            locale,
+                          )}
                         </TableCell>
                         <TableCell className="tabular-nums">
                           {formatCairoDate(sched.dueDate, locale)}
@@ -443,7 +447,7 @@ export default function LeaseDetailPage() {
             </Card>
           </div>
 
-          <Card>
+          <Card className="overflow-hidden">
             <CardContent className="p-0">
               {lease.depositTransactions.length === 0 ? (
                 <div className="py-10 text-center text-sm text-muted-foreground">
@@ -455,7 +459,7 @@ export default function LeaseDetailPage() {
                     <TableRow>
                       <TableHead>{tLeases('transactionDate')}</TableHead>
                       <TableHead>{tLeases('depositType')}</TableHead>
-                      <TableHead>EGP</TableHead>
+                      <TableHead>{tExp('amount')}</TableHead>
                       <TableHead>{tLeases('paymentMethod')}</TableHead>
                       <TableHead>{tCommon('notes')}</TableHead>
                       <TableHead className="text-end">
@@ -513,7 +517,9 @@ export default function LeaseDetailPage() {
                               <RotateCcw className="h-4 w-4 text-destructive" />
                             </Button>
                           ) : (
-                            <Badge variant="destructive">REVERSED</Badge>
+                            <Badge variant="destructive">
+                              {tPay('statuses.REVERSED')}
+                            </Badge>
                           )}
                         </TableCell>
                       </TableRow>
@@ -527,7 +533,7 @@ export default function LeaseDetailPage() {
 
         {/* Tab 3: Rent Amendments */}
         <TabsContent value="amendments">
-          <Card>
+          <Card className="overflow-hidden">
             <CardContent className="p-0">
               {lease.rentAmendments.length === 0 ? (
                 <div className="py-10 text-center text-sm text-muted-foreground">

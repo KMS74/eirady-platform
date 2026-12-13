@@ -55,9 +55,9 @@ export default function TenantsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="font-display text-2xl font-bold tracking-tight">
             {tTenants('title')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -115,7 +115,7 @@ export default function TenantsPage() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
+        <Card className="overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -135,15 +135,25 @@ export default function TenantsPage() {
                     <TableCell className="font-semibold">
                       <Link
                         href={`/tenants/${tenant.id}`}
-                        className="hover:text-primary hover:underline"
+                        className="hover:text-brand hover:underline"
                       >
                         {tenant.fullName}
                       </Link>
                     </TableCell>
-                    <TableCell dir="ltr" className="tabular-nums">
-                      {tenant.phone}
+                    <TableCell className="tabular-nums">
+                      <span dir="ltr" className="inline-block">
+                        {tenant.phone}
+                      </span>
                     </TableCell>
-                    <TableCell dir="ltr">{tenant.email ?? '—'}</TableCell>
+                    <TableCell>
+                      {tenant.email ? (
+                        <span dir="ltr" className="inline-block">
+                          {tenant.email}
+                        </span>
+                      ) : (
+                        '—'
+                      )}
+                    </TableCell>
                     <TableCell className="tabular-nums">
                       {tenant.activeLeasesCount}
                     </TableCell>

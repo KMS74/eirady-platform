@@ -168,10 +168,10 @@ export default function FinancialDashboardPage() {
           <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
           <Button size="sm" onClick={() => openQuickPayment()} className="gap-1.5">
-            <Wallet className="h-4 w-4" />
-            <span>{tPay('recordPayment')}</span>
+            <Wallet className="h-4 w-4 shrink-0" />
+            <span className="truncate">{tPay('recordPayment')}</span>
           </Button>
           <Button
             size="sm"
@@ -179,8 +179,8 @@ export default function FinancialDashboardPage() {
             onClick={() => setExpenseDialogOpen(true)}
             className="gap-1.5"
           >
-            <Receipt className="h-4 w-4" />
-            <span>{tExp('recordExpense')}</span>
+            <Receipt className="h-4 w-4 shrink-0" />
+            <span className="truncate">{tExp('recordExpense')}</span>
           </Button>
           <Button
             size="sm"
@@ -188,32 +188,32 @@ export default function FinancialDashboardPage() {
             onClick={() => setLeaseDialogOpen(true)}
             className="gap-1.5"
           >
-            <FileSignature className="h-4 w-4" />
-            <span>{tLeases('addLease')}</span>
+            <FileSignature className="h-4 w-4 shrink-0" />
+            <span className="truncate">{tLeases('addLease')}</span>
           </Button>
           <Button asChild size="sm" variant="ghost" className="gap-1.5">
             <Link href="/reports">
-              <BarChart3 className="h-4 w-4 text-brand" />
-              <span>{t('queues.viewAllReports')}</span>
+              <BarChart3 className="h-4 w-4 shrink-0 text-brand" />
+              <span className="truncate">{t('queues.viewAllReports')}</span>
             </Link>
           </Button>
         </div>
       </div>
 
       {/* Period Preset & Property Filter Toolbar */}
-      <Card className="border-border">
-        <CardContent className="flex flex-col gap-3 p-3.5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-1.5">
+      <Card>
+        <CardContent className="flex flex-col gap-3 p-3.5 sm:p-3.5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="glass-subtle flex items-center gap-1 overflow-x-auto rounded-xl p-1 sm:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {PRESET_KEYS.map((key) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => handleSelectPreset(key)}
                 className={cn(
-                  'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
+                  'shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-all',
                   preset === key
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'bg-muted/60 text-muted-foreground hover:bg-muted hover:text-foreground',
+                    ? 'bg-gradient-to-b from-brand to-primary text-brand-foreground shadow-brand-glow'
+                    : 'text-muted-foreground hover:bg-white/60 hover:text-foreground dark:hover:bg-white/[0.06]',
                 )}
               >
                 {t(`presets.${key}`)}
@@ -221,10 +221,10 @@ export default function FinancialDashboardPage() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             {preset === 'custom' ? (
-              <>
-                <div className="w-40">
+              <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+                <div className="w-full sm:w-40">
                   <DatePicker
                     value={fromDate}
                     onChange={(v) => {
@@ -234,7 +234,7 @@ export default function FinancialDashboardPage() {
                     className="h-9 text-xs"
                   />
                 </div>
-                <div className="w-40">
+                <div className="w-full sm:w-40">
                   <DatePicker
                     value={toDate}
                     onChange={(v) => {
@@ -244,15 +244,15 @@ export default function FinancialDashboardPage() {
                     className="h-9 text-xs"
                   />
                 </div>
-              </>
+              </div>
             ) : (
-              <span className="rounded-md bg-muted/50 px-2.5 py-1.5 text-xs text-muted-foreground tabular-nums">
+              <span className="glass-subtle w-fit rounded-lg px-2.5 py-1.5 text-xs text-muted-foreground tabular-nums">
                 {formatCairoDate(fromDate, locale)} —{' '}
                 {formatCairoDate(toDate, locale)}
               </span>
             )}
 
-            <div className="w-48">
+            <div className="w-full sm:w-52">
               <Select
                 dir={dir}
                 value={propertyId || '__all__'}
@@ -306,10 +306,14 @@ export default function FinancialDashboardPage() {
       ) : (
         <>
           {/* Architectural Lead Financial Band: Net Cash Flow + Collection Rate + Occupancy */}
-          <Card className="overflow-hidden border-border">
-            <div className="grid divide-y divide-border lg:grid-cols-12 lg:divide-x lg:divide-y-0 rtl:lg:divide-x-reverse">
+          <Card className="relative overflow-hidden">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand to-transparent opacity-85"
+            />
+            <div className="grid divide-y divide-border/65 lg:grid-cols-12 lg:divide-x lg:divide-y-0 rtl:lg:divide-x-reverse">
               {/* Primary Cash Flow Focus */}
-              <div className="flex flex-col justify-between p-6 lg:col-span-5">
+              <div className="flex flex-col justify-between bg-gradient-to-br from-emerald-500/[0.07] via-transparent to-transparent p-5 sm:p-6 lg:col-span-5">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
                     <span>{t('netCashFlow')}</span>
@@ -341,7 +345,7 @@ export default function FinancialDashboardPage() {
                   </p>
                 </div>
 
-                <div className="mt-5 grid grid-cols-2 gap-3 border-t border-border/80 pt-4 text-xs">
+                <div className="mt-5 grid grid-cols-2 gap-3 border-t border-border/65 pt-4 text-xs">
                   <div>
                     <p className="inline-flex items-center gap-1 text-muted-foreground">
                       <span>{t('collectedRent')}</span>
@@ -364,7 +368,7 @@ export default function FinancialDashboardPage() {
               </div>
 
               {/* Collection Rate & Expected vs Settled */}
-              <div className="flex flex-col justify-between bg-muted/20 p-6 lg:col-span-4">
+              <div className="flex flex-col justify-between bg-white/25 p-5 dark:bg-white/[0.02] sm:p-6 lg:col-span-4">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
                     <span>{t('collectionRate')}</span>
@@ -376,9 +380,9 @@ export default function FinancialDashboardPage() {
                 </div>
 
                 <div className="my-4 space-y-2">
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-secondary">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-secondary/80 ring-1 ring-inset ring-black/5 dark:ring-white/5">
                     <div
-                      className="h-full rounded-full bg-emerald-500 transition-all duration-300"
+                      className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_12px_rgba(16,185,129,0.4)] transition-all duration-300"
                       style={{
                         width: `${Math.min(100, Math.max(0, kpis.collectionRate))}%`,
                       }}
@@ -394,7 +398,7 @@ export default function FinancialDashboardPage() {
                   </div>
                 </div>
 
-                <Separator className="my-1" />
+                <Separator className="my-1 opacity-60" />
 
                 <div className="flex items-center justify-between text-xs">
                   <span className="inline-flex items-center gap-1 text-muted-foreground">
@@ -415,7 +419,7 @@ export default function FinancialDashboardPage() {
               </div>
 
               {/* Portfolio Occupancy Summary (4 Portfolio KPIs) */}
-              <div className="flex flex-col justify-between bg-muted/35 p-6 lg:col-span-3">
+              <div className="flex flex-col justify-between bg-white/40 p-5 dark:bg-white/[0.035] sm:p-6 lg:col-span-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium text-muted-foreground">
                     {t('occupancyRate')}
@@ -426,9 +430,9 @@ export default function FinancialDashboardPage() {
                 </div>
 
                 <div className="my-4 space-y-2">
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-secondary">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-secondary/80 ring-1 ring-inset ring-black/5 dark:ring-white/5">
                     <div
-                      className="h-full rounded-full bg-brand transition-all duration-300"
+                      className="h-full rounded-full bg-gradient-to-r from-brand to-emerald-400 shadow-[0_0_12px_hsl(var(--brand)/0.4)] transition-all duration-300"
                       style={{
                         width: `${Math.min(100, Math.max(0, kpis.occupancyRate))}%`,
                       }}
@@ -478,13 +482,15 @@ export default function FinancialDashboardPage() {
 
           {/* 4 Focused Financial KPI Cards */}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <Card className="glass-panel-interactive">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                   <span>{t('expectedRent')}</span>
                   <MetricInfoTooltip text={t('tooltips.expectedRent')} />
                 </CardTitle>
-                <CalendarClock className="h-4 w-4 text-muted-foreground" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand ring-1 ring-brand/20">
+                  <CalendarClock className="h-4 w-4" />
+                </span>
               </CardHeader>
               <CardContent>
                 <div className="font-display text-2xl font-bold tabular-nums">
@@ -493,13 +499,15 @@ export default function FinancialDashboardPage() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <Card className="glass-panel-interactive">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                   <span>{t('collectedRent')}</span>
                   <MetricInfoTooltip text={t('tooltips.collectedRent')} />
                 </CardTitle>
-                <Banknote className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 ring-1 ring-emerald-500/25 dark:text-emerald-400">
+                  <Banknote className="h-4 w-4" />
+                </span>
               </CardHeader>
               <CardContent>
                 <div className="font-display text-2xl font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
@@ -508,13 +516,15 @@ export default function FinancialDashboardPage() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <Card className="glass-panel-interactive">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                   <span>{t('outstandingRent')}</span>
                   <MetricInfoTooltip text={t('tooltips.outstandingRent')} />
                 </CardTitle>
-                <Wallet className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/12 text-amber-600 ring-1 ring-amber-500/25 dark:text-amber-400">
+                  <Wallet className="h-4 w-4" />
+                </span>
               </CardHeader>
               <CardContent>
                 <div className="font-display text-2xl font-bold text-amber-700 tabular-nums dark:text-amber-400">
@@ -523,20 +533,22 @@ export default function FinancialDashboardPage() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <Card className="glass-panel-interactive">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                   <span>{t('overdueRent')}</span>
                   <MetricInfoTooltip text={t('tooltips.overdueRent')} />
                 </CardTitle>
-                <AlertTriangle
+                <span
                   className={cn(
-                    'h-4 w-4',
+                    'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1',
                     overdueNum > 0
-                      ? 'text-red-600 dark:text-red-400'
-                      : 'text-emerald-600 dark:text-emerald-400',
+                      ? 'bg-red-500/12 text-red-600 ring-red-500/25 dark:text-red-400'
+                      : 'bg-emerald-500/12 text-emerald-600 ring-emerald-500/25 dark:text-emerald-400',
                   )}
-                />
+                >
+                  <AlertTriangle className="h-4 w-4" />
+                </span>
               </CardHeader>
               <CardContent>
                 <div
@@ -620,7 +632,7 @@ export default function FinancialDashboardPage() {
                     {data.overdueQueue.map((item) => (
                       <div
                         key={item.id}
-                        className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5"
+                        className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6"
                       >
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
@@ -647,7 +659,7 @@ export default function FinancialDashboardPage() {
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center justify-between gap-3 sm:shrink-0 sm:justify-end">
                           <span className="font-display text-sm font-bold text-red-600 tabular-nums dark:text-red-400">
                             {formatEgp(item.outstandingAmount, locale)}
                           </span>
@@ -699,7 +711,7 @@ export default function FinancialDashboardPage() {
                     {data.upcomingObligations.map((item) => (
                       <div
                         key={item.id}
-                        className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5"
+                        className="flex flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6"
                       >
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
@@ -723,7 +735,7 @@ export default function FinancialDashboardPage() {
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center justify-between gap-3 sm:shrink-0 sm:justify-end">
                           <span className="font-display text-sm font-bold text-foreground tabular-nums">
                             {formatEgp(item.outstandingAmount, locale)}
                           </span>
@@ -750,7 +762,7 @@ export default function FinancialDashboardPage() {
           </div>
 
           {/* Property-Level Financial Summary Table */}
-          <Card>
+          <Card className="overflow-hidden">
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <CardTitle className="font-display text-base font-semibold">
                 {t('queues.propertySummaryTitle')}
@@ -883,7 +895,7 @@ export default function FinancialDashboardPage() {
                   {data.recentPayments.map((pay) => (
                     <div
                       key={pay.id}
-                      className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5"
+                      className="flex flex-col gap-2.5 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6"
                     >
                       <div className="min-w-0 space-y-0.5">
                         <p className="truncate text-sm font-semibold text-foreground">
@@ -896,7 +908,7 @@ export default function FinancialDashboardPage() {
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center justify-between gap-3 sm:shrink-0 sm:justify-end">
                         <span className="font-display text-sm font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
                           {formatEgp(pay.amount, locale)}
                         </span>

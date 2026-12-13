@@ -13,10 +13,10 @@ const InputGroup = React.forwardRef<
     data-slot="input-group"
     role="group"
     className={cn(
-      'group/input-group flex h-10 w-full items-stretch overflow-hidden rounded-md border border-input bg-card shadow-sm transition-colors',
-      'focus-within:outline-none focus-within:ring-2 focus-within:ring-ring',
+      'glass-input group/input-group flex h-10 w-full items-stretch overflow-hidden rounded-lg transition-all',
+      'hover:border-brand/40 focus-within:border-brand focus-within:outline-none focus-within:ring-2 focus-within:ring-brand/25',
       'has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50',
-      'has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:focus-within:ring-destructive/40',
+      'has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:focus-within:ring-destructive/35',
       className,
     )}
     {...props}
@@ -29,8 +29,8 @@ const inputGroupAddonVariants = cva(
   {
     variants: {
       align: {
-        'inline-start': 'border-e border-input bg-muted/45 px-3',
-        'inline-end': 'border-s border-input bg-muted/45 px-3',
+        'inline-start': 'border-e border-border/70 bg-muted/40 px-3 backdrop-blur-sm',
+        'inline-end': 'border-s border-border/70 bg-muted/40 px-3 backdrop-blur-sm',
       },
     },
     defaultVariants: {

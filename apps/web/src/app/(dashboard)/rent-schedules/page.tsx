@@ -34,7 +34,7 @@ import { useProperties } from '@/features/properties/hooks';
 import { RecordPaymentDialog } from '@/features/payments/record-payment-dialog';
 import { EditScheduleDialog } from '@/features/rent-schedules/edit-schedule-dialog';
 import { useRentSchedules } from '@/features/rent-schedules/hooks';
-import { formatCairoDate, formatEgp } from '@/lib/utils';
+import { formatCairoDate, formatDateRange, formatEgp } from '@/lib/utils';
 
 export default function RentSchedulesPage() {
   const tSched = useTranslations('rentSchedules');
@@ -90,7 +90,9 @@ export default function RentSchedulesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">{tSched('title')}</h1>
+        <h1 className="font-display text-2xl font-bold tracking-tight">
+          {tSched('title')}
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {tSched('subtitle')}
         </p>
@@ -253,7 +255,7 @@ export default function RentSchedulesPage() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
+        <Card className="overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -275,18 +277,22 @@ export default function RentSchedulesPage() {
                   key={sched.id}
                   className={sched.isVoided ? 'opacity-55' : undefined}
                 >
-                  <TableCell className="tabular-nums">
+                  <TableCell className="whitespace-nowrap tabular-nums">
                     <div className="font-medium">
                       {formatCairoDate(sched.dueDate, locale)}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {sched.periodStart} → {sched.periodEnd}
+                      {formatDateRange(
+                        sched.periodStart,
+                        sched.periodEnd,
+                        locale,
+                      )}
                     </div>
                   </TableCell>
                   <TableCell>
                     <Link
                       href={`/leases/${sched.leaseId}`}
-                      className="font-semibold hover:text-primary hover:underline"
+                      className="font-semibold hover:text-brand hover:underline"
                     >
                       {sched.tenantName}
                     </Link>

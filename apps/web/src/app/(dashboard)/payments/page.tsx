@@ -298,7 +298,7 @@ export default function PaymentsPage() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
+        <Card className="overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -329,11 +329,13 @@ export default function PaymentsPage() {
                         {formatCairoDate(payment.paymentDate, locale)}
                       </div>
                       {payment.referenceNumber ? (
-                        <div
-                          className="text-xs text-muted-foreground"
-                          dir="ltr"
-                        >
-                          {payment.referenceNumber}
+                        <div>
+                          <span
+                            className="inline-block font-mono text-xs text-muted-foreground"
+                            dir="ltr"
+                          >
+                            {payment.referenceNumber}
+                          </span>
                         </div>
                       ) : null}
                     </TableCell>

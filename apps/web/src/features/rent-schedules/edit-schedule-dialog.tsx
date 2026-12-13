@@ -217,16 +217,17 @@ export function EditScheduleDialog({
             <p className="text-xs font-semibold text-destructive">
               {tSched('voidSchedule')} — {tSched('voidDescription')}
             </p>
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <Input
                 value={voidReason}
                 onChange={(e) => setVoidReason(e.target.value)}
                 placeholder={tLeases('reason')}
+                className="flex-1"
               />
               <Button
                 type="button"
                 variant="destructive"
-                size="sm"
+                className="shrink-0"
                 disabled={voidMutation.isPending}
                 onClick={() => void handleVoid()}
               >

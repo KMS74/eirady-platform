@@ -63,9 +63,9 @@ export default function LeasesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="font-display text-2xl font-bold tracking-tight">
             {tLeases('title')}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -166,7 +166,7 @@ export default function LeasesPage() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
+        <Card className="overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -177,7 +177,7 @@ export default function LeasesPage() {
                 <TableHead>{tLeases('period')}</TableHead>
                 <TableHead>{tLeases('monthlyRent')}</TableHead>
                 <TableHead>{tLeases('dueOutstanding')}</TableHead>
-                <TableHead>{tCommon('actions')}</TableHead>
+                <TableHead className="text-end">{tCommon('actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -190,7 +190,7 @@ export default function LeasesPage() {
                     <TableCell>
                       <Link
                         href={`/leases/${lease.id}`}
-                        className="font-semibold hover:text-primary hover:underline"
+                        className="font-semibold hover:text-brand hover:underline"
                       >
                         {lease.tenantName}
                       </Link>
@@ -204,10 +204,11 @@ export default function LeasesPage() {
                         {lease.propertyName}
                       </div>
                     </TableCell>
-                    <TableCell className="text-xs tabular-nums">
+                    <TableCell className="whitespace-nowrap text-xs tabular-nums">
                       <div>{formatCairoDate(lease.startDate, locale)}</div>
                       <div className="text-muted-foreground">
-                        → {formatCairoDate(lease.endDate, locale)}
+                        {locale === 'ar' ? '←' : '→'}{' '}
+                        {formatCairoDate(lease.endDate, locale)}
                       </div>
                     </TableCell>
                     <TableCell className="font-semibold tabular-nums">
@@ -235,7 +236,7 @@ export default function LeasesPage() {
                         ) : null}
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="text-end">
                       <Button asChild variant="outline" size="sm">
                         <Link href={`/leases/${lease.id}`}>
                           <Eye className="h-4 w-4" />

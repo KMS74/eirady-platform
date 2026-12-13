@@ -84,8 +84,8 @@ export default function PropertyDetailPage() {
             <BackIcon className="h-3.5 w-3.5" />
             <span>{tCommon('back')}</span>
           </Link>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="font-display text-2xl font-bold tracking-tight">
               {property.name}
             </h1>
             <Badge
@@ -135,7 +135,7 @@ export default function PropertyDetailPage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-lg font-bold tabular-nums">
+              <div className="font-display text-lg font-bold tabular-nums">
                 {formatEgp(fin.expectedRentCurrentMonth, locale)}
               </div>
             </CardContent>
@@ -207,7 +207,7 @@ export default function PropertyDetailPage() {
         </div>
       </div>
 
-      <Card>
+      <Card className="overflow-hidden">
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-base">{tUnits('title')}</CardTitle>
           <span className="text-xs text-muted-foreground tabular-nums">
@@ -246,7 +246,7 @@ export default function PropertyDetailPage() {
                     <TableCell className="font-semibold">
                       <Link
                         href={`/units/${unit.id}`}
-                        className="hover:text-primary hover:underline"
+                        className="hover:text-brand hover:underline"
                       >
                         {unit.unitNumber}
                       </Link>

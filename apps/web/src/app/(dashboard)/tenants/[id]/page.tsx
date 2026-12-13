@@ -12,6 +12,7 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { LeaseStatusBadge } from '@/components/leases/status-badges';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -34,6 +35,8 @@ export default function TenantDetailPage() {
   const locale = useLocale() as SupportedLocale;
   const tTenants = useTranslations('tenants');
   const tUnits = useTranslations('units');
+  const tLeases = useTranslations('leases');
+  const tProp = useTranslations('properties');
   const tCommon = useTranslations('common');
 
   const { data: tenant, isLoading, isError, refetch } =
@@ -76,8 +79,8 @@ export default function TenantDetailPage() {
             <BackIcon className="h-3.5 w-3.5" />
             <span>{tCommon('back')}</span>
           </Link>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="font-display text-2xl font-bold tracking-tight">
               {tenant.fullName}
             </h1>
             {hasArrears ? (
@@ -92,9 +95,18 @@ export default function TenantDetailPage() {
               </Badge>
             )}
           </div>
-          <p className="text-sm text-muted-foreground">
-            <span dir="ltr">{tenant.phone}</span>
-            {tenant.email ? ` • ${tenant.email}` : ''}
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted-foreground">
+            <span dir="ltr" className="inline-block tabular-nums">
+              {tenant.phone}
+            </span>
+            {tenant.email ? (
+              <>
+                <span aria-hidden>•</span>
+                <span dir="ltr" className="inline-block">
+                  {tenant.email}
+                </span>
+              </>
+            ) : null}
           </p>
         </div>
 
@@ -104,7 +116,7 @@ export default function TenantDetailPage() {
         </Button>
       </div>
 
-      <Card>
+      <Card className="overflow-hidden">
         <CardHeader>
           <CardTitle className="text-base">
             {tTenants('leaseHistory')}
@@ -121,36 +133,35 @@ export default function TenantDetailPage() {
                 <TableRow>
                   <TableHead>{tUnits('property')}</TableHead>
                   <TableHead>{tUnits('unitNumber')}</TableHead>
-                  <TableHead>Start</TableHead>
-                  <TableHead>End</TableHead>
-                  <TableHead>Rent</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>{tLeases('startDate')}</TableHead>
+                  <TableHead>{tLeases('endDate')}</TableHead>
+                  <TableHead>{tLeases('monthlyRent')}</TableHead>
+                  <TableHead>{tProp('status')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {tenant.leases.map((lease) => (
                   <TableRow key={lease.id}>
                     <TableCell>{lease.propertyName}</TableCell>
-                    <TableCell className="font-medium">
-                      {lease.unitNumber}
-                    </TableCell>
-                    <TableCell>
-                      {formatCairoDate(lease.startDate, locale)}
-                    </TableCell>
-                    <TableCell>
-                      {formatCairoDate(lease.endDate, locale)}
+                    <TableCell className="font-semibold">
+                      <Link
+                        href={`/leases/${lease.id}`}
+                        className="hover:text-brand hover:underline"
+                      >
+                        {lease.unitNumber}
+                      </Link>
                     </TableCell>
                     <TableCell className="tabular-nums">
+                      {formatCairoDate(lease.startDate, locale)}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {formatCairoDate(lease.endDate, locale)}
+                    </TableCell>
+                    <TableCell className="font-medium tabular-nums">
                       {formatEgp(lease.monthlyRent, locale)}
                     </TableCell>
                     <TableCell>
-                      <Badge
-                        variant={
-                          lease.status === 'ACTIVE' ? 'positive' : 'neutral'
-                        }
-                      >
-                        {lease.status}
-                      </Badge>
+                      <LeaseStatusBadge status={lease.status} />
                     </TableCell>
                   </TableRow>
                 ))}

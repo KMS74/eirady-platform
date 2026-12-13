@@ -67,7 +67,11 @@ export function RegisterForm() {
   };
 
   return (
-    <Card className="border-border/80 bg-card shadow-sm">
+    <Card className="relative overflow-hidden">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand to-transparent opacity-80"
+      />
       <CardHeader className="space-y-1.5">
         <CardTitle className="font-display text-2xl font-bold tracking-tight">
           {t('registerTitle')}
@@ -151,7 +155,7 @@ export function RegisterForm() {
             {t('haveAccount')}{' '}
             <Link
               href="/login"
-              className="font-semibold text-primary hover:underline"
+              className="font-semibold text-brand hover:underline"
             >
               {t('signInLink')}
             </Link>

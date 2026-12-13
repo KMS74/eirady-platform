@@ -139,7 +139,7 @@ export const SidebarProvider = React.forwardRef<
             } as React.CSSProperties
           }
           className={cn(
-            'group/sidebar-wrapper flex min-h-screen w-full bg-background print:block print:min-h-0 print:bg-white',
+            'group/sidebar-wrapper flex min-h-dvh w-full bg-transparent print:block print:min-h-0 print:bg-white',
             className,
           )}
           {...props}
@@ -165,12 +165,13 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
       return (
         <DialogPrimitive.Root open={openMobile} onOpenChange={setOpenMobile}>
           <DialogPrimitive.Portal>
-            <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 print:hidden" />
+            <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 print:hidden" />
             <DialogPrimitive.Content
               aria-describedby={undefined}
               className={cn(
-                'fixed inset-y-0 start-0 z-50 flex h-full w-[17rem] max-w-[85vw] flex-col border-e border-sidebar-border bg-sidebar text-sidebar-foreground shadow-2xl outline-none duration-200',
+                'glass-sidebar fixed inset-y-0 start-0 z-50 flex h-dvh w-[17.5rem] max-w-[85vw] flex-col border-e border-white/10 text-sidebar-foreground shadow-2xl outline-none duration-200',
                 'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
+                'ltr:data-[state=open]:slide-in-from-left ltr:data-[state=closed]:slide-out-to-left rtl:data-[state=open]:slide-in-from-right rtl:data-[state=closed]:slide-out-to-right',
                 'print:hidden',
               )}
             >
@@ -178,12 +179,14 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
                 {tNav('toggleSidebar')}
               </DialogPrimitive.Title>
               <DialogPrimitive.Close
-                aria-label="Close navigation"
+                aria-label={tNav('toggleSidebar')}
                 className="absolute end-3 top-4 z-10 rounded-md p-1.5 text-sidebar-foreground/65 transition-colors hover:bg-sidebar-accent hover:text-white focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 <X className="h-4 w-4" />
               </DialogPrimitive.Close>
-              <div className="flex h-full w-full flex-col">{children}</div>
+              <div className="flex h-full w-full flex-col [&_[data-sidebar=header]]:pe-12">
+                {children}
+              </div>
             </DialogPrimitive.Content>
           </DialogPrimitive.Portal>
         </DialogPrimitive.Root>
@@ -210,7 +213,7 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
         {/* Fixed desktop sidebar */}
         <aside
           className={cn(
-            'fixed inset-y-0 start-0 z-40 flex h-svh w-[var(--sidebar-width)] flex-col border-e border-sidebar-border bg-sidebar text-sidebar-foreground transition-[width] duration-200 ease-linear',
+            'glass-sidebar fixed inset-y-0 start-0 z-40 flex h-svh w-[var(--sidebar-width)] flex-col border-e border-white/[0.08] text-sidebar-foreground transition-[width] duration-200 ease-linear',
             'group-data-[collapsible=icon]:w-[var(--sidebar-width-icon)]',
             className,
           )}
@@ -287,7 +290,7 @@ export const SidebarInset = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'relative flex min-h-screen min-w-0 flex-1 flex-col bg-background print:block print:min-h-0 print:bg-white',
+      'relative flex min-h-dvh min-w-0 flex-1 flex-col overflow-x-hidden bg-transparent print:block print:min-h-0 print:overflow-visible print:bg-white',
       className,
     )}
     {...props}
@@ -303,7 +306,7 @@ export const SidebarHeader = React.forwardRef<
     ref={ref}
     data-sidebar="header"
     className={cn(
-      'flex h-16 shrink-0 items-center border-b border-sidebar-border px-4 transition-[padding] duration-200',
+      'flex h-16 shrink-0 items-center border-b border-white/[0.08] px-4 transition-[padding] duration-200',
       'group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2',
       className,
     )}
@@ -320,7 +323,7 @@ export const SidebarFooter = React.forwardRef<
     ref={ref}
     data-sidebar="footer"
     className={cn(
-      'shrink-0 border-t border-sidebar-border p-3 transition-[padding] duration-200',
+      'shrink-0 border-t border-white/[0.08] p-3 transition-[padding] duration-200',
       'group-data-[collapsible=icon]:px-2',
       className,
     )}
@@ -354,7 +357,7 @@ export const SidebarSeparator = React.forwardRef<
     ref={ref}
     role="separator"
     data-sidebar="separator"
-    className={cn('mx-1 h-px bg-sidebar-border/80', className)}
+    className={cn('mx-1 h-px bg-white/[0.08]', className)}
     {...props}
   />
 ));
@@ -455,11 +458,11 @@ export const SidebarMenuButton = React.forwardRef<
         data-sidebar="menu-button"
         data-active={isActive}
         className={cn(
-          'group/btn relative flex h-10 w-full items-center gap-3 overflow-hidden rounded-lg px-3 text-sm font-medium outline-none transition-colors',
+          'group/btn relative flex h-10 w-full items-center gap-3 overflow-hidden rounded-xl px-3 text-sm font-medium outline-none transition-all duration-150',
           'focus-visible:ring-2 focus-visible:ring-ring',
           isActive
-            ? 'bg-sidebar-accent text-white shadow-sm'
-            : 'text-sidebar-foreground/75 hover:bg-sidebar-accent/65 hover:text-white',
+            ? 'bg-gradient-to-r rtl:bg-gradient-to-l from-emerald-400/20 via-emerald-400/10 to-white/[0.03] text-white ring-1 ring-inset ring-emerald-400/30 shadow-[0_4px_16px_-4px_rgba(16,185,129,0.28),inset_0_1px_0_0_rgba(255,255,255,0.12)]'
+            : 'text-sidebar-foreground/75 hover:bg-white/[0.06] hover:text-white',
           'group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0',
           className,
         )}

@@ -125,18 +125,18 @@ export function DatePicker({
             aria-label={ariaLabel}
             data-invalid={ariaInvalid ? 'true' : undefined}
             className={cn(
-              'flex h-10 w-full items-center justify-between gap-2 rounded-md border border-input bg-card px-3 py-2 text-start text-sm shadow-sm transition-colors',
-              'hover:border-brand/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'glass-input flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm transition-all',
+              'hover:border-brand/45 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25',
               'disabled:cursor-not-allowed disabled:opacity-50',
               ariaInvalid &&
-                'border-destructive focus-visible:ring-destructive/40',
-              clearable && value && 'pe-8',
+                'border-destructive focus-visible:ring-destructive/35',
               className,
             )}
           >
             <span
               className={cn(
-                'truncate tabular-nums',
+                'min-w-0 flex-1 truncate tabular-nums',
+                clearable && value && !disabled && 'pe-6',
                 value ? 'font-medium text-foreground' : 'text-muted-foreground',
               )}
             >
@@ -174,7 +174,7 @@ export function DatePicker({
           autoFocus
         />
 
-        <div className="flex items-center justify-between gap-2 border-t border-border bg-muted/30 px-3 py-2">
+        <div className="flex items-center justify-between gap-2 border-t border-border/70 bg-muted/25 px-3 py-2">
           <Button
             type="button"
             variant="ghost"

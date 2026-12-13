@@ -13,12 +13,15 @@ export function formatEgp(
   const numeric = typeof amount === 'string' ? Number(amount) : amount;
   const safeValue = Number.isFinite(numeric) ? numeric : 0;
 
-  return new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-EG', {
-    style: 'currency',
-    currency: 'EGP',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(safeValue);
+  return new Intl.NumberFormat(
+    locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-EG',
+    {
+      style: 'currency',
+      currency: 'EGP',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    },
+  ).format(safeValue);
 }
 
 export function formatCairoDate(
@@ -35,12 +38,24 @@ export function formatCairoDate(
     return dateInput;
   }
 
-  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
-    timeZone: dateInput.length === 10 ? 'UTC' : 'Africa/Cairo',
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  }).format(date);
+  return new Intl.DateTimeFormat(
+    locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB',
+    {
+      timeZone: dateInput.length === 10 ? 'UTC' : 'Africa/Cairo',
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    },
+  ).format(date);
+}
+
+export function formatDateRange(
+  startDate: string,
+  endDate: string,
+  locale: SupportedLocale = 'ar',
+): string {
+  const arrow = locale === 'ar' ? '←' : '→';
+  return `${formatCairoDate(startDate, locale)} ${arrow} ${formatCairoDate(endDate, locale)}`;
 }
 
 export function setClientLocaleCookie(locale: SupportedLocale): void {

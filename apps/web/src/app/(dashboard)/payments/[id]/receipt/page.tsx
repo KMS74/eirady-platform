@@ -157,7 +157,7 @@ export default function PaymentReceiptPage() {
   return (
     <div className="mx-auto max-w-[780px] space-y-5 print:max-w-none print:space-y-0">
       {/* Screen-only Action Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-sm print:hidden">
+      <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 print:hidden">
         <div className="flex items-center gap-3">
           <Button asChild variant="ghost" size="sm" className="gap-1.5 px-2">
             <Link href="/payments">
@@ -224,7 +224,7 @@ export default function PaymentReceiptPage() {
       </div>
 
       {/* Formal Printable Financial Voucher / Report */}
-      <article className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-md print:break-inside-avoid print:rounded-xl print:border print:border-slate-300 print:bg-white print:text-slate-900 print:shadow-none">
+      <article className="glass-panel relative overflow-hidden rounded-2xl print:break-inside-avoid print:rounded-xl print:border print:border-slate-300 print:bg-white print:text-slate-900 print:shadow-none">
         {/* Subtle Reversed Watermark Stamp */}
         {isReversed ? (
           <div
@@ -393,11 +393,10 @@ export default function PaymentReceiptPage() {
                   {payment.tenantName}
                 </Link>
               </p>
-              <p
-                className="text-xs text-muted-foreground tabular-nums print:text-[11px] print:text-slate-600"
-                dir="ltr"
-              >
-                {payment.tenantPhone}
+              <p className="text-xs text-muted-foreground tabular-nums print:text-[11px] print:text-slate-600">
+                <span dir="ltr" className="inline-block">
+                  {payment.tenantPhone}
+                </span>
               </p>
             </div>
 
@@ -411,11 +410,10 @@ export default function PaymentReceiptPage() {
                 {payment.landlordName}
               </p>
               {payment.landlordPhone ? (
-                <p
-                  className="text-xs text-muted-foreground tabular-nums print:text-[11px] print:text-slate-600"
-                  dir="ltr"
-                >
-                  {payment.landlordPhone}
+                <p className="text-xs text-muted-foreground tabular-nums print:text-[11px] print:text-slate-600">
+                  <span dir="ltr" className="inline-block">
+                    {payment.landlordPhone}
+                  </span>
                 </p>
               ) : null}
             </div>
@@ -577,7 +575,6 @@ export default function PaymentReceiptPage() {
             <span>{tPay('receipt.footerVerification')}</span>
           </div>
           <div className="flex items-center gap-3 tabular-nums">
-            <span>{tPay('receipt.footerTimezone')}</span>
             <span className="font-mono" dir="ltr">
               {receiptShortNo}
             </span>

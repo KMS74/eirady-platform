@@ -240,9 +240,9 @@ export function CreateLeaseDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] max-w-3xl flex-col gap-0 overflow-hidden p-0">
+      <DialogContent className="flex max-h-[90dvh] max-w-3xl flex-col gap-0 overflow-hidden p-0 sm:p-0">
         {/* Sticky Header */}
-        <DialogHeader className="shrink-0 border-b border-border bg-card px-6 py-5 pe-12">
+        <DialogHeader className="shrink-0 border-b border-border/70 bg-white/40 px-4 py-4 pe-11 backdrop-blur-md dark:bg-white/[0.03] sm:px-6 sm:py-5 sm:pe-12">
           <div className="flex items-start gap-3.5">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand/25 bg-brand-subtle text-brand">
               <FileSignature className="h-5 w-5" />
@@ -263,7 +263,7 @@ export function CreateLeaseDialog({
           className="flex min-h-0 flex-1 flex-col"
         >
           {/* Scrollable Body */}
-          <div className="flex-1 space-y-6 overflow-y-auto px-6 py-5">
+          <div className="flex-1 space-y-6 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
             {/* Section 1: Property, Unit & Tenant */}
             <section className="space-y-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
@@ -735,7 +735,7 @@ export function CreateLeaseDialog({
 
           {/* Live Financial Summary Strip (when rent & dates valid) */}
           {estimatedContractValue !== null && termMonths ? (
-            <div className="shrink-0 border-t border-border/80 bg-muted/40 px-6 py-3">
+            <div className="shrink-0 border-t border-border/80 bg-muted/40 px-4 py-3 sm:px-6">
               <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-xs">
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
                   <div>
@@ -777,7 +777,7 @@ export function CreateLeaseDialog({
           ) : null}
 
           {/* Sticky Footer */}
-          <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-border bg-card px-6 py-4 sm:flex-row sm:items-center sm:justify-end">
+          <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-border/70 bg-white/40 px-4 py-3.5 backdrop-blur-md dark:bg-white/[0.03] sm:flex-row sm:items-center sm:justify-end sm:px-6 sm:py-4">
             <Button
               type="button"
               variant="outline"

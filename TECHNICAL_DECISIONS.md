@@ -115,7 +115,7 @@ This document captures significant architectural and domain modeling decisions f
 - **Context**: Arabic is the default operating language for Egyptian landlords, and switching between Arabic (`RTL`) and English (`LTR`) breaks UI alignment if directional CSS (`ml-*`, `mr-*`, `left-*`, `right-*`) is hardcoded. Additionally, Microsoft Excel on Windows garbles Arabic UTF-8 CSV exports unless a UTF-8 Byte Order Mark (`\uFEFF`) is prepended.
 - **Decision**:
   1. Default locale to `ar` (`dir="rtl"`) via `next-intl` with instant toggle to `en` (`dir="ltr"`), persisted per user profile and cookie.
-  2. Enforce logical Tailwind CSS utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `border-s-*`), `tabular-nums` alignment, and dynamic language-aware fonts (`Noto Kufi Arabic` for Arabic RTL; `Plus Jakarta Sans` + `DM Sans` for English LTR).
+  2. Enforce logical Tailwind CSS utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `border-s-*`), `tabular-nums` alignment (`ar-EG-u-nu-latn` Western tabular numerals), and a minimal 2-family variable font stack (`Alexandria` for Arabic RTL + `Plus Jakarta Sans` for English LTR, with cross-script fallbacks and zero-cost system monospace).
   3. Prepend UTF-8 BOM (`\uFEFF`) and neutralize spreadsheet formula triggers (`=`, `+`, `-`, `@`) on all CSV exports alongside styled RTL-aware `exceljs` `.xlsx` workbooks.
 - **Consequences**:
   - Both RTL Arabic and LTR English layouts render natively without duplicate stylesheets, and exported financial reports open cleanly in Excel on Egyptian Windows machines.

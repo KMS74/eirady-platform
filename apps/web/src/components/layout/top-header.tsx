@@ -85,16 +85,22 @@ export function TopHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/85 px-4 backdrop-blur-md sm:px-6 lg:px-8 print:hidden">
-      <div className="flex items-center gap-2.5">
-        <SidebarTrigger className="-ms-1" />
-        <Separator orientation="vertical" className="h-5" />
-        <span className="font-display text-sm font-semibold text-foreground/90">
-          {currentSection}
+    <header className="glass-bar sticky top-0 z-30 flex h-14 items-center justify-between gap-2 px-3 sm:h-16 sm:px-6 lg:px-8 print:hidden">
+      <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
+        <SidebarTrigger className="-ms-1 shrink-0" />
+        <Separator orientation="vertical" className="h-5 shrink-0 opacity-60" />
+        <span className="inline-flex min-w-0 items-center gap-2">
+          <span
+            aria-hidden
+            className="hidden h-2 w-2 shrink-0 rounded-full bg-brand shadow-[0_0_8px_hsl(var(--brand)/0.65)] sm:inline-block"
+          />
+          <span className="truncate font-display text-sm font-semibold text-foreground">
+            {currentSection}
+          </span>
         </span>
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-2.5">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
         <NotificationCenter />
         <ThemeToggle />
         <LocaleSwitcher onLocaleSelected={handlePersistLocale} />
@@ -105,10 +111,10 @@ export function TopHeader() {
               <Button
                 type="button"
                 variant="outline"
-                className="h-9 gap-2 rounded-lg px-2 sm:px-2.5"
+                className="h-9 gap-2 rounded-xl px-2 sm:px-2.5"
               >
-                <Avatar className="h-6 w-6">
-                  <AvatarFallback className="text-[11px]">
+                <Avatar className="h-6 w-6 ring-1 ring-brand/25">
+                  <AvatarFallback className="bg-brand/15 text-[11px] font-semibold text-brand">
                     {getInitials(user.fullName)}
                   </AvatarFallback>
                 </Avatar>

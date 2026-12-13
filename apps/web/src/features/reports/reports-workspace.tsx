@@ -398,7 +398,7 @@ export function ReportsWorkspace() {
       </div>
 
       {/* 6 Report Navigation Pills */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {REPORT_TABS.map((tab) => {
           const Icon = tab.icon;
           const isSelected = activeTab === tab.id;
@@ -408,10 +408,10 @@ export function ReportsWorkspace() {
               type="button"
               onClick={() => handleTabChange(tab.id)}
               className={cn(
-                'inline-flex shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition-all',
+                'inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all',
                 isSelected
-                  ? 'border-brand bg-brand text-brand-foreground shadow-sm'
-                  : 'border-border bg-card text-muted-foreground hover:border-brand/40 hover:text-foreground',
+                  ? 'bg-gradient-to-b from-brand to-primary text-brand-foreground shadow-brand-glow'
+                  : 'glass-panel text-muted-foreground hover:border-brand/40 hover:text-foreground',
               )}
             >
               <Icon className="h-4 w-4" />
@@ -700,7 +700,7 @@ export function ReportsWorkspace() {
               />
             </div>
 
-            <Card>
+            <Card className="overflow-hidden">
               <CardContent className="p-0">
                 {rentCollectionQuery.data.rows.length === 0 ? (
                   <EmptyReportNotice text={tRep('emptyState')} />
@@ -862,7 +862,7 @@ export function ReportsWorkspace() {
                 </div>
               ) : null}
 
-              <Card>
+              <Card className="overflow-hidden">
                 <CardContent className="p-0">
                   {rows.length === 0 ? (
                     <EmptyReportNotice text={tRep('emptyState')} />
@@ -902,11 +902,10 @@ export function ReportsWorkspace() {
                                 >
                                   {row.tenantName}
                                 </Link>
-                                <p
-                                  className="text-[11px] text-muted-foreground tabular-nums"
-                                  dir="ltr"
-                                >
-                                  {row.tenantPhone}
+                                <p className="text-[11px] text-muted-foreground tabular-nums">
+                                  <span dir="ltr" className="inline-block">
+                                    {row.tenantPhone}
+                                  </span>
                                 </p>
                               </TableCell>
                               <TableCell className="text-xs text-muted-foreground">
@@ -1013,7 +1012,7 @@ export function ReportsWorkspace() {
               </Card>
             </div>
 
-            <Card>
+            <Card className="overflow-hidden">
               <CardContent className="p-0">
                 {expensesQuery.data.rows.length === 0 ? (
                   <EmptyReportNotice text={tRep('emptyState')} />
@@ -1119,7 +1118,7 @@ export function ReportsWorkspace() {
               />
             </div>
 
-            <Card>
+            <Card className="overflow-hidden">
               <CardContent className="p-0">
                 {profitabilityQuery.data.rows.length === 0 ? (
                   <EmptyReportNotice text={tRep('emptyState')} />
@@ -1268,7 +1267,7 @@ export function ReportsWorkspace() {
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="overflow-hidden">
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
                   <Table>
@@ -1346,7 +1345,7 @@ function SummaryKpi({
   tone?: 'neutral' | 'positive' | 'warning' | 'danger';
 }) {
   return (
-    <Card>
+    <Card className="glass-panel-interactive">
       <CardHeader className="pb-1.5">
         <CardTitle className="text-xs font-medium text-muted-foreground">
           {label}

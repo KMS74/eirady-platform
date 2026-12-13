@@ -40,10 +40,16 @@ export function LocaleSwitcher({
       size="sm"
       disabled={isPending}
       onClick={handleToggle}
-      className="h-9 gap-1.5 rounded-lg px-3"
+      aria-label={t('switchLanguage')}
+      className="h-9 gap-1.5 rounded-lg px-2.5 sm:px-3"
     >
-      <Languages className="h-4 w-4 text-muted-foreground" />
-      <span className="text-xs font-medium">{t('switchLanguage')}</span>
+      <Languages className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <span className="text-xs font-semibold sm:hidden">
+        {locale === 'ar' ? 'EN' : 'ع'}
+      </span>
+      <span className="hidden text-xs font-medium sm:inline">
+        {t('switchLanguage')}
+      </span>
     </Button>
   );
 }

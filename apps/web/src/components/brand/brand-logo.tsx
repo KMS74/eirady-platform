@@ -24,7 +24,7 @@ export function BrandLogoMark({
   return (
     <div
       className={cn(
-        'relative flex shrink-0 items-center justify-center overflow-hidden bg-[#0F2D27] ring-1 ring-emerald-400/35 shadow-sm',
+        'relative flex shrink-0 items-center justify-center overflow-hidden bg-[#0F2D27] ring-1 ring-emerald-400/40 shadow-[0_4px_14px_-3px_rgba(16,185,129,0.35),inset_0_1px_0_0_rgba(255,255,255,0.18)]',
         SIZE_CLASSES[size],
         className,
       )}

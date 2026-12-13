@@ -261,16 +261,24 @@ export function SettingsForms() {
                     value={field.value}
                     onValueChange={field.onChange}
                   >
-                    <SelectTrigger id="settings-timezone" dir="ltr">
-                      <SelectValue />
+                    <SelectTrigger id="settings-timezone">
+                      <span dir="ltr" className="truncate">
+                        <SelectValue />
+                      </span>
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Africa/Cairo">
-                        Africa/Cairo (Egypt)
+                        <span dir="ltr">Africa/Cairo (Egypt)</span>
                       </SelectItem>
-                      <SelectItem value="Asia/Riyadh">Asia/Riyadh</SelectItem>
-                      <SelectItem value="Asia/Dubai">Asia/Dubai</SelectItem>
-                      <SelectItem value="UTC">UTC</SelectItem>
+                      <SelectItem value="Asia/Riyadh">
+                        <span dir="ltr">Asia/Riyadh</span>
+                      </SelectItem>
+                      <SelectItem value="Asia/Dubai">
+                        <span dir="ltr">Asia/Dubai</span>
+                      </SelectItem>
+                      <SelectItem value="UTC">
+                        <span dir="ltr">UTC</span>
+                      </SelectItem>
                     </SelectContent>
                   </Select>
                 )}
@@ -280,6 +288,7 @@ export function SettingsForms() {
             <div className="flex justify-end pt-2 sm:col-span-2">
               <Button
                 type="submit"
+                className="w-full sm:w-auto"
                 disabled={updateProfileMutation.isPending}
               >
                 {updateProfileMutation.isPending ? (
@@ -340,6 +349,7 @@ export function SettingsForms() {
               <Button
                 type="submit"
                 variant="outline"
+                className="w-full sm:w-auto"
                 disabled={changePasswordMutation.isPending}
               >
                 {changePasswordMutation.isPending ? (

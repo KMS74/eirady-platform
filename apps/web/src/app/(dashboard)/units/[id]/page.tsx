@@ -12,6 +12,7 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { LeaseStatusBadge } from '@/components/leases/status-badges';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -34,6 +35,8 @@ export default function UnitDetailPage() {
   const unitId = params.id;
   const locale = useLocale() as SupportedLocale;
   const tUnits = useTranslations('units');
+  const tLeases = useTranslations('leases');
+  const tProp = useTranslations('properties');
   const tCommon = useTranslations('common');
 
   const { data: unit, isLoading, isError, refetch } = useUnitDetail(unitId);
@@ -75,8 +78,8 @@ export default function UnitDetailPage() {
             <BackIcon className="h-3.5 w-3.5" />
             <span>{tCommon('back')}</span>
           </Link>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold tracking-tight">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="font-display text-2xl font-bold tracking-tight">
               {unit.unitNumber}
             </h1>
             {unit.occupancyStatus === 'OCCUPIED' ? (
@@ -104,7 +107,7 @@ export default function UnitDetailPage() {
         </Button>
       </div>
 
-      <Card>
+      <Card className="overflow-hidden">
         <CardHeader>
           <CardTitle className="text-base">{tUnits('leaseHistory')}</CardTitle>
         </CardHeader>
@@ -118,35 +121,34 @@ export default function UnitDetailPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>{tUnits('currentTenant')}</TableHead>
-                  <TableHead>Start</TableHead>
-                  <TableHead>End</TableHead>
-                  <TableHead>Rent</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead>{tLeases('startDate')}</TableHead>
+                  <TableHead>{tLeases('endDate')}</TableHead>
+                  <TableHead>{tLeases('monthlyRent')}</TableHead>
+                  <TableHead>{tProp('status')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {unit.leases.map((lease) => (
                   <TableRow key={lease.id}>
-                    <TableCell className="font-medium">
-                      {lease.tenantName}
-                    </TableCell>
-                    <TableCell>
-                      {formatCairoDate(lease.startDate, locale)}
-                    </TableCell>
-                    <TableCell>
-                      {formatCairoDate(lease.endDate, locale)}
+                    <TableCell className="font-semibold">
+                      <Link
+                        href={`/leases/${lease.id}`}
+                        className="hover:text-brand hover:underline"
+                      >
+                        {lease.tenantName}
+                      </Link>
                     </TableCell>
                     <TableCell className="tabular-nums">
+                      {formatCairoDate(lease.startDate, locale)}
+                    </TableCell>
+                    <TableCell className="tabular-nums">
+                      {formatCairoDate(lease.endDate, locale)}
+                    </TableCell>
+                    <TableCell className="font-medium tabular-nums">
                       {formatEgp(lease.monthlyRent, locale)}
                     </TableCell>
                     <TableCell>
-                      <Badge
-                        variant={
-                          lease.status === 'ACTIVE' ? 'positive' : 'neutral'
-                        }
-                      >
-                        {lease.status}
-                      </Badge>
+                      <LeaseStatusBadge status={lease.status} />
                     </TableCell>
                   </TableRow>
                 ))}
