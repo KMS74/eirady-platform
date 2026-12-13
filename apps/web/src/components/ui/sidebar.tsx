@@ -235,24 +235,31 @@ export const SidebarTrigger = React.forwardRef<
   const tNav = useTranslations('nav');
 
   return (
-    <Button
-      ref={ref}
-      type="button"
-      data-sidebar="trigger"
-      variant="ghost"
-      size="icon"
-      aria-label={tNav('toggleSidebar')}
-      title={tNav('toggleSidebar')}
-      className={cn('h-9 w-9 text-muted-foreground hover:text-foreground', className)}
-      onClick={(event) => {
-        onClick?.(event);
-        toggleSidebar();
-      }}
-      {...props}
-    >
-      <PanelLeft className="h-5 w-5 rtl:scale-x-[-1]" />
-      <span className="sr-only">{tNav('toggleSidebar')}</span>
-    </Button>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          ref={ref}
+          type="button"
+          data-sidebar="trigger"
+          variant="ghost"
+          size="icon"
+          aria-label={tNav('toggleSidebar')}
+          className={cn(
+            'h-9 w-9 text-muted-foreground hover:text-foreground',
+            className,
+          )}
+          onClick={(event) => {
+            onClick?.(event);
+            toggleSidebar();
+          }}
+          {...props}
+        >
+          <PanelLeft className="h-5 w-5 rtl:scale-x-[-1]" />
+          <span className="sr-only">{tNav('toggleSidebar')}</span>
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>{tNav('toggleSidebar')}</TooltipContent>
+    </Tooltip>
   );
 });
 SidebarTrigger.displayName = 'SidebarTrigger';

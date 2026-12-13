@@ -20,6 +20,11 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import {
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
   useNotifications,
@@ -56,22 +61,27 @@ export function NotificationCenter() {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label={t('title')}
-          className="relative h-9 w-9 text-muted-foreground hover:text-foreground"
-        >
-          <Bell className="h-[18px] w-[18px]" />
-          {unreadCount > 0 ? (
-            <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white tabular-nums">
-              {unreadCount > 99 ? '99+' : unreadCount}
-            </span>
-          ) : null}
-        </Button>
-      </PopoverTrigger>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={t('title')}
+              className="relative h-9 w-9 text-muted-foreground hover:text-foreground"
+            >
+              <Bell className="h-[18px] w-[18px]" />
+              {unreadCount > 0 ? (
+                <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white tabular-nums">
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              ) : null}
+            </Button>
+          </PopoverTrigger>
+        </TooltipTrigger>
+        <TooltipContent>{t('title')}</TooltipContent>
+      </Tooltip>
 
       <PopoverContent
         align="end"
@@ -91,23 +101,27 @@ export function NotificationCenter() {
           </div>
 
           <div className="flex items-center gap-1">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="h-7 w-7 text-muted-foreground hover:text-foreground"
-              disabled={scanMutation.isPending}
-              onClick={() => void handleScan()}
-              title={t('refresh')}
-              aria-label={t('refresh')}
-            >
-              <RefreshCw
-                className={cn(
-                  'h-3.5 w-3.5',
-                  scanMutation.isPending && 'animate-spin',
-                )}
-              />
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                  disabled={scanMutation.isPending}
+                  onClick={() => void handleScan()}
+                  aria-label={t('refresh')}
+                >
+                  <RefreshCw
+                    className={cn(
+                      'h-3.5 w-3.5',
+                      scanMutation.isPending && 'animate-spin',
+                    )}
+                  />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{t('refresh')}</TooltipContent>
+            </Tooltip>
 
             {unreadCount > 0 ? (
               <Button

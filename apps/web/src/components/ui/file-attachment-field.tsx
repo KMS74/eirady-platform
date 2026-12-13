@@ -17,6 +17,11 @@ import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { uploadAttachmentFile } from '@/features/attachments/api';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { cn } from '@/lib/utils';
@@ -289,21 +294,30 @@ export function FileAttachmentField({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-3">
               {isImage && value.previewUrl ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    window.open(value.previewUrl, '_blank', 'noopener,noreferrer')
-                  }
-                  className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  title={tAtt('preview')}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={value.previewUrl}
-                    alt={value.name}
-                    className="h-full w-full object-cover"
-                  />
-                </button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        window.open(
+                          value.previewUrl,
+                          '_blank',
+                          'noopener,noreferrer',
+                        )
+                      }
+                      aria-label={tAtt('preview')}
+                      className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={value.previewUrl}
+                        alt={value.name}
+                        className="h-full w-full object-cover"
+                      />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>{tAtt('preview')}</TooltipContent>
+                </Tooltip>
               ) : (
                 <div
                   className={cn(
@@ -369,18 +383,24 @@ export function FileAttachmentField({
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span>{tAtt('replace')}</span>
               </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                disabled={disabled}
-                onClick={handleRemove}
-                aria-label={tAtt('remove')}
-                title={tAtt('remove')}
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <span className="inline-flex">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      disabled={disabled}
+                      onClick={handleRemove}
+                      aria-label={tAtt('remove')}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                <TooltipContent>{tAtt('remove')}</TooltipContent>
+              </Tooltip>
             </div>
           </div>
         </div>

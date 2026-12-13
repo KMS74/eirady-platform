@@ -39,6 +39,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { fetchAttachmentDownloadUrl } from '@/features/attachments/api';
 import { useExpenses, useReverseExpense } from '@/features/expenses/hooks';
 import { RecordExpenseDialog } from '@/features/expenses/record-expense-dialog';
@@ -342,26 +347,40 @@ export default function ExpensesPage() {
                     <TableCell className="text-end">
                       <div className="flex items-center justify-end gap-1">
                         {exp.attachmentId ? (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() =>
-                              void handleOpenInvoice(exp.attachmentId!)
-                            }
-                            title={tExp('invoiceFile')}
-                          >
-                            <Paperclip className="h-4 w-4" />
-                          </Button>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                aria-label={tExp('invoiceFile')}
+                                onClick={() =>
+                                  void handleOpenInvoice(exp.attachmentId!)
+                                }
+                              >
+                                <Paperclip className="h-4 w-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              {tExp('invoiceFile')}
+                            </TooltipContent>
+                          </Tooltip>
                         ) : null}
                         {!isReversed ? (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setReversingExpense(exp)}
-                            title={tExp('reverseExpense')}
-                          >
-                            <RotateCcw className="h-4 w-4 text-destructive" />
-                          </Button>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                aria-label={tExp('reverseExpense')}
+                                onClick={() => setReversingExpense(exp)}
+                              >
+                                <RotateCcw className="h-4 w-4 text-destructive" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              {tExp('reverseExpense')}
+                            </TooltipContent>
+                          </Tooltip>
                         ) : null}
                       </div>
                     </TableCell>

@@ -37,6 +37,11 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import {
   useArchiveProperty,
   useProperties,
   useRestoreProperty,
@@ -236,36 +241,62 @@ export default function PropertiesPage() {
                   </TableCell>
                   <TableCell className="text-end">
                     <div className="flex items-center justify-end gap-1">
-                      <Button asChild variant="ghost" size="sm">
-                        <Link href={`/properties/${property.id}`}>
-                          <Eye className="h-4 w-4" />
-                        </Link>
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleOpenEdit(property)}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            asChild
+                            variant="ghost"
+                            size="sm"
+                            aria-label={tCommon('view')}
+                          >
+                            <Link href={`/properties/${property.id}`}>
+                              <Eye className="h-4 w-4" />
+                            </Link>
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>{tCommon('view')}</TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-label={tCommon('edit')}
+                            onClick={() => handleOpenEdit(property)}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>{tCommon('edit')}</TooltipContent>
+                      </Tooltip>
                       {property.status === 'ACTIVE' ? (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setArchivingProperty(property)}
-                          title={tCommon('archive')}
-                        >
-                          <Archive className="h-4 w-4 text-muted-foreground" />
-                        </Button>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-label={tCommon('archive')}
+                              onClick={() => setArchivingProperty(property)}
+                            >
+                              <Archive className="h-4 w-4 text-muted-foreground" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>{tCommon('archive')}</TooltipContent>
+                        </Tooltip>
                       ) : (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => void handleRestore(property)}
-                          title={tCommon('restore')}
-                        >
-                          <RotateCcw className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                        </Button>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-label={tCommon('restore')}
+                              onClick={() => void handleRestore(property)}
+                            >
+                              <RotateCcw className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>{tCommon('restore')}</TooltipContent>
+                        </Tooltip>
                       )}
                     </div>
                   </TableCell>

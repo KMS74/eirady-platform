@@ -39,6 +39,11 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import {
   useActivateLease,
   useLeaseDetail,
   useReverseDeposit,
@@ -370,13 +375,19 @@ export default function LeaseDetailPage() {
                         </TableCell>
                         <TableCell className="text-end">
                           {!sched.isVoided ? (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setEditingSchedule(sched)}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  aria-label={tCommon('edit')}
+                                  onClick={() => setEditingSchedule(sched)}
+                                >
+                                  <Pencil className="h-4 w-4" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>{tCommon('edit')}</TooltipContent>
+                            </Tooltip>
                           ) : null}
                         </TableCell>
                       </TableRow>
@@ -508,14 +519,21 @@ export default function LeaseDetailPage() {
                         </TableCell>
                         <TableCell className="text-end">
                           {dt.status === 'POSTED' ? (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setReversingDepositId(dt.id)}
-                              title={tLeases('reverseDeposit')}
-                            >
-                              <RotateCcw className="h-4 w-4 text-destructive" />
-                            </Button>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  aria-label={tLeases('reverseDeposit')}
+                                  onClick={() => setReversingDepositId(dt.id)}
+                                >
+                                  <RotateCcw className="h-4 w-4 text-destructive" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                {tLeases('reverseDeposit')}
+                              </TooltipContent>
+                            </Tooltip>
                           ) : (
                             <Badge variant="destructive">
                               {tPay('statuses.REVERSED')}

@@ -13,6 +13,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { cn, formatCairoDate } from '@/lib/utils';
 
 const DEFAULT_START_MONTH = new Date(2020, 0, 1);
@@ -147,15 +152,19 @@ export function DatePicker({
         </PopoverTrigger>
 
         {clearable && value && !disabled ? (
-          <button
-            type="button"
-            onClick={handleClear}
-            aria-label={tCommon('clear')}
-            title={tCommon('clear')}
-            className="absolute end-8 flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={handleClear}
+                aria-label={tCommon('clear')}
+                className="absolute end-8 flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>{tCommon('clear')}</TooltipContent>
+          </Tooltip>
         ) : null}
       </div>
 

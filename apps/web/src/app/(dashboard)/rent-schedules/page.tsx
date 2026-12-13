@@ -30,6 +30,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { useProperties } from '@/features/properties/hooks';
 import { RecordPaymentDialog } from '@/features/payments/record-payment-dialog';
 import { EditScheduleDialog } from '@/features/rent-schedules/edit-schedule-dialog';
@@ -327,23 +332,36 @@ export default function RentSchedulesPage() {
                   <TableCell className="text-end">
                     <div className="flex items-center justify-end gap-1">
                       {!sched.isVoided && Number(sched.outstandingAmount) > 0 ? (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setPayingSchedule(sched)}
-                          title={tPay('recordPayment')}
-                        >
-                          <Wallet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                        </Button>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-label={tPay('recordPayment')}
+                              onClick={() => setPayingSchedule(sched)}
+                            >
+                              <Wallet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            {tPay('recordPayment')}
+                          </TooltipContent>
+                        </Tooltip>
                       ) : null}
                       {!sched.isVoided ? (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => setEditingSchedule(sched)}
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-label={tCommon('edit')}
+                              onClick={() => setEditingSchedule(sched)}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>{tCommon('edit')}</TooltipContent>
+                        </Tooltip>
                       ) : null}
                     </div>
                   </TableCell>
