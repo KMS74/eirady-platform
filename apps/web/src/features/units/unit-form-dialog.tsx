@@ -34,10 +34,11 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { localizeApiError } from '@/lib/api/error-messages';
 import {
-  optionalPositiveAreaSchema,
   requiredTextSchema,
   requiredUuidSchema,
+  optionalPositiveAreaSchema,
 } from '@/lib/validations/schemas';
+import { FloorQuickPresets } from './floor-display';
 import { useCreateUnit, useUpdateUnit } from './hooks';
 
 const UNIT_TYPE_VALUES = [
@@ -96,6 +97,8 @@ export function UnitFormDialog({
     control,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors },
   } = useForm<UnitFormValues>({
     resolver: zodResolver(unitFormSchema),
@@ -233,7 +236,20 @@ export function UnitFormDialog({
               <Label htmlFor="unit-floor">
                 {tUnits('floor')} ({tCommon('optional')})
               </Label>
-              <Input id="unit-floor" {...register('floor')} />
+              <Input
+                id="unit-floor"
+                placeholder={tUnits('floorPlaceholder')}
+                {...register('floor')}
+              />
+              <FloorQuickPresets
+                value={watch('floor')}
+                onSelect={(val) =>
+                  setValue('floor', val, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  })
+                }
+              />
             </div>
           </div>
 

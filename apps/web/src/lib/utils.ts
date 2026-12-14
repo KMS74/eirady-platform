@@ -58,6 +58,115 @@ export function formatDateRange(
   return `${formatCairoDate(startDate, locale)} ${arrow} ${formatCairoDate(endDate, locale)}`;
 }
 
+const ARABIC_ORDINAL_FLOORS: Record<number, string> = {
+  1: 'الأول',
+  2: 'الثاني',
+  3: 'الثالث',
+  4: 'الرابع',
+  5: 'الخامس',
+  6: 'السادس',
+  7: 'السابع',
+  8: 'الثامن',
+  9: 'التاسع',
+  10: 'العاشر',
+};
+
+function formatEnglishOrdinal(n: number): string {
+  const mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
+  switch (n % 10) {
+    case 1:
+      return `${n}st`;
+    case 2:
+      return `${n}nd`;
+    case 3:
+      return `${n}rd`;
+    default:
+      return `${n}th`;
+  }
+}
+
+/**
+ * Formats a unit's floor value into a clear, localized Egyptian-convention label
+ * (0 / G -> Ground / الأرضي, 1 -> 1st Floor / الدور الأول, etc.), preserving custom text.
+ */
+export function formatFloorLabel(
+  floor: string | null | undefined,
+  locale: SupportedLocale = 'ar',
+): string {
+  const trimmed = floor?.trim();
+  if (!trimmed) {
+    return '—';
+  }
+
+  const normalized = trimmed.toLowerCase();
+  const isAr = locale === 'ar';
+
+  if (
+    normalized === '0' ||
+    normalized === 'g' ||
+    normalized === 'gf' ||
+    normalized === 'ground' ||
+    normalized === 'ground floor' ||
+    normalized === 'أرضي' ||
+    normalized === 'الأرضي' ||
+    normalized === 'الارضي'
+  ) {
+    return isAr ? 'الأرضي' : 'Ground';
+  }
+
+  if (
+    normalized === 'b' ||
+    normalized === 'basement' ||
+    normalized === 'بدروم' ||
+    normalized === 'البدروم'
+  ) {
+    return isAr ? 'البدروم' : 'Basement';
+  }
+
+  if (
+    normalized === 'm' ||
+    normalized === 'mezzanine' ||
+    normalized === 'ميزانين' ||
+    normalized === 'الميزانين'
+  ) {
+    return isAr ? 'الميزانين' : 'Mezzanine';
+  }
+
+  if (
+    normalized === 'r' ||
+    normalized === 'roof' ||
+    normalized === 'رووف' ||
+    normalized === 'الرووف' ||
+    normalized === 'سطح'
+  ) {
+    return isAr ? 'الرووف' : 'Roof';
+  }
+
+  if (/^-?\d+$/.test(normalized)) {
+    const num = Number.parseInt(normalized, 10);
+    if (num < 0) {
+      const level = Math.abs(num);
+      return isAr
+        ? level === 1
+          ? 'البدروم'
+          : `البدروم ${level}`
+        : level === 1
+          ? 'Basement'
+          : `Basement ${level}`;
+    }
+    if (num >= 1) {
+      if (isAr) {
+        const ordinal = ARABIC_ORDINAL_FLOORS[num];
+        return ordinal ? `الدور ${ordinal}` : `الدور ${num}`;
+      }
+      return `${formatEnglishOrdinal(num)} Floor`;
+    }
+  }
+
+  return trimmed;
+}
+
 export function setClientLocaleCookie(locale: SupportedLocale): void {
   if (typeof document === 'undefined') {
     return;

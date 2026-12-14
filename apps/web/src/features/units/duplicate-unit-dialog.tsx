@@ -42,7 +42,8 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { localizeApiError } from '@/lib/api/error-messages';
-import { cn } from '@/lib/utils';
+import { cn, formatFloorLabel } from '@/lib/utils';
+import { FloorQuickPresets } from './floor-display';
 import { useDuplicateUnit } from './hooks';
 import { generateNextUnitNumbers } from './unit-number-generator';
 
@@ -355,9 +356,11 @@ export function DuplicateUnitDialog({
                     id="dup-floor"
                     maxLength={30}
                     className="h-9"
+                    placeholder={tUnits('floorPlaceholder')}
                     value={floor}
                     onChange={(e) => setFloor(e.target.value)}
                   />
+                  <FloorQuickPresets value={floor} onSelect={setFloor} />
                 </div>
               </div>
             </section>
@@ -567,7 +570,9 @@ export function DuplicateUnitDialog({
               </span>
               <span className="text-muted-foreground">
                 {selectedProperty?.name ?? sourceUnit.propertyName ?? '—'}
-                {floor.trim() ? ` • ${tUnits('floor')}: ${floor.trim()}` : ''}
+                {floor.trim()
+                  ? ` • ${tUnits('floor')}: ${formatFloorLabel(floor, locale)}`
+                  : ''}
               </span>
             </div>
           </div>

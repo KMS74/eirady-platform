@@ -192,6 +192,7 @@
     "selectProperty": "Select property",
     "unitNumber": "Unit number / code",
     "floor": "Floor",
+    "floorPlaceholder": "e.g., Ground, 1, 2, Mezzanine",
     "unitType": "Unit type",
     "areaSqm": "Area (sqm)",
     "occupancy": "Occupancy (Lease-Derived)",
@@ -361,6 +362,40 @@
       "saveDraftCta": "Save Draft Lease",
       "contractUploadLabel": "Signed lease contract",
       "contractUploadHint": "Attach a scanned PDF or clear photo of the signed contract."
+    },
+    "edit": {
+      "title": "Edit Lease",
+      "loadingDescription": "Loading lease edit permissions and current terms...",
+      "modeDescriptions": {
+        "FULL_DRAFT": "Draft lease: all contract terms, property/unit, tenant, and documents can be updated.",
+        "FULL_ACTIVE": "Active lease with no financial activity: contract terms can be corrected with an audit reason; schedules will regenerate.",
+        "EXTEND_ONLY": "Active lease with financial activity: core terms are locked; you can extend the end date (renewal) or update notes and contract attachment.",
+        "NOTES_ONLY": "Historical lease: contractual terms are read-only; only notes and contract attachment can be updated."
+      },
+      "extendOnlyBannerTitle": "Core terms are locked",
+      "notesOnlyBannerTitle": "Historical lease (read-only terms)",
+      "unitLockedHint": "Property and unit cannot be changed on an active lease.",
+      "tenantLockedHint": "Tenant cannot be changed because security deposit transactions exist.",
+      "minDepositHint": "Minimum: {amount} (currently held deposit)",
+      "depositBelowHeld": "Agreed security deposit cannot be less than the currently held deposit ({amount}).",
+      "regenerateWarning": "Saving term changes will regenerate all {count} rent schedules on this active lease using the updated terms.",
+      "extendSectionTitle": "Extend Lease End Date (Renewal)",
+      "currentEndDate": "Current end date",
+      "endDateMustBeLater": "New end date must be on or after the current end date. Use Early Termination to shorten an active lease.",
+      "extendPreview": "Will add approximately {count} new monthly schedule(s) starting after {date}.",
+      "reasonPlaceholder": "Explain why you are updating or extending this lease (min 3 characters)...",
+      "savedSuccessToast": "Lease updated successfully",
+      "extendedSuccessToast": "Lease extended and new rent schedules generated"
+    },
+    "delete": {
+      "title": "Delete Lease",
+      "description": "Permanently remove an eligible lease while preserving an audit log snapshot.",
+      "blockedTitle": "This lease cannot be deleted",
+      "blockedFallback": "This lease has financial activity or historical records and cannot be deleted.",
+      "schedulesWarning": "All {count} generated rent schedules on this lease will also be permanently deleted.",
+      "reasonPlaceholder": "Explain why you are deleting this lease (min 3 characters)...",
+      "confirmButton": "Delete Lease",
+      "successToast": "Lease deleted successfully"
     }
   },
   "rentSchedules": {

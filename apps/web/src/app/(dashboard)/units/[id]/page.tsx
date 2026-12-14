@@ -39,7 +39,7 @@ import { useDeleteUnit, useUnitDetail } from '@/features/units/hooks';
 import { DuplicateUnitDialog } from '@/features/units/duplicate-unit-dialog';
 import { UnitFormDialog } from '@/features/units/unit-form-dialog';
 import { localizeApiError } from '@/lib/api/error-messages';
-import { formatCairoDate, formatEgp } from '@/lib/utils';
+import { formatCairoDate, formatEgp, formatFloorLabel } from '@/lib/utils';
 
 export default function UnitDetailPage() {
   const params = useParams<{ id: string }>();
@@ -112,7 +112,9 @@ export default function UnitDetailPage() {
           </div>
           <p className="text-sm text-muted-foreground">
             {unit.propertyName} • {tUnits(`types.${unit.unitType}`)}
-            {unit.floor ? ` • ${tUnits('floor')}: ${unit.floor}` : ''}
+            {unit.floor
+              ? ` • ${tUnits('floor')}: ${formatFloorLabel(unit.floor, locale)}`
+              : ''}
             {unit.areaSqm ? ` • ${unit.areaSqm} m²` : ''}
           </p>
         </div>

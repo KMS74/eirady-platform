@@ -48,6 +48,7 @@ import {
 import { useProperties } from '@/features/properties/hooks';
 import { useDeleteUnit, useUnits } from '@/features/units/hooks';
 import { DuplicateUnitDialog } from '@/features/units/duplicate-unit-dialog';
+import { FloorBadge } from '@/features/units/floor-display';
 import { UnitFormDialog } from '@/features/units/unit-form-dialog';
 import { localizeApiError } from '@/lib/api/error-messages';
 
@@ -233,7 +234,9 @@ export default function UnitsPage() {
                     </Link>
                   </TableCell>
                   <TableCell>{tUnits(`types.${unit.unitType}`)}</TableCell>
-                  <TableCell>{unit.floor ?? '—'}</TableCell>
+                  <TableCell>
+                    <FloorBadge floor={unit.floor} />
+                  </TableCell>
                   <TableCell>
                     {unit.occupancyStatus === 'OCCUPIED' ? (
                       <Badge variant="positive">
