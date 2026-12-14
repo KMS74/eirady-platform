@@ -1,11 +1,21 @@
 'use client';
 
 import * as React from 'react';
+import { usePathname } from 'next/navigation';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from './app-sidebar';
 import { TopHeader } from './top-header';
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const scrollContainerRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+  }, [pathname]);
+
   return (
     <SidebarProvider>
       <AppSidebar />
@@ -19,9 +29,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <div className="absolute top-1/3 -end-20 h-96 w-96 rounded-full bg-teal-400/10 blur-3xl dark:bg-teal-500/10" />
         </div>
         <TopHeader />
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8 print:max-w-none print:p-0">
-          {children}
-        </main>
+        <div
+          ref={scrollContainerRef}
+          className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden print:overflow-visible"
+        >
+          <main className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8 print:max-w-none print:p-0">
+            {children}
+          </main>
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );

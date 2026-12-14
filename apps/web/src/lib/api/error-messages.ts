@@ -117,6 +117,50 @@ const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
     message: 'لا يمكن تعديل قسط تم إلغاؤه مسبقاً',
   },
   {
+    pattern: /cannot roll back edits on a voided rent schedule/i,
+    message: 'لا يمكن التراجع عن تعديلات قسط ملغى؛ يرجى استعادة القسط أولاً',
+  },
+  {
+    pattern: /cannot restore a rent schedule that was voided due to early lease termination/i,
+    message: 'لا يمكن استعادة قسط تم إلغاؤه بسبب الإنهاء المبكر لعقد الإيجار',
+  },
+  {
+    pattern: /cannot restore a rent schedule on a draft lease/i,
+    message: 'لا يمكن استعادة قسط على عقد إيجار في حالة مسودة',
+  },
+  {
+    pattern: /cannot roll back amountDue .* below already allocated/i,
+    message: 'لا يمكن التراجع إلى مبلغ أقل من المبلغ المسدد بالفعل على هذا القسط',
+  },
+  {
+    pattern: /rent schedule already matches this revision/i,
+    message: 'القسط مطابق بالفعل لهذه النسخة ولا يوجد تغيير للتراجع عنه',
+  },
+  {
+    pattern: /no reversible audit history entry found/i,
+    message: 'لا توجد حركة قابلة للتراجع في سجل هذا القسط',
+  },
+  {
+    pattern: /this audit entry cannot be rolled back/i,
+    message: 'لا يمكن التراجع عن هذا السجل',
+  },
+  {
+    pattern: /cannot roll back payments on a voided rent schedule/i,
+    message: 'لا يمكن التراجع عن مدفوعات قسط ملغى',
+  },
+  {
+    pattern: /has no active payment allocations to roll back/i,
+    message: 'لا توجد مدفوعات نشطة على هذا القسط للتراجع عنها',
+  },
+  {
+    pattern: /selected payment allocations are invalid or already reversed/i,
+    message: 'بعض تخصيصات المدفوعات المحددة غير صالحة أو تم عكسها مسبقاً',
+  },
+  {
+    pattern: /at least one active payment allocation must be selected/i,
+    message: 'يجب اختيار تخصيص دفعة نشط واحد على الأقل للتراجع عنه',
+  },
+  {
     pattern: /allocation .* exceeds remaining balance/i,
     message: 'المبلغ المخصص يتجاوز الرصيد المتبقي على القسط المحدد',
   },

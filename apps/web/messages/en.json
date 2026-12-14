@@ -392,6 +392,54 @@
       "PAID": "Paid",
       "OVERDUE": "Overdue",
       "VOIDED": "Voided"
+    },
+    "history": {
+      "action": "History & Rollback",
+      "title": "Schedule History & Rollback",
+      "description": "Review audited edits and voids on this rent schedule, and roll back to a previous state while preserving full audit history.",
+      "timelineTitle": "Audit Timeline",
+      "selectHint": "Select a revision to roll back to its prior state",
+      "selectedForRollback": "Selected for rollback",
+      "reasonLabel": "Audit reason",
+      "reasonPlaceholder": "Explain why you are rolling back this change (min 3 characters)...",
+      "confirmRollback": "Roll Back Selected Change",
+      "successToast": "Rent schedule rolled back successfully",
+      "stateActive": "Active",
+      "emptyTitle": "No changes recorded yet",
+      "emptyDescription": "This rent schedule has not been manually edited or voided since it was generated.",
+      "actions": {
+        "UPDATE": "Controlled Edit",
+        "ARCHIVE": "Voided",
+        "REVERSE": "Rolled Back"
+      }
+    },
+    "paymentRollback": {
+      "action": "Roll back payment",
+      "title": "Roll Back Paid Rent Schedule",
+      "description": "Undo payment allocation(s) on this rent schedule by reversing the linked payment(s) or releasing them as unallocated lease credit.",
+      "allocationsTitle": "Linked Payment Allocations",
+      "selectMultipleHint": "Select which payment allocation(s) to roll back",
+      "selectAtLeastOne": "Please select at least one payment allocation to roll back",
+      "multiMonthBadge": "Covers multiple months",
+      "paymentTotal": "Total payment",
+      "allocatedHere": "Allocated to this month",
+      "modeTitle": "Rollback Action",
+      "modes": {
+        "reverseTitle": "Reverse Linked Payment(s)",
+        "reverseDescription": "Marks the payment(s) as Reversed, removes them from collected revenue, and restores unpaid balance(s).",
+        "unallocateTitle": "Unallocate from This Schedule Only",
+        "unallocateDescription": "Removes the allocation from this month only and keeps the payment Posted as unallocated lease credit."
+      },
+      "multiMonthWarningTitle": "Other months will also be affected",
+      "multiMonthWarningDescription": "Reversing the selected payment(s) will also undo their allocations on the following rent schedule(s):",
+      "amountToRollback": "Amount to roll back from this schedule",
+      "reasonPlaceholder": "Explain why you are rolling back this payment (min 3 characters)...",
+      "confirmReverse": "Reverse Payment(s)",
+      "confirmUnallocate": "Unallocate to Lease Credit",
+      "successReverseToast": "Payment(s) reversed and schedule balance restored",
+      "successUnallocateToast": "Allocation removed and released to lease credit",
+      "emptyTitle": "No active payment allocations",
+      "emptyDescription": "This rent schedule currently has no posted payment allocations to roll back."
     }
   },
   "settings": {

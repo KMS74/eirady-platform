@@ -143,7 +143,7 @@ export function AllocateCreditDialog({
           </div>
 
           {strategy === 'MANUAL' ? (
-            <div className="max-h-56 space-y-2 overflow-y-auto pe-1">
+            <div className="dialog-scrollbar max-h-56 space-y-2 overflow-y-auto pe-1">
               {unpaidSchedules.map((sched) => (
                 <div
                   key={sched.id}

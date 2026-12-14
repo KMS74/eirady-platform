@@ -2,8 +2,12 @@
 
 import type {
   PaginatedResponse,
+  RentScheduleAllocationsResponseDto,
   RentScheduleDto,
+  RentScheduleHistoryResponseDto,
+  RentSchedulePaymentRollbackMode,
   RentScheduleStatus,
+  RollbackRentSchedulePaymentResponseDto,
 } from '@pms/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch, buildQueryString } from '@/lib/api/client';
@@ -72,6 +76,99 @@ export function useVoidRentSchedule() {
       void queryClient.invalidateQueries({ queryKey: ['leases'] });
       void queryClient.invalidateQueries({ queryKey: ['properties'] });
       void queryClient.invalidateQueries({ queryKey: ['tenants'] });
+    },
+  });
+}
+
+export function useRentScheduleHistory(scheduleId: string | null) {
+  return useQuery({
+    queryKey: ['rent-schedules', 'history', scheduleId],
+    queryFn: () =>
+      apiFetch<RentScheduleHistoryResponseDto>(
+        `/rent-schedules/${scheduleId}/history`,
+      ),
+    enabled: Boolean(scheduleId),
+  });
+}
+
+export function useRollbackRentSchedule() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      auditLogId,
+      reason,
+    }: {
+      id: string;
+      auditLogId?: string;
+      reason: string;
+    }) =>
+      apiFetch<RentScheduleDto>(`/rent-schedules/${id}/rollback`, {
+        method: 'POST',
+        body: {
+          ...(auditLogId ? { auditLogId } : {}),
+          reason,
+        },
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['rent-schedules'] });
+      void queryClient.invalidateQueries({ queryKey: ['leases'] });
+      void queryClient.invalidateQueries({ queryKey: ['properties'] });
+      void queryClient.invalidateQueries({ queryKey: ['tenants'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['reports'] });
+    },
+  });
+}
+
+export function useRentScheduleAllocations(scheduleId: string | null) {
+  return useQuery({
+    queryKey: ['rent-schedules', 'allocations', scheduleId],
+    queryFn: () =>
+      apiFetch<RentScheduleAllocationsResponseDto>(
+        `/rent-schedules/${scheduleId}/allocations`,
+      ),
+    enabled: Boolean(scheduleId),
+  });
+}
+
+export function useRollbackRentSchedulePayment() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      mode,
+      allocationIds,
+      reason,
+    }: {
+      id: string;
+      mode: RentSchedulePaymentRollbackMode;
+      allocationIds?: string[];
+      reason: string;
+    }) =>
+      apiFetch<RollbackRentSchedulePaymentResponseDto>(
+        `/rent-schedules/${id}/rollback-payment`,
+        {
+          method: 'POST',
+          body: {
+            mode,
+            ...(allocationIds && allocationIds.length > 0
+              ? { allocationIds }
+              : {}),
+            reason,
+          },
+        },
+      ),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['rent-schedules'] });
+      void queryClient.invalidateQueries({ queryKey: ['payments'] });
+      void queryClient.invalidateQueries({ queryKey: ['leases'] });
+      void queryClient.invalidateQueries({ queryKey: ['properties'] });
+      void queryClient.invalidateQueries({ queryKey: ['tenants'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['report'] });
+      void queryClient.invalidateQueries({ queryKey: ['reports'] });
     },
   });
 }

@@ -33,8 +33,9 @@ const DialogContent = React.forwardRef<
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
+      data-dialog-content=""
       className={cn(
-        'glass-floating fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-1.5rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 rounded-2xl p-4 duration-200 max-h-[90dvh] overflow-y-auto sm:w-[calc(100%-2rem)] sm:p-6',
+        'glass-floating dialog-scrollbar fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-1.5rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 rounded-2xl p-4 duration-200 max-h-[90dvh] overflow-y-auto sm:w-[calc(100%-2rem)] sm:p-6',
         className,
       )}
       {...props}

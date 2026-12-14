@@ -256,7 +256,7 @@ export function RecordExpenseDialog({
           className="flex min-h-0 flex-1 flex-col"
         >
           {/* Scrollable Form Body */}
-          <div className="flex-1 space-y-6 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
+          <div className="dialog-scrollbar flex-1 space-y-6 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
             {/* Section 1: Property & Unit Scope */}
             <section className="space-y-4">
               <div className="flex items-center gap-2 text-sm font-semibold text-foreground">

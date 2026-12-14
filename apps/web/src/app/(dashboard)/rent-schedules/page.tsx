@@ -6,7 +6,7 @@ import type {
   RentScheduleStatus,
   SupportedLocale,
 } from '@pms/shared';
-import { CalendarClock, Pencil, Wallet } from 'lucide-react';
+import { CalendarClock, History, Pencil, RotateCcw, Wallet } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { RentScheduleStatusBadge } from '@/components/leases/status-badges';
@@ -38,6 +38,8 @@ import {
 import { useProperties } from '@/features/properties/hooks';
 import { RecordPaymentDialog } from '@/features/payments/record-payment-dialog';
 import { EditScheduleDialog } from '@/features/rent-schedules/edit-schedule-dialog';
+import { RollbackPaymentDialog } from '@/features/rent-schedules/rollback-payment-dialog';
+import { ScheduleHistoryDialog } from '@/features/rent-schedules/schedule-history-dialog';
 import { useRentSchedules } from '@/features/rent-schedules/hooks';
 import { formatCairoDate, formatDateRange, formatEgp } from '@/lib/utils';
 
@@ -57,6 +59,10 @@ export default function RentSchedulesPage() {
   const [fromDueDate, setFromDueDate] = React.useState('');
   const [toDueDate, setToDueDate] = React.useState('');
   const [editingSchedule, setEditingSchedule] =
+    React.useState<RentScheduleDto | null>(null);
+  const [historySchedule, setHistorySchedule] =
+    React.useState<RentScheduleDto | null>(null);
+  const [rollbackPaymentSchedule, setRollbackPaymentSchedule] =
     React.useState<RentScheduleDto | null>(null);
   const [payingSchedule, setPayingSchedule] =
     React.useState<RentScheduleDto | null>(null);
@@ -348,6 +354,23 @@ export default function RentSchedulesPage() {
                           </TooltipContent>
                         </Tooltip>
                       ) : null}
+                      {!sched.isVoided && Number(sched.allocatedAmount) > 0 ? (
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-label={tSched('paymentRollback.action')}
+                              onClick={() => setRollbackPaymentSchedule(sched)}
+                            >
+                              <RotateCcw className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            {tSched('paymentRollback.action')}
+                          </TooltipContent>
+                        </Tooltip>
+                      ) : null}
                       {!sched.isVoided ? (
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -363,6 +386,21 @@ export default function RentSchedulesPage() {
                           <TooltipContent>{tCommon('edit')}</TooltipContent>
                         </Tooltip>
                       ) : null}
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            aria-label={tSched('history.action')}
+                            onClick={() => setHistorySchedule(sched)}
+                          >
+                            <History className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          {tSched('history.action')}
+                        </TooltipContent>
+                      </Tooltip>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -380,6 +418,24 @@ export default function RentSchedulesPage() {
           }
         }}
         schedule={editingSchedule}
+      />
+      <ScheduleHistoryDialog
+        open={Boolean(historySchedule)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setHistorySchedule(null);
+          }
+        }}
+        schedule={historySchedule}
+      />
+      <RollbackPaymentDialog
+        open={Boolean(rollbackPaymentSchedule)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setRollbackPaymentSchedule(null);
+          }
+        }}
+        schedule={rollbackPaymentSchedule}
       />
       <RecordPaymentDialog
         open={Boolean(payingSchedule)}

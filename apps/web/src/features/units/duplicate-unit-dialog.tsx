@@ -275,8 +275,8 @@ export function DuplicateUnitDialog({
           onSubmit={handleSubmit}
           className="flex min-h-0 flex-1 flex-col"
         >
-          {/* Single Scrollable Body (Hidden Scrollbar) */}
-          <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:px-6">
+          {/* Single Scrollable Body */}
+          <div className="dialog-scrollbar flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6">
             {/* Compact Inherited Properties Strip */}
             <div className="rounded-xl border border-border/70 bg-muted/30 px-3.5 py-2.5 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">

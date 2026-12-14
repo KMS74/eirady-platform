@@ -1,6 +1,7 @@
 import type { SupportedCurrency, SupportedLocale } from './constants';
 import type {
   AttachmentEntityType,
+  AuditAction,
   DepositTransactionType,
   ExpenseCategory,
   LeaseStatus,
@@ -182,6 +183,72 @@ export interface RentScheduleDto {
   voidedAt: string | null;
   voidReason: string | null;
   notes: string | null;
+}
+
+export interface RentScheduleSnapshotDto {
+  dueDate?: string;
+  amountDue?: string;
+  notes?: string | null;
+  isVoided?: boolean;
+  voidReason?: string | null;
+}
+
+export interface RentScheduleHistoryEntryDto {
+  id: string;
+  action: AuditAction;
+  beforeSnapshot: RentScheduleSnapshotDto | null;
+  afterSnapshot: RentScheduleSnapshotDto | null;
+  reason: string | null;
+  actorName: string | null;
+  createdAt: string;
+  canRollback: boolean;
+  rollbackDisabledReason: string | null;
+}
+
+export interface RentScheduleHistoryResponseDto {
+  schedule: RentScheduleDto;
+  entries: RentScheduleHistoryEntryDto[];
+}
+
+export type RentSchedulePaymentRollbackMode =
+  | 'REVERSE_PAYMENT'
+  | 'UNALLOCATE_ONLY';
+
+export interface RentScheduleOtherAffectedAllocationDto {
+  allocationId: string;
+  rentScheduleId: string;
+  periodStart: string;
+  periodEnd: string;
+  dueDate: string;
+  allocatedAmount: string;
+}
+
+export interface RentScheduleActiveAllocationDto {
+  allocationId: string;
+  paymentId: string;
+  allocatedAmount: string;
+  allocatedAt: string;
+  paymentAmount: string;
+  paymentDate: string;
+  paymentMethod: PaymentMethod;
+  referenceNumber: string | null;
+  notes: string | null;
+  otherAffectedSchedules: RentScheduleOtherAffectedAllocationDto[];
+}
+
+export interface RentScheduleAllocationsResponseDto {
+  schedule: RentScheduleDto;
+  activeAllocations: RentScheduleActiveAllocationDto[];
+}
+
+export interface RollbackRentSchedulePaymentResponseDto {
+  schedule: RentScheduleDto;
+  mode: RentSchedulePaymentRollbackMode;
+  rolledBackAmount: string;
+  reversedAllocationsCount: number;
+  reversedPaymentIds: string[];
+  unallocatedPaymentIds: string[];
+  affectedScheduleIds: string[];
 }
 
 export interface RentAmendmentDto {

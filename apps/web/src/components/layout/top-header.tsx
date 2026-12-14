@@ -85,7 +85,7 @@ export function TopHeader() {
   };
 
   return (
-    <header className="glass-bar sticky top-0 z-30 flex h-14 items-center justify-between gap-2 px-3 sm:h-16 sm:px-6 lg:px-8 print:hidden">
+    <header className="glass-bar relative z-30 flex h-14 shrink-0 items-center justify-between gap-2 px-3 sm:h-16 sm:px-6 lg:px-8 print:hidden">
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
         <SidebarTrigger className="-ms-1 shrink-0" />
         <Separator orientation="vertical" className="h-5 shrink-0 opacity-60" />

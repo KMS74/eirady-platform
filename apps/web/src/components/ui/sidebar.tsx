@@ -139,7 +139,7 @@ export const SidebarProvider = React.forwardRef<
             } as React.CSSProperties
           }
           className={cn(
-            'group/sidebar-wrapper flex min-h-dvh w-full bg-transparent print:block print:min-h-0 print:bg-white',
+            'group/sidebar-wrapper flex h-dvh w-full overflow-hidden bg-transparent print:block print:h-auto print:min-h-0 print:overflow-visible print:bg-white',
             className,
           )}
           {...props}
@@ -213,7 +213,7 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
         {/* Fixed desktop sidebar */}
         <aside
           className={cn(
-            'glass-sidebar fixed inset-y-0 start-0 z-40 flex h-svh w-[var(--sidebar-width)] flex-col border-e border-white/[0.08] text-sidebar-foreground transition-[width] duration-200 ease-linear',
+            'glass-sidebar fixed inset-y-0 start-0 z-40 flex h-dvh w-[var(--sidebar-width)] flex-col border-e border-white/[0.08] text-sidebar-foreground transition-[width] duration-200 ease-linear',
             'group-data-[collapsible=icon]:w-[var(--sidebar-width-icon)]',
             className,
           )}
@@ -297,7 +297,7 @@ export const SidebarInset = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'relative flex min-h-dvh min-w-0 flex-1 flex-col overflow-x-hidden bg-transparent print:block print:min-h-0 print:overflow-visible print:bg-white',
+      'relative flex h-full min-w-0 flex-1 flex-col overflow-hidden bg-transparent print:block print:h-auto print:min-h-0 print:overflow-visible print:bg-white',
       className,
     )}
     {...props}
@@ -347,7 +347,7 @@ export const SidebarContent = React.forwardRef<
     ref={ref}
     data-sidebar="content"
     className={cn(
-      'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overflow-x-hidden px-3 py-4 transition-[padding] duration-200',
+      'no-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overflow-x-hidden px-3 py-4 transition-[padding] duration-200',
       'group-data-[collapsible=icon]:px-2',
       className,
     )}

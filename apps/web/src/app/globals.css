@@ -281,6 +281,108 @@
   font-variant-numeric: tabular-nums lining-nums slashed-zero;
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Refined Glassmorphic Dialog Scrollbar */
+.dialog-scrollbar,
+[data-dialog-content] {
+  overscroll-behavior: contain;
+}
+
+.dialog-scrollbar::-webkit-scrollbar,
+[data-dialog-content]::-webkit-scrollbar,
+[data-dialog-content] *:not(.no-scrollbar)::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.dialog-scrollbar::-webkit-scrollbar-track,
+[data-dialog-content]::-webkit-scrollbar-track,
+[data-dialog-content] *:not(.no-scrollbar)::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 6px;
+}
+
+[data-dialog-content]::-webkit-scrollbar-track {
+  margin-block: 12px;
+}
+
+.dialog-scrollbar::-webkit-scrollbar-thumb,
+[data-dialog-content]::-webkit-scrollbar-thumb,
+[data-dialog-content] *:not(.no-scrollbar)::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--foreground) / 0.16);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+  transition: background-color 150ms ease;
+}
+
+.dialog-scrollbar::-webkit-scrollbar-thumb:hover,
+[data-dialog-content]::-webkit-scrollbar-thumb:hover,
+[data-dialog-content] *:not(.no-scrollbar)::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(var(--brand) / 0.48);
+}
+
+.dialog-scrollbar::-webkit-scrollbar-thumb:active,
+[data-dialog-content]::-webkit-scrollbar-thumb:active,
+[data-dialog-content] *:not(.no-scrollbar)::-webkit-scrollbar-thumb:active {
+  background-color: hsl(var(--brand) / 0.72);
+}
+
+.dark .dialog-scrollbar::-webkit-scrollbar-thumb,
+.dark [data-dialog-content]::-webkit-scrollbar-thumb,
+.dark [data-dialog-content] *:not(.no-scrollbar)::-webkit-scrollbar-thumb {
+  background-color: rgba(167, 243, 208, 0.22);
+}
+
+.dark .dialog-scrollbar::-webkit-scrollbar-thumb:hover,
+.dark [data-dialog-content]::-webkit-scrollbar-thumb:hover,
+.dark [data-dialog-content] *:not(.no-scrollbar)::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(var(--brand) / 0.58);
+}
+
+.dark .dialog-scrollbar::-webkit-scrollbar-thumb:active,
+.dark [data-dialog-content]::-webkit-scrollbar-thumb:active,
+.dark [data-dialog-content] *:not(.no-scrollbar)::-webkit-scrollbar-thumb:active {
+  background-color: hsl(var(--brand) / 0.8);
+}
+
+.dialog-scrollbar::-webkit-scrollbar-button,
+[data-dialog-content]::-webkit-scrollbar-button,
+[data-dialog-content] *:not(.no-scrollbar)::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.dialog-scrollbar::-webkit-scrollbar-corner,
+[data-dialog-content]::-webkit-scrollbar-corner,
+[data-dialog-content] *:not(.no-scrollbar)::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .dialog-scrollbar,
+  [data-dialog-content],
+  [data-dialog-content] *:not(.no-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--foreground) / 0.18) transparent;
+  }
+
+  .dark .dialog-scrollbar,
+  .dark [data-dialog-content],
+  .dark [data-dialog-content] *:not(.no-scrollbar) {
+    scrollbar-color: rgba(167, 243, 208, 0.24) transparent;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Download,
   FilePenLine,
+  History,
   Pencil,
   Plus,
   RotateCcw,
@@ -55,6 +56,8 @@ import {
 } from '@/features/leases/lease-action-dialogs';
 import { RecordPaymentDialog } from '@/features/payments/record-payment-dialog';
 import { EditScheduleDialog } from '@/features/rent-schedules/edit-schedule-dialog';
+import { RollbackPaymentDialog } from '@/features/rent-schedules/rollback-payment-dialog';
+import { ScheduleHistoryDialog } from '@/features/rent-schedules/schedule-history-dialog';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { formatCairoDate, formatDateRange, formatEgp } from '@/lib/utils';
 
@@ -78,6 +81,10 @@ export default function LeaseDetailPage() {
   const [depositOpen, setDepositOpen] = React.useState(false);
   const [paymentOpen, setPaymentOpen] = React.useState(false);
   const [editingSchedule, setEditingSchedule] =
+    React.useState<RentScheduleDto | null>(null);
+  const [historySchedule, setHistorySchedule] =
+    React.useState<RentScheduleDto | null>(null);
+  const [rollbackPaymentSchedule, setRollbackPaymentSchedule] =
     React.useState<RentScheduleDto | null>(null);
   const [reversingDepositId, setReversingDepositId] = React.useState<
     string | null
@@ -374,21 +381,62 @@ export default function LeaseDetailPage() {
                           />
                         </TableCell>
                         <TableCell className="text-end">
-                          {!sched.isVoided ? (
+                          <div className="flex items-center justify-end gap-1">
+                            {!sched.isVoided &&
+                            Number(sched.allocatedAmount) > 0 ? (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    aria-label={tSched(
+                                      'paymentRollback.action',
+                                    )}
+                                    onClick={() =>
+                                      setRollbackPaymentSchedule(sched)
+                                    }
+                                  >
+                                    <RotateCcw className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  {tSched('paymentRollback.action')}
+                                </TooltipContent>
+                              </Tooltip>
+                            ) : null}
+                            {!sched.isVoided ? (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    aria-label={tCommon('edit')}
+                                    onClick={() => setEditingSchedule(sched)}
+                                  >
+                                    <Pencil className="h-4 w-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  {tCommon('edit')}
+                                </TooltipContent>
+                              </Tooltip>
+                            ) : null}
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  aria-label={tCommon('edit')}
-                                  onClick={() => setEditingSchedule(sched)}
+                                  aria-label={tSched('history.action')}
+                                  onClick={() => setHistorySchedule(sched)}
                                 >
-                                  <Pencil className="h-4 w-4" />
+                                  <History className="h-4 w-4" />
                                 </Button>
                               </TooltipTrigger>
-                              <TooltipContent>{tCommon('edit')}</TooltipContent>
+                              <TooltipContent>
+                                {tSched('history.action')}
+                              </TooltipContent>
                             </Tooltip>
-                          ) : null}
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -621,6 +669,20 @@ export default function LeaseDetailPage() {
           if (!open) setEditingSchedule(null);
         }}
         schedule={editingSchedule}
+      />
+      <ScheduleHistoryDialog
+        open={Boolean(historySchedule)}
+        onOpenChange={(open) => {
+          if (!open) setHistorySchedule(null);
+        }}
+        schedule={historySchedule}
+      />
+      <RollbackPaymentDialog
+        open={Boolean(rollbackPaymentSchedule)}
+        onOpenChange={(open) => {
+          if (!open) setRollbackPaymentSchedule(null);
+        }}
+        schedule={rollbackPaymentSchedule}
       />
       <ConfirmActionDialog
         open={Boolean(reversingDepositId)}

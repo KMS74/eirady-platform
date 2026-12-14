@@ -11,13 +11,21 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { PaginatedResponse, RentScheduleDto } from '@pms/shared';
+import type {
+  PaginatedResponse,
+  RentScheduleAllocationsResponseDto,
+  RentScheduleDto,
+  RentScheduleHistoryResponseDto,
+  RollbackRentSchedulePaymentResponseDto,
+} from '@pms/shared';
 import {
   type AuthenticatedUser,
   CurrentUser,
 } from '../../common/decorators/current-user.decorator';
 import { ListRentSchedulesQueryDto } from './dto/list-rent-schedules-query.dto';
 import {
+  RollbackRentScheduleDto,
+  RollbackRentSchedulePaymentDto,
   UpdateRentScheduleDto,
   VoidRentScheduleDto,
 } from './dto/update-rent-schedule.dto';
@@ -91,6 +99,72 @@ export class RentSchedulesController {
     @Body() dto: VoidRentScheduleDto,
   ): Promise<RentScheduleDto> {
     return this.rentSchedulesService.voidSchedule(
+      user.userId,
+      user.timezone,
+      id,
+      dto,
+    );
+  }
+
+  @Get(':id/history')
+  @ApiOperation({
+    summary:
+      'Get audit history and rollback eligibility for a rent schedule',
+  })
+  async getHistory(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<RentScheduleHistoryResponseDto> {
+    return this.rentSchedulesService.getHistory(user.userId, user.timezone, id);
+  }
+
+  @Post(':id/rollback')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Roll back a rent schedule to a previous audit snapshot (revert edits or restore a voided schedule)',
+  })
+  async rollback(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: RollbackRentScheduleDto,
+  ): Promise<RentScheduleDto> {
+    return this.rentSchedulesService.rollback(
+      user.userId,
+      user.timezone,
+      id,
+      dto,
+    );
+  }
+
+  @Get(':id/allocations')
+  @ApiOperation({
+    summary:
+      'List active payment allocations on a rent schedule along with any cross-schedule payment impact',
+  })
+  async getActiveAllocations(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<RentScheduleAllocationsResponseDto> {
+    return this.rentSchedulesService.getActiveAllocations(
+      user.userId,
+      user.timezone,
+      id,
+    );
+  }
+
+  @Post(':id/rollback-payment')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Roll back payment(s) on a paid or partially paid rent schedule by reversing the linked payment(s) or unallocating to lease credit',
+  })
+  async rollbackPayment(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: RollbackRentSchedulePaymentDto,
+  ): Promise<RollbackRentSchedulePaymentResponseDto> {
+    return this.rentSchedulesService.rollbackPayment(
       user.userId,
       user.timezone,
       id,
