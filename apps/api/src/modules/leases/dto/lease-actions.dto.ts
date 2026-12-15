@@ -27,33 +27,63 @@ export class UpdateLeaseDto {
   @ApiPropertyOptional({ format: 'uuid', description: 'Editable only while DRAFT' })
   @IsOptional()
   @IsUUID()
+  propertyId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid', description: 'Editable only while DRAFT' })
+  @IsOptional()
+  @IsUUID()
+  unitId?: string;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description: 'Editable on DRAFT or ACTIVE with no financial activity or deposits',
+  })
+  @IsOptional()
+  @IsUUID()
   tenantId?: string;
 
-  @ApiPropertyOptional({ example: '2027-01-01', description: 'Editable only while DRAFT' })
+  @ApiPropertyOptional({
+    example: '2027-01-01',
+    description: 'Editable on DRAFT or ACTIVE with no financial activity',
+  })
   @IsOptional()
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
   startDate?: string;
 
-  @ApiPropertyOptional({ example: '2027-12-31', description: 'Editable only while DRAFT' })
+  @ApiPropertyOptional({
+    example: '2027-12-31',
+    description:
+      'Editable on DRAFT, ACTIVE with no financial activity, or extended later on any ACTIVE lease',
+  })
   @IsOptional()
   @Matches(/^\d{4}-\d{2}-\d{2}$/)
   endDate?: string;
 
-  @ApiPropertyOptional({ example: 12000, description: 'Editable only while DRAFT' })
+  @ApiPropertyOptional({
+    example: 12000,
+    description: 'Editable on DRAFT or ACTIVE with no financial activity',
+  })
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 })
   @IsPositive()
   @Max(999999999)
   monthlyRent?: number;
 
-  @ApiPropertyOptional({ minimum: 1, maximum: 31, description: 'Editable only while DRAFT' })
+  @ApiPropertyOptional({
+    minimum: 1,
+    maximum: 31,
+    description: 'Editable on DRAFT or ACTIVE with no financial activity',
+  })
   @IsOptional()
   @IsInt()
   @Min(1)
   @Max(31)
   dueDay?: number;
 
-  @ApiPropertyOptional({ example: 24000, description: 'Editable only while DRAFT' })
+  @ApiPropertyOptional({
+    example: 24000,
+    description: 'Editable on DRAFT or ACTIVE with no financial activity (>= held deposit)',
+  })
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
@@ -70,6 +100,28 @@ export class UpdateLeaseDto {
   @IsString()
   @MaxLength(3000)
   notes?: string | null;
+
+  @ApiPropertyOptional({
+    description:
+      'Mandatory audit reason when modifying contractual terms or extending an ACTIVE lease',
+    example: 'تمديد العقد لمدة سنة إضافية بالاتفاق مع المستأجر',
+  })
+  @IsOptional()
+  @IsString()
+  @MinLength(3)
+  @MaxLength(1000)
+  reason?: string;
+}
+
+export class DeleteLeaseDto {
+  @ApiProperty({
+    description: 'Mandatory audit reason for deleting an eligible lease',
+    example: 'تم إنشاء العقد بالخطأ قبل التوقيع الفعلي',
+  })
+  @IsString()
+  @MinLength(3)
+  @MaxLength(500)
+  reason: string;
 }
 
 export class TerminateLeaseDto {

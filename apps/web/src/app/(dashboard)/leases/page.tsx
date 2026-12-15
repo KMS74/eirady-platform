@@ -6,8 +6,10 @@ import {
   AlertCircle,
   Eye,
   FileSignature,
+  Pencil,
   Plus,
   Search,
+  Trash2,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -33,7 +35,14 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { CreateLeaseDialog } from '@/features/leases/create-lease-dialog';
+import { DeleteLeaseDialog } from '@/features/leases/delete-lease-dialog';
+import { EditLeaseDialog } from '@/features/leases/edit-lease-dialog';
 import { useLeases } from '@/features/leases/hooks';
 import { useProperties } from '@/features/properties/hooks';
 import { formatCairoDate, formatEgp } from '@/lib/utils';
@@ -49,6 +58,12 @@ export default function LeasesPage() {
   const [propertyId, setPropertyId] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<LeaseStatus | ''>('');
   const [createOpen, setCreateOpen] = React.useState(false);
+  const [editingLeaseId, setEditingLeaseId] = React.useState<string | null>(
+    null,
+  );
+  const [deletingLeaseId, setDeletingLeaseId] = React.useState<string | null>(
+    null,
+  );
 
   const propertiesQuery = useProperties({ status: 'ALL', limit: 100 });
   const leasesQuery = useLeases({
@@ -237,12 +252,41 @@ export default function LeasesPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-end">
-                      <Button asChild variant="outline" size="sm">
-                        <Link href={`/leases/${lease.id}`}>
-                          <Eye className="h-4 w-4" />
-                          <span>{tCommon('view')}</span>
-                        </Link>
-                      </Button>
+                      <div className="flex items-center justify-end gap-1">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-label={tCommon('edit')}
+                              onClick={() => setEditingLeaseId(lease.id)}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>{tCommon('edit')}</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                              aria-label={tCommon('delete')}
+                              onClick={() => setDeletingLeaseId(lease.id)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>{tCommon('delete')}</TooltipContent>
+                        </Tooltip>
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/leases/${lease.id}`}>
+                            <Eye className="h-4 w-4" />
+                            <span>{tCommon('view')}</span>
+                          </Link>
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 );
@@ -256,6 +300,20 @@ export default function LeasesPage() {
         open={createOpen}
         onOpenChange={setCreateOpen}
         onCreated={(id) => router.push(`/leases/${id}`)}
+      />
+      <EditLeaseDialog
+        open={Boolean(editingLeaseId)}
+        onOpenChange={(open) => {
+          if (!open) setEditingLeaseId(null);
+        }}
+        leaseId={editingLeaseId}
+      />
+      <DeleteLeaseDialog
+        open={Boolean(deletingLeaseId)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingLeaseId(null);
+        }}
+        leaseId={deletingLeaseId}
       />
     </div>
   );

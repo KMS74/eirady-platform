@@ -15,11 +15,12 @@ import {
   Plus,
   RotateCcw,
   Shield,
+  Trash2,
   Wallet,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import {
   LeaseStatusBadge,
@@ -44,6 +45,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { DeleteLeaseDialog } from '@/features/leases/delete-lease-dialog';
+import { EditLeaseDialog } from '@/features/leases/edit-lease-dialog';
 import {
   useActivateLease,
   useLeaseDetail,
@@ -63,6 +66,7 @@ import { formatCairoDate, formatDateRange, formatEgp } from '@/lib/utils';
 
 export default function LeaseDetailPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const leaseId = params.id;
   const locale = useLocale() as SupportedLocale;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
@@ -80,6 +84,8 @@ export default function LeaseDetailPage() {
   const [terminateOpen, setTerminateOpen] = React.useState(false);
   const [depositOpen, setDepositOpen] = React.useState(false);
   const [paymentOpen, setPaymentOpen] = React.useState(false);
+  const [editLeaseOpen, setEditLeaseOpen] = React.useState(false);
+  const [deleteLeaseOpen, setDeleteLeaseOpen] = React.useState(false);
   const [editingSchedule, setEditingSchedule] =
     React.useState<RentScheduleDto | null>(null);
   const [historySchedule, setHistorySchedule] =
@@ -170,6 +176,15 @@ export default function LeaseDetailPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setEditLeaseOpen(true)}
+          >
+            <Pencil className="h-4 w-4" />
+            <span>{tCommon('edit')}</span>
+          </Button>
+
           {lease.contractAttachment?.downloadUrl ? (
             <Button asChild variant="outline" size="sm">
               <a
@@ -218,6 +233,33 @@ export default function LeaseDetailPage() {
               </Button>
             </>
           ) : null}
+
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="inline-flex">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  disabled={!lease.policy.canDelete}
+                  aria-label={tCommon('delete')}
+                  onClick={() => setDeleteLeaseOpen(true)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </span>
+            </TooltipTrigger>
+            <TooltipContent className="max-w-xs">
+              {lease.policy.canDelete
+                ? tCommon('delete')
+                : lease.policy.deleteBlockedReason
+                  ? localizeApiError(
+                      new Error(lease.policy.deleteBlockedReason),
+                      locale,
+                    )
+                  : tLeases('delete.blockedFallback')}
+            </TooltipContent>
+          </Tooltip>
         </div>
       </div>
 
@@ -638,6 +680,19 @@ export default function LeaseDetailPage() {
         </TabsContent>
       </Tabs>
 
+      <EditLeaseDialog
+        open={editLeaseOpen}
+        onOpenChange={setEditLeaseOpen}
+        leaseId={lease.id}
+        initialLease={lease}
+      />
+      <DeleteLeaseDialog
+        open={deleteLeaseOpen}
+        onOpenChange={setDeleteLeaseOpen}
+        leaseId={lease.id}
+        initialLease={lease}
+        onDeleted={() => router.push('/leases')}
+      />
       <AmendRentDialog
         open={amendOpen}
         onOpenChange={setAmendOpen}

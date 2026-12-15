@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -12,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type {
+  DeleteLeaseResponseDto,
   LeaseDetailDto,
   LeaseDto,
   PaginatedResponse,
@@ -24,6 +26,7 @@ import { CreateLeaseDto } from './dto/create-lease.dto';
 import {
   AmendLeaseRentDto,
   CreateDepositTransactionDto,
+  DeleteLeaseDto,
   ListLeasesQueryDto,
   ReverseDepositTransactionDto,
   TerminateLeaseDto,
@@ -72,7 +75,7 @@ export class LeasesController {
   @Patch(':id')
   @ApiOperation({
     summary:
-      'Update draft lease terms or update contract attachment / notes on active leases',
+      'Update lease details with status-aware business rules (draft edit, active term correction, end-date extension, or notes/attachment update)',
   })
   async update(
     @CurrentUser() user: AuthenticatedUser,
@@ -80,6 +83,20 @@ export class LeasesController {
     @Body() dto: UpdateLeaseDto,
   ): Promise<LeaseDetailDto> {
     return this.leasesService.update(user.userId, user.timezone, id, dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Delete an eligible DRAFT lease or an ACTIVE lease with zero financial activity (removing generated schedules and preserving audit trail)',
+  })
+  async remove(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DeleteLeaseDto,
+  ): Promise<DeleteLeaseResponseDto> {
+    return this.leasesService.remove(user.userId, id, dto);
   }
 
   @Post(':id/activate')

@@ -6,10 +6,12 @@ import {
 } from '@nestjs/common';
 import {
   DEFAULT_CURRENCY,
+  type DeleteLeaseResponseDto,
   type DepositTransactionDto,
   type DepositTransactionType,
   type LeaseDetailDto,
   type LeaseDto,
+  type LeasePolicyDto,
   type LeaseStatus,
   type PaginatedResponse,
   type PaymentMethod,
@@ -28,15 +30,25 @@ import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils';
 import { PrismaService } from '../../database/prisma.service';
 import { AttachmentsService } from '../attachments/attachments.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import { buildMonthlyScheduleSpecs } from '../rent-schedules/domain/rent-schedule-engine';
 import {
   RentSchedulesService,
   type ScheduleRecordWithRelations,
 } from '../rent-schedules/rent-schedules.service';
 import { calculateDepositSummary } from './domain/deposit-calculator';
+import {
+  classifyLeaseUpdate,
+  evaluateLeaseDeletion,
+  planEndDateExtension,
+  resolveLeaseEditMode,
+  type LeaseActivityDeps,
+  type LeaseChangeSet,
+} from './domain/lease-mutation-policy';
 import type { CreateLeaseDto } from './dto/create-lease.dto';
 import type {
   AmendLeaseRentDto,
   CreateDepositTransactionDto,
+  DeleteLeaseDto,
   ListLeasesQueryDto,
   ReverseDepositTransactionDto,
   TerminateLeaseDto,
@@ -508,6 +520,31 @@ export class LeasesService {
         createdAt: dt.createdAt.toISOString(),
       }));
 
+    const activityDeps = await this.loadActivityDeps(
+      this.prisma,
+      ownerId,
+      lease.id,
+      lease.securityDeposit,
+      lease.depositTransactions,
+    );
+    const deleteCheck = evaluateLeaseDeletion(
+      lease.status as LeaseStatus,
+      activityDeps,
+    );
+    const editCaps = resolveLeaseEditMode(
+      lease.status as LeaseStatus,
+      activityDeps,
+    );
+    const policy: LeasePolicyDto = {
+      canDelete: deleteCheck.allowed,
+      deleteBlockedReason: deleteCheck.allowed ? null : deleteCheck.message,
+      editMode: editCaps.editMode,
+      termsLockedReason: editCaps.termsLockedReason,
+      canChangeTenant: editCaps.canChangeTenant,
+      minSecurityDeposit: activityDeps.heldDepositBalance,
+      scheduleCount: activityDeps.scheduleCount,
+    };
+
     return {
       ...baseDto,
       contractAttachment: contractAttachmentDto,
@@ -515,6 +552,7 @@ export class LeasesService {
       rentAmendments: rentAmendmentsDto,
       depositSummary,
       depositTransactions: depositTransactionsDto,
+      policy,
     };
   }
 
@@ -524,27 +562,6 @@ export class LeasesService {
     leaseId: string,
     dto: UpdateLeaseDto,
   ): Promise<LeaseDetailDto> {
-    const existing = await this.prisma.lease.findFirst({
-      where: { id: leaseId, ownerId },
-    });
-    if (!existing) {
-      throw new NotFoundException('Lease not found');
-    }
-
-    const hasContractTermMutation =
-      dto.tenantId !== undefined ||
-      dto.startDate !== undefined ||
-      dto.endDate !== undefined ||
-      dto.monthlyRent !== undefined ||
-      dto.dueDay !== undefined ||
-      dto.securityDeposit !== undefined;
-
-    if (existing.status !== 'DRAFT' && hasContractTermMutation) {
-      throw new ConflictException(
-        'Contractual rent and dates cannot be overwritten directly on a non-draft lease. Use the Rent Amendment or Termination workflow to preserve historical records.',
-      );
-    }
-
     if (dto.contractAttachmentId) {
       await this.attachmentsService.assertOwnedAttachment(
         ownerId,
@@ -552,54 +569,336 @@ export class LeasesService {
       );
     }
 
-    if (dto.tenantId) {
-      const tenant = await this.prisma.tenant.findFirst({
-        where: { id: dto.tenantId, ownerId },
-      });
-      if (!tenant) {
-        throw new NotFoundException('Tenant not found');
-      }
-    }
-
-    const nextStart = dto.startDate
-      ? parseIsoDateToUtcMidnight(dto.startDate)
-      : existing.startDate;
-    const nextEnd = dto.endDate
-      ? parseIsoDateToUtcMidnight(dto.endDate)
-      : existing.endDate;
-    if (nextEnd.getTime() < nextStart.getTime()) {
-      throw new BadRequestException(
-        'Lease endDate must be on or after startDate',
-      );
-    }
-
     await this.prisma.$transaction(async (tx) => {
+      // Lock the lease row first to serialize concurrent payments / mutations
+      const locked = await tx.$queryRaw<Array<{ id: string }>>`
+        SELECT id
+        FROM "leases"
+        WHERE id = ${leaseId}::uuid AND owner_id = ${ownerId}::uuid
+        FOR UPDATE
+      `;
+      if (locked.length === 0) {
+        throw new NotFoundException('Lease not found');
+      }
+
+      const existing = await tx.lease.findFirst({
+        where: { id: leaseId, ownerId },
+        include: {
+          depositTransactions: {
+            select: { type: true, amount: true, status: true },
+          },
+          rentAmendments: {
+            orderBy: { effectiveFromPeriodStart: 'asc' },
+          },
+          rentSchedules: {
+            select: {
+              id: true,
+              periodStart: true,
+              periodEnd: true,
+              dueDate: true,
+            },
+          },
+        },
+      });
+      if (!existing) {
+        throw new NotFoundException('Lease not found');
+      }
+
+      const currentStartIso = toIsoDateString(existing.startDate);
+      const currentEndIso = toIsoDateString(existing.endDate);
+      const currentRentStr = existing.monthlyRent.toFixed(2);
+      const currentDepositStr = existing.securityDeposit.toFixed(2);
+      const normalizedNotes =
+        dto.notes !== undefined
+          ? dto.notes && dto.notes.trim().length > 0
+            ? dto.notes.trim()
+            : null
+          : undefined;
+
+      // Build diff-only change set so sending unchanged fields never trips policy locks
+      const changes: LeaseChangeSet = {};
+      if (dto.propertyId !== undefined && dto.propertyId !== existing.propertyId) {
+        changes.propertyId = dto.propertyId;
+      }
+      if (dto.unitId !== undefined && dto.unitId !== existing.unitId) {
+        changes.unitId = dto.unitId;
+      }
+      if (dto.tenantId !== undefined && dto.tenantId !== existing.tenantId) {
+        changes.tenantId = dto.tenantId;
+      }
+      if (dto.startDate !== undefined && dto.startDate !== currentStartIso) {
+        changes.startDate = dto.startDate;
+      }
+      if (dto.endDate !== undefined && dto.endDate !== currentEndIso) {
+        changes.endDate = dto.endDate;
+      }
+      if (
+        dto.monthlyRent !== undefined &&
+        new Decimal(dto.monthlyRent).toFixed(2) !== currentRentStr
+      ) {
+        changes.monthlyRent = dto.monthlyRent;
+      }
+      if (dto.dueDay !== undefined && dto.dueDay !== existing.dueDay) {
+        changes.dueDay = dto.dueDay;
+      }
+      if (
+        dto.securityDeposit !== undefined &&
+        new Decimal(dto.securityDeposit).toFixed(2) !== currentDepositStr
+      ) {
+        changes.securityDeposit = dto.securityDeposit;
+      }
+      if (
+        dto.contractAttachmentId !== undefined &&
+        dto.contractAttachmentId !== existing.contractAttachmentId
+      ) {
+        changes.contractAttachmentId = dto.contractAttachmentId;
+      }
+      if (normalizedNotes !== undefined && normalizedNotes !== existing.notes) {
+        changes.notes = normalizedNotes;
+      }
+
+      const deps = await this.loadActivityDeps(
+        tx,
+        ownerId,
+        leaseId,
+        existing.securityDeposit,
+        existing.depositTransactions,
+      );
+
+      const classification = classifyLeaseUpdate({
+        status: existing.status as LeaseStatus,
+        current: { endDateIso: currentEndIso },
+        changes,
+        deps,
+        reason: dto.reason,
+      });
+
+      if (!classification.allowed) {
+        if (classification.code === 'REASON_REQUIRED') {
+          throw new BadRequestException(classification.message);
+        }
+        throw new ConflictException(classification.message);
+      }
+
+      const nextPropertyId = changes.propertyId ?? existing.propertyId;
+      const nextUnitId = changes.unitId ?? existing.unitId;
+      const nextTenantId = changes.tenantId ?? existing.tenantId;
+      const nextStartIso = changes.startDate ?? currentStartIso;
+      const nextEndIso = changes.endDate ?? currentEndIso;
+      const nextStart = parseIsoDateToUtcMidnight(nextStartIso);
+      const nextEnd = parseIsoDateToUtcMidnight(nextEndIso);
+
+      if (nextEnd.getTime() < nextStart.getTime()) {
+        throw new BadRequestException(
+          'Lease endDate must be on or after startDate',
+        );
+      }
+
+      // Validate foreign entities when changed
+      if (changes.propertyId !== undefined || changes.unitId !== undefined) {
+        const [property, unit] = await Promise.all([
+          tx.property.findFirst({
+            where: { id: nextPropertyId, ownerId },
+          }),
+          tx.unit.findFirst({
+            where: { id: nextUnitId, propertyId: nextPropertyId, ownerId },
+          }),
+        ]);
+        if (!property) {
+          throw new NotFoundException('Property not found');
+        }
+        if (!unit) {
+          throw new NotFoundException(
+            'Unit not found under the selected property',
+          );
+        }
+        if (property.status === 'ARCHIVED') {
+          throw new ConflictException(
+            'Cannot assign a lease to an archived property',
+          );
+        }
+        if (unit.administrativeStatus === 'ARCHIVED') {
+          throw new ConflictException(
+            'Cannot assign a lease to an archived unit',
+          );
+        }
+      }
+
+      if (changes.tenantId !== undefined) {
+        const tenant = await tx.tenant.findFirst({
+          where: { id: nextTenantId, ownerId },
+        });
+        if (!tenant) {
+          throw new NotFoundException('Tenant not found');
+        }
+      }
+
+      let regeneratedSchedulesCount: number | undefined;
+      let addedSchedulesCount: number | undefined;
+
+      if (
+        classification.kind === 'ACTIVE_TERM_CORRECTION' ||
+        classification.kind === 'ACTIVE_EXTENSION'
+      ) {
+        if (changes.startDate !== undefined || changes.endDate !== undefined) {
+          await this.assertNoOverlappingActiveLease(
+            ownerId,
+            nextUnitId,
+            nextStart,
+            nextEnd,
+            leaseId,
+            tx,
+          );
+        }
+      }
+
+      if (classification.kind === 'ACTIVE_TERM_CORRECTION') {
+        await tx.rentSchedule.deleteMany({
+          where: { leaseId, ownerId },
+        });
+      }
+
       await tx.lease.update({
         where: { id: leaseId },
         data: {
-          ...(dto.tenantId !== undefined ? { tenantId: dto.tenantId } : {}),
-          ...(dto.startDate !== undefined ? { startDate: nextStart } : {}),
-          ...(dto.endDate !== undefined ? { endDate: nextEnd } : {}),
-          ...(dto.monthlyRent !== undefined
-            ? { monthlyRent: new Prisma.Decimal(dto.monthlyRent) }
+          ...(changes.propertyId !== undefined
+            ? { propertyId: changes.propertyId }
             : {}),
-          ...(dto.dueDay !== undefined ? { dueDay: dto.dueDay } : {}),
-          ...(dto.securityDeposit !== undefined
-            ? { securityDeposit: new Prisma.Decimal(dto.securityDeposit) }
+          ...(changes.unitId !== undefined ? { unitId: changes.unitId } : {}),
+          ...(changes.tenantId !== undefined
+            ? { tenantId: changes.tenantId }
             : {}),
-          ...(dto.contractAttachmentId !== undefined
-            ? { contractAttachmentId: dto.contractAttachmentId }
+          ...(changes.startDate !== undefined ? { startDate: nextStart } : {}),
+          ...(changes.endDate !== undefined ? { endDate: nextEnd } : {}),
+          ...(changes.monthlyRent !== undefined
+            ? { monthlyRent: new Prisma.Decimal(changes.monthlyRent) }
             : {}),
-          ...(dto.notes !== undefined
-            ? {
-                notes:
-                  dto.notes && dto.notes.trim().length > 0
-                    ? dto.notes.trim()
-                    : null,
-              }
+          ...(changes.dueDay !== undefined ? { dueDay: changes.dueDay } : {}),
+          ...(changes.securityDeposit !== undefined
+            ? { securityDeposit: new Prisma.Decimal(changes.securityDeposit) }
             : {}),
+          ...(changes.contractAttachmentId !== undefined
+            ? { contractAttachmentId: changes.contractAttachmentId }
+            : {}),
+          ...(changes.notes !== undefined ? { notes: changes.notes } : {}),
         },
       });
+
+      if (classification.kind === 'ACTIVE_TERM_CORRECTION') {
+        const generated = await this.rentSchedulesService.generateForLease(
+          ownerId,
+          leaseId,
+          tx,
+        );
+        regeneratedSchedulesCount = generated.createdCount;
+      } else if (classification.kind === 'ACTIVE_EXTENSION') {
+        const firstAmendment = existing.rentAmendments[0];
+        const baseMonthlyRent = firstAmendment
+          ? firstAmendment.previousRent.toFixed(2)
+          : existing.monthlyRent.toFixed(2);
+        const amendmentWindows = existing.rentAmendments.map((a) => ({
+          effectiveFromPeriodStartIso: toIsoDateString(
+            a.effectiveFromPeriodStart,
+          ),
+          newRent: a.newRent.toFixed(2),
+        }));
+
+        const oldSpecs = buildMonthlyScheduleSpecs({
+          startDateIso: currentStartIso,
+          endDateIso: currentEndIso,
+          dueDay: existing.dueDay,
+          baseMonthlyRent,
+          amendments: amendmentWindows,
+        });
+        const newSpecs = buildMonthlyScheduleSpecs({
+          startDateIso: currentStartIso,
+          endDateIso: nextEndIso,
+          dueDay: existing.dueDay,
+          baseMonthlyRent,
+          amendments: amendmentWindows,
+        });
+
+        const extensionPlan = planEndDateExtension({
+          existingSchedules: existing.rentSchedules.map((s) => ({
+            id: s.id,
+            periodStartIso: toIsoDateString(s.periodStart),
+            periodEndIso: toIsoDateString(s.periodEnd),
+            dueDateIso: toIsoDateString(s.dueDate),
+          })),
+          oldSpecs,
+          newSpecs,
+        });
+
+        for (const stretch of extensionPlan.stretchUpdates) {
+          await tx.rentSchedule.update({
+            where: { id: stretch.id },
+            data: {
+              periodEnd: stretch.periodEnd,
+              ...(stretch.dueDate ? { dueDate: stretch.dueDate } : {}),
+            },
+          });
+        }
+
+        const generated = await this.rentSchedulesService.generateForLease(
+          ownerId,
+          leaseId,
+          tx,
+        );
+        addedSchedulesCount = generated.createdCount;
+      }
+
+      const beforeSnapshot: Record<string, Prisma.InputJsonValue | null> = {};
+      const afterSnapshot: Record<string, Prisma.InputJsonValue | null> = {
+        updateKind: classification.kind,
+      };
+      if (changes.propertyId !== undefined) {
+        beforeSnapshot.propertyId = existing.propertyId;
+        afterSnapshot.propertyId = changes.propertyId;
+      }
+      if (changes.unitId !== undefined) {
+        beforeSnapshot.unitId = existing.unitId;
+        afterSnapshot.unitId = changes.unitId;
+      }
+      if (changes.tenantId !== undefined) {
+        beforeSnapshot.tenantId = existing.tenantId;
+        afterSnapshot.tenantId = changes.tenantId;
+      }
+      if (changes.startDate !== undefined) {
+        beforeSnapshot.startDate = currentStartIso;
+        afterSnapshot.startDate = changes.startDate;
+      }
+      if (changes.endDate !== undefined) {
+        beforeSnapshot.endDate = currentEndIso;
+        afterSnapshot.endDate = changes.endDate;
+      }
+      if (changes.monthlyRent !== undefined) {
+        beforeSnapshot.monthlyRent = currentRentStr;
+        afterSnapshot.monthlyRent = new Decimal(changes.monthlyRent).toFixed(2);
+      }
+      if (changes.dueDay !== undefined) {
+        beforeSnapshot.dueDay = existing.dueDay;
+        afterSnapshot.dueDay = changes.dueDay;
+      }
+      if (changes.securityDeposit !== undefined) {
+        beforeSnapshot.securityDeposit = currentDepositStr;
+        afterSnapshot.securityDeposit = new Decimal(
+          changes.securityDeposit,
+        ).toFixed(2);
+      }
+      if (changes.contractAttachmentId !== undefined) {
+        beforeSnapshot.contractAttachmentId = existing.contractAttachmentId;
+        afterSnapshot.contractAttachmentId = changes.contractAttachmentId;
+      }
+      if (changes.notes !== undefined) {
+        beforeSnapshot.notes = existing.notes;
+        afterSnapshot.notes = changes.notes;
+      }
+      if (regeneratedSchedulesCount !== undefined) {
+        afterSnapshot.regeneratedSchedulesCount = regeneratedSchedulesCount;
+      }
+      if (addedSchedulesCount !== undefined) {
+        afterSnapshot.addedSchedulesCount = addedSchedulesCount;
+      }
 
       await this.auditLogs.record(
         {
@@ -608,24 +907,107 @@ export class LeasesService {
           entityType: 'LEASE',
           entityId: leaseId,
           action: AuditAction.UPDATE,
-          beforeSnapshot: {
-            monthlyRent: existing.monthlyRent.toFixed(2),
-            contractAttachmentId: existing.contractAttachmentId,
-          },
-          afterSnapshot: {
-            ...(dto.monthlyRent !== undefined
-              ? { monthlyRent: dto.monthlyRent.toFixed(2) }
-              : {}),
-            ...(dto.contractAttachmentId !== undefined
-              ? { contractAttachmentId: dto.contractAttachmentId }
-              : {}),
-          },
+          beforeSnapshot,
+          afterSnapshot,
+          reason: dto.reason?.trim() || undefined,
         },
         tx,
       );
     });
 
     return this.findOne(ownerId, timezone, leaseId);
+  }
+
+  async remove(
+    ownerId: string,
+    leaseId: string,
+    dto: DeleteLeaseDto,
+  ): Promise<DeleteLeaseResponseDto> {
+    const trimmedReason = dto.reason.trim();
+
+    const deletedSchedulesCount = await this.prisma.$transaction(async (tx) => {
+      // Serialize against concurrent payments / schedule edits
+      const locked = await tx.$queryRaw<Array<{ id: string }>>`
+        SELECT id
+        FROM "leases"
+        WHERE id = ${leaseId}::uuid AND owner_id = ${ownerId}::uuid
+        FOR UPDATE
+      `;
+      if (locked.length === 0) {
+        throw new NotFoundException('Lease not found');
+      }
+
+      const existing = await tx.lease.findFirst({
+        where: { id: leaseId, ownerId },
+        include: {
+          depositTransactions: {
+            select: { type: true, amount: true, status: true },
+          },
+        },
+      });
+      if (!existing) {
+        throw new NotFoundException('Lease not found');
+      }
+
+      const deps = await this.loadActivityDeps(
+        tx,
+        ownerId,
+        leaseId,
+        existing.securityDeposit,
+        existing.depositTransactions,
+      );
+
+      const eligibility = evaluateLeaseDeletion(
+        existing.status as LeaseStatus,
+        deps,
+      );
+      if (!eligibility.allowed) {
+        throw new ConflictException(eligibility.message);
+      }
+
+      const deletedSchedules = await tx.rentSchedule.deleteMany({
+        where: { leaseId, ownerId },
+      });
+
+      await tx.lease.delete({
+        where: { id: leaseId },
+      });
+
+      await this.auditLogs.record(
+        {
+          ownerId,
+          actorUserId: ownerId,
+          entityType: 'LEASE',
+          entityId: leaseId,
+          action: AuditAction.DELETE,
+          beforeSnapshot: {
+            propertyId: existing.propertyId,
+            unitId: existing.unitId,
+            tenantId: existing.tenantId,
+            startDate: toIsoDateString(existing.startDate),
+            endDate: toIsoDateString(existing.endDate),
+            monthlyRent: existing.monthlyRent.toFixed(2),
+            dueDay: existing.dueDay,
+            securityDeposit: existing.securityDeposit.toFixed(2),
+            currency: existing.currency,
+            status: existing.status,
+            contractAttachmentId: existing.contractAttachmentId,
+            notes: existing.notes,
+            deletedSchedulesCount: deletedSchedules.count,
+          },
+          reason: trimmedReason,
+        },
+        tx,
+      );
+
+      return deletedSchedules.count;
+    });
+
+    return {
+      id: leaseId,
+      deleted: true,
+      deletedSchedulesCount,
+    };
   }
 
   async activate(
@@ -1126,14 +1508,64 @@ export class LeasesService {
     return this.findOne(ownerId, timezone, leaseId);
   }
 
+  private async loadActivityDeps(
+    client: Prisma.TransactionClient | PrismaService,
+    ownerId: string,
+    leaseId: string,
+    agreedDeposit: Prisma.Decimal,
+    depositTransactions: Array<{
+      type: string;
+      amount: Prisma.Decimal;
+      status: string;
+    }>,
+  ): Promise<LeaseActivityDeps> {
+    const [paymentsCount, rentAmendmentsCount, scheduleRows] =
+      await Promise.all([
+        client.payment.count({ where: { ownerId, leaseId } }),
+        client.rentAmendment.count({ where: { ownerId, leaseId } }),
+        client.rentSchedule.findMany({
+          where: { ownerId, leaseId },
+          select: { id: true },
+        }),
+      ]);
+
+    const scheduleIds = scheduleRows.map((s) => s.id);
+    const scheduleAuditEntriesCount =
+      scheduleIds.length > 0
+        ? await client.auditLog.count({
+            where: {
+              ownerId,
+              entityType: 'RENT_SCHEDULE',
+              entityId: { in: scheduleIds },
+            },
+          })
+        : 0;
+
+    const depositSummary = calculateDepositSummary(
+      agreedDeposit,
+      depositTransactions,
+    );
+
+    return {
+      paymentsCount,
+      depositTransactionsCount: depositTransactions.length,
+      rentAmendmentsCount,
+      scheduleAuditEntriesCount,
+      scheduleCount: scheduleIds.length,
+      heldDepositBalance: depositSummary.heldBalance,
+    };
+  }
+
   private async assertNoOverlappingActiveLease(
     ownerId: string,
     unitId: string,
     startDate: Date,
     endDate: Date,
     excludeLeaseId?: string,
+    tx?: Prisma.TransactionClient,
   ): Promise<void> {
-    const overlapping = await this.prisma.lease.findFirst({
+    const client = tx ?? this.prisma;
+    const overlapping = await client.lease.findFirst({
       where: {
         ownerId,
         unitId,

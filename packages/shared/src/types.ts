@@ -317,12 +317,35 @@ export interface LeaseDto {
   updatedAt: string;
 }
 
+export type LeaseEditMode =
+  | 'FULL_DRAFT'
+  | 'FULL_ACTIVE'
+  | 'EXTEND_ONLY'
+  | 'NOTES_ONLY';
+
+export interface LeasePolicyDto {
+  canDelete: boolean;
+  deleteBlockedReason: string | null;
+  editMode: LeaseEditMode;
+  termsLockedReason: string | null;
+  canChangeTenant: boolean;
+  minSecurityDeposit: string;
+  scheduleCount: number;
+}
+
 export interface LeaseDetailDto extends LeaseDto {
   contractAttachment: AttachmentDto | null;
   rentSchedules: RentScheduleDto[];
   rentAmendments: RentAmendmentDto[];
   depositSummary: DepositSummaryDto;
   depositTransactions: DepositTransactionDto[];
+  policy: LeasePolicyDto;
+}
+
+export interface DeleteLeaseResponseDto {
+  id: string;
+  deleted: true;
+  deletedSchedulesCount: number;
 }
 
 export type PaymentAllocationStrategy = 'FIFO' | 'MANUAL';

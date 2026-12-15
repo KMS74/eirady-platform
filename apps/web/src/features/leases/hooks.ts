@@ -1,6 +1,7 @@
 'use client';
 
 import type {
+  DeleteLeaseResponseDto,
   DepositTransactionType,
   LeaseDetailDto,
   LeaseDto,
@@ -61,7 +62,67 @@ function useInvalidateRentalDomain() {
     void queryClient.invalidateQueries({ queryKey: ['units'] });
     void queryClient.invalidateQueries({ queryKey: ['properties'] });
     void queryClient.invalidateQueries({ queryKey: ['tenants'] });
+    void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+    void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    void queryClient.invalidateQueries({ queryKey: ['report'] });
+    void queryClient.invalidateQueries({ queryKey: ['reports'] });
   };
+}
+
+export interface UpdateLeasePayload {
+  propertyId?: string;
+  unitId?: string;
+  tenantId?: string;
+  startDate?: string;
+  endDate?: string;
+  monthlyRent?: number;
+  dueDay?: number;
+  securityDeposit?: number;
+  contractAttachmentId?: string | null;
+  notes?: string | null;
+  reason?: string;
+}
+
+export function useUpdateLease() {
+  const invalidate = useInvalidateRentalDomain();
+  return useMutation({
+    mutationFn: ({
+      leaseId,
+      payload,
+    }: {
+      leaseId: string;
+      payload: UpdateLeasePayload;
+    }) =>
+      apiFetch<LeaseDetailDto>(`/leases/${leaseId}`, {
+        method: 'PATCH',
+        body: payload,
+      }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useDeleteLease() {
+  const queryClient = useQueryClient();
+  const invalidate = useInvalidateRentalDomain();
+  return useMutation({
+    mutationFn: ({
+      leaseId,
+      reason,
+    }: {
+      leaseId: string;
+      reason: string;
+    }) =>
+      apiFetch<DeleteLeaseResponseDto>(`/leases/${leaseId}`, {
+        method: 'DELETE',
+        body: { reason },
+      }),
+    onSuccess: (_data, variables) => {
+      queryClient.removeQueries({
+        queryKey: ['leases', 'detail', variables.leaseId],
+      });
+      invalidate();
+    },
+  });
 }
 
 export function useCreateLease() {

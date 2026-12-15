@@ -66,13 +66,85 @@ const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
     message: 'يوجد عقد إيجار نشط متداخل مع نفس الفترة لهذه الوحدة',
   },
   {
-    pattern: /cannot (create|activate) .* archived (property|unit)/i,
-    message: 'لا يمكن تفعيل عقد إيجار على عقار أو وحدة مؤرشفة',
+    pattern: /cannot (create|activate|assign) .* archived (property|unit)/i,
+    message: 'لا يمكن تفعيل أو ربط عقد إيجار على عقار أو وحدة مؤرشفة',
   },
   {
     pattern: /cannot be overwritten directly on a non-draft lease/i,
     message:
       'لا يمكن تعديل شروط العقد النشط مباشرة؛ استخدم ملحق تعديل الإيجار أو الإنهاء المبكر.',
+  },
+  {
+    pattern: /cannot delete an expired or terminated lease/i,
+    message:
+      'لا يمكن حذف عقد إيجار منتهي أو مفسوخ؛ يجب الاحتفاظ بالعقود التاريخية للسجل المالي.',
+  },
+  {
+    pattern: /cannot delete .* lease that has payment records attached/i,
+    message:
+      'لا يمكن حذف عقد مرتبط بمدفوعات مسجلة. استخدم الإنهاء المبكر بدلاً من ذلك.',
+  },
+  {
+    pattern: /cannot delete .* lease that has security deposit transactions attached/i,
+    message:
+      'لا يمكن حذف عقد مرتبط بحركات تأمين مسجلة. استخدم الإنهاء المبكر بدلاً من ذلك.',
+  },
+  {
+    pattern: /cannot delete an active lease that has rent amendments/i,
+    message:
+      'لا يمكن حذف عقد نشط يحتوي على ملاحق تعديل إيجار. استخدم الإنهاء المبكر بدلاً من ذلك.',
+  },
+  {
+    pattern: /cannot delete an active lease whose rent schedules have manual edits or voids/i,
+    message:
+      'لا يمكن حذف عقد نشط تحتوي أقساطه على تعديلات يدوية أو إلغاءات. استخدم الإنهاء المبكر بدلاً من ذلك.',
+  },
+  {
+    pattern: /property and unit cannot be changed on an active lease/i,
+    message: 'لا يمكن تغيير العقار أو الوحدة على عقد إيجار نشط.',
+  },
+  {
+    pattern: /cannot change the tenant on a lease that already has security deposit transactions/i,
+    message: 'لا يمكن تغيير المستأجر على عقد يحتوي على حركات تأمين مسجلة.',
+  },
+  {
+    pattern: /agreed security deposit .* cannot be less than the currently held deposit balance/i,
+    message:
+      'لا يمكن أن يقل مبلغ التأمين المتفق عليه عن رصيد التأمين المحتجز حالياً.',
+  },
+  {
+    pattern: /cannot shorten the end date on an active lease with financial activity/i,
+    message:
+      'لا يمكن تقصير تاريخ نهاية عقد نشط به حركات مالية؛ استخدم الإنهاء المبكر بدلاً من ذلك.',
+  },
+  {
+    pattern: /contractual terms are locked because payments have been recorded/i,
+    message:
+      'الشروط التعاقدية مقفلة لوجود مدفوعات مسجلة على هذا العقد. يمكنك تمديد تاريخ النهاية أو استخدام ملحق تعديل الإيجار / الإنهاء المبكر.',
+  },
+  {
+    pattern: /contractual terms are locked because rent amendments have been recorded/i,
+    message:
+      'الشروط التعاقدية مقفلة لوجود ملاحق تعديل إيجار على هذا العقد. يمكنك تمديد تاريخ النهاية أو إضافة ملحق إيجار جديد.',
+  },
+  {
+    pattern: /contractual terms are locked because rent schedules have manual edits or voids/i,
+    message:
+      'الشروط التعاقدية مقفلة لوجود تعديلات يدوية أو إلغاءات على الأقساط. يمكنك تمديد تاريخ النهاية أو تعديل الأقساط بشكل فردي.',
+  },
+  {
+    pattern: /expired or terminated leases are historical records/i,
+    message:
+      'العقود المنتهية أو المفسوخة هي سجلات تاريخية؛ يمكن تحديث الملاحظات ومرفق العقد فقط.',
+  },
+  {
+    pattern: /contractual terms cannot be modified on an expired or terminated lease/i,
+    message:
+      'لا يمكن تعديل الشروط التعاقدية على عقد منتهي أو مفسوخ؛ يمكن تحديث الملاحظات ومرفق العقد فقط.',
+  },
+  {
+    pattern: /an audit reason .* is required when (extending|modifying contractual terms)/i,
+    message: 'يجب إدخال سبب موثق (3 أحرف على الأقل) عند تعديل أو تمديد عقد نشط.',
   },
   {
     pattern: /cannot amend rent across schedules that already have allocated payments/i,
