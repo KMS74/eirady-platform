@@ -705,7 +705,7 @@ export function ReportsWorkspace() {
                 {rentCollectionQuery.data.rows.length === 0 ? (
                   <EmptyReportNotice text={tRep('emptyState')} />
                 ) : (
-                  <div className="overflow-x-auto">
+                  <div className="table-scrollbar overflow-x-auto">
                     <Table>
                       <TableHeader>
                         <TableRow>
@@ -867,7 +867,7 @@ export function ReportsWorkspace() {
                   {rows.length === 0 ? (
                     <EmptyReportNotice text={tRep('emptyState')} />
                   ) : (
-                    <div className="overflow-x-auto">
+                    <div className="table-scrollbar overflow-x-auto">
                       <Table>
                         <TableHeader>
                           <TableRow>
@@ -1017,7 +1017,7 @@ export function ReportsWorkspace() {
                 {expensesQuery.data.rows.length === 0 ? (
                   <EmptyReportNotice text={tRep('emptyState')} />
                 ) : (
-                  <div className="overflow-x-auto">
+                  <div className="table-scrollbar overflow-x-auto">
                     <Table>
                       <TableHeader>
                         <TableRow>
@@ -1123,7 +1123,7 @@ export function ReportsWorkspace() {
                 {profitabilityQuery.data.rows.length === 0 ? (
                   <EmptyReportNotice text={tRep('emptyState')} />
                 ) : (
-                  <div className="overflow-x-auto">
+                  <div className="table-scrollbar overflow-x-auto">
                     <Table>
                       <TableHeader>
                         <TableRow>
@@ -1269,7 +1269,7 @@ export function ReportsWorkspace() {
 
             <Card className="overflow-hidden">
               <CardContent className="p-0">
-                <div className="overflow-x-auto">
+                <div className="table-scrollbar overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>

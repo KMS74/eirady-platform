@@ -284,7 +284,7 @@ export function UserGuideDocument({
             {content.statusGlossarySubtitle}
           </p>
 
-          <div className="mt-4 overflow-x-auto rounded-xl border border-border print:border-slate-200">
+          <div className="table-scrollbar mt-4 overflow-x-auto rounded-xl border border-border print:border-slate-200">
             <table className="w-full min-w-[540px] border-collapse text-start text-xs print:min-w-0">
               <thead>
                 <tr className="border-b border-border bg-muted/50 print:border-slate-200 print:bg-slate-100">
@@ -334,7 +334,7 @@ export function UserGuideDocument({
             {content.formulasSubtitle}
           </p>
 
-          <div className="mt-4 overflow-x-auto rounded-xl border border-border print:border-slate-200">
+          <div className="table-scrollbar mt-4 overflow-x-auto rounded-xl border border-border print:border-slate-200">
             <table className="w-full min-w-[540px] border-collapse text-start text-xs print:min-w-0">
               <thead>
                 <tr className="border-b border-border bg-muted/50 print:border-slate-200 print:bg-slate-100">

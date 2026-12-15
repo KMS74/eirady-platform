@@ -781,7 +781,7 @@ export default function FinancialDashboardPage() {
                   {t('queues.propertySummaryEmpty')}
                 </p>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="table-scrollbar overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>

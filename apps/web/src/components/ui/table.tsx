@@ -5,7 +5,7 @@ const Table = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement>
 >(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-x-auto rounded-[inherit]">
+  <div className="table-scrollbar relative w-full overflow-x-auto rounded-[inherit]">
     <table
       ref={ref}
       className={cn('w-full caption-bottom text-sm', className)}
