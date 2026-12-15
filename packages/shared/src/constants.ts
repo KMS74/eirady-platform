@@ -13,3 +13,7 @@ export const AUTH_COOKIE_NAMES = {
   REFRESH_TOKEN: 'pms_refresh_token',
   LOCALE: 'pms_locale',
 } as const;
+
+export const DEFAULT_PAGE_SIZE = 20;
+export const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const;
+export type PageSizeOption = (typeof PAGE_SIZE_OPTIONS)[number];

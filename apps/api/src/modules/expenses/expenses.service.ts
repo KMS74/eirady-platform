@@ -8,7 +8,8 @@ import {
   type ExpenseCategory,
   type ExpenseDetailDto,
   type ExpenseDto,
-  type PaginatedResponse,
+  type ExpensesListSummaryDto,
+  type PaginatedResponseWithSummary,
   type PaymentMethod,
   type SupportedCurrency,
   type TransactionStatus,
@@ -202,7 +203,7 @@ export class ExpensesService {
   async findAll(
     ownerId: string,
     query: ListExpensesQueryDto,
-  ): Promise<PaginatedResponse<ExpenseDto>> {
+  ): Promise<PaginatedResponseWithSummary<ExpenseDto, ExpensesListSummaryDto>> {
     const page = query.page ?? 1;
     const limit = query.limit ?? 25;
 
@@ -250,7 +251,7 @@ export class ExpensesService {
         : {}),
     };
 
-    const [total, records] = await Promise.all([
+    const [total, records, postedSummary] = await Promise.all([
       this.prisma.expense.count({ where }),
       this.prisma.expense.findMany({
         where,
@@ -262,6 +263,11 @@ export class ExpensesService {
         skip: (page - 1) * limit,
         take: limit,
       }),
+      this.prisma.expense.aggregate({
+        where: { AND: [where, { status: 'POSTED' }] },
+        _sum: { amount: true },
+        _count: { _all: true },
+      }),
     ]);
 
     return {
@@ -271,6 +277,10 @@ export class ExpensesService {
         limit,
         total,
         totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
+      summary: {
+        totalAmount: toMoneyString(postedSummary._sum.amount),
+        postedCount: postedSummary._count._all,
       },
     };
   }

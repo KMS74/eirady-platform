@@ -19,6 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ConfirmActionDialog } from '@/components/ui/confirm-action-dialog';
+import { DataTablePagination } from '@/components/ui/data-table-pagination';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -47,6 +48,7 @@ import {
   useRestoreProperty,
 } from '@/features/properties/hooks';
 import { PropertyFormDialog } from '@/features/properties/property-form-dialog';
+import { usePagination } from '@/hooks/use-pagination';
 import { localizeApiError } from '@/lib/api/error-messages';
 
 export default function PropertiesPage() {
@@ -55,6 +57,7 @@ export default function PropertiesPage() {
   const locale = useLocale() as SupportedLocale;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
+  const { page, limit, setPage, setLimit, resetPage } = usePagination();
   const [search, setSearch] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<
     'ACTIVE' | 'ARCHIVED' | 'ALL'
@@ -68,7 +71,8 @@ export default function PropertiesPage() {
   const propertiesQuery = useProperties({
     status: statusFilter,
     search: search.trim() || undefined,
-    limit: 50,
+    page,
+    limit,
   });
   const archiveMutation = useArchiveProperty();
   const restoreMutation = useRestoreProperty();
@@ -104,6 +108,7 @@ export default function PropertiesPage() {
   };
 
   const properties = propertiesQuery.data?.data ?? [];
+  const meta = propertiesQuery.data?.meta;
 
   return (
     <div className="space-y-6">
@@ -128,7 +133,10 @@ export default function PropertiesPage() {
           <Search className="pointer-events-none absolute start-3 top-3 h-4 w-4 text-muted-foreground" />
           <Input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              resetPage();
+            }}
             placeholder={tCommon('search')}
             className="ps-9"
           />
@@ -137,9 +145,10 @@ export default function PropertiesPage() {
           <Select
             dir={dir}
             value={statusFilter}
-            onValueChange={(val) =>
-              setStatusFilter(val as 'ACTIVE' | 'ARCHIVED' | 'ALL')
-            }
+            onValueChange={(val) => {
+              setStatusFilter(val as 'ACTIVE' | 'ARCHIVED' | 'ALL');
+              resetPage();
+            }}
           >
             <SelectTrigger>
               <SelectValue />
@@ -170,7 +179,7 @@ export default function PropertiesPage() {
             </Button>
           </CardContent>
         </Card>
-      ) : properties.length === 0 ? (
+      ) : properties.length === 0 && (meta?.total ?? 0) === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
@@ -199,7 +208,13 @@ export default function PropertiesPage() {
                 <TableHead className="text-end">{tCommon('actions')}</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody
+              className={
+                propertiesQuery.isPlaceholderData
+                  ? 'opacity-60 transition-opacity'
+                  : undefined
+              }
+            >
               {properties.map((property) => (
                 <TableRow key={property.id}>
                   <TableCell className="font-semibold">
@@ -304,6 +319,14 @@ export default function PropertiesPage() {
               ))}
             </TableBody>
           </Table>
+          <DataTablePagination
+            meta={meta}
+            page={page}
+            limit={limit}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+            isFetching={propertiesQuery.isFetching}
+          />
         </Card>
       )}
 

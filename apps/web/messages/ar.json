@@ -33,7 +33,16 @@
     "back": "رجوع",
     "pickDate": "اختر التاريخ",
     "today": "اليوم",
-    "clear": "مسح"
+    "clear": "مسح",
+    "pagination": {
+      "showing": "عرض {from}–{to} من أصل {total}",
+      "rowsPerPage": "صفوف لكل صفحة",
+      "pageOf": "صفحة {page} من {totalPages}",
+      "firstPage": "الصفحة الأولى",
+      "previousPage": "الصفحة السابقة",
+      "nextPage": "الصفحة التالية",
+      "lastPage": "الصفحة الأخيرة"
+    }
   },
   "attachments": {
     "dropPrompt": "اسحب الملف هنا أو اضغط للاختيار",

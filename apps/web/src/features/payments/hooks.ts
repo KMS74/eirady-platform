@@ -1,14 +1,20 @@
 'use client';
 
 import type {
-  PaginatedResponse,
+  PaginatedResponseWithSummary,
   PaymentAllocationStrategy,
   PaymentDetailDto,
   PaymentDto,
   PaymentMethod,
+  PaymentsListSummaryDto,
   TransactionStatus,
 } from '@pms/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { apiFetch, buildQueryString } from '@/lib/api/client';
 
 export interface ListPaymentsParams {
@@ -30,9 +36,10 @@ export function usePayments(params: ListPaymentsParams = {}) {
   return useQuery({
     queryKey: ['payments', params],
     queryFn: () =>
-      apiFetch<PaginatedResponse<PaymentDto>>(
-        `/payments${buildQueryString({ ...params })}`,
-      ),
+      apiFetch<
+        PaginatedResponseWithSummary<PaymentDto, PaymentsListSummaryDto>
+      >(`/payments${buildQueryString({ ...params })}`),
+    placeholderData: keepPreviousData,
   });
 }
 

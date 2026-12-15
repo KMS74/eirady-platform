@@ -22,6 +22,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConfirmActionDialog } from '@/components/ui/confirm-action-dialog';
+import { DataTablePagination } from '@/components/ui/data-table-pagination';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -48,6 +49,7 @@ import { fetchAttachmentDownloadUrl } from '@/features/attachments/api';
 import { useExpenses, useReverseExpense } from '@/features/expenses/hooks';
 import { RecordExpenseDialog } from '@/features/expenses/record-expense-dialog';
 import { useProperties } from '@/features/properties/hooks';
+import { usePagination } from '@/hooks/use-pagination';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { formatCairoDate, formatEgp } from '@/lib/utils';
 
@@ -68,6 +70,7 @@ export default function ExpensesPage() {
   const locale = useLocale() as SupportedLocale;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
+  const { page, limit, setPage, setLimit, resetPage } = usePagination();
   const [search, setSearch] = React.useState('');
   const [propertyId, setPropertyId] = React.useState('');
   const [category, setCategory] = React.useState<ExpenseCategory | ''>('');
@@ -84,26 +87,19 @@ export default function ExpensesPage() {
     category: category || undefined,
     status: statusFilter || undefined,
     search: search.trim() || undefined,
-    limit: 100,
+    page,
+    limit,
   });
   const reverseMutation = useReverseExpense();
 
   const properties = propertiesQuery.data?.data ?? [];
-  const expenses = React.useMemo(
-    () => expensesQuery.data?.data ?? [],
-    [expensesQuery.data?.data],
-  );
+  const expenses = expensesQuery.data?.data ?? [];
+  const meta = expensesQuery.data?.meta;
 
-  const summary = React.useMemo(() => {
-    let total = 0;
-    let count = 0;
-    for (const exp of expenses) {
-      if (exp.status !== 'POSTED') continue;
-      total += Number(exp.amount || 0);
-      count += 1;
-    }
-    return { total, count };
-  }, [expenses]);
+  const summary = {
+    total: Number(expensesQuery.data?.summary?.totalAmount ?? 0),
+    count: expensesQuery.data?.summary?.postedCount ?? 0,
+  };
 
   const handleOpenInvoice = async (attachmentId: string) => {
     try {
@@ -151,7 +147,10 @@ export default function ExpensesPage() {
           <Search className="pointer-events-none absolute start-3 top-3 h-4 w-4 text-muted-foreground" />
           <Input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              resetPage();
+            }}
             placeholder={tCommon('search')}
             className="ps-9"
           />
@@ -160,7 +159,10 @@ export default function ExpensesPage() {
         <Select
           dir={dir}
           value={propertyId || '__all__'}
-          onValueChange={(v) => setPropertyId(v === '__all__' ? '' : v)}
+          onValueChange={(v) => {
+            setPropertyId(v === '__all__' ? '' : v);
+            resetPage();
+          }}
         >
           <SelectTrigger>
             <SelectValue />
@@ -180,9 +182,10 @@ export default function ExpensesPage() {
         <Select
           dir={dir}
           value={category || '__all__'}
-          onValueChange={(v) =>
-            setCategory(v === '__all__' ? '' : (v as ExpenseCategory))
-          }
+          onValueChange={(v) => {
+            setCategory(v === '__all__' ? '' : (v as ExpenseCategory));
+            resetPage();
+          }}
         >
           <SelectTrigger>
             <SelectValue />
@@ -202,9 +205,10 @@ export default function ExpensesPage() {
         <Select
           dir={dir}
           value={statusFilter || '__all__'}
-          onValueChange={(v) =>
-            setStatusFilter(v === '__all__' ? '' : (v as TransactionStatus))
-          }
+          onValueChange={(v) => {
+            setStatusFilter(v === '__all__' ? '' : (v as TransactionStatus));
+            resetPage();
+          }}
         >
           <SelectTrigger>
             <SelectValue />
@@ -260,7 +264,7 @@ export default function ExpensesPage() {
             </Button>
           </CardContent>
         </Card>
-      ) : expenses.length === 0 ? (
+      ) : expenses.length === 0 && (meta?.total ?? 0) === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
@@ -289,7 +293,13 @@ export default function ExpensesPage() {
                 <TableHead className="text-end">{tCommon('actions')}</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody
+              className={
+                expensesQuery.isPlaceholderData
+                  ? 'opacity-60 transition-opacity'
+                  : undefined
+              }
+            >
               {expenses.map((exp) => {
                 const isReversed = exp.status === 'REVERSED';
                 return (
@@ -389,6 +399,14 @@ export default function ExpensesPage() {
               })}
             </TableBody>
           </Table>
+          <DataTablePagination
+            meta={meta}
+            page={page}
+            limit={limit}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+            isFetching={expensesQuery.isFetching}
+          />
         </Card>
       )}
 

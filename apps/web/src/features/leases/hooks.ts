@@ -9,7 +9,12 @@ import type {
   PaginatedResponse,
   PaymentMethod,
 } from '@pms/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { apiFetch, buildQueryString } from '@/lib/api/client';
 
 export interface ListLeasesParams {
@@ -29,6 +34,7 @@ export function useLeases(params: ListLeasesParams = {}) {
       apiFetch<PaginatedResponse<LeaseDto>>(
         `/leases${buildQueryString({ ...params })}`,
       ),
+    placeholderData: keepPreviousData,
   });
 }
 

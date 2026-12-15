@@ -8,13 +8,14 @@ import {
   DEFAULT_CURRENCY,
   type AuditAction as SharedAuditAction,
   type LeaseStatus,
-  type PaginatedResponse,
+  type PaginatedResponseWithSummary,
   type PaymentMethod,
   type RentScheduleActiveAllocationDto,
   type RentScheduleAllocationsResponseDto,
   type RentScheduleDto,
   type RentScheduleHistoryEntryDto,
   type RentScheduleHistoryResponseDto,
+  type RentSchedulesListSummaryDto,
   type RollbackRentSchedulePaymentResponseDto,
   type SupportedCurrency,
 } from '@pms/shared';
@@ -216,7 +217,9 @@ export class RentSchedulesService {
     ownerId: string,
     timezone: string,
     query: ListRentSchedulesQueryDto,
-  ): Promise<PaginatedResponse<RentScheduleDto>> {
+  ): Promise<
+    PaginatedResponseWithSummary<RentScheduleDto, RentSchedulesListSummaryDto>
+  > {
     const page = query.page ?? 1;
     const limit = query.limit ?? 50;
     const todayIso = getTodayIsoInTimezone(timezone);
@@ -272,6 +275,18 @@ export class RentSchedulesService {
       );
     }
 
+    let expectedAmount = ZERO_DECIMAL;
+    let allocatedAmount = ZERO_DECIMAL;
+    let outstandingAmount = ZERO_DECIMAL;
+    for (const item of mapped) {
+      if (item.isVoided) {
+        continue;
+      }
+      expectedAmount = expectedAmount.plus(item.amountDue);
+      allocatedAmount = allocatedAmount.plus(item.allocatedAmount);
+      outstandingAmount = outstandingAmount.plus(item.outstandingAmount);
+    }
+
     const total = mapped.length;
     const totalPages = Math.max(1, Math.ceil(total / limit));
     const startIdx = (page - 1) * limit;
@@ -283,6 +298,11 @@ export class RentSchedulesService {
         limit,
         total,
         totalPages,
+      },
+      summary: {
+        expectedAmount: toMoneyString(expectedAmount),
+        allocatedAmount: toMoneyString(allocatedAmount),
+        outstandingAmount: toMoneyString(outstandingAmount),
       },
     };
   }

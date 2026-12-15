@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { RentScheduleStatusBadge } from '@/components/leases/status-badges';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { DataTablePagination } from '@/components/ui/data-table-pagination';
 import { DatePicker } from '@/components/ui/date-picker';
 import {
   Select,
@@ -41,6 +42,7 @@ import { EditScheduleDialog } from '@/features/rent-schedules/edit-schedule-dial
 import { RollbackPaymentDialog } from '@/features/rent-schedules/rollback-payment-dialog';
 import { ScheduleHistoryDialog } from '@/features/rent-schedules/schedule-history-dialog';
 import { useRentSchedules } from '@/features/rent-schedules/hooks';
+import { usePagination } from '@/hooks/use-pagination';
 import { formatCairoDate, formatDateRange, formatEgp } from '@/lib/utils';
 
 export default function RentSchedulesPage() {
@@ -51,6 +53,7 @@ export default function RentSchedulesPage() {
   const locale = useLocale() as SupportedLocale;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
+  const { page, limit, setPage, setLimit, resetPage } = usePagination();
   const [propertyId, setPropertyId] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<
     RentScheduleStatus | ''
@@ -74,29 +77,19 @@ export default function RentSchedulesPage() {
     overdueOnly: overdueOnly || undefined,
     fromDueDate: fromDueDate || undefined,
     toDueDate: toDueDate || undefined,
-    limit: 200,
+    page,
+    limit,
   });
 
   const properties = propertiesQuery.data?.data ?? [];
-  const schedules = React.useMemo(
-    () => schedulesQuery.data?.data ?? [],
-    [schedulesQuery.data?.data],
-  );
+  const schedules = schedulesQuery.data?.data ?? [];
+  const meta = schedulesQuery.data?.meta;
 
-  const totals = React.useMemo(() => {
-    let expected = 0;
-    let allocated = 0;
-    let outstanding = 0;
-    for (const s of schedules) {
-      if (s.isVoided) {
-        continue;
-      }
-      expected += Number(s.amountDue || 0);
-      allocated += Number(s.allocatedAmount || 0);
-      outstanding += Number(s.outstandingAmount || 0);
-    }
-    return { expected, allocated, outstanding };
-  }, [schedules]);
+  const totals = {
+    expected: Number(schedulesQuery.data?.summary?.expectedAmount ?? 0),
+    allocated: Number(schedulesQuery.data?.summary?.allocatedAmount ?? 0),
+    outstanding: Number(schedulesQuery.data?.summary?.outstandingAmount ?? 0),
+  };
 
   return (
     <div className="space-y-6">
@@ -114,7 +107,10 @@ export default function RentSchedulesPage() {
         <Select
           dir={dir}
           value={propertyId || '__all__'}
-          onValueChange={(v) => setPropertyId(v === '__all__' ? '' : v)}
+          onValueChange={(v) => {
+            setPropertyId(v === '__all__' ? '' : v);
+            resetPage();
+          }}
         >
           <SelectTrigger>
             <SelectValue />
@@ -134,11 +130,12 @@ export default function RentSchedulesPage() {
         <Select
           dir={dir}
           value={statusFilter || '__all__'}
-          onValueChange={(v) =>
+          onValueChange={(v) => {
             setStatusFilter(
               v === '__all__' ? '' : (v as RentScheduleStatus),
-            )
-          }
+            );
+            resetPage();
+          }}
         >
           <SelectTrigger>
             <SelectValue />
@@ -164,7 +161,10 @@ export default function RentSchedulesPage() {
 
         <DatePicker
           value={fromDueDate}
-          onChange={setFromDueDate}
+          onChange={(val) => {
+            setFromDueDate(val);
+            resetPage();
+          }}
           placeholder={tSched('fromDueDate')}
           aria-label={tSched('fromDueDate')}
           max={toDueDate || undefined}
@@ -173,7 +173,10 @@ export default function RentSchedulesPage() {
 
         <DatePicker
           value={toDueDate}
-          onChange={setToDueDate}
+          onChange={(val) => {
+            setToDueDate(val);
+            resetPage();
+          }}
           placeholder={tSched('toDueDate')}
           aria-label={tSched('toDueDate')}
           min={fromDueDate || undefined}
@@ -190,7 +193,10 @@ export default function RentSchedulesPage() {
           <Switch
             id="overdue-only-switch"
             checked={overdueOnly}
-            onCheckedChange={setOverdueOnly}
+            onCheckedChange={(checked) => {
+              setOverdueOnly(checked);
+              resetPage();
+            }}
           />
         </div>
       </div>
@@ -253,7 +259,7 @@ export default function RentSchedulesPage() {
             </Button>
           </CardContent>
         </Card>
-      ) : schedules.length === 0 ? (
+      ) : schedules.length === 0 && (meta?.total ?? 0) === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
@@ -282,7 +288,13 @@ export default function RentSchedulesPage() {
                 <TableHead className="text-end">{tCommon('actions')}</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody
+              className={
+                schedulesQuery.isPlaceholderData
+                  ? 'opacity-60 transition-opacity'
+                  : undefined
+              }
+            >
               {schedules.map((sched) => (
                 <TableRow
                   key={sched.id}
@@ -407,6 +419,14 @@ export default function RentSchedulesPage() {
               ))}
             </TableBody>
           </Table>
+          <DataTablePagination
+            meta={meta}
+            page={page}
+            limit={limit}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+            isFetching={schedulesQuery.isFetching}
+          />
         </Card>
       )}
 

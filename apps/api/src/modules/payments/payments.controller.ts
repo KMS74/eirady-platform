@@ -11,9 +11,10 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type {
-  PaginatedResponse,
+  PaginatedResponseWithSummary,
   PaymentDetailDto,
   PaymentDto,
+  PaymentsListSummaryDto,
 } from '@pms/shared';
 import {
   type AuthenticatedUser,
@@ -51,7 +52,7 @@ export class PaymentsController {
   async findAll(
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: ListPaymentsQueryDto,
-  ): Promise<PaginatedResponse<PaymentDto>> {
+  ): Promise<PaginatedResponseWithSummary<PaymentDto, PaymentsListSummaryDto>> {
     return this.paymentsService.findAll(user.userId, query);
   }
 

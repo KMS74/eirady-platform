@@ -28,6 +28,27 @@ export interface PaginatedResponse<T> {
   meta: PaginationMeta;
 }
 
+export interface PaginatedResponseWithSummary<T, S> extends PaginatedResponse<T> {
+  summary: S;
+}
+
+export interface RentSchedulesListSummaryDto {
+  expectedAmount: string;
+  allocatedAmount: string;
+  outstandingAmount: string;
+}
+
+export interface PaymentsListSummaryDto {
+  collectedAmount: string;
+  allocatedAmount: string;
+  unallocatedAmount: string;
+}
+
+export interface ExpensesListSummaryDto {
+  totalAmount: string;
+  postedCount: number;
+}
+
 export interface ApiErrorResponse {
   statusCode: number;
   error: string;

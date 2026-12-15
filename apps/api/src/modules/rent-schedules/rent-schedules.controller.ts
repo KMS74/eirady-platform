@@ -12,10 +12,11 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type {
-  PaginatedResponse,
+  PaginatedResponseWithSummary,
   RentScheduleAllocationsResponseDto,
   RentScheduleDto,
   RentScheduleHistoryResponseDto,
+  RentSchedulesListSummaryDto,
   RollbackRentSchedulePaymentResponseDto,
 } from '@pms/shared';
 import {
@@ -44,7 +45,9 @@ export class RentSchedulesController {
   async findAll(
     @CurrentUser() user: AuthenticatedUser,
     @Query() query: ListRentSchedulesQueryDto,
-  ): Promise<PaginatedResponse<RentScheduleDto>> {
+  ): Promise<
+    PaginatedResponseWithSummary<RentScheduleDto, RentSchedulesListSummaryDto>
+  > {
     return this.rentSchedulesService.findAll(user.userId, user.timezone, query);
   }
 

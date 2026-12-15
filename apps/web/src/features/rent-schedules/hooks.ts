@@ -1,15 +1,21 @@
 'use client';
 
 import type {
-  PaginatedResponse,
+  PaginatedResponseWithSummary,
   RentScheduleAllocationsResponseDto,
   RentScheduleDto,
   RentScheduleHistoryResponseDto,
   RentSchedulePaymentRollbackMode,
+  RentSchedulesListSummaryDto,
   RentScheduleStatus,
   RollbackRentSchedulePaymentResponseDto,
 } from '@pms/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { apiFetch, buildQueryString } from '@/lib/api/client';
 
 export interface ListRentSchedulesParams {
@@ -29,9 +35,13 @@ export function useRentSchedules(params: ListRentSchedulesParams = {}) {
   return useQuery({
     queryKey: ['rent-schedules', params],
     queryFn: () =>
-      apiFetch<PaginatedResponse<RentScheduleDto>>(
-        `/rent-schedules${buildQueryString({ ...params })}`,
-      ),
+      apiFetch<
+        PaginatedResponseWithSummary<
+          RentScheduleDto,
+          RentSchedulesListSummaryDto
+        >
+      >(`/rent-schedules${buildQueryString({ ...params })}`),
+    placeholderData: keepPreviousData,
   });
 }
 

@@ -5,7 +5,12 @@ import type {
   TenantDetailDto,
   TenantDto,
 } from '@pms/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { apiFetch, buildQueryString } from '@/lib/api/client';
 
 export interface ListTenantsParams {
@@ -21,6 +26,7 @@ export function useTenants(params: ListTenantsParams = {}) {
       apiFetch<PaginatedResponse<TenantDto>>(
         `/tenants${buildQueryString({ ...params })}`,
       ),
+    placeholderData: keepPreviousData,
   });
 }
 

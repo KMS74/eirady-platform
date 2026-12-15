@@ -24,6 +24,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConfirmActionDialog } from '@/components/ui/confirm-action-dialog';
+import { DataTablePagination } from '@/components/ui/data-table-pagination';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -51,6 +52,7 @@ import { AllocateCreditDialog } from '@/features/payments/allocate-credit-dialog
 import { usePayments, useReversePayment } from '@/features/payments/hooks';
 import { RecordPaymentDialog } from '@/features/payments/record-payment-dialog';
 import { useProperties } from '@/features/properties/hooks';
+import { usePagination } from '@/hooks/use-pagination';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { formatCairoDate, formatEgp } from '@/lib/utils';
 
@@ -61,6 +63,7 @@ export default function PaymentsPage() {
   const locale = useLocale() as SupportedLocale;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
+  const { page, limit, setPage, setLimit, resetPage } = usePagination();
   const [search, setSearch] = React.useState('');
   const [propertyId, setPropertyId] = React.useState('');
   const [paymentMethod, setPaymentMethod] = React.useState<PaymentMethod | ''>(
@@ -85,28 +88,20 @@ export default function PaymentsPage() {
     status: statusFilter || undefined,
     hasUnallocatedCredit: hasCreditOnly || undefined,
     search: search.trim() || undefined,
-    limit: 100,
+    page,
+    limit,
   });
   const reverseMutation = useReversePayment();
 
   const properties = propertiesQuery.data?.data ?? [];
-  const payments = React.useMemo(
-    () => paymentsQuery.data?.data ?? [],
-    [paymentsQuery.data?.data],
-  );
+  const payments = paymentsQuery.data?.data ?? [];
+  const meta = paymentsQuery.data?.meta;
 
-  const totals = React.useMemo(() => {
-    let collected = 0;
-    let allocated = 0;
-    let unallocated = 0;
-    for (const p of payments) {
-      if (p.status !== 'POSTED') continue;
-      collected += Number(p.amount || 0);
-      allocated += Number(p.allocatedAmount || 0);
-      unallocated += Number(p.unallocatedAmount || 0);
-    }
-    return { collected, allocated, unallocated };
-  }, [payments]);
+  const totals = {
+    collected: Number(paymentsQuery.data?.summary?.collectedAmount ?? 0),
+    allocated: Number(paymentsQuery.data?.summary?.allocatedAmount ?? 0),
+    unallocated: Number(paymentsQuery.data?.summary?.unallocatedAmount ?? 0),
+  };
 
   const handleConfirmReverse = async (reason: string) => {
     if (!reversingPayment) return;
@@ -145,7 +140,10 @@ export default function PaymentsPage() {
           <Search className="pointer-events-none absolute start-3 top-3 h-4 w-4 text-muted-foreground" />
           <Input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              resetPage();
+            }}
             placeholder={tCommon('search')}
             className="ps-9"
           />
@@ -154,7 +152,10 @@ export default function PaymentsPage() {
         <Select
           dir={dir}
           value={propertyId || '__all__'}
-          onValueChange={(v) => setPropertyId(v === '__all__' ? '' : v)}
+          onValueChange={(v) => {
+            setPropertyId(v === '__all__' ? '' : v);
+            resetPage();
+          }}
         >
           <SelectTrigger>
             <SelectValue />
@@ -174,9 +175,10 @@ export default function PaymentsPage() {
         <Select
           dir={dir}
           value={paymentMethod || '__all__'}
-          onValueChange={(v) =>
-            setPaymentMethod(v === '__all__' ? '' : (v as PaymentMethod))
-          }
+          onValueChange={(v) => {
+            setPaymentMethod(v === '__all__' ? '' : (v as PaymentMethod));
+            resetPage();
+          }}
         >
           <SelectTrigger>
             <SelectValue />
@@ -203,9 +205,10 @@ export default function PaymentsPage() {
         <Select
           dir={dir}
           value={statusFilter || '__all__'}
-          onValueChange={(v) =>
-            setStatusFilter(v === '__all__' ? '' : (v as TransactionStatus))
-          }
+          onValueChange={(v) => {
+            setStatusFilter(v === '__all__' ? '' : (v as TransactionStatus));
+            resetPage();
+          }}
         >
           <SelectTrigger>
             <SelectValue />
@@ -229,7 +232,10 @@ export default function PaymentsPage() {
           <Switch
             id="has-credit-switch"
             checked={hasCreditOnly}
-            onCheckedChange={setHasCreditOnly}
+            onCheckedChange={(checked) => {
+              setHasCreditOnly(checked);
+              resetPage();
+            }}
           />
         </div>
       </div>
@@ -286,7 +292,7 @@ export default function PaymentsPage() {
             </Button>
           </CardContent>
         </Card>
-      ) : payments.length === 0 ? (
+      ) : payments.length === 0 && (meta?.total ?? 0) === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
@@ -318,7 +324,13 @@ export default function PaymentsPage() {
                 <TableHead className="text-end">{tCommon('actions')}</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody
+              className={
+                paymentsQuery.isPlaceholderData
+                  ? 'opacity-60 transition-opacity'
+                  : undefined
+              }
+            >
               {payments.map((payment) => {
                 const isReversed = payment.status === 'REVERSED';
                 const hasCredit =
@@ -445,6 +457,14 @@ export default function PaymentsPage() {
               })}
             </TableBody>
           </Table>
+          <DataTablePagination
+            meta={meta}
+            page={page}
+            limit={limit}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+            isFetching={paymentsQuery.isFetching}
+          />
         </Card>
       )}
 

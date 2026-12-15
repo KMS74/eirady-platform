@@ -10,7 +10,12 @@ import type {
   UnitOccupancyStatus,
   UnitType,
 } from '@pms/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { apiFetch, buildQueryString } from '@/lib/api/client';
 
 export interface ListUnitsParams {
@@ -29,6 +34,7 @@ export function useUnits(params: ListUnitsParams = {}) {
       apiFetch<PaginatedResponse<UnitDto>>(
         `/units${buildQueryString({ ...params })}`,
       ),
+    placeholderData: keepPreviousData,
   });
 }
 

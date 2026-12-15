@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { DataTablePagination } from '@/components/ui/data-table-pagination';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -33,6 +34,7 @@ import {
 } from '@/components/ui/tooltip';
 import { useTenants } from '@/features/tenants/hooks';
 import { TenantFormDialog } from '@/features/tenants/tenant-form-dialog';
+import { usePagination } from '@/hooks/use-pagination';
 import { formatEgp } from '@/lib/utils';
 
 export default function TenantsPage() {
@@ -40,6 +42,7 @@ export default function TenantsPage() {
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
 
+  const { page, limit, setPage, setLimit, resetPage } = usePagination();
   const [search, setSearch] = React.useState('');
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editingTenant, setEditingTenant] = React.useState<TenantDto | null>(
@@ -48,10 +51,12 @@ export default function TenantsPage() {
 
   const tenantsQuery = useTenants({
     search: search.trim() || undefined,
-    limit: 50,
+    page,
+    limit,
   });
 
   const tenants = tenantsQuery.data?.data ?? [];
+  const meta = tenantsQuery.data?.meta;
 
   const handleOpenCreate = () => {
     setEditingTenant(null);
@@ -80,7 +85,10 @@ export default function TenantsPage() {
         <Search className="pointer-events-none absolute start-3 top-3 h-4 w-4 text-muted-foreground" />
         <Input
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            resetPage();
+          }}
           placeholder={tCommon('search')}
           className="ps-9"
         />
@@ -101,7 +109,7 @@ export default function TenantsPage() {
             </Button>
           </CardContent>
         </Card>
-      ) : tenants.length === 0 ? (
+      ) : tenants.length === 0 && (meta?.total ?? 0) === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
@@ -132,7 +140,13 @@ export default function TenantsPage() {
                 <TableHead className="text-end">{tCommon('actions')}</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody
+              className={
+                tenantsQuery.isPlaceholderData
+                  ? 'opacity-60 transition-opacity'
+                  : undefined
+              }
+            >
               {tenants.map((tenant) => {
                 const hasArrears = Number(tenant.outstandingBalance) > 0;
                 return (
@@ -219,6 +233,14 @@ export default function TenantsPage() {
               })}
             </TableBody>
           </Table>
+          <DataTablePagination
+            meta={meta}
+            page={page}
+            limit={limit}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+            isFetching={tenantsQuery.isFetching}
+          />
         </Card>
       )}
 

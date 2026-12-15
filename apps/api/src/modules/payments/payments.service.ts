@@ -6,11 +6,12 @@ import {
 } from '@nestjs/common';
 import {
   DEFAULT_CURRENCY,
-  type PaginatedResponse,
+  type PaginatedResponseWithSummary,
   type PaymentAllocationItemDto,
   type PaymentDetailDto,
   type PaymentDto,
   type PaymentMethod,
+  type PaymentsListSummaryDto,
   type SupportedCurrency,
   type TransactionStatus,
 } from '@pms/shared';
@@ -490,7 +491,7 @@ export class PaymentsService {
   async findAll(
     ownerId: string,
     query: ListPaymentsQueryDto,
-  ): Promise<PaginatedResponse<PaymentDto>> {
+  ): Promise<PaginatedResponseWithSummary<PaymentDto, PaymentsListSummaryDto>> {
     const page = query.page ?? 1;
     const limit = query.limit ?? 25;
 
@@ -585,6 +586,18 @@ export class PaymentsService {
       );
     }
 
+    let collectedAmount = ZERO_DECIMAL;
+    let allocatedAmount = ZERO_DECIMAL;
+    let unallocatedAmount = ZERO_DECIMAL;
+    for (const payment of mapped) {
+      if (payment.status !== 'POSTED') {
+        continue;
+      }
+      collectedAmount = collectedAmount.plus(payment.amount);
+      allocatedAmount = allocatedAmount.plus(payment.allocatedAmount);
+      unallocatedAmount = unallocatedAmount.plus(payment.unallocatedAmount);
+    }
+
     const total = mapped.length;
     const totalPages = Math.max(1, Math.ceil(total / limit));
     const startIdx = (page - 1) * limit;
@@ -596,6 +609,11 @@ export class PaymentsService {
         limit,
         total,
         totalPages,
+      },
+      summary: {
+        collectedAmount: toMoneyString(collectedAmount),
+        allocatedAmount: toMoneyString(allocatedAmount),
+        unallocatedAmount: toMoneyString(unallocatedAmount),
       },
     };
   }

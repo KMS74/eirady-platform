@@ -7,7 +7,12 @@ import type {
   PropertyStatus,
   PropertyType,
 } from '@pms/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { apiFetch, buildQueryString } from '@/lib/api/client';
 
 export interface ListPropertiesParams {
@@ -25,6 +30,7 @@ export function useProperties(params: ListPropertiesParams = {}) {
       apiFetch<PaginatedResponse<PropertyDto>>(
         `/properties${buildQueryString({ ...params })}`,
       ),
+    placeholderData: keepPreviousData,
   });
 }
 

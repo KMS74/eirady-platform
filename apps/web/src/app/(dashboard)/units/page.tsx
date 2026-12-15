@@ -23,6 +23,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ConfirmActionDialog } from '@/components/ui/confirm-action-dialog';
+import { DataTablePagination } from '@/components/ui/data-table-pagination';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -50,6 +51,7 @@ import { useDeleteUnit, useUnits } from '@/features/units/hooks';
 import { DuplicateUnitDialog } from '@/features/units/duplicate-unit-dialog';
 import { FloorBadge } from '@/features/units/floor-display';
 import { UnitFormDialog } from '@/features/units/unit-form-dialog';
+import { usePagination } from '@/hooks/use-pagination';
 import { localizeApiError } from '@/lib/api/error-messages';
 
 export default function UnitsPage() {
@@ -58,6 +60,7 @@ export default function UnitsPage() {
   const locale = useLocale() as SupportedLocale;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
+  const { page, limit, setPage, setLimit, resetPage } = usePagination();
   const [search, setSearch] = React.useState('');
   const [propertyIdFilter, setPropertyIdFilter] = React.useState('');
   const [occupancyFilter, setOccupancyFilter] = React.useState<
@@ -78,11 +81,13 @@ export default function UnitsPage() {
     propertyId: propertyIdFilter || undefined,
     occupancyStatus: occupancyFilter || undefined,
     search: search.trim() || undefined,
-    limit: 100,
+    page,
+    limit,
   });
 
   const activeProperties = propertiesQuery.data?.data ?? [];
   const units = unitsQuery.data?.data ?? [];
+  const meta = unitsQuery.data?.meta;
 
   const handleOpenCreate = () => {
     setEditingUnit(null);
@@ -115,7 +120,10 @@ export default function UnitsPage() {
           <Search className="pointer-events-none absolute start-3 top-3 h-4 w-4 text-muted-foreground" />
           <Input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              resetPage();
+            }}
             placeholder={tCommon('search')}
             className="ps-9"
           />
@@ -124,7 +132,10 @@ export default function UnitsPage() {
         <Select
           dir={dir}
           value={propertyIdFilter || '__all__'}
-          onValueChange={(v) => setPropertyIdFilter(v === '__all__' ? '' : v)}
+          onValueChange={(v) => {
+            setPropertyIdFilter(v === '__all__' ? '' : v);
+            resetPage();
+          }}
         >
           <SelectTrigger>
             <SelectValue />
@@ -144,11 +155,12 @@ export default function UnitsPage() {
         <Select
           dir={dir}
           value={occupancyFilter || '__all__'}
-          onValueChange={(v) =>
+          onValueChange={(v) => {
             setOccupancyFilter(
               v === '__all__' ? '' : (v as UnitOccupancyStatus),
-            )
-          }
+            );
+            resetPage();
+          }}
         >
           <SelectTrigger>
             <SelectValue />
@@ -182,7 +194,7 @@ export default function UnitsPage() {
             </Button>
           </CardContent>
         </Card>
-      ) : units.length === 0 ? (
+      ) : units.length === 0 && (meta?.total ?? 0) === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
@@ -214,7 +226,13 @@ export default function UnitsPage() {
                 <TableHead className="text-end">{tCommon('actions')}</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody
+              className={
+                unitsQuery.isPlaceholderData
+                  ? 'opacity-60 transition-opacity'
+                  : undefined
+              }
+            >
               {units.map((unit) => (
                 <TableRow key={unit.id}>
                   <TableCell className="font-semibold">
@@ -336,6 +354,14 @@ export default function UnitsPage() {
               ))}
             </TableBody>
           </Table>
+          <DataTablePagination
+            meta={meta}
+            page={page}
+            limit={limit}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+            isFetching={unitsQuery.isFetching}
+          />
         </Card>
       )}
 

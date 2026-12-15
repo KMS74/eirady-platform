@@ -18,6 +18,7 @@ import { LeaseStatusBadge } from '@/components/leases/status-badges';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { DataTablePagination } from '@/components/ui/data-table-pagination';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -45,6 +46,7 @@ import { DeleteLeaseDialog } from '@/features/leases/delete-lease-dialog';
 import { EditLeaseDialog } from '@/features/leases/edit-lease-dialog';
 import { useLeases } from '@/features/leases/hooks';
 import { useProperties } from '@/features/properties/hooks';
+import { usePagination } from '@/hooks/use-pagination';
 import { formatCairoDate, formatEgp } from '@/lib/utils';
 
 export default function LeasesPage() {
@@ -54,6 +56,7 @@ export default function LeasesPage() {
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const router = useRouter();
 
+  const { page, limit, setPage, setLimit, resetPage } = usePagination();
   const [search, setSearch] = React.useState('');
   const [propertyId, setPropertyId] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<LeaseStatus | ''>('');
@@ -70,11 +73,13 @@ export default function LeasesPage() {
     propertyId: propertyId || undefined,
     status: statusFilter || undefined,
     search: search.trim() || undefined,
-    limit: 50,
+    page,
+    limit,
   });
 
   const properties = propertiesQuery.data?.data ?? [];
   const leases = leasesQuery.data?.data ?? [];
+  const meta = leasesQuery.data?.meta;
 
   return (
     <div className="space-y-6">
@@ -99,7 +104,10 @@ export default function LeasesPage() {
           <Search className="pointer-events-none absolute start-3 top-3 h-4 w-4 text-muted-foreground" />
           <Input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              resetPage();
+            }}
             placeholder={tCommon('search')}
             className="ps-9"
           />
@@ -108,7 +116,10 @@ export default function LeasesPage() {
         <Select
           dir={dir}
           value={propertyId || '__all__'}
-          onValueChange={(v) => setPropertyId(v === '__all__' ? '' : v)}
+          onValueChange={(v) => {
+            setPropertyId(v === '__all__' ? '' : v);
+            resetPage();
+          }}
         >
           <SelectTrigger>
             <SelectValue />
@@ -128,9 +139,10 @@ export default function LeasesPage() {
         <Select
           dir={dir}
           value={statusFilter || '__all__'}
-          onValueChange={(v) =>
-            setStatusFilter(v === '__all__' ? '' : (v as LeaseStatus))
-          }
+          onValueChange={(v) => {
+            setStatusFilter(v === '__all__' ? '' : (v as LeaseStatus));
+            resetPage();
+          }}
         >
           <SelectTrigger>
             <SelectValue />
@@ -164,7 +176,7 @@ export default function LeasesPage() {
             </Button>
           </CardContent>
         </Card>
-      ) : leases.length === 0 ? (
+      ) : leases.length === 0 && (meta?.total ?? 0) === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
@@ -195,7 +207,13 @@ export default function LeasesPage() {
                 <TableHead className="text-end">{tCommon('actions')}</TableHead>
               </TableRow>
             </TableHeader>
-            <TableBody>
+            <TableBody
+              className={
+                leasesQuery.isPlaceholderData
+                  ? 'opacity-60 transition-opacity'
+                  : undefined
+              }
+            >
               {leases.map((lease) => {
                 const hasDueArrears = Number(lease.dueToDateOutstanding) > 0;
                 const hasCredit = Number(lease.unallocatedCredit) > 0;
@@ -293,6 +311,14 @@ export default function LeasesPage() {
               })}
             </TableBody>
           </Table>
+          <DataTablePagination
+            meta={meta}
+            page={page}
+            limit={limit}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+            isFetching={leasesQuery.isFetching}
+          />
         </Card>
       )}
 

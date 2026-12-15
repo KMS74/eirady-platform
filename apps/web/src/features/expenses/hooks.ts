@@ -4,11 +4,17 @@ import type {
   ExpenseCategory,
   ExpenseDetailDto,
   ExpenseDto,
-  PaginatedResponse,
+  ExpensesListSummaryDto,
+  PaginatedResponseWithSummary,
   PaymentMethod,
   TransactionStatus,
 } from '@pms/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { apiFetch, buildQueryString } from '@/lib/api/client';
 
 export interface ListExpensesParams {
@@ -28,9 +34,10 @@ export function useExpenses(params: ListExpensesParams = {}) {
   return useQuery({
     queryKey: ['expenses', params],
     queryFn: () =>
-      apiFetch<PaginatedResponse<ExpenseDto>>(
-        `/expenses${buildQueryString({ ...params })}`,
-      ),
+      apiFetch<
+        PaginatedResponseWithSummary<ExpenseDto, ExpensesListSummaryDto>
+      >(`/expenses${buildQueryString({ ...params })}`),
+    placeholderData: keepPreviousData,
   });
 }
 
