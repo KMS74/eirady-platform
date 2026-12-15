@@ -140,7 +140,7 @@ export function NotificationCenter() {
         </div>
 
         {/* Alerts List */}
-        <div className="max-h-80 divide-y divide-border/70 overflow-y-auto">
+        <div className="dialog-scrollbar max-h-[min(22rem,65dvh)] divide-y divide-border/70 overflow-y-auto">
           {items.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-2 px-6 py-10 text-center text-xs text-muted-foreground">
               <Bell className="h-6 w-6 opacity-40" />
