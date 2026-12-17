@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { AuthErrorCode } from '@pms/shared';
 import { Prisma } from '@prisma/client';
 import request from 'supertest';
 import type { App } from 'supertest/types';
@@ -10,6 +11,7 @@ import {
   parseIsoDateToUtcMidnight,
 } from '../src/common/utils/date.utils';
 import { PrismaService } from '../src/database/prisma.service';
+import { MockMailTransport } from '../src/modules/mail/transports/mock-mail.transport';
 
 function extractCookieValue(
   setCookieHeader: string[] | string | undefined,
@@ -30,12 +32,22 @@ function extractCookieValue(
   return undefined;
 }
 
+function extractVerificationTokenFromMail(text: string): string {
+  const match = text.match(/\/verify-email\?token=([^\s"'<>]+)/);
+  if (!match?.[1]) {
+    throw new Error('Verification token URL not found in mock email');
+  }
+  return decodeURIComponent(match[1]);
+}
+
 describe('Phase 1 Foundation & Data Isolation (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
+  let mockMail: MockMailTransport;
 
   beforeAll(async () => {
     process.env.NODE_ENV = 'test';
+    process.env.MAIL_PROVIDER = 'mock';
     process.env.DATABASE_URL =
       process.env.TEST_DATABASE_URL ??
       'postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public';
@@ -49,6 +61,8 @@ describe('Phase 1 Foundation & Data Isolation (e2e)', () => {
     await app.init();
 
     prisma = app.get(PrismaService);
+    mockMail = app.get(MockMailTransport);
+    mockMail.clearOutbox();
     await cleanDatabase(prisma);
   });
 
@@ -75,6 +89,7 @@ describe('Phase 1 Foundation & Data Isolation (e2e)', () => {
     await db.unit.deleteMany();
     await db.tenant.deleteMany();
     await db.property.deleteMany();
+    await db.emailVerificationToken.deleteMany();
     await db.refreshToken.deleteMany();
     await db.user.deleteMany();
   }
@@ -91,7 +106,7 @@ describe('Phase 1 Foundation & Data Isolation (e2e)', () => {
   it('enforces full auth lifecycle, derived occupancy, PostgreSQL btree_gist overlap exclusion, and strict cross-owner isolation', async () => {
     const server = app.getHttpServer();
 
-    // 1. Register Landlord A (defaults to Arabic & Africa/Cairo)
+    // 1. Register Landlord A (defaults to Arabic & Africa/Cairo) -> strict email verification required
     const regA = await request(server)
       .post('/api/v1/auth/register')
       .send({
@@ -103,23 +118,109 @@ describe('Phase 1 Foundation & Data Isolation (e2e)', () => {
       .expect(201);
 
     expect(regA.body.user.email).toBe('landlorda@example.com');
+    expect(regA.body.user.emailVerifiedAt).toBeNull();
     expect(regA.body.user.preferredLanguage).toBe('ar');
     expect(regA.body.user.timezone).toBe('Africa/Cairo');
     expect(regA.body.user.passwordHash).toBeUndefined();
+    expect(regA.body.verificationRequired).toBe(true);
+    expect(
+      extractCookieValue(regA.headers['set-cookie'], 'pms_access_token'),
+    ).toBeUndefined();
+    expect(
+      extractCookieValue(regA.headers['set-cookie'], 'pms_refresh_token'),
+    ).toBeUndefined();
+
+    const ownerAId: string = regA.body.user.id;
+    const mailA1 = mockMail.findLatestByRecipient('landlorda@example.com');
+    expect(mailA1).toBeDefined();
+    expect(mailA1!.subject).toContain('تأكيد بريدك الإلكتروني');
+    const tokenA1 = extractVerificationTokenFromMail(mailA1!.text);
+
+    // Wrong password returns 401 even before email verification
+    await request(server)
+      .post('/api/v1/auth/login')
+      .send({
+        email: 'landlorda@example.com',
+        password: 'WrongPassword#2026',
+      })
+      .expect(401);
+
+    // Valid password while unverified is blocked with 403 EMAIL_NOT_VERIFIED
+    const unverifiedLogin = await request(server)
+      .post('/api/v1/auth/login')
+      .send({
+        email: 'landlorda@example.com',
+        password: 'StrongPassword#2026',
+      })
+      .expect(403);
+    expect(unverifiedLogin.body.code).toBe(AuthErrorCode.EMAIL_NOT_VERIFIED);
+
+    // Resend within cooldown & for non-existent email return neutral 200 without sending extra mail
+    const outboxCountBefore = mockMail.getOutbox().length;
+    await request(server)
+      .post('/api/v1/auth/resend-verification')
+      .send({ email: 'landlorda@example.com' })
+      .expect(200);
+    await request(server)
+      .post('/api/v1/auth/resend-verification')
+      .send({ email: 'nonexistent@example.com' })
+      .expect(200);
+    expect(mockMail.getOutbox().length).toBe(outboxCountBefore);
+
+    // Once cooldown elapses, resend rotates the token and invalidates the old link
+    await prisma.emailVerificationToken.updateMany({
+      where: { userId: ownerAId },
+      data: { createdAt: new Date(Date.now() - 120_000) },
+    });
+    await request(server)
+      .post('/api/v1/auth/resend-verification')
+      .send({ email: 'landlorda@example.com' })
+      .expect(200);
+    expect(mockMail.getOutbox().length).toBe(outboxCountBefore + 1);
+
+    const mailA2 = mockMail.findLatestByRecipient('landlorda@example.com');
+    const tokenA2 = extractVerificationTokenFromMail(mailA2!.text);
+    expect(tokenA2).not.toBe(tokenA1);
+
+    // Superseded tokenA1 is rejected
+    const staleVerify = await request(server)
+      .post('/api/v1/auth/verify-email')
+      .send({ token: tokenA1 })
+      .expect(400);
+    expect(staleVerify.body.code).toBe(AuthErrorCode.VERIFICATION_TOKEN_INVALID);
+
+    // Valid tokenA2 verifies email and sets HttpOnly session cookies
+    const verifyA = await request(server)
+      .post('/api/v1/auth/verify-email')
+      .send({ token: tokenA2 })
+      .expect(200);
+    expect(verifyA.body.verified).toBe(true);
+    expect(verifyA.body.user.emailVerifiedAt).toBeTruthy();
 
     const accessCookieA = extractCookieValue(
-      regA.headers['set-cookie'],
+      verifyA.headers['set-cookie'],
       'pms_access_token',
     );
     const refreshCookieA = extractCookieValue(
-      regA.headers['set-cookie'],
+      verifyA.headers['set-cookie'],
       'pms_refresh_token',
     );
     expect(accessCookieA).toBeDefined();
     expect(refreshCookieA).toBeDefined();
-    const ownerAId: string = regA.body.user.id;
 
-    // Duplicate registration must fail with 409
+    // Replaying an already-used token is rejected without issuing cookies
+    const replayVerify = await request(server)
+      .post('/api/v1/auth/verify-email')
+      .send({ token: tokenA2 })
+      .expect(400);
+    expect(replayVerify.body.code).toBe(
+      AuthErrorCode.VERIFICATION_TOKEN_ALREADY_USED,
+    );
+    expect(
+      extractCookieValue(replayVerify.headers['set-cookie'], 'pms_access_token'),
+    ).toBeUndefined();
+
+    // Duplicate registration for verified email must fail with 409
     await request(server)
       .post('/api/v1/auth/register')
       .send({
@@ -292,7 +393,7 @@ describe('Phase 1 Foundation & Data Isolation (e2e)', () => {
       .set('Authorization', authHeaderA)
       .expect(409);
 
-    // 5. Register Landlord B and verify zero cross-owner data leakage or IDOR
+    // 5. Register Landlord B, verify expired-token check, then verify fresh token & check cross-owner isolation
     const regB = await request(server)
       .post('/api/v1/auth/register')
       .send({
@@ -303,8 +404,37 @@ describe('Phase 1 Foundation & Data Isolation (e2e)', () => {
       .expect(201);
 
     const ownerBId: string = regB.body.user.id;
+    const mailB1 = mockMail.findLatestByRecipient('landlordb@example.com');
+    const expiredTokenB = extractVerificationTokenFromMail(mailB1!.text);
+
+    await prisma.emailVerificationToken.updateMany({
+      where: { userId: ownerBId },
+      data: {
+        expiresAt: new Date(Date.now() - 10_000),
+        createdAt: new Date(Date.now() - 120_000),
+      },
+    });
+    const expiredRes = await request(server)
+      .post('/api/v1/auth/verify-email')
+      .send({ token: expiredTokenB })
+      .expect(400);
+    expect(expiredRes.body.code).toBe(
+      AuthErrorCode.VERIFICATION_TOKEN_EXPIRED,
+    );
+
+    await request(server)
+      .post('/api/v1/auth/resend-verification')
+      .send({ email: 'landlordb@example.com' })
+      .expect(200);
+    const mailB2 = mockMail.findLatestByRecipient('landlordb@example.com');
+    const tokenBLink = extractVerificationTokenFromMail(mailB2!.text);
+    const verifyB = await request(server)
+      .post('/api/v1/auth/verify-email')
+      .send({ token: tokenBLink })
+      .expect(200);
+
     const tokenB = extractCookieValue(
-      regB.headers['set-cookie'],
+      verifyB.headers['set-cookie'],
       'pms_access_token',
     )!;
     const authHeaderB = `Bearer ${tokenB}`;

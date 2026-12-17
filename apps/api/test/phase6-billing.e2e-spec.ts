@@ -13,6 +13,7 @@ import { AppModule } from '../src/app.module';
 import { configureNestApp } from '../src/app.setup';
 import { PrismaService } from '../src/database/prisma.service';
 import { MockBillingProvider } from '../src/modules/billing/providers/mock.provider';
+import { MockMailTransport } from '../src/modules/mail/transports/mock-mail.transport';
 
 function extractAccessToken(
   setCookieHeader: string[] | string | undefined,
@@ -30,14 +31,24 @@ function extractAccessToken(
   throw new Error('pms_access_token cookie not found');
 }
 
+function extractVerificationToken(text: string): string {
+  const match = text.match(/\/verify-email\?token=([^\s"'<>]+)/);
+  if (!match?.[1]) {
+    throw new Error('Verification token URL not found in mock email');
+  }
+  return decodeURIComponent(match[1]);
+}
+
 describe('Phase 6 SaaS Monetization — Subscriptions, Entitlements, Paymob HMAC Webhooks & IDOR (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   let mockProvider: MockBillingProvider;
+  let mockMail: MockMailTransport;
 
   beforeAll(async () => {
     process.env.NODE_ENV = 'test';
     process.env.BILLING_PROVIDER = 'mock';
+    process.env.MAIL_PROVIDER = 'mock';
     process.env.DATABASE_URL =
       process.env.TEST_DATABASE_URL ??
       'postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public';
@@ -52,6 +63,8 @@ describe('Phase 6 SaaS Monetization — Subscriptions, Entitlements, Paymob HMAC
 
     prisma = app.get(PrismaService);
     mockProvider = app.get(MockBillingProvider);
+    mockMail = app.get(MockMailTransport);
+    mockMail.clearOutbox();
     await cleanDatabase(prisma);
   });
 
@@ -81,8 +94,33 @@ describe('Phase 6 SaaS Monetization — Subscriptions, Entitlements, Paymob HMAC
     await db.unit.deleteMany();
     await db.tenant.deleteMany();
     await db.property.deleteMany();
+    await db.emailVerificationToken.deleteMany();
     await db.refreshToken.deleteMany();
     await db.user.deleteMany();
+  }
+
+  async function registerAndVerifyToken(
+    server: App,
+    payload: {
+      fullName: string;
+      email: string;
+      phone?: string;
+      password: string;
+    },
+  ): Promise<string> {
+    await request(server)
+      .post('/api/v1/auth/register')
+      .send(payload)
+      .expect(201);
+    const mail = mockMail.findLatestByRecipient(payload.email);
+    if (!mail) {
+      throw new Error(`Verification email not found for ${payload.email}`);
+    }
+    const verifyRes = await request(server)
+      .post('/api/v1/auth/verify-email')
+      .send({ token: extractVerificationToken(mail.text) })
+      .expect(200);
+    return extractAccessToken(verifyRes.headers['set-cookie']);
   }
 
   it('enforces 14-day Pro trials, soft Free downgrades, HTTP 402 limits, signed HMAC webhooks, idempotency, proration, and owner isolation', async () => {
@@ -96,28 +134,20 @@ describe('Phase 6 SaaS Monetization — Subscriptions, Entitlements, Paymob HMAC
     expect(catalogRes.body.trialDays).toBe(14);
     expect(catalogRes.body.plans).toHaveLength(4);
 
-    // 2. Register Owner A & Owner B -> receive 14-day PRO trial automatically
-    const regA = await request(server)
-      .post('/api/v1/auth/register')
-      .send({
-        fullName: 'م. كريم شعبان',
-        email: 'billing.owner.a@example.eg',
-        phone: '+201011112222',
-        password: 'Password#2026',
-      })
-      .expect(201);
-    const tokenA = extractAccessToken(regA.headers['set-cookie']);
+    // 2. Register & verify Owner A & Owner B -> receive 14-day PRO trial automatically
+    const tokenA = await registerAndVerifyToken(server, {
+      fullName: 'م. كريم شعبان',
+      email: 'billing.owner.a@example.eg',
+      phone: '+201011112222',
+      password: 'Password#2026',
+    });
 
-    const regB = await request(server)
-      .post('/api/v1/auth/register')
-      .send({
-        fullName: 'Other Landlord',
-        email: 'billing.owner.b@example.eg',
-        phone: '+201033334444',
-        password: 'Password#2026',
-      })
-      .expect(201);
-    const tokenB = extractAccessToken(regB.headers['set-cookie']);
+    const tokenB = await registerAndVerifyToken(server, {
+      fullName: 'Other Landlord',
+      email: 'billing.owner.b@example.eg',
+      phone: '+201033334444',
+      password: 'Password#2026',
+    });
 
     // Set Business Name on Owner A for receipt branding verification
     const profileRes = await request(server)
@@ -437,16 +467,12 @@ describe('Phase 6 SaaS Monetization — Subscriptions, Entitlements, Paymob HMAC
   it('handles multi-property downgrade downsizing, draft lease activation gating, active lease extensions, and safe attachment cleanup', async () => {
     const server = app.getHttpServer();
 
-    const reg = await request(server)
-      .post('/api/v1/auth/register')
-      .send({
-        fullName: 'Multi Property Landlord',
-        email: 'multiprops.downgrade@example.eg',
-        phone: '+201055556666',
-        password: 'Password#2026',
-      })
-      .expect(201);
-    const token = extractAccessToken(reg.headers['set-cookie']);
+    const token = await registerAndVerifyToken(server, {
+      fullName: 'Multi Property Landlord',
+      email: 'multiprops.downgrade@example.eg',
+      phone: '+201055556666',
+      password: 'Password#2026',
+    });
 
     // Create 2 properties (1 unit each -> 2 properties, 2 units total) + 1 tenant + 1 active lease + 1 draft lease during Pro trial
     const prop1 = await request(server)
