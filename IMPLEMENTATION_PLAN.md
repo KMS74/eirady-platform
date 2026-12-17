@@ -15,6 +15,7 @@ This document tracks incremental delivery across six milestones (**Phase 0** thr
 | **Phase 4** | Financial Dashboard & Reports | **Completed** | 11-metric Financial Dashboard, Recharts cash-flow visualizations, 6 filtered Financial Reports, CSV & Excel (`.xlsx`) exports |
 | **Phase 5** | Production Readiness | **Completed** | Security & IDOR audit, BullMQ scheduled status/notification worker, rate-limiting hardening, OpenAPI polish, Docker deployment & CI pipeline |
 | **Phase 6** | Micro-SaaS Subscriptions & Billing | **Completed** | Tiered EGP plans (`FREE`/`STARTER`/`PRO`/`BUSINESS`), 14-day Pro trial, Paymob Intention API + SHA-512 HMAC webhooks, soft-downgrade HTTP 402 limits, `/pricing`, legal compliance pages, Billing Settings & printable invoices |
+| **Phase 6.1** | Email Verification on Signup | **Completed** | Strict email verification gate (`emailVerifiedAt`, single-use SHA-256 `EmailVerificationToken`), `MailModule` (Nodemailer SMTP + Mailpit + in-memory `MockMailTransport`), `/verify-email` flow, unverified login recovery, and anti-enumeration resend |
 
 ---
 
@@ -168,3 +169,17 @@ This document tracks incremental delivery across six milestones (**Phase 0** thr
 - [x] Public `/pricing` page (Monthly/Annual EGP switcher, Egyptian payment rails strip, 3-group comparison ledger table, and FAQ), home page pricing & roadmap sections, and bilingual legal pages (`/terms`, `/privacy`, `/refund-policy`) required for Paymob merchant onboarding.
 - [x] Tabbed `/settings` workspace with `BillingSettings` (plan summary, cancel/resume with dynamic over-Free warning, usage progress bars with over-limit states, checkout selector, invoice history), `PortfolioLimitBanner` across portfolio pages, global 402 `UpgradeDialog` (incl. report exports & attachment uploads), `SubscriptionBanner`, sidebar plan card, `/billing/return`, and printable `/billing/invoices/[id]`.
 - [x] Unit tests (`subscription-state.spec.ts`, `paymob-hmac.spec.ts`, `entitlements.service.spec.ts`, `auth.service.spec.ts`) and PostgreSQL E2E suite (`phase6-billing.e2e-spec.ts`) covering trial provisioning, soft downgrades, multi-property downsizing & draft lease gating, 402 payloads, HMAC tampering rejections, amount mismatch rejections, webhook replay idempotency, prorated upgrades, attachment cleanup, and cross-owner IDOR isolation.
+
+---
+
+## Email Verification on Account Registration
+
+- [x] **Schema & Migration (`20261217210000_add_email_verification`)**: Added `User.emailVerifiedAt` (with migration backfill for existing accounts) and `EmailVerificationToken` storing SHA-256 token hashes, expiry, single-use `usedAt`, and `revokedAt`.
+- [x] **Mail Infrastructure (`MailModule`)**: Added swappable `MAIL_TRANSPORT_TOKEN` (`SmtpMailTransport` via Nodemailer + Mailpit in `docker-compose.yml` for local dev, `MockMailTransport` in-memory outbox for unit/E2E tests) and bilingual Arabic RTL / English LTR HTML+text templates with HTML-escaping.
+- [x] **Strict Verification Enforcement (`AuthModule`)**:
+  - `POST /api/v1/auth/register` creates unverified accounts (or safely recovers unverified re-registrations outside cooldown), provisions the trial subscription, dispatches the verification link, and returns `201` without issuing session cookies.
+  - `POST /api/v1/auth/login` verifies Argon2id credentials first and blocks unverified accounts with `403 EMAIL_NOT_VERIFIED`; `POST /api/v1/auth/refresh` blocks unverified sessions.
+  - `POST /api/v1/auth/verify-email` atomically claims the single-use token, sets `emailVerifiedAt`, resets the 14-day Pro trial start window to verification time, and issues `HttpOnly` session cookies.
+  - `POST /api/v1/auth/resend-verification` enforces `@Throttle` + per-account cooldown with anti-enumeration responses.
+- [x] **Frontend Verification UX (`apps/web`)**: Added `/verify-email` (`VerifyEmailView`), updated `/register` redirect, added inline unverified login recovery banner + 1-click resend on `/login`, displayed verified email badge in `/settings`, and localized all messages in Arabic (`ar.json`) and English (`en.json`).
+- [x] **Tests**: Added unit tests (`verification-email.template.spec.ts`, expanded `auth.service.spec.ts`) and updated all 6 PostgreSQL E2E suites (`18/18` unit suites / `100/100` tests, `6/6` E2E suites passing).

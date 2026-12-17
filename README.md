@@ -46,10 +46,11 @@ cp .env.example apps/api/.env
 ```
 > Note: Local PostgreSQL is mapped to host port **`5433`** (`pms_dev` and `pms_test`) to avoid colliding with existing local Postgres instances on `5432`.
 
-### 2. Start Infrastructure (PostgreSQL 16, Redis 7, RustFS S3)
+### 2. Start Infrastructure (PostgreSQL 16, Redis 7, RustFS S3, Mailpit)
 ```bash
 pnpm docker:up
 ```
+> Mailpit captures local SMTP emails (`localhost:1025`) with a web inbox at `http://localhost:8025` for testing account email verification.
 
 ### 3. Install Dependencies, Migrate & Seed Demo Portfolio
 ```bash
@@ -71,6 +72,7 @@ pnpm dev
 - **REST API**: `http://localhost:4000/api/v1`
 - **Swagger / OpenAPI**: `http://localhost:4000/api/docs`
 - **Health Readiness**: `http://localhost:4000/api/v1/health`
+- **Local Email Inbox (Mailpit)**: `http://localhost:8025`
 - **Prisma Studio**: `pnpm db:studio` (`http://localhost:5555`)
 
 ---
@@ -80,7 +82,7 @@ pnpm dev
 ```bash
 pnpm typecheck     # Strict TypeScript check across shared, api, web
 pnpm lint          # ESLint across all packages (zero warnings policy)
-pnpm test          # Backend domain unit tests (17 suites, 92 tests)
+pnpm test          # Backend domain unit tests (18 suites, 100 tests)
 pnpm test:e2e      # PostgreSQL + S3 E2E suites (6 suites incl. billing, concurrency & exports)
 pnpm build         # Full production build across shared, api, web
 ```

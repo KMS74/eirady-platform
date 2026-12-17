@@ -45,6 +45,8 @@ property-management-saas/
 │   │   │   └── modules/
 │   │   │       ├── auth/
 │   │   │       ├── users/
+│   │   │       ├── mail/               # Swappable SMTP (Nodemailer/Mailpit) & mock email transport
+│   │   │       ├── billing/            # SaaS subscriptions, Paymob Intention API & entitlements
 │   │   │       ├── properties/
 │   │   │       ├── units/
 │   │   │       ├── tenants/
@@ -62,7 +64,7 @@ property-management-saas/
 │       ├── messages/                   # ar.json (default) & en.json
 │       └── src/
 │           ├── app/
-│           │   ├── (auth)/             # /login, /register
+│           │   ├── (auth)/             # /login, /register, /verify-email
 │           │   └── (dashboard)/        # /dashboard, /properties, /units, /tenants, /leases,
 │           │                           # /rent-schedules, /payments, /expenses, /reports, /settings
 │           ├── components/

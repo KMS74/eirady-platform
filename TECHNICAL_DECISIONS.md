@@ -159,3 +159,17 @@ This document captures significant architectural and domain modeling decisions f
   4. Count active units only within non-archived properties (`property.status !== 'ARCHIVED'`) so landlords who choose to archive surplus buildings immediately reclaim Free quota without losing unit metadata, and provide safe `DELETE /attachments/:id` for unlinked or `DRAFT`-lease attachments while keeping posted financial proof immutable.
 - **Consequences**:
   - Landlords can adopt Eirady risk-free knowing their accounting history is never held hostage, while natural portfolio growth and accountant exports drive clean upgrades.
+
+---
+
+## ADR-014: Strict Email Verification via POST-Consumed SHA-256 Single-Use Tokens
+
+- **Status**: Accepted
+- **Context**: Requiring email verification at registration prevents disposable/typo signups and confirms contactability before granting trial access or accepting billing webhooks/invoices. However, naive `GET /verify-email?token=...` links are prematurely consumed by email security link-prefetchers, and unverified-account responses can leak account existence.
+- **Decision**:
+  1. Store only SHA-256 hashes of 32-byte opaque verification tokens in `email_verification_tokens` (`expiresAt`, `usedAt`, `revokedAt`), linked to `User.emailVerifiedAt`.
+  2. Enforce a strict gate on `register` (no session cookies issued), `login` (verify Argon2id password before returning `403 EMAIL_NOT_VERIFIED`), and `refresh`, while resetting the 14-day Pro trial window upon first verification.
+  3. Consume tokens strictly via `POST /api/v1/auth/verify-email` from the Next.js `/verify-email` page (deduplicated client-side against React StrictMode double-mounts), and keep `POST /api/v1/auth/resend-verification` cooldown-throttled and anti-enumerating.
+  4. Abstract email delivery behind `MAIL_TRANSPORT_TOKEN` (`SmtpMailTransport` with Nodemailer + Mailpit locally, `MockMailTransport` in-memory outbox in unit/E2E tests).
+- **Consequences**:
+  - Link scanners cannot burn tokens before the user clicks, database leaks cannot expose active verification tokens, and automated tests verify full email flows deterministically with zero external SMTP dependency.
