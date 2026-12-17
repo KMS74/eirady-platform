@@ -29,6 +29,9 @@ export class UsersService {
     return {
       id: user.id,
       email: user.email,
+      emailVerifiedAt: user.emailVerifiedAt
+        ? user.emailVerifiedAt.toISOString()
+        : null,
       fullName: user.fullName,
       businessName: user.businessName,
       phone: user.phone,
