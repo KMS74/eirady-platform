@@ -15,6 +15,17 @@ import type {
   UnitOccupancyStatus,
   UnitType,
 } from './enums';
+import type {
+  BillingErrorCode,
+  BillingInterval,
+  BillingInvoiceStatus,
+  FeatureKey,
+  PlanCode,
+  PlanDefinition,
+  PlanLimitResource,
+  PlanLimits,
+  SubscriptionStatus,
+} from './plans';
 
 export interface PaginationMeta {
   page: number;
@@ -49,11 +60,23 @@ export interface ExpensesListSummaryDto {
   postedCount: number;
 }
 
+export interface ApiErrorEntitlementMeta {
+  resource?: PlanLimitResource;
+  limit?: number | null;
+  current?: number;
+  requested?: number;
+  feature?: FeatureKey;
+  currentPlan?: PlanCode;
+  requiredPlan?: PlanCode;
+}
+
 export interface ApiErrorResponse {
   statusCode: number;
   error: string;
+  code?: BillingErrorCode | string;
   message: string;
   details?: Record<string, string[]>;
+  entitlement?: ApiErrorEntitlementMeta;
   timestamp: string;
   path: string;
 }
@@ -62,6 +85,7 @@ export interface UserProfileDto {
   id: string;
   email: string;
   fullName: string;
+  businessName: string | null;
   phone: string | null;
   preferredLanguage: SupportedLocale;
   timezone: string;
@@ -414,7 +438,9 @@ export interface PaymentDto {
 
 export interface PaymentDetailDto extends PaymentDto {
   landlordName: string;
+  landlordBusinessName: string | null;
   landlordPhone: string | null;
+  showPoweredByBranding: boolean;
   propertyAddress: string;
   propertyCity: string;
   receiptAttachment: AttachmentDto | null;
@@ -708,4 +734,95 @@ export interface NotificationScanResultDto {
   createdCount: number;
   checkedSchedulesCount: number;
   asOfDate: string;
+}
+
+// =========================================================================
+// Phase 6 — SaaS Subscriptions, Billing & Entitlements Contracts
+// =========================================================================
+
+export interface PlansCatalogResponseDto {
+  currency: SupportedCurrency;
+  trialDays: number;
+  graceDays: number;
+  trialPlan: PlanCode;
+  plans: readonly PlanDefinition[];
+}
+
+export interface UsageSnapshotDto {
+  units: number;
+  properties: number;
+  storageBytes: number;
+  storageMb: number;
+}
+
+export interface EntitlementsDto {
+  effectivePlan: PlanCode;
+  subscribedPlan: PlanCode;
+  status: SubscriptionStatus;
+  interval: BillingInterval | null;
+  trialEndsAt: string | null;
+  currentPeriodStart: string | null;
+  currentPeriodEnd: string | null;
+  graceEndsAt: string | null;
+  cancelAtPeriodEnd: boolean;
+  daysRemainingInTrial: number | null;
+  daysRemainingInPeriod: number | null;
+  daysRemainingInGrace: number | null;
+  limits: PlanLimits;
+  usage: UsageSnapshotDto;
+  features: Record<FeatureKey, boolean>;
+}
+
+export interface SubscriptionDto {
+  id: string;
+  plan: PlanCode;
+  effectivePlan: PlanCode;
+  interval: BillingInterval | null;
+  status: SubscriptionStatus;
+  trialEndsAt: string | null;
+  currentPeriodStart: string | null;
+  currentPeriodEnd: string | null;
+  graceEndsAt: string | null;
+  cancelAtPeriodEnd: boolean;
+  provider: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BillingInvoiceDto {
+  id: string;
+  number: string;
+  plan: PlanCode;
+  interval: BillingInterval;
+  listPrice: string;
+  creditApplied: string;
+  amount: string;
+  currency: SupportedCurrency;
+  status: BillingInvoiceStatus;
+  paymentMethodLabel: string | null;
+  providerOrderId: string | null;
+  providerTxnId: string | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  paidAt: string | null;
+  createdAt: string;
+  customerName?: string;
+  customerEmail?: string;
+  customerPhone?: string | null;
+  customerBusinessName?: string | null;
+}
+
+export interface CheckoutSessionResponseDto {
+  invoice: BillingInvoiceDto;
+  checkoutUrl: string;
+  provider: 'paymob' | 'mock';
+}
+
+export interface SubscriptionLifecycleRunResultDto {
+  processedCount: number;
+  expiredTrialsCount: number;
+  movedToPastDueCount: number;
+  expiredGraceCount: number;
+  expiredCanceledCount: number;
+  notificationsCreated: number;
 }
