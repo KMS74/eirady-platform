@@ -25,6 +25,7 @@ import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils';
 import { PrismaService } from '../../database/prisma.service';
 import { AttachmentsService } from '../attachments/attachments.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import { EntitlementsService } from '../billing/entitlements.service';
 import {
   computeFifoAllocationPlan,
   computeManualAllocationPlan,
@@ -83,6 +84,7 @@ export class PaymentsService {
     private readonly prisma: PrismaService,
     private readonly attachmentsService: AttachmentsService,
     private readonly auditLogs: AuditLogsService,
+    private readonly entitlementsService: EntitlementsService,
   ) {}
 
   private mapPaymentToDto(payment: PaymentRecordForMapping): PaymentDto {
@@ -622,7 +624,9 @@ export class PaymentsService {
     const payment = await this.prisma.payment.findFirst({
       where: { id: paymentId, ownerId },
       include: {
-        owner: { select: { fullName: true, phone: true } },
+        owner: {
+          select: { fullName: true, businessName: true, phone: true },
+        },
         tenant: { select: { fullName: true, phone: true } },
         lease: {
           select: {
@@ -654,6 +658,9 @@ export class PaymentsService {
     }
 
     const baseDto = this.mapPaymentToDto(payment);
+    const entitlements = await this.entitlementsService.getEntitlements(ownerId);
+    const canCustomBrand = entitlements.features.receiptBranding;
+
     let receiptAttachmentDto = null;
     if (payment.receiptAttachment) {
       const signed = await this.attachmentsService.getDownloadUrl(
@@ -685,7 +692,11 @@ export class PaymentsService {
     return {
       ...baseDto,
       landlordName: payment.owner.fullName,
+      landlordBusinessName: canCustomBrand
+        ? payment.owner.businessName
+        : null,
       landlordPhone: payment.owner.phone,
+      showPoweredByBranding: !canCustomBrand,
       propertyAddress: payment.lease.property.address,
       propertyCity: payment.lease.property.city,
       receiptAttachment: receiptAttachmentDto,

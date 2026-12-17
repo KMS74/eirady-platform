@@ -8,6 +8,9 @@ import { JwtService } from '@nestjs/jwt';
 import {
   DEFAULT_LOCALE,
   DEFAULT_TIMEZONE,
+  SubscriptionStatus,
+  TRIAL_DAYS,
+  TRIAL_PLAN,
   type UserProfileDto,
 } from '@pms/shared';
 import type { User } from '@prisma/client';
@@ -62,6 +65,10 @@ export class AuthService {
       type: argon2.argon2id,
     });
 
+    const trialEndsAt = new Date(
+      Date.now() + TRIAL_DAYS * 24 * 60 * 60 * 1000,
+    );
+
     const createdUser = await this.prisma.user.create({
       data: {
         email: normalizedEmail,
@@ -71,6 +78,13 @@ export class AuthService {
           dto.phone && dto.phone.trim().length > 0 ? dto.phone.trim() : null,
         preferredLanguage: dto.preferredLanguage ?? DEFAULT_LOCALE,
         timezone: DEFAULT_TIMEZONE,
+        subscription: {
+          create: {
+            plan: TRIAL_PLAN,
+            status: SubscriptionStatus.TRIALING,
+            trialEndsAt,
+          },
+        },
       },
     });
 

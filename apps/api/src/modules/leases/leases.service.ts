@@ -30,6 +30,7 @@ import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils';
 import { PrismaService } from '../../database/prisma.service';
 import { AttachmentsService } from '../attachments/attachments.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import { EntitlementsService } from '../billing/entitlements.service';
 import { buildMonthlyScheduleSpecs } from '../rent-schedules/domain/rent-schedule-engine';
 import {
   RentSchedulesService,
@@ -103,6 +104,7 @@ export class LeasesService {
     private readonly rentSchedulesService: RentSchedulesService,
     private readonly attachmentsService: AttachmentsService,
     private readonly auditLogs: AuditLogsService,
+    private readonly entitlementsService: EntitlementsService,
   ) {}
 
   private mapLeaseToDto(
@@ -196,6 +198,10 @@ export class LeasesService {
         'Lease endDate must be on or after startDate',
       );
     }
+
+    await this.entitlementsService.assertPortfolioWithinUnitCapForNewLease(
+      ownerId,
+    );
 
     const [property, unit, tenant] = await Promise.all([
       this.prisma.property.findFirst({

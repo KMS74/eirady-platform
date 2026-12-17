@@ -73,6 +73,7 @@ describe('AuthService', () => {
       email: 'landlord@example.com',
       passwordHash: hash,
       fullName: 'Landlord',
+      businessName: null,
       phone: null,
       preferredLanguage: 'ar',
       timezone: 'Africa/Cairo',
@@ -105,5 +106,44 @@ describe('AuthService', () => {
       where: { userId: 'user-123', revokedAt: null },
       data: { revokedAt: expect.any(Date) },
     });
+  });
+
+  it('provisions a 14-day Pro trial subscription atomically on registration', async () => {
+    mockPrisma.user.findUnique.mockResolvedValueOnce(null);
+    mockPrisma.user.create.mockResolvedValueOnce({
+      id: 'u-new',
+      email: 'newlandlord@example.eg',
+      passwordHash: 'hashed',
+      fullName: 'أحمد منصور',
+      businessName: null,
+      phone: '+201012345678',
+      preferredLanguage: 'ar',
+      timezone: 'Africa/Cairo',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    mockPrisma.refreshToken.create.mockResolvedValueOnce({ id: 'rt-new' });
+
+    const session = await authService.register({
+      fullName: 'أحمد منصور',
+      email: 'newlandlord@example.eg',
+      phone: '+201012345678',
+      password: 'Password#2026',
+    });
+
+    expect(session.user.email).toBe('newlandlord@example.eg');
+    expect(mockPrisma.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          subscription: {
+            create: expect.objectContaining({
+              plan: 'PRO',
+              status: 'TRIALING',
+              trialEndsAt: expect.any(Date),
+            }),
+          },
+        }),
+      }),
+    );
   });
 });

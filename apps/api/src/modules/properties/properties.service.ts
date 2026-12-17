@@ -20,6 +20,7 @@ import {
 import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils';
 import { PrismaService } from '../../database/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import { EntitlementsService } from '../billing/entitlements.service';
 import {
   deriveUnitOccupancy,
   type LeaseCandidateForOccupancy,
@@ -53,6 +54,7 @@ export class PropertiesService {
     private readonly prisma: PrismaService,
     private readonly unitsService: UnitsService,
     private readonly auditLogs: AuditLogsService,
+    private readonly entitlementsService: EntitlementsService,
   ) {}
 
   private mapPropertyToDto(
@@ -95,6 +97,8 @@ export class PropertiesService {
     timezone: string,
     dto: CreatePropertyDto,
   ): Promise<PropertyDto> {
+    await this.entitlementsService.assertCanCreateProperties(ownerId, 1);
+
     const created = await this.prisma.$transaction(async (tx) => {
       const property = await tx.property.create({
         data: {
@@ -285,6 +289,8 @@ export class PropertiesService {
 
     if (dto.status === 'ARCHIVED' && existing.status !== 'ARCHIVED') {
       await this.assertNoActiveLeases(ownerId, propertyId);
+    } else if (dto.status === 'ACTIVE' && existing.status === 'ARCHIVED') {
+      await this.entitlementsService.assertCanCreateProperties(ownerId, 1);
     }
 
     const updated = await this.prisma.$transaction(async (tx) => {

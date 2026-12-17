@@ -9,10 +9,12 @@ import { DEFAULT_TIMEZONE } from '@pms/shared';
 import { Queue, Worker } from 'bullmq';
 import IORedis from 'ioredis';
 import type { EnvConfig } from '../../config/env.config';
+import { BillingService } from '../billing/billing.service';
 import { NotificationsService } from './notifications.service';
 
 const NOTIFICATIONS_QUEUE_NAME = 'pms-daily-notifications';
 const DAILY_SCAN_JOB_NAME = 'daily-rent-schedule-alerts';
+const DAILY_SUBSCRIPTION_LIFECYCLE_JOB_NAME = 'daily-subscription-lifecycle';
 
 @Injectable()
 export class NotificationsWorkerService
@@ -27,6 +29,7 @@ export class NotificationsWorkerService
   constructor(
     private readonly configService: ConfigService<EnvConfig, true>,
     private readonly notificationsService: NotificationsService,
+    private readonly billingService: BillingService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -79,7 +82,15 @@ export class NotificationsWorkerService
 
       this.worker = new Worker(
         NOTIFICATIONS_QUEUE_NAME,
-        async () => {
+        async (job) => {
+          if (job.name === DAILY_SUBSCRIPTION_LIFECYCLE_JOB_NAME) {
+            const subResult = await this.billingService.runDailyLifecycle();
+            this.logger.log(
+              `Daily subscription lifecycle finished: processed=${subResult.processedCount}, expiredTrials=${subResult.expiredTrialsCount}, pastDue=${subResult.movedToPastDueCount}, expiredGrace=${subResult.expiredGraceCount}, notifications=${subResult.notificationsCreated}`,
+            );
+            return subResult;
+          }
+
           const result =
             await this.notificationsService.scanAndGenerateForAllOwners();
           this.logger.log(
@@ -98,6 +109,19 @@ export class NotificationsWorkerService
           `Notification job ${job?.id ?? 'unknown'} failed: ${err.message}`,
         );
       });
+
+      // Schedule daily 06:30 Africa/Cairo subscription trial & renewal lifecycle
+      await this.queue.upsertJobScheduler(
+        DAILY_SUBSCRIPTION_LIFECYCLE_JOB_NAME,
+        {
+          pattern: '30 6 * * *',
+          tz: DEFAULT_TIMEZONE,
+        },
+        {
+          name: DAILY_SUBSCRIPTION_LIFECYCLE_JOB_NAME,
+          data: {},
+        },
+      );
 
       // Schedule daily 07:00 Africa/Cairo repeatable alert scan
       await this.queue.upsertJobScheduler(

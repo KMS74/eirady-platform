@@ -23,6 +23,7 @@ import { createHash, randomUUID } from 'crypto';
 import type { EnvConfig } from '../../config/env.config';
 import { PrismaService } from '../../database/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import { EntitlementsService } from '../billing/entitlements.service';
 import { validateAttachmentBuffer } from './domain/file-validator';
 
 export interface UploadedBufferFile {
@@ -45,6 +46,7 @@ export class AttachmentsService {
     private readonly prisma: PrismaService,
     private readonly configService: ConfigService<EnvConfig, true>,
     private readonly auditLogs: AuditLogsService,
+    private readonly entitlementsService: EntitlementsService,
   ) {
     this.bucket = this.configService.get('S3_BUCKET', { infer: true });
     this.s3 = new S3Client({
@@ -84,6 +86,10 @@ export class AttachmentsService {
     }
 
     const validated = validateAttachmentBuffer(file.buffer, file.originalname);
+    await this.entitlementsService.assertStorageAvailable(
+      ownerId,
+      file.buffer.length,
+    );
     const checksumSha256 = createHash('sha256')
       .update(file.buffer)
       .digest('hex');

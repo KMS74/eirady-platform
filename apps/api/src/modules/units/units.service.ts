@@ -17,6 +17,7 @@ import { AuditAction, Prisma } from '@prisma/client';
 import { getTodayIsoInTimezone } from '../../common/utils/date.utils';
 import { PrismaService } from '../../database/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import { EntitlementsService } from '../billing/entitlements.service';
 import {
   deriveUnitOccupancy,
   toUnitLeaseBriefDto,
@@ -49,6 +50,7 @@ export class UnitsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLogs: AuditLogsService,
+    private readonly entitlementsService: EntitlementsService,
   ) {}
 
   mapUnitToDto(unit: UnitWithRelations, todayIso: string): UnitDto {
@@ -85,6 +87,10 @@ export class UnitsService {
     });
     if (!property) {
       throw new NotFoundException('Property not found');
+    }
+
+    if ((dto.administrativeStatus ?? 'ACTIVE') !== 'ARCHIVED') {
+      await this.entitlementsService.assertCanCreateUnits(ownerId, 1);
     }
 
     const trimmedUnitNumber = dto.unitNumber.trim();
@@ -265,6 +271,14 @@ export class UnitsService {
       throw new NotFoundException('Unit not found');
     }
 
+    if (
+      existing.administrativeStatus === 'ARCHIVED' &&
+      dto.administrativeStatus !== undefined &&
+      dto.administrativeStatus !== 'ARCHIVED'
+    ) {
+      await this.entitlementsService.assertCanCreateUnits(ownerId, 1);
+    }
+
     const nextUnitNumber =
       dto.unitNumber !== undefined
         ? dto.unitNumber.trim()
@@ -391,6 +405,13 @@ export class UnitsService {
     if (duplicatesInBatch.length > 0) {
       throw new BadRequestException(
         `Duplicate unit numbers in request: ${duplicatesInBatch.join(', ')}`,
+      );
+    }
+
+    if (sourceUnit.administrativeStatus !== 'ARCHIVED') {
+      await this.entitlementsService.assertCanCreateUnits(
+        ownerId,
+        normalized.length,
       );
     }
 
