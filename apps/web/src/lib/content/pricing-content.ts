@@ -241,9 +241,14 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
           'بمجرد إنشاء حسابك، تحصل تلقائياً على جميع مزايا الباقة الاحترافية (Pro) لمدة 14 يوماً دون إدخال أي بطاقة بنكية. إذا لم تشترك في باقة مدفوعة بعد انتهاء التجربة، يتحول حسابك تلقائياً إلى الباقة المجانية.',
       },
       {
-        question: 'ماذا يحدث لبياناتي وعقودي إذا انتهى اشتراكي أو عدت للباقة المجانية؟',
+        question: 'ماذا يحدث لعقاراتي وبياناتي إذا ألغيت الاشتراك أو عدت للباقة المجانية؟',
         answer:
-          'لا نقفل حسابك ولا نحذف أي سجل مالي أبداً. تبقى جميع عقاراتك وعقودك السابقة متاحة للقراءة، ويمكنك الاستمرار في تسجيل تحصيل الإيجار والمصروفات على العقود القائمة. يتوقف فقط إنشاء عقارات أو وحدات جديدة تتجاوز حد الباقة المجانية وميزة تصدير Excel حتى تقوم بالترقية.',
+          'لا نحذف أي سجل ولا نغلق حسابك أبداً. تبقى جميع عقاراتك (حتى لو كانت أكثر من عقار واحد) ووحداتك وعقودك السابقة متاحة للقراءة بالكامل، ويمكنك الاستمرار في تحصيل الإيجار وتسجيل المصروفات والتأمينات وتمديد مدة العقود النشطة القائمة. ما يتوقف مؤقتاً فقط هو إضافة عقارات أو وحدات جديدة، أو إنشاء/تفعيل عقود جديدة، أو رفع مرفقات فوق 200 ميجابايت، وتصدير Excel وتخصيص شعار الإيصالات حتى الترقية.',
+      },
+      {
+        question: 'لدي أكثر من عقار أو أكثر من 3 وحدات — كيف أعود لاستخدام حدود الباقة المجانية؟',
+        answer:
+          'تتيح الباقة المجانية عقاراً واحداً نشطاً وحتى 3 وحدات نشطة. إذا كنت تدير أكثر من ذلك بعد إلغاء الاشتراك، يمكنك ببساطة أرشفة العقارات أو الوحدات الشاغرة الإضافية (مع احتفاظك بكامل سجلها المالي). بمجرد الأرشفة تُستبعد وحداتها تلقائياً من حد الباقة، وتتمكن فوراً من إضافة عقود جديدة على عقارك النشط — ويمكنك استعادة العقارات المؤرشفة في أي وقت عند الترقية مجدداً.',
       },
       {
         question: 'ما هي طرق الدفع المتاحة داخل مصر؟',
@@ -446,9 +451,14 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
           'Every new landlord account gets full Pro access for 14 days automatically — no credit card required. If you choose not to upgrade when the trial ends, your account moves cleanly to the Free plan.',
       },
       {
-        question: 'What happens to my financial records if I downgrade or expire?',
+        question: 'What happens to my properties and records if I cancel or downgrade to Free?',
         answer:
-          'We never lock you out of your ledger. All historical leases, schedules, payments, and expenses stay readable, and you can continue recording rent payments on existing leases. Only creating new units/properties above Free limits and Excel exports pause until you upgrade.',
+          'We never delete your records or lock you out of your ledger. Even if you manage multiple properties, all existing properties, units, leases, and payment history stay 100% readable — and you can continue recording rent payments, logging expenses, managing security deposits, and extending existing active leases. Only adding new properties or units, creating/activating new leases, uploading files beyond 200 MB, custom receipt branding, and Excel exports pause until you upgrade.',
+      },
+      {
+        question: 'I have more than one property — how can I fit back inside the Free plan limits?',
+        answer:
+          'The Free plan covers 1 active property and up to 3 active units. If your portfolio is larger after canceling, you can archive any extra properties or vacant units (when they have no active leases). Archiving removes a building and its units from your active plan quota while keeping its entire financial ledger intact — once you are back within 1 property and 3 units, you can create new leases again or restore archived properties anytime you upgrade.',
       },
       {
         question: 'Which payment methods do you accept in Egypt?',
