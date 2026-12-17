@@ -66,6 +66,10 @@ describe('AuthService', () => {
       messageId: 'mock-msg-1',
       verificationUrl: 'http://localhost:3000/verify-email?token=mock',
     }),
+    sendWelcomeEmail: jest.fn().mockResolvedValue({
+      messageId: 'mock-welcome-1',
+      dashboardUrl: 'http://localhost:3000/dashboard',
+    }),
   };
 
   let authService: AuthService;
@@ -358,6 +362,65 @@ describe('AuthService', () => {
       where: { id: 'sub-1' },
       data: { trialEndsAt: expect.any(Date) },
     });
+    expect(mockMailService.sendWelcomeEmail).toHaveBeenCalledWith({
+      to: 'landlord@example.eg',
+      fullName: 'أحمد منصور',
+      locale: 'ar',
+    });
+  });
+
+  it('still completes email verification and issues session if welcome email fails', async () => {
+    const rawToken = 'valid-opaque-token';
+    const tokenHash = authService.hashVerificationToken(rawToken);
+    const now = new Date();
+
+    mockPrisma.emailVerificationToken.findUnique.mockResolvedValueOnce({
+      id: 'evt-wfail',
+      userId: 'u-wfail',
+      email: 'landlord@example.eg',
+      tokenHash,
+      expiresAt: new Date(now.getTime() + 3600_000),
+      usedAt: null,
+      revokedAt: null,
+      user: {
+        id: 'u-wfail',
+        email: 'landlord@example.eg',
+        emailVerifiedAt: null,
+        passwordHash: 'hashed',
+        fullName: 'Landlord',
+        businessName: null,
+        phone: null,
+        preferredLanguage: 'en',
+        timezone: 'Africa/Cairo',
+        createdAt: now,
+        updatedAt: now,
+        subscription: null,
+      },
+    });
+    mockPrisma.emailVerificationToken.updateMany
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValueOnce({ count: 0 });
+    mockPrisma.user.update.mockResolvedValueOnce({
+      id: 'u-wfail',
+      email: 'landlord@example.eg',
+      emailVerifiedAt: now,
+      passwordHash: 'hashed',
+      fullName: 'Landlord',
+      businessName: null,
+      phone: null,
+      preferredLanguage: 'en',
+      timezone: 'Africa/Cairo',
+      createdAt: now,
+      updatedAt: now,
+    });
+    mockPrisma.refreshToken.create.mockResolvedValueOnce({ id: 'rt-wfail' });
+    mockMailService.sendWelcomeEmail.mockRejectedValueOnce(
+      new Error('SMTP timeout'),
+    );
+
+    const session = await authService.verifyEmail({ token: rawToken });
+    expect(session.user.emailVerifiedAt).not.toBeNull();
+    expect(session.tokens.accessToken).toEqual(expect.any(String));
   });
 
   it('rejects expired and already-used verification tokens with specific AuthErrorCodes', async () => {

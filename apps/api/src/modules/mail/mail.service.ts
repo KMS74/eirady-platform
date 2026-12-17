@@ -1,8 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { SupportedLocale } from '@pms/shared';
+import { TRIAL_DAYS, type SupportedLocale } from '@pms/shared';
 import type { EnvConfig } from '../../config/env.config';
 import { buildVerificationEmail } from './templates/verification-email.template';
+import { buildWelcomeEmail } from './templates/welcome-email.template';
 import {
   MAIL_TRANSPORT_TOKEN,
   type MailTransport,
@@ -16,6 +17,12 @@ export interface SendEmailVerificationParams {
   expiresInSeconds: number;
 }
 
+export interface SendWelcomeEmailParams {
+  to: string;
+  fullName: string;
+  locale: SupportedLocale;
+}
+
 @Injectable()
 export class MailService {
   constructor(
@@ -24,11 +31,18 @@ export class MailService {
     private readonly configService: ConfigService<EnvConfig, true>,
   ) {}
 
-  buildVerificationUrl(rawToken: string): string {
-    const appPublicUrl = this.configService
+  private getAppPublicUrl(): string {
+    return this.configService
       .get('APP_PUBLIC_URL', { infer: true })
       .replace(/\/+$/, '');
-    return `${appPublicUrl}/verify-email?token=${encodeURIComponent(rawToken)}`;
+  }
+
+  buildVerificationUrl(rawToken: string): string {
+    return `${this.getAppPublicUrl()}/verify-email?token=${encodeURIComponent(rawToken)}`;
+  }
+
+  buildDashboardUrl(): string {
+    return `${this.getAppPublicUrl()}/dashboard`;
   }
 
   async sendEmailVerification(
@@ -53,6 +67,30 @@ export class MailService {
     return {
       messageId: result.messageId,
       verificationUrl,
+    };
+  }
+
+  async sendWelcomeEmail(
+    params: SendWelcomeEmailParams,
+  ): Promise<{ messageId: string; dashboardUrl: string }> {
+    const dashboardUrl = this.buildDashboardUrl();
+    const rendered = buildWelcomeEmail({
+      fullName: params.fullName,
+      dashboardUrl,
+      locale: params.locale,
+      trialDays: TRIAL_DAYS,
+    });
+
+    const result = await this.transport.sendMail({
+      to: params.to,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+
+    return {
+      messageId: result.messageId,
+      dashboardUrl,
     };
   }
 }

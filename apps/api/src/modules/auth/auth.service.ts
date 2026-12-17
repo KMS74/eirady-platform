@@ -6,9 +6,9 @@ import {
   Logger,
   ServiceUnavailableException,
   UnauthorizedException,
-} from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { JwtService } from '@nestjs/jwt';
+} from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { JwtService } from "@nestjs/jwt";
 import {
   AuthErrorCode,
   DEFAULT_LOCALE,
@@ -21,19 +21,19 @@ import {
   TRIAL_DAYS,
   TRIAL_PLAN,
   type UserProfileDto,
-} from '@pms/shared';
-import type { User } from '@prisma/client';
-import * as argon2 from 'argon2';
-import { createHash, randomBytes } from 'crypto';
-import type { EnvConfig } from '../../config/env.config';
-import { PrismaService } from '../../database/prisma.service';
-import { MailService } from '../mail/mail.service';
-import { UsersService } from '../users/users.service';
-import type { LoginDto } from './dto/login.dto';
-import type { RegisterDto } from './dto/register.dto';
-import type { ResendVerificationDto } from './dto/resend-verification.dto';
-import type { VerifyEmailDto } from './dto/verify-email.dto';
-import type { JwtAccessPayload } from './guards/jwt-auth.guard';
+} from "@pms/shared";
+import type { User } from "@prisma/client";
+import * as argon2 from "argon2";
+import { createHash, randomBytes } from "crypto";
+import type { EnvConfig } from "../../config/env.config";
+import { PrismaService } from "../../database/prisma.service";
+import { MailService } from "../mail/mail.service";
+import { UsersService } from "../users/users.service";
+import type { LoginDto } from "./dto/login.dto";
+import type { RegisterDto } from "./dto/register.dto";
+import type { ResendVerificationDto } from "./dto/resend-verification.dto";
+import type { VerifyEmailDto } from "./dto/verify-email.dto";
+import type { JwtAccessPayload } from "./guards/jwt-auth.guard";
 
 export interface SessionMeta {
   userAgent?: string;
@@ -61,11 +61,11 @@ export class AuthService {
   ) {}
 
   hashRefreshToken(rawToken: string): string {
-    return createHash('sha256').update(rawToken).digest('hex');
+    return createHash("sha256").update(rawToken).digest("hex");
   }
 
   hashVerificationToken(rawToken: string): string {
-    return createHash('sha256').update(rawToken).digest('hex');
+    return createHash("sha256").update(rawToken).digest("hex");
   }
 
   async register(dto: RegisterDto): Promise<RegisterResponseDto> {
@@ -74,7 +74,7 @@ export class AuthService {
       where: { email: normalizedEmail },
     });
     if (existing && existing.emailVerifiedAt !== null) {
-      throw new ConflictException('An account with this email already exists');
+      throw new ConflictException("An account with this email already exists");
     }
 
     const passwordHash = await argon2.hash(dto.password, {
@@ -83,11 +83,11 @@ export class AuthService {
 
     const now = new Date();
     const ttlSeconds = this.configService.get(
-      'EMAIL_VERIFICATION_TTL_SECONDS',
+      "EMAIL_VERIFICATION_TTL_SECONDS",
       { infer: true },
     );
     const cooldownSeconds = this.configService.get(
-      'EMAIL_VERIFICATION_RESEND_COOLDOWN_SECONDS',
+      "EMAIL_VERIFICATION_RESEND_COOLDOWN_SECONDS",
       { infer: true },
     );
     const verificationExpiresAt = new Date(now.getTime() + ttlSeconds * 1000);
@@ -98,7 +98,7 @@ export class AuthService {
     if (existing) {
       const latestToken = await this.prisma.emailVerificationToken.findFirst({
         where: { userId: existing.id },
-        orderBy: { createdAt: 'desc' },
+        orderBy: { createdAt: "desc" },
       });
 
       const withinCooldown =
@@ -107,8 +107,7 @@ export class AuthService {
           cooldownSeconds * 1000;
 
       let rawTokenToSend: string | null = null;
-      let effectiveExpiresAt =
-        latestToken?.expiresAt ?? verificationExpiresAt;
+      let effectiveExpiresAt = latestToken?.expiresAt ?? verificationExpiresAt;
 
       const updatedUser = await this.prisma.$transaction(async (tx) => {
         const user = await tx.user.update({
@@ -234,7 +233,7 @@ export class AuthService {
       where: { email: normalizedEmail },
     });
     if (!user) {
-      throw new UnauthorizedException('Invalid email or password');
+      throw new UnauthorizedException("Invalid email or password");
     }
 
     const isPasswordValid = await argon2.verify(
@@ -242,14 +241,14 @@ export class AuthService {
       dto.password,
     );
     if (!isPasswordValid) {
-      throw new UnauthorizedException('Invalid email or password');
+      throw new UnauthorizedException("Invalid email or password");
     }
 
     if (user.emailVerifiedAt === null) {
       throw new ForbiddenException({
-        error: 'Forbidden',
+        error: "Forbidden",
         code: AuthErrorCode.EMAIL_NOT_VERIFIED,
-        message: 'Please verify your email address before signing in',
+        message: "Please verify your email address before signing in",
       });
     }
 
@@ -263,9 +262,9 @@ export class AuthService {
     const rawToken = dto.token.trim();
     if (rawToken.length === 0) {
       throw new BadRequestException({
-        error: 'Bad Request',
+        error: "Bad Request",
         code: AuthErrorCode.VERIFICATION_TOKEN_INVALID,
-        message: 'Verification link is invalid or has been replaced',
+        message: "Verification link is invalid or has been replaced",
       });
     }
 
@@ -287,28 +286,30 @@ export class AuthService {
       record.email !== record.user.email
     ) {
       throw new BadRequestException({
-        error: 'Bad Request',
+        error: "Bad Request",
         code: AuthErrorCode.VERIFICATION_TOKEN_INVALID,
-        message: 'Verification link is invalid or has been replaced',
+        message: "Verification link is invalid or has been replaced",
       });
     }
 
     if (record.usedAt !== null) {
       throw new BadRequestException({
-        error: 'Bad Request',
+        error: "Bad Request",
         code: AuthErrorCode.VERIFICATION_TOKEN_ALREADY_USED,
-        message: 'This verification link has already been used',
+        message: "This verification link has already been used",
       });
     }
 
     const now = new Date();
     if (record.expiresAt.getTime() <= now.getTime()) {
       throw new BadRequestException({
-        error: 'Bad Request',
+        error: "Bad Request",
         code: AuthErrorCode.VERIFICATION_TOKEN_EXPIRED,
-        message: 'Verification link has expired. Please request a new one',
+        message: "Verification link has expired. Please request a new one",
       });
     }
+
+    const wasUnverified = record.user.emailVerifiedAt === null;
 
     const verifiedUser = await this.prisma.$transaction(async (tx) => {
       const claimed = await tx.emailVerificationToken.updateMany({
@@ -322,9 +323,9 @@ export class AuthService {
 
       if (claimed.count !== 1) {
         throw new BadRequestException({
-          error: 'Bad Request',
+          error: "Bad Request",
           code: AuthErrorCode.VERIFICATION_TOKEN_ALREADY_USED,
-          message: 'This verification link has already been used',
+          message: "This verification link has already been used",
         });
       }
 
@@ -346,7 +347,7 @@ export class AuthService {
       });
 
       if (
-        record.user.emailVerifiedAt === null &&
+        wasUnverified &&
         record.user.subscription?.status === SubscriptionStatus.TRIALING
       ) {
         await tx.subscription.update({
@@ -362,6 +363,22 @@ export class AuthService {
       return user;
     });
 
+    if (wasUnverified) {
+      try {
+        await this.mailService.sendWelcomeEmail({
+          to: verifiedUser.email,
+          fullName: verifiedUser.fullName,
+          locale: this.resolveLocale(verifiedUser.preferredLanguage),
+        });
+      } catch (error) {
+        this.logger.warn(
+          `Welcome email delivery failed for ${verifiedUser.email}: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
+        );
+      }
+    }
+
     return this.issueSession(verifiedUser, meta);
   }
 
@@ -370,11 +387,11 @@ export class AuthService {
   ): Promise<ResendVerificationResponseDto> {
     const normalizedEmail = dto.email.trim().toLowerCase();
     const cooldownSeconds = this.configService.get(
-      'EMAIL_VERIFICATION_RESEND_COOLDOWN_SECONDS',
+      "EMAIL_VERIFICATION_RESEND_COOLDOWN_SECONDS",
       { infer: true },
     );
     const ttlSeconds = this.configService.get(
-      'EMAIL_VERIFICATION_TTL_SECONDS',
+      "EMAIL_VERIFICATION_TTL_SECONDS",
       { infer: true },
     );
 
@@ -392,7 +409,7 @@ export class AuthService {
     const now = new Date();
     const latestToken = await this.prisma.emailVerificationToken.findFirst({
       where: { userId: user.id },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
     });
 
     if (
@@ -451,7 +468,7 @@ export class AuthService {
     meta: SessionMeta = {},
   ): Promise<AuthSessionResult> {
     if (!rawRefreshToken || rawRefreshToken.trim().length === 0) {
-      throw new UnauthorizedException('Refresh token is missing');
+      throw new UnauthorizedException("Refresh token is missing");
     }
 
     const tokenHash = this.hashRefreshToken(rawRefreshToken);
@@ -461,7 +478,7 @@ export class AuthService {
     });
 
     if (!storedToken) {
-      throw new UnauthorizedException('Invalid refresh session');
+      throw new UnauthorizedException("Invalid refresh session");
     }
 
     if (storedToken.revokedAt !== null) {
@@ -470,7 +487,7 @@ export class AuthService {
         where: { userId: storedToken.userId, revokedAt: null },
         data: { revokedAt: new Date() },
       });
-      throw new UnauthorizedException('Refresh session has been revoked');
+      throw new UnauthorizedException("Refresh session has been revoked");
     }
 
     if (storedToken.expiresAt.getTime() <= Date.now()) {
@@ -478,7 +495,7 @@ export class AuthService {
         where: { id: storedToken.id },
         data: { revokedAt: new Date() },
       });
-      throw new UnauthorizedException('Refresh session has expired');
+      throw new UnauthorizedException("Refresh session has expired");
     }
 
     if (storedToken.user.emailVerifiedAt === null) {
@@ -486,13 +503,13 @@ export class AuthService {
         where: { id: storedToken.id },
         data: { revokedAt: new Date() },
       });
-      throw new UnauthorizedException('Email verification required');
+      throw new UnauthorizedException("Email verification required");
     }
 
     const newRawRefreshToken = this.generateOpaqueRefreshToken();
     const newTokenHash = this.hashRefreshToken(newRawRefreshToken);
     const refreshTtlSeconds = this.configService.get(
-      'JWT_REFRESH_TTL_SECONDS',
+      "JWT_REFRESH_TTL_SECONDS",
       { infer: true },
     );
     const expiresAt = new Date(Date.now() + refreshTtlSeconds * 1000);
@@ -550,7 +567,7 @@ export class AuthService {
     const rawRefreshToken = this.generateOpaqueRefreshToken();
     const tokenHash = this.hashRefreshToken(rawRefreshToken);
     const refreshTtlSeconds = this.configService.get(
-      'JWT_REFRESH_TTL_SECONDS',
+      "JWT_REFRESH_TTL_SECONDS",
       { infer: true },
     );
 
@@ -582,8 +599,8 @@ export class AuthService {
     };
 
     return this.jwtService.signAsync(payload, {
-      secret: this.configService.get('JWT_ACCESS_SECRET', { infer: true }),
-      expiresIn: this.configService.get('JWT_ACCESS_TTL_SECONDS', {
+      secret: this.configService.get("JWT_ACCESS_SECRET", { infer: true }),
+      expiresIn: this.configService.get("JWT_ACCESS_TTL_SECONDS", {
         infer: true,
       }),
     });
@@ -611,7 +628,7 @@ export class AuthService {
         }`,
       );
       throw new ServiceUnavailableException(
-        'Unable to send verification email right now. Please try again shortly.',
+        "Unable to send verification email right now. Please try again shortly.",
       );
     }
   }
@@ -623,10 +640,10 @@ export class AuthService {
   }
 
   private generateOpaqueRefreshToken(): string {
-    return randomBytes(48).toString('base64url');
+    return randomBytes(48).toString("base64url");
   }
 
   private generateOpaqueVerificationToken(): string {
-    return randomBytes(32).toString('base64url');
+    return randomBytes(32).toString("base64url");
   }
 }
