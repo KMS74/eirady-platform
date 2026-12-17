@@ -132,3 +132,29 @@ This document captures significant architectural and domain modeling decisions f
   3. Enable NestJS `enableShutdownHooks()` and structured `X-Request-Id` HTTP logging for clean Docker/container orchestration.
 - **Consequences**:
   - Reliable daily Egyptian-timezone rent alerts with zero duplicate spam, zero test flakiness, and graceful container restarts.
+
+---
+
+## ADR-012: Prepaid Period Billing via Paymob Unified Checkout Intention API + SHA-512 HMAC Webhooks
+
+- **Status**: Accepted
+- **Context**: In Egypt, a large share of Micro-SaaS subscribers pay via mobile wallets (Vodafone/Orange/Etisalat Cash) or Fawry/Aman kiosks in addition to Visa/Mastercard/Meeza cards. Card-only MOTO auto-recurring subscriptions exclude wallet and kiosk payers.
+- **Decision**:
+  1. Model subscriptions around prepaid `MONTHLY` and `ANNUAL` (2 months free) billing periods initialized through Paymob's Unified Checkout **Intention API** (`POST /v1/intention/`) behind a `BillingProvider` interface (`PaymobBillingProvider` for production/sandbox, `MockBillingProvider` for local dev & CI).
+  2. Stack early renewals onto `currentPeriodEnd` so renewing early never forfeits remaining days, and credit unused current-period value automatically via `Decimal` proration when upgrading mid-cycle.
+  3. Verify Paymob callbacks against the official 20-field lexicographical concatenation using SHA-512 HMAC and `crypto.timingSafeEqual`, verify settled amount/currency against the `BillingInvoice`, and enforce idempotency via `BillingWebhookEvent.eventKey`.
+- **Consequences**:
+  - Supports every major Egyptian payment method in `EGP` from day one, eliminates double-extension bugs on webhook retries, and keeps the provider interface clean for adding optional card auto-renew later.
+
+---
+
+## ADR-013: Trust-Preserving Soft Downgrade Policy on Subscription Expiry
+
+- **Status**: Accepted
+- **Context**: Locking landlords out of their financial ledger or blocking rent payment recording when a trial or paid plan expires undermines trust in an accounting system of record.
+- **Decision**:
+  1. Compute `effectivePlan` deterministically in real time (`TRIALING`, `ACTIVE`, `PAST_DUE` within 3-day grace, or `CANCELED` before `currentPeriodEnd` → subscribed tier; otherwise `FREE`).
+  2. On downgrade/expiry to `FREE`: preserve 100% read access to all properties, units, leases, schedules, and basic reports, and allow recording payments and expenses on **existing** leases so the financial ledger remains accurate.
+  3. Enforce tier caps (`HTTP 402 Payment Required` with structured `PLAN_LIMIT_REACHED` / `FEATURE_NOT_IN_PLAN` metadata) only on **new** resource expansion above the effective plan's cap (creating/unarchiving properties or units, starting new leases on an over-cap portfolio, exceeding attachment storage) and premium features (Excel/CSV exports, advanced profitability/cash-flow reports, white-label receipt branding).
+- **Consequences**:
+  - Landlords can adopt Eirady risk-free knowing their accounting history is never held hostage, while natural portfolio growth and accountant exports drive clean upgrades.
