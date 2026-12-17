@@ -433,4 +433,219 @@ describe('Phase 6 SaaS Monetization — Subscriptions, Entitlements, Paymob HMAC
       .set('Authorization', `Bearer ${tokenB}`)
       .expect(404);
   });
+
+  it('handles multi-property downgrade downsizing, draft lease activation gating, active lease extensions, and safe attachment cleanup', async () => {
+    const server = app.getHttpServer();
+
+    const reg = await request(server)
+      .post('/api/v1/auth/register')
+      .send({
+        fullName: 'Multi Property Landlord',
+        email: 'multiprops.downgrade@example.eg',
+        phone: '+201055556666',
+        password: 'Password#2026',
+      })
+      .expect(201);
+    const token = extractAccessToken(reg.headers['set-cookie']);
+
+    // Create 2 properties (1 unit each -> 2 properties, 2 units total) + 1 tenant + 1 active lease + 1 draft lease during Pro trial
+    const prop1 = await request(server)
+      .post('/api/v1/properties')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name: 'Property One',
+        propertyType: 'RESIDENTIAL_BUILDING',
+        address: '1 Nile St',
+        city: 'Cairo',
+      })
+      .expect(201);
+    const prop1Id = prop1.body.id as string;
+
+    const prop2 = await request(server)
+      .post('/api/v1/properties')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name: 'Property Two',
+        propertyType: 'RESIDENTIAL_BUILDING',
+        address: '2 Nile St',
+        city: 'Giza',
+      })
+      .expect(201);
+    const prop2Id = prop2.body.id as string;
+
+    const unit1 = await request(server)
+      .post('/api/v1/units')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ propertyId: prop1Id, unitNumber: 'A1', unitType: 'APARTMENT' })
+      .expect(201);
+    const unit1Id = unit1.body.id as string;
+
+    const unit2 = await request(server)
+      .post('/api/v1/units')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ propertyId: prop2Id, unitNumber: 'B1', unitType: 'APARTMENT' })
+      .expect(201);
+    const unit2Id = unit2.body.id as string;
+
+    const tenant = await request(server)
+      .post('/api/v1/tenants')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ fullName: 'Tenant Multi', phone: '01088887777' })
+      .expect(201);
+    const tenantId = tenant.body.id as string;
+
+    const validPdf = Buffer.from(
+      '%PDF-1.7\n1 0 obj\n<< /Type /Catalog >>\nendobj\n%%EOF',
+      'ascii',
+    );
+    const activeAttachment = await request(server)
+      .post('/api/v1/attachments/upload')
+      .set('Authorization', `Bearer ${token}`)
+      .field('entityType', 'LEASE')
+      .attach('file', validPdf, 'active-contract.pdf')
+      .expect(201);
+    const draftAttachment = await request(server)
+      .post('/api/v1/attachments/upload')
+      .set('Authorization', `Bearer ${token}`)
+      .field('entityType', 'LEASE')
+      .attach('file', validPdf, 'draft-contract.pdf')
+      .expect(201);
+
+    const activeLease = await request(server)
+      .post('/api/v1/leases')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        propertyId: prop1Id,
+        unitId: unit1Id,
+        tenantId,
+        startDate: '2026-12-01',
+        endDate: '2027-05-31',
+        monthlyRent: 8000,
+        dueDay: 1,
+        contractAttachmentId: activeAttachment.body.id,
+        status: 'ACTIVE',
+      })
+      .expect(201);
+
+    const draftLease = await request(server)
+      .post('/api/v1/leases')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        propertyId: prop2Id,
+        unitId: unit2Id,
+        tenantId,
+        startDate: '2027-01-01',
+        endDate: '2027-12-31',
+        monthlyRent: 9000,
+        dueDay: 5,
+        contractAttachmentId: draftAttachment.body.id,
+        status: 'DRAFT',
+      })
+      .expect(201);
+
+    // Simulate expiry -> Free tier (1 property / 3 units)
+    await request(server)
+      .post('/api/v1/billing/mock/simulate-expiry')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    const overEnt = await request(server)
+      .get('/api/v1/billing/entitlements')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(overEnt.body.usage.properties).toBe(2);
+    expect(overEnt.body.usage.units).toBe(2);
+    expect(overEnt.body.isOverPropertyLimit).toBe(true);
+    expect(overEnt.body.isOverUnitLimit).toBe(false);
+    expect(overEnt.body.isOverAnyLimit).toBe(true);
+
+    // Cannot create unit on Property 1 even though units=2 < 3, because active properties=2 > 1
+    const unitBlocked = await request(server)
+      .post('/api/v1/units')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ propertyId: prop1Id, unitNumber: 'A2', unitType: 'APARTMENT' })
+      .expect(402);
+    expect(unitBlocked.body.entitlement.resource).toBe('properties');
+
+    // Cannot activate pre-existing DRAFT lease on Property 2 while over property cap (402)
+    const activateBlocked = await request(server)
+      .post(`/api/v1/leases/${draftLease.body.id}/activate`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(402);
+    expect(activateBlocked.body.entitlement.resource).toBe('properties');
+
+    // Existing active lease endDate extension STILL works (lenient soft downgrade for existing tenant)
+    const extendedLease = await request(server)
+      .patch(`/api/v1/leases/${activeLease.body.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        endDate: '2027-07-31',
+        reason: 'تمديد مدة المستأجر الحالي شهرين',
+      })
+      .expect(200);
+    expect(extendedLease.body.endDate).toBe('2027-07-31');
+
+    // Cannot delete active lease attachment (409), CAN delete draft lease attachment (200)
+    await request(server)
+      .delete(`/api/v1/attachments/${activeAttachment.body.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(409);
+
+    const deletedDraftAtt = await request(server)
+      .delete(`/api/v1/attachments/${draftAttachment.body.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(deletedDraftAtt.body.deleted).toBe(true);
+    expect(deletedDraftAtt.body.freedBytes).toBeGreaterThan(0);
+
+    // Downsize by archiving Property Two (has no active leases) -> units in Property Two excluded from active quota!
+    await request(server)
+      .post(`/api/v1/properties/${prop2Id}/archive`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    const fitEnt = await request(server)
+      .get('/api/v1/billing/entitlements')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(fitEnt.body.usage.properties).toBe(1);
+    expect(fitEnt.body.usage.units).toBe(1);
+    expect(fitEnt.body.isOverAnyLimit).toBe(false);
+
+    // Creating a unit on Property One now succeeds under Free (2/3 units, 1/1 property)
+    const unitA2 = await request(server)
+      .post('/api/v1/units')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ propertyId: prop1Id, unitNumber: 'A2', unitType: 'APARTMENT' })
+      .expect(201);
+
+    // Creating a new lease on A2 now succeeds!
+    await request(server)
+      .post('/api/v1/leases')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        propertyId: prop1Id,
+        unitId: unitA2.body.id,
+        tenantId,
+        startDate: '2026-12-10',
+        endDate: '2027-12-09',
+        monthlyRent: 8500,
+        dueDay: 10,
+        status: 'ACTIVE',
+      })
+      .expect(201);
+
+    // Cannot create an active unit inside archived Property Two (409)
+    await request(server)
+      .post('/api/v1/units')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ propertyId: prop2Id, unitNumber: 'B2', unitType: 'APARTMENT' })
+      .expect(409);
+
+    // Cannot restore Property Two on Free because Property One already uses 1/1 property cap (402)
+    await request(server)
+      .post(`/api/v1/properties/${prop2Id}/restore`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(402);
+  });
 });
