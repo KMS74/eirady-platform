@@ -206,6 +206,12 @@ export interface AttachmentDownloadUrlDto {
   expiresInSeconds: number;
 }
 
+export interface DeleteAttachmentResponseDto {
+  id: string;
+  deleted: true;
+  freedBytes: number;
+}
+
 export interface RentScheduleDto {
   id: string;
   leaseId: string;
@@ -771,6 +777,10 @@ export interface EntitlementsDto {
   limits: PlanLimits;
   usage: UsageSnapshotDto;
   features: Record<FeatureKey, boolean>;
+  isOverPropertyLimit: boolean;
+  isOverUnitLimit: boolean;
+  isOverStorageLimit: boolean;
+  isOverAnyLimit: boolean;
 }
 
 export interface SubscriptionDto {
