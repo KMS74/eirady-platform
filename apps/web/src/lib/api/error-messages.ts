@@ -11,6 +11,27 @@ const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
     message: 'يوجد حساب مسجل بهذا البريد الإلكتروني بالفعل',
   },
   {
+    pattern: /verify your email address before signing in/i,
+    message: 'يرجى تأكيد بريدك الإلكتروني أولاً قبل تسجيل الدخول',
+  },
+  {
+    pattern: /verification link has expired/i,
+    message: 'انتهت صلاحية رابط التحقق. يرجى طلب رابط جديد',
+  },
+  {
+    pattern: /verification link has already been used/i,
+    message: 'تم استخدام رابط التحقق هذا مسبقاً. يمكنك تسجيل الدخول مباشرة',
+  },
+  {
+    pattern: /verification link is invalid/i,
+    message: 'رابط التحقق غير صالح أو تم استبداله برابط أحدث',
+  },
+  {
+    pattern: /unable to send verification email/i,
+    message:
+      'تعذر إرسال رسالة التحقق عبر البريد الإلكتروني حالياً. يرجى المحاولة مرة أخرى بعد قليل.',
+  },
+  {
     pattern: /current password is incorrect/i,
     message: 'كلمة المرور الحالية غير صحيحة',
   },

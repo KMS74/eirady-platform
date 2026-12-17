@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { SUPPORTED_LOCALES, type SupportedLocale } from '@pms/shared';
-import { Loader2, Monitor, Moon, Sun } from 'lucide-react';
+import { BadgeCheck, Loader2, Monitor, Moon, Sun } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
 import { useRouter } from 'next/navigation';
@@ -215,6 +215,31 @@ export function SettingsForms() {
             onSubmit={profileForm.handleSubmit(onSaveProfile)}
             className="grid gap-4 sm:grid-cols-2"
           >
+            {user ? (
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="settings-email">{tSettings('email')}</Label>
+                <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border/70 bg-muted/40 px-3 py-2">
+                  <span
+                    id="settings-email"
+                    dir="ltr"
+                    className="min-w-0 flex-1 truncate text-sm text-foreground"
+                  >
+                    {user.email}
+                  </span>
+                  {user.emailVerifiedAt ? (
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                      <BadgeCheck className="h-3.5 w-3.5" />
+                      <span>{tSettings('emailVerified')}</span>
+                    </span>
+                  ) : (
+                    <span className="inline-flex shrink-0 items-center rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300">
+                      {tSettings('emailPending')}
+                    </span>
+                  )}
+                </div>
+              </div>
+            ) : null}
+
             <div className="space-y-1.5">
               <Label htmlFor="settings-fullName">{tAuth('fullName')}</Label>
               <Input
