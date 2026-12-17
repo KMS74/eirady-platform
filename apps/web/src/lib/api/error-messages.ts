@@ -289,6 +289,43 @@ const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
     message: 'يرجى مراجعة البيانات المدخلة والتأكد من صحتها',
   },
   {
+    pattern: /plan limit reached for units/i,
+    message:
+      'وصلت إلى الحد الأقصى لعدد الوحدات في باقتك الحالية. قم بترقية الباقة لإضافة المزيد.',
+  },
+  {
+    pattern: /plan limit reached for properties/i,
+    message:
+      'وصلت إلى الحد الأقصى لعدد العقارات في باقتك الحالية. قم بترقية الباقة لإضافة المزيد.',
+  },
+  {
+    pattern: /plan limit reached for storage/i,
+    message:
+      'وصلت إلى الحد الأقصى لمساحة تخزين المرفقات في باقتك الحالية. قم بترقية الباقة لرفع المزيد.',
+  },
+  {
+    pattern: /is not included in your current .* plan/i,
+    message: 'هذه الميزة متاحة في الباقات الأعلى. قم بالترقية لتفعيلها.',
+  },
+  {
+    pattern: /cannot purchase a lower tier while your current paid period is still active/i,
+    message:
+      'لا يمكن الانتقال إلى باقة أقل أثناء سريان فترتك المدفوعة الحالية. يمكنك الإلغاء بنهاية الفترة ثم اختيار الباقة الأقل.',
+  },
+  {
+    pattern: /only an active paid subscription can be scheduled for cancellation/i,
+    message: 'يمكن إلغاء الاشتراكات المدفوعة النشطة فقط.',
+  },
+  {
+    pattern: /only a canceled subscription within its paid period can be resumed/i,
+    message: 'يمكن استعادة الاشتراك الملغى أثناء سريان فترته المدفوعة فقط.',
+  },
+  {
+    pattern: /unable to reach payment gateway|payment gateway rejected/i,
+    message:
+      'تعذر الاتصال ببوابة الدفع حالياً. يرجى المحاولة مرة أخرى بعد قليل.',
+  },
+  {
     pattern: /failed to fetch|networkerror|load failed/i,
     message: 'تعذر الاتصال بالخادم. تأكد من اتصالك وحاول مرة أخرى.',
   },

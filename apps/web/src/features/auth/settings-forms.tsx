@@ -44,6 +44,7 @@ import { applyLocalizedZodErrorMap } from '@/lib/validations/zod-error-map';
 
 const profileSchema = z.object({
   fullName: fullNameSchema(150),
+  businessName: z.string().trim().max(180).optional(),
   phone: optionalPhoneSchema,
   preferredLanguage: z.enum(SUPPORTED_LOCALES),
 });
@@ -85,6 +86,7 @@ export function SettingsForms() {
     resolver: zodResolver(profileSchema),
     defaultValues: {
       fullName: '',
+      businessName: '',
       phone: '',
       preferredLanguage: 'ar',
     },
@@ -102,6 +104,7 @@ export function SettingsForms() {
     if (user) {
       profileForm.reset({
         fullName: user.fullName,
+        businessName: user.businessName ?? '',
         phone: user.phone ?? '',
         preferredLanguage: user.preferredLanguage,
       });
@@ -112,6 +115,10 @@ export function SettingsForms() {
     try {
       await updateProfileMutation.mutateAsync({
         fullName: values.fullName,
+        businessName:
+          values.businessName && values.businessName.trim().length > 0
+            ? values.businessName.trim()
+            : null,
         phone: values.phone && values.phone.length > 0 ? values.phone : null,
         preferredLanguage: values.preferredLanguage,
       });
@@ -232,6 +239,25 @@ export function SettingsForms() {
               {profileForm.formState.errors.phone ? (
                 <p className="text-xs text-destructive">
                   {profileForm.formState.errors.phone.message}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="settings-businessName">
+                {tSettings('businessName')}
+              </Label>
+              <Input
+                id="settings-businessName"
+                placeholder={tSettings('businessNamePlaceholder')}
+                {...profileForm.register('businessName')}
+              />
+              <p className="text-[11px] text-muted-foreground">
+                {tSettings('businessNameHint')}
+              </p>
+              {profileForm.formState.errors.businessName ? (
+                <p className="text-xs text-destructive">
+                  {profileForm.formState.errors.businessName.message}
                 </p>
               ) : null}
             </div>

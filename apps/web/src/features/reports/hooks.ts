@@ -241,15 +241,36 @@ export async function downloadReportExport(input: {
 
   if (!response.ok) {
     let message = `Export failed (${response.status})`;
+    let parsed:
+      | {
+          message?: string;
+          code?: string;
+          entitlement?: import('@pms/shared').ApiErrorEntitlementMeta;
+        }
+      | undefined;
     try {
-      const parsed = (await response.json()) as { message?: string };
-      if (parsed.message) {
+      parsed = (await response.json()) as typeof parsed;
+      if (parsed?.message) {
         message = parsed.message;
       }
     } catch {
       // keep fallback message
     }
-    throw new ApiClientError(message, response.status);
+    if (response.status === 402) {
+      const { openUpgradeDialog } = await import('@/lib/billing/upgrade-events');
+      openUpgradeDialog({
+        code: parsed?.code,
+        message,
+        entitlement: parsed?.entitlement,
+      });
+    }
+    throw new ApiClientError(
+      message,
+      response.status,
+      undefined,
+      parsed?.code,
+      parsed?.entitlement,
+    );
   }
 
   const blob = await response.blob();

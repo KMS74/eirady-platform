@@ -84,6 +84,7 @@ export function useLogout() {
 
 export interface UpdateProfilePayload {
   fullName?: string;
+  businessName?: string | null;
   phone?: string | null;
   preferredLanguage?: SupportedLocale;
   timezone?: string;
