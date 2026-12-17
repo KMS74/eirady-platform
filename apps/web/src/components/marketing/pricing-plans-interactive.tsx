@@ -36,20 +36,20 @@ export function PricingPlansInteractive({
   const isAnnual = interval === BillingInterval.ANNUAL;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Billing Cadence & Egyptian Payment Rails Bar */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:px-6">
+      <div className="glass-panel flex flex-col justify-between gap-4 rounded-2xl p-4 sm:p-5 lg:flex-row lg:items-center lg:px-6">
         <div
           role="group"
           aria-label="Billing interval"
-          className="inline-flex items-center self-start rounded-xl border border-border bg-muted/60 p-1"
+          className="grid w-full grid-cols-2 items-center rounded-xl border border-border/80 bg-muted/65 p-1 sm:inline-flex sm:w-auto sm:self-start"
         >
           <button
             type="button"
             aria-pressed={!isAnnual}
             onClick={() => setInterval(BillingInterval.MONTHLY)}
             className={cn(
-              'rounded-lg px-4 py-2 text-xs font-semibold transition-colors sm:text-sm',
+              'flex min-h-9 items-center justify-center rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:px-4 sm:text-sm',
               !isAnnual
                 ? 'bg-card text-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground',
@@ -62,40 +62,42 @@ export function PricingPlansInteractive({
             aria-pressed={isAnnual}
             onClick={() => setInterval(BillingInterval.ANNUAL)}
             className={cn(
-              'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors sm:text-sm',
+              'flex min-h-9 flex-wrap items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all sm:px-4 sm:text-sm',
               isAnnual
                 ? 'bg-card text-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >
             <span>{copy.annualLabel}</span>
-            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+            <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 sm:text-[11px]">
               {copy.annualSaveBadge}
             </span>
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">
+        <div className="flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
+          <span className="font-semibold text-foreground">
             {copy.paymentMethodsLabel}
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <CreditCard className="h-3.5 w-3.5 text-brand" />
-            {copy.paymentMethods[0]}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Smartphone className="h-3.5 w-3.5 text-brand" />
-            {copy.paymentMethods[1]}
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <Store className="h-3.5 w-3.5 text-brand" />
-            {copy.paymentMethods[2]}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/75 bg-background/65 px-2.5 py-1 text-[11px] font-medium text-foreground/90 sm:text-xs">
+              <CreditCard className="h-3.5 w-3.5 shrink-0 text-brand" />
+              <span>{copy.paymentMethods[0]}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/75 bg-background/65 px-2.5 py-1 text-[11px] font-medium text-foreground/90 sm:text-xs">
+              <Smartphone className="h-3.5 w-3.5 shrink-0 text-brand" />
+              <span>{copy.paymentMethods[1]}</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/75 bg-background/65 px-2.5 py-1 text-[11px] font-medium text-foreground/90 sm:text-xs">
+              <Store className="h-3.5 w-3.5 shrink-0 text-brand" />
+              <span>{copy.paymentMethods[2]}</span>
+            </span>
+          </div>
         </div>
       </div>
 
       {/* 4-Tier Architectural Plan Grid */}
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-4">
         {ORDERED_PLANS.map((plan) => {
           const planCopy = copy.plans[plan.code];
           const isPro = plan.highlighted === true;
@@ -114,15 +116,22 @@ export function PricingPlansInteractive({
             <article
               key={plan.code}
               className={cn(
-                'flex flex-col justify-between rounded-2xl border p-6 transition-colors',
+                'relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-5 sm:p-6',
                 isPro
-                  ? 'border-emerald-400/35 bg-[#0A1E1A] text-white shadow-xl'
-                  : 'border-border bg-card text-card-foreground',
+                  ? 'glass-dark-showcase text-white ring-1 ring-emerald-400/35'
+                  : 'glass-panel-interactive text-card-foreground',
               )}
             >
-              <div className="space-y-5">
+              {isPro ? (
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-500"
+                />
+              ) : null}
+
+              <div className="space-y-4 sm:space-y-5">
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3
                       className={cn(
                         'font-display text-lg font-bold tracking-tight',
@@ -132,14 +141,14 @@ export function PricingPlansInteractive({
                       {planCopy.name}
                     </h3>
                     {planCopy.badge ? (
-                      <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-400/35">
+                      <span className="shrink-0 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200 ring-1 ring-emerald-400/40">
                         {planCopy.badge}
                       </span>
                     ) : null}
                   </div>
                   <p
                     className={cn(
-                      'min-h-[2.75rem] text-xs leading-relaxed',
+                      'text-xs leading-relaxed md:min-h-[2.75rem]',
                       isPro ? 'text-emerald-100/80' : 'text-muted-foreground',
                     )}
                   >
@@ -150,13 +159,13 @@ export function PricingPlansInteractive({
                 {/* Price Ledger Block */}
                 <div
                   className={cn(
-                    'rounded-xl border p-4',
+                    'rounded-xl border p-3.5 sm:p-4',
                     isPro
-                      ? 'border-white/10 bg-[#0F2D27]/80'
-                      : 'border-border/80 bg-muted/40',
+                      ? 'border-white/12 bg-white/[0.05]'
+                      : 'border-border/80 bg-muted/45',
                   )}
                 >
-                  <div className="flex items-baseline gap-1.5">
+                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                     <span
                       className={cn(
                         'font-display text-3xl font-bold tracking-tight tabular-nums',
@@ -168,7 +177,7 @@ export function PricingPlansInteractive({
                     <span
                       className={cn(
                         'text-xs font-medium',
-                        isPro ? 'text-emerald-200/80' : 'text-muted-foreground',
+                        isPro ? 'text-emerald-200/85' : 'text-muted-foreground',
                       )}
                     >
                       {isAnnual ? copy.perYearSuffix : copy.perMonthSuffix}
@@ -176,8 +185,8 @@ export function PricingPlansInteractive({
                   </div>
                   <p
                     className={cn(
-                      'mt-1 text-[11px] tabular-nums',
-                      isPro ? 'text-emerald-300/85' : 'text-muted-foreground',
+                      'mt-1 text-[11px] leading-snug tabular-nums',
+                      isPro ? 'text-emerald-300/90' : 'text-muted-foreground',
                     )}
                   >
                     {isFree
@@ -210,18 +219,15 @@ export function PricingPlansInteractive({
                 </ul>
               </div>
 
-              <div className="mt-6 pt-2">
+              <div className="mt-6 pt-1">
                 <Button
                   asChild
                   size="lg"
                   variant={isPro ? 'default' : isFree ? 'outline' : 'default'}
                   className={cn(
-                    'h-10 w-full text-xs font-semibold sm:text-sm',
-                    isPro
-                      ? 'bg-emerald-500 text-[#061814] hover:bg-emerald-400'
-                      : !isFree
-                        ? 'bg-brand text-brand-foreground hover:bg-brand/90'
-                        : '',
+                    'h-auto min-h-10 w-full whitespace-normal px-4 py-2.5 text-center text-xs font-semibold leading-snug sm:text-sm',
+                    isPro &&
+                      'bg-emerald-400 bg-none text-[#062019] shadow-md hover:bg-emerald-300 hover:brightness-100',
                   )}
                 >
                   <Link href={ctaHref}>
@@ -235,7 +241,7 @@ export function PricingPlansInteractive({
       </div>
 
       {/* Data Ownership & Soft Downgrade Reassurance */}
-      <div className="flex items-start gap-3 rounded-xl border border-border/80 bg-card/70 px-4 py-3.5 text-xs text-muted-foreground sm:items-center">
+      <div className="glass-subtle flex items-start gap-3 rounded-xl px-4 py-3.5 text-xs leading-relaxed text-muted-foreground sm:items-center">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand sm:mt-0" />
         <p>{copy.trialGuarantee}</p>
       </div>

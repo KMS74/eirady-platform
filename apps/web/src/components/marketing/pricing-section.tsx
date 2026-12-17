@@ -20,12 +20,12 @@ export function PricingSection({ isAuthenticated }: PricingSectionProps) {
   return (
     <section
       id="pricing"
-      className="border-b border-border/80 bg-muted/25 py-16 sm:py-20"
+      className="scroll-mt-20 border-b border-border/80 bg-muted/25 py-14 sm:py-20"
     >
-      <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl space-y-8 px-4 sm:space-y-10 sm:px-6 lg:px-8">
         <div className="max-w-2xl space-y-3">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1 text-xs font-medium text-muted-foreground">
-            <span className="h-2 w-2 rounded-full bg-brand" />
+          <div className="glass-subtle inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-medium text-muted-foreground">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-brand" />
             <span>{pricing.headerBadge}</span>
           </div>
           <h2 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
@@ -38,8 +38,13 @@ export function PricingSection({ isAuthenticated }: PricingSectionProps) {
 
         <PricingPlansInteractive isAuthenticated={isAuthenticated} />
 
-        <div className="flex justify-center pt-2">
-          <Button asChild variant="outline" size="lg" className="h-10 px-6 text-sm">
+        <div className="flex justify-center pt-1">
+          <Button
+            asChild
+            variant="outline"
+            size="lg"
+            className="h-auto min-h-10 w-full whitespace-normal px-6 py-2.5 text-center text-sm sm:w-auto"
+          >
             <Link href="/pricing">{preview.viewFullComparison}</Link>
           </Button>
         </div>
