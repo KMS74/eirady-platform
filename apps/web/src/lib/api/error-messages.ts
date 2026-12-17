@@ -289,6 +289,14 @@ const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
     message: 'يرجى مراجعة البيانات المدخلة والتأكد من صحتها',
   },
   {
+    pattern: /cannot (create|activate|duplicate) an active unit (inside|into) an archived property/i,
+    message: 'لا يمكن إنشاء أو تفعيل وحدة نشطة داخل عقار مؤرشف. استعد العقار أولاً.',
+  },
+  {
+    pattern: /cannot delete an attachment linked to a posted financial record/i,
+    message: 'لا يمكن حذف مرفق مرتبط بقيد مالي معتمد أو عقد غير مسودة حفاظاً على سجل المراجعة.',
+  },
+  {
     pattern: /plan limit reached for units/i,
     message:
       'وصلت إلى الحد الأقصى لعدد الوحدات في باقتك الحالية. قم بترقية الباقة لإضافة المزيد.',

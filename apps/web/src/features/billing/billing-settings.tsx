@@ -4,8 +4,8 @@ import * as React from 'react';
 import {
   BillingInterval,
   BillingInvoiceStatus,
-  PLAN_RANK,
   PLANS,
+  PLAN_RANK,
   PlanCode,
   SubscriptionStatus,
   type SupportedLocale,
@@ -34,6 +34,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { ConfirmActionDialog } from '@/components/ui/confirm-action-dialog';
+import { PortfolioLimitBanner } from '@/components/billing/portfolio-limit-banner';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -232,8 +233,25 @@ export function BillingSettings() {
     Math.round((ent.usage.storageMb / ent.limits.storageMb) * 100),
   );
 
+  const freePlanLimits = PLANS[PlanCode.FREE].limits;
+  const wouldExceedFreeAfterCancel =
+    (freePlanLimits.properties !== null &&
+      ent.usage.properties > freePlanLimits.properties) ||
+    (freePlanLimits.units !== null && ent.usage.units > freePlanLimits.units) ||
+    ent.usage.storageMb > freePlanLimits.storageMb;
+
+  const cancelDialogDescription = wouldExceedFreeAfterCancel
+    ? `${tBill('actions.cancelConfirmDesc')}\n\n${tBill('actions.cancelConfirmOverFreeWarning', {
+        properties: ent.usage.properties,
+        units: ent.usage.units,
+        storage: Math.ceil(ent.usage.storageMb),
+      })}`
+    : tBill('actions.cancelConfirmDesc');
+
   return (
     <div className="space-y-6">
+      <PortfolioLimitBanner hideManageLink />
+
       {/* 1. Current Subscription Status Summary */}
       <Card>
         <CardHeader>
@@ -322,12 +340,29 @@ export function BillingSettings() {
         <CardContent>
           <div className="grid gap-3.5 sm:grid-cols-3">
             {/* Active Units */}
-            <div className="space-y-2 rounded-xl border border-border/80 bg-muted/30 p-4">
+            <div
+              className={cn(
+                'space-y-2 rounded-xl border p-4',
+                ent.isOverUnitLimit
+                  ? 'border-destructive/40 bg-destructive/[0.05]'
+                  : 'border-border/80 bg-muted/30',
+              )}
+            >
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-medium text-muted-foreground">
-                  {tBill('usage.units')}
+                <span className="flex items-center gap-1.5 font-medium text-muted-foreground">
+                  <span>{tBill('usage.units')}</span>
+                  {ent.isOverUnitLimit ? (
+                    <Badge variant="destructive" className="px-1.5 py-0 text-[10px]">
+                      {tBill('usage.overLimitBadge')}
+                    </Badge>
+                  ) : null}
                 </span>
-                <span className="font-semibold text-foreground tabular-nums">
+                <span
+                  className={cn(
+                    'font-semibold tabular-nums',
+                    ent.isOverUnitLimit ? 'text-destructive' : 'text-foreground',
+                  )}
+                >
                   {ent.usage.units} /{' '}
                   {ent.limits.units === null
                     ? tBill('unlimited')
@@ -338,10 +373,12 @@ export function BillingSettings() {
                 <div
                   className={cn(
                     'h-full rounded-full transition-all',
-                    ent.limits.units !== null &&
-                      ent.usage.units >= ent.limits.units
-                      ? 'bg-amber-500'
-                      : 'bg-brand',
+                    ent.isOverUnitLimit
+                      ? 'bg-destructive'
+                      : ent.limits.units !== null &&
+                          ent.usage.units >= ent.limits.units
+                        ? 'bg-amber-500'
+                        : 'bg-brand',
                   )}
                   style={{ width: `${unitsPercent}%` }}
                 />
@@ -349,12 +386,31 @@ export function BillingSettings() {
             </div>
 
             {/* Active Properties */}
-            <div className="space-y-2 rounded-xl border border-border/80 bg-muted/30 p-4">
+            <div
+              className={cn(
+                'space-y-2 rounded-xl border p-4',
+                ent.isOverPropertyLimit
+                  ? 'border-destructive/40 bg-destructive/[0.05]'
+                  : 'border-border/80 bg-muted/30',
+              )}
+            >
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-medium text-muted-foreground">
-                  {tBill('usage.properties')}
+                <span className="flex items-center gap-1.5 font-medium text-muted-foreground">
+                  <span>{tBill('usage.properties')}</span>
+                  {ent.isOverPropertyLimit ? (
+                    <Badge variant="destructive" className="px-1.5 py-0 text-[10px]">
+                      {tBill('usage.overLimitBadge')}
+                    </Badge>
+                  ) : null}
                 </span>
-                <span className="font-semibold text-foreground tabular-nums">
+                <span
+                  className={cn(
+                    'font-semibold tabular-nums',
+                    ent.isOverPropertyLimit
+                      ? 'text-destructive'
+                      : 'text-foreground',
+                  )}
+                >
                   {ent.usage.properties} /{' '}
                   {ent.limits.properties === null
                     ? tBill('unlimited')
@@ -365,10 +421,12 @@ export function BillingSettings() {
                 <div
                   className={cn(
                     'h-full rounded-full transition-all',
-                    ent.limits.properties !== null &&
-                      ent.usage.properties >= ent.limits.properties
-                      ? 'bg-amber-500'
-                      : 'bg-brand',
+                    ent.isOverPropertyLimit
+                      ? 'bg-destructive'
+                      : ent.limits.properties !== null &&
+                          ent.usage.properties >= ent.limits.properties
+                        ? 'bg-amber-500'
+                        : 'bg-brand',
                   )}
                   style={{ width: `${propsPercent}%` }}
                 />
@@ -376,13 +434,30 @@ export function BillingSettings() {
             </div>
 
             {/* Attachment Storage */}
-            <div className="space-y-2 rounded-xl border border-border/80 bg-muted/30 p-4">
+            <div
+              className={cn(
+                'space-y-2 rounded-xl border p-4',
+                ent.isOverStorageLimit
+                  ? 'border-destructive/40 bg-destructive/[0.05]'
+                  : 'border-border/80 bg-muted/30',
+              )}
+            >
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-medium text-muted-foreground">
-                  {tBill('usage.storage')}
+                <span className="flex items-center gap-1.5 font-medium text-muted-foreground">
+                  <span>{tBill('usage.storage')}</span>
+                  {ent.isOverStorageLimit ? (
+                    <Badge variant="destructive" className="px-1.5 py-0 text-[10px]">
+                      {tBill('usage.overLimitBadge')}
+                    </Badge>
+                  ) : null}
                 </span>
                 <span
-                  className="font-semibold text-foreground tabular-nums"
+                  className={cn(
+                    'font-semibold tabular-nums',
+                    ent.isOverStorageLimit
+                      ? 'text-destructive'
+                      : 'text-foreground',
+                  )}
                   dir="ltr"
                 >
                   {ent.usage.storageMb.toFixed(1)} MB /{' '}
@@ -393,7 +468,11 @@ export function BillingSettings() {
                 <div
                   className={cn(
                     'h-full rounded-full transition-all',
-                    storagePercent >= 95 ? 'bg-amber-500' : 'bg-brand',
+                    ent.isOverStorageLimit
+                      ? 'bg-destructive'
+                      : storagePercent >= 95
+                        ? 'bg-amber-500'
+                        : 'bg-brand',
                   )}
                   style={{ width: `${storagePercent}%` }}
                 />
@@ -757,7 +836,7 @@ export function BillingSettings() {
         open={cancelDialogOpen}
         onOpenChange={setCancelDialogOpen}
         title={tBill('actions.cancelConfirmTitle')}
-        description={tBill('actions.cancelConfirmDesc')}
+        description={cancelDialogDescription}
         confirmLabel={tBill('actions.cancelAtPeriodEnd')}
         destructive
         loading={cancelMutation.isPending}

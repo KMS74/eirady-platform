@@ -15,6 +15,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { LeaseStatusBadge } from '@/components/leases/status-badges';
+import { PortfolioLimitBanner } from '@/components/billing/portfolio-limit-banner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -98,6 +99,8 @@ export default function LeasesPage() {
           <span>{tLeases('addLease')}</span>
         </Button>
       </div>
+
+      <PortfolioLimitBanner />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="relative">

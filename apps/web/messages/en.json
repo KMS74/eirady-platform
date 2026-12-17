@@ -189,7 +189,7 @@
       "expenses": "Expenses",
       "netCashFlow": "Net Cash Flow"
     },
-    "archiveConfirm": "Archive this property? Its historical financial ledger will remain intact."
+    "archiveConfirm": "Archive this property? Its historical financial ledger remains intact, and its units are excluded from your active plan quota."
   },
   "units": {
     "title": "Rental Units",
@@ -758,7 +758,8 @@
       "subtitle": "Only active properties and units count toward your plan cap (archived items do not count).",
       "units": "Active Units",
       "properties": "Active Properties",
-      "storage": "Attachment Storage (Contracts & Receipts)"
+      "storage": "Attachment Storage (Contracts & Receipts)",
+      "overLimitBadge": "Over limit"
     },
     "dates": {
       "trialEndsOn": "Trial ends on {date}",
@@ -776,6 +777,7 @@
       "cancelAtPeriodEnd": "Cancel at Period End",
       "cancelConfirmTitle": "Cancel subscription at period end?",
       "cancelConfirmDesc": "Your paid features remain active until your current billing period ends. Afterwards, your account moves to the Free plan with all financial data preserved.",
+      "cancelConfirmOverFreeWarning": "Portfolio notice: You currently manage {properties} properties and {units} active units ({storage} MB), while the Free tier allows 1 property, 3 units, and 200 MB. After expiry, collecting rent and logging expenses on existing leases keeps working, while adding new properties/units, creating/activating new leases, and Excel exports pause until you upgrade or archive extra items.",
       "cancelSuccess": "Subscription scheduled to end after current period",
       "resumeSubscription": "Resume Subscription",
       "resumeSuccess": "Subscription resumed successfully",
@@ -828,6 +830,8 @@
       "limitUnits": "You have reached the active unit limit ({current} of {limit}) on the {plan} plan.",
       "limitProperties": "You have reached the active property limit ({current} of {limit}) on the {plan} plan.",
       "limitStorage": "You have reached the {limit} MB attachment storage cap on the {plan} plan.",
+      "limitStorageTip": "Tip: You can still record rent payments and expenses without uploading an attachment, or upgrade for 2–50 GB storage.",
+      "overLimitDownsizeHint": "Your existing leases and rent collection continue working normally. To expand again, upgrade your plan or archive unused properties/units.",
       "featureReportsExport": "Exporting reports to Excel (.xlsx) and CSV unlocks on Starter and higher plans.",
       "featureReportsAll": "Expenses, Property Profitability, and Monthly Cash Flow reports unlock on Starter and higher plans.",
       "featureReceiptBranding": "Custom business branding on tenant receipts unlocks on paid plans.",
@@ -839,6 +843,17 @@
       "exportsIncluded": "All 6 reports + Excel exports",
       "continueCheckout": "Continue to Checkout",
       "manageInSettings": "View full billing settings"
+    },
+    "overLimitBanner": {
+      "title": "Your portfolio exceeds the {plan} plan limits",
+      "summary": "Current usage: {details}. All historical records and active leases stay safe and accessible.",
+      "working": "Still working: viewing all properties & units, recording rent payments, logging expenses, deposits, and extending active leases.",
+      "paused": "Paused until upgrade or downsizing: adding properties/units, creating or activating new leases, and Excel exports.",
+      "propertiesCount": "{used} of {limit} property",
+      "unitsCount": "{used} of {limit} units",
+      "storageCount": "{used} of {limit} MB",
+      "upgradeCta": "Upgrade Plan",
+      "manageCta": "Manage Billing & Limits"
     }
   }
 }

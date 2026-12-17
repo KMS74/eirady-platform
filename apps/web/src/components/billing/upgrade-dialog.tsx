@@ -108,6 +108,22 @@ export function UpgradeDialog() {
     return tBill('upgradeDialog.featureGeneric', { plan: currentPlanLabel });
   }, [meta, currentPlanLabel, tBill]);
 
+  const secondaryTip = React.useMemo(() => {
+    if (meta?.resource === 'storageMb') {
+      return tBill('upgradeDialog.limitStorageTip');
+    }
+    if (
+      (meta?.resource === 'properties' || meta?.resource === 'units') &&
+      meta.limit !== null &&
+      meta.limit !== undefined &&
+      meta.current !== undefined &&
+      meta.current > meta.limit
+    ) {
+      return tBill('upgradeDialog.overLimitDownsizeHint');
+    }
+    return null;
+  }, [meta, tBill]);
+
   const handleCheckout = async () => {
     try {
       const session = await startCheckout.mutateAsync({
@@ -137,6 +153,11 @@ export function UpgradeDialog() {
           <DialogDescription className="text-sm leading-relaxed">
             {reasonMessage}
           </DialogDescription>
+          {secondaryTip ? (
+            <p className="rounded-lg border border-border/80 bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+              {secondaryTip}
+            </p>
+          ) : null}
         </DialogHeader>
 
         <div className="space-y-4 pt-1 sm:space-y-5">
