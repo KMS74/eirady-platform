@@ -2,6 +2,7 @@ import type { SupportedCurrency, SupportedLocale } from './constants';
 import type {
   AttachmentEntityType,
   AuditAction,
+  AuthErrorCode,
   DepositTransactionType,
   ExpenseCategory,
   LeaseStatus,
@@ -73,7 +74,7 @@ export interface ApiErrorEntitlementMeta {
 export interface ApiErrorResponse {
   statusCode: number;
   error: string;
-  code?: BillingErrorCode | string;
+  code?: AuthErrorCode | BillingErrorCode | string;
   message: string;
   details?: Record<string, string[]>;
   entitlement?: ApiErrorEntitlementMeta;
@@ -84,6 +85,7 @@ export interface ApiErrorResponse {
 export interface UserProfileDto {
   id: string;
   email: string;
+  emailVerifiedAt: string | null;
   fullName: string;
   businessName: string | null;
   phone: string | null;
@@ -91,6 +93,23 @@ export interface UserProfileDto {
   timezone: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface RegisterResponseDto {
+  user: UserProfileDto;
+  verificationRequired: boolean;
+  verificationExpiresAt: string;
+  resendCooldownSeconds: number;
+}
+
+export interface VerifyEmailResponseDto {
+  user: UserProfileDto;
+  verified: true;
+}
+
+export interface ResendVerificationResponseDto {
+  accepted: true;
+  resendCooldownSeconds: number;
 }
 
 export interface PropertyFinancialSummaryDto {

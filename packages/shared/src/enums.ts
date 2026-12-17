@@ -149,3 +149,11 @@ export const NotificationType = {
 } as const;
 export type NotificationType =
   (typeof NotificationType)[keyof typeof NotificationType];
+
+export const AuthErrorCode = {
+  EMAIL_NOT_VERIFIED: 'EMAIL_NOT_VERIFIED',
+  VERIFICATION_TOKEN_INVALID: 'VERIFICATION_TOKEN_INVALID',
+  VERIFICATION_TOKEN_EXPIRED: 'VERIFICATION_TOKEN_EXPIRED',
+  VERIFICATION_TOKEN_ALREADY_USED: 'VERIFICATION_TOKEN_ALREADY_USED',
+} as const;
+export type AuthErrorCode = (typeof AuthErrorCode)[keyof typeof AuthErrorCode];
