@@ -28,10 +28,25 @@ export interface CapabilityItem {
   description: string;
 }
 
+export interface RoadmapPreviewItem {
+  id: 'reminders' | 'contracts' | 'portal' | 'maintenance' | 'utilities';
+  tierBadge: string;
+  title: string;
+  description: string;
+}
+
+export interface LandlordSegmentItem {
+  unitsRange: string;
+  title: string;
+  quote: string;
+  recommendedTier: string;
+}
+
 export interface MarketingCopy {
   nav: {
     howItWorks: string;
     features: string;
+    pricing: string;
     userGuide: string;
     signIn: string;
     createAccount: string;
@@ -112,6 +127,17 @@ export interface MarketingCopy {
     primaryPdfHref: string;
     altPdfHref: string;
   };
+  roadmapSection: {
+    title: string;
+    subtitle: string;
+    statusLabel: string;
+    items: readonly RoadmapPreviewItem[];
+    segmentsTitle: string;
+    segments: readonly LandlordSegmentItem[];
+  };
+  pricingPreview: {
+    viewFullComparison: string;
+  };
   finalCta: {
     title: string;
     subtitle: string;
@@ -121,9 +147,13 @@ export interface MarketingCopy {
   };
   footer: {
     description: string;
+    pricingLabel: string;
     arabicPdfLabel: string;
     englishPdfLabel: string;
     webGuideLabel: string;
+    termsLabel: string;
+    privacyLabel: string;
+    refundLabel: string;
     copyright: string;
   };
 }
@@ -133,20 +163,21 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
     nav: {
       howItWorks: 'كيف يعمل',
       features: 'المميزات',
+      pricing: 'الأسعار',
       userGuide: 'دليل المستخدم',
       signIn: 'تسجيل الدخول',
-      createAccount: 'إنشاء حساب',
+      createAccount: 'جرّب مجاناً',
       openDashboard: 'لوحة التحكم',
       menuLabel: 'القائمة',
     },
     hero: {
-      badge: 'نظام مالي بسيط لملاك العقارات في مصر',
+      badge: 'نظام مالي لملاك العقارات في مصر — تجربة Pro مجانية 14 يوماً',
       headline: 'تابع إيجارات عقاراتك، المتأخرات، وصافي أرباحك في مكان واحد.',
       subheadline:
         'استبدل جداول Excel ورسائل واتساب المبعثرة بنظام واضح يولّد الأقساط الشهرية تلقائياً، ويفصل التأمين عن الإيجار، ويصدر إيصالات رسمية وتقارير جاهزة بضغطة زر.',
-      primaryCtaGuest: 'ابدأ مجاناً',
+      primaryCtaGuest: 'ابدأ تجربة 14 يوماً مجاناً',
       primaryCtaAuth: 'افتح لوحة التحكم',
-      secondaryCtaPdf: 'تحميل دليل المستخدم (PDF)',
+      secondaryCtaPdf: 'استعرض الباقات والأسعار',
       demoTitle: 'مثال سريع لكيف يعمل إيرادي',
       demoSteps: [
         {
@@ -386,18 +417,93 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
       primaryPdfHref: '/docs/eirady-user-guide-ar.pdf',
       altPdfHref: '/docs/eirady-user-guide-en.pdf',
     },
+    roadmapSection: {
+      title: 'خارطة التطوير القادمة ضمن باقات إيرادي',
+      subtitle:
+        'نبني إيرادي خطوة بخطوة مع ملاك العقارات في مصر — اشترك الآن واستفد من الإضافات القادمة تلقائياً حسب باقتك.',
+      statusLabel: 'قيد التطوير',
+      items: [
+        {
+          id: 'reminders',
+          tierBadge: 'Starter / Pro',
+          title: 'تذكيرات الإيجار عبر واتساب و SMS والبريد',
+          description:
+            'إرسال تنبيهات تلقائية مهذبة للمستأجر قبل الاستحقاق وعند التأخر مع رابط الإيصال فور السداد.',
+        },
+        {
+          id: 'contracts',
+          tierBadge: 'Starter / Pro',
+          title: 'تجديد العقود وقوالب عقود إيجار عربية PDF',
+          description:
+            'متابعة العقود التي تقترب من الانتهاء وتوليد عقد إيجار عربي منسق جاهز للطباعة والتوقيع.',
+        },
+        {
+          id: 'portal',
+          tierBadge: 'Pro',
+          title: 'بوابة الخدمة الذاتية للمستأجر',
+          description:
+            'رابط خاص لكل مستأجر لمراجعة أرصدته وتحميل إيصالاته ورفع صورة تحويل إنستاباي لاعتمادها.',
+        },
+        {
+          id: 'maintenance',
+          tierBadge: 'Pro',
+          title: 'طلبات الصيانة ودليل الفنيين',
+          description:
+            'تسجيل بلاغات الصيانة بالصور وتعيين السباك أو الكهربائي وتحويل التكلفة لمصروف بضغطة زر.',
+        },
+        {
+          id: 'utilities',
+          tierBadge: 'Business',
+          title: 'قراءات عدادات المرافق وإعادة الفوترة',
+          description:
+            'تسجيل قراءات الكهرباء والمياه والغاز المشتركة وتوزيعها على وحدات العمارة ضمن مستحقات المستأجر.',
+        },
+      ],
+      segmentsTitle: 'مصمم لكل حجم محفظة إيجارية في مصر',
+      segments: [
+        {
+          unitsRange: '1 – 3 وحدات',
+          title: 'المالك الفردي',
+          quote:
+            'وداعاً لنسيان مواعيد الزيادة السنوية أو خلط مبلغ التأمين بمصروفات الشهر.',
+          recommendedTier: 'الباقة المجانية',
+        },
+        {
+          unitsRange: '4 – 15 وحدة',
+          title: 'ملاك الشقق والعمارات العائلية',
+          quote:
+            'كشف حساب واضح لكل شقة وتقارير Excel جاهزة لتقسيم صافي الإيراد بين الورثة أو الشركاء.',
+          recommendedTier: 'الباقة الأساسية (149 ج.م/شهر)',
+        },
+        {
+          unitsRange: '16 – 200 وحدة',
+          title: 'المحافظ النشطة ومكاتب إدارة الأملاك',
+          quote:
+            'متابعة يومية للمتأخرات، إيصالات رسمية باسم المكتب، وسجل مراجعة يحمي من أي خطأ إدخال.',
+          recommendedTier: 'الاحترافية والأعمال (349 – 799 ج.م/شهر)',
+        },
+      ],
+    },
+    pricingPreview: {
+      viewFullComparison: 'عرض جدول المقارنة الكامل والأسئلة الشائعة',
+    },
     finalCta: {
       title: 'جاهز لتنظيم إيجارات عقاراتك بوضوح؟',
-      subtitle: 'أنشئ حسابك مجاناً في أقل من دقيقة وابدأ بمتابعة وحداتك وتحصيلك اليوم.',
-      primaryGuest: 'إنشاء حساب مجاني',
+      subtitle:
+        'ابدأ تجربتك المجانية للباقة الاحترافية لمدة 14 يوماً بدون بطاقة بنكية — أو استمر على الباقة المجانية حتى 3 وحدات.',
+      primaryGuest: 'ابدأ تجربة 14 يوماً مجاناً',
       primaryAuth: 'الذهاب للوحة التحكم',
       secondaryPdf: 'تحميل دليل المستخدم (PDF)',
     },
     footer: {
-      description: 'منصة مالية بسيطة لملاك العقارات في مصر لمتابعة الإيجارات، المتأخرات، المصروفات، وصافي الأرباح.',
+      description: 'منصة مالية لملاك العقارات في مصر لمتابعة الإيجارات، المتأخرات، المصروفات، وصافي الأرباح بالجنيه المصري.',
+      pricingLabel: 'الأسعار والباقات',
       arabicPdfLabel: 'دليل المستخدم — العربية (PDF)',
       englishPdfLabel: 'دليل المستخدم — English (PDF)',
       webGuideLabel: 'قراءة الدليل عبر المتصفح',
+      termsLabel: 'شروط الاستخدام',
+      privacyLabel: 'سياسة الخصوصية',
+      refundLabel: 'سياسة الاسترداد',
       copyright: '© 2026 إيرادي (Eirady). جميع الحقوق محفوظة.',
     },
   },
@@ -405,20 +511,21 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
     nav: {
       howItWorks: 'How It Works',
       features: 'Features',
+      pricing: 'Pricing',
       userGuide: 'User Guide',
       signIn: 'Sign in',
-      createAccount: 'Get started',
+      createAccount: 'Start free trial',
       openDashboard: 'Open Dashboard',
       menuLabel: 'Menu',
     },
     hero: {
-      badge: 'Simple financial property management for landlords in Egypt',
+      badge: 'Financial property management for Egypt — 14-day free Pro trial',
       headline: 'Track your rent, overdue balances, and real property profit in one place.',
       subheadline:
         'Replace messy spreadsheets and WhatsApp threads with a clear system that generates monthly rent schedules automatically, keeps security deposits separate, and creates instant receipts and Excel reports.',
-      primaryCtaGuest: 'Get started free',
+      primaryCtaGuest: 'Start 14-day free trial',
       primaryCtaAuth: 'Open Dashboard',
-      secondaryCtaPdf: 'Download User Guide (PDF)',
+      secondaryCtaPdf: 'View plans & EGP pricing',
       demoTitle: 'Quick preview of how Eirady works',
       demoSteps: [
         {
@@ -658,18 +765,93 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
       primaryPdfHref: '/docs/eirady-user-guide-en.pdf',
       altPdfHref: '/docs/eirady-user-guide-ar.pdf',
     },
+    roadmapSection: {
+      title: 'Upcoming modules on the Eirady roadmap',
+      subtitle:
+        'We ship continuously for landlords in Egypt — subscribe today and unlock upcoming modules automatically as they launch on your tier.',
+      statusLabel: 'In roadmap',
+      items: [
+        {
+          id: 'reminders',
+          tierBadge: 'Starter / Pro',
+          title: 'Automated WhatsApp, SMS & Email Reminders',
+          description:
+            'Send polite Arabic/English reminders before due dates and on arrears, with instant receipt links.',
+        },
+        {
+          id: 'contracts',
+          tierBadge: 'Starter / Pro',
+          title: 'Lease Renewals & Arabic PDF Contract Templates',
+          description:
+            'Track 90/60/30-day expiries, renew with one click, and generate print-ready Arabic lease contracts.',
+        },
+        {
+          id: 'portal',
+          tierBadge: 'Pro',
+          title: 'Tenant Self-Service Portal',
+          description:
+            'Share a passwordless link so tenants can view balances, download receipts, and upload InstaPay proof.',
+        },
+        {
+          id: 'maintenance',
+          tierBadge: 'Pro',
+          title: 'Maintenance Work Orders & Vendors',
+          description:
+            'Track unit repair tickets with photos, assign plumbers/electricians, and convert resolved jobs into expenses.',
+        },
+        {
+          id: 'utilities',
+          tierBadge: 'Business',
+          title: 'Utilities & Meter Readings Re-billing',
+          description:
+            'Log electricity, water, and gas readings and allocate utility charges cleanly onto tenant receivables.',
+        },
+      ],
+      segmentsTitle: 'Sized for every rental portfolio in Egypt',
+      segments: [
+        {
+          unitsRange: '1 – 3 units',
+          title: 'Individual apartment owners',
+          quote:
+            'Never mix security deposits with monthly spend or forget an annual rent increase date again.',
+          recommendedTier: 'Free Plan',
+        },
+        {
+          unitsRange: '4 – 15 units',
+          title: 'Family buildings & growing landlords',
+          quote:
+            'Crystal-clear unit ledgers and one-click Excel statements ready to share with co-owners or accountants.',
+          recommendedTier: 'Starter (149 EGP / mo)',
+        },
+        {
+          unitsRange: '16 – 200 units',
+          title: 'Active portfolios & property managers',
+          quote:
+            'Morning arrears visibility, branded office receipts, and an immutable audit log across every collection.',
+          recommendedTier: 'Pro & Business (349 – 799 EGP / mo)',
+        },
+      ],
+    },
+    pricingPreview: {
+      viewFullComparison: 'See full feature comparison & billing FAQ',
+    },
     finalCta: {
       title: 'Ready to simplify your rental management?',
-      subtitle: 'Create your free landlord account in under a minute and track your properties with clarity.',
-      primaryGuest: 'Create free account',
+      subtitle:
+        'Start your 14-day Pro trial with no credit card required — or stay free forever up to 3 units.',
+      primaryGuest: 'Start 14-day free trial',
       primaryAuth: 'Open Dashboard',
       secondaryPdf: 'Download User Guide (PDF)',
     },
     footer: {
-      description: 'Simple financial property management for landlords in Egypt — rent, arrears, expenses, and net profit in one place.',
+      description: 'Financial property management for landlords in Egypt — rent, arrears, expenses, and net profit in EGP.',
+      pricingLabel: 'Pricing & Plans',
       arabicPdfLabel: 'User Guide — Arabic (PDF)',
       englishPdfLabel: 'User Guide — English (PDF)',
       webGuideLabel: 'Read guide online',
+      termsLabel: 'Terms of Service',
+      privacyLabel: 'Privacy Policy',
+      refundLabel: 'Refund Policy',
       copyright: '© 2026 Eirady (إيرادي). All rights reserved.',
     },
   },

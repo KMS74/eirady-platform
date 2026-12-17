@@ -73,24 +73,40 @@ export function MarketingFooter({ isAuthenticated }: MarketingFooterProps) {
             <p className="text-xs text-muted-foreground">{footer.copyright}</p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground">
-            <Link href="/guide" className="hover:text-foreground">
-              {footer.webGuideLabel}
-            </Link>
-            <a
-              href="/docs/eirady-user-guide-ar.pdf"
-              download
-              className="hover:text-foreground"
-            >
-              {footer.arabicPdfLabel}
-            </a>
-            <a
-              href="/docs/eirady-user-guide-en.pdf"
-              download
-              className="hover:text-foreground"
-            >
-              {footer.englishPdfLabel}
-            </a>
+          <div className="flex flex-col items-start gap-3 md:items-end">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground">
+              <Link href="/pricing" className="hover:text-foreground">
+                {footer.pricingLabel}
+              </Link>
+              <Link href="/guide" className="hover:text-foreground">
+                {footer.webGuideLabel}
+              </Link>
+              <a
+                href="/docs/eirady-user-guide-ar.pdf"
+                download
+                className="hover:text-foreground"
+              >
+                {footer.arabicPdfLabel}
+              </a>
+              <a
+                href="/docs/eirady-user-guide-en.pdf"
+                download
+                className="hover:text-foreground"
+              >
+                {footer.englishPdfLabel}
+              </a>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+              <Link href="/terms" className="hover:text-foreground">
+                {footer.termsLabel}
+              </Link>
+              <Link href="/privacy" className="hover:text-foreground">
+                {footer.privacyLabel}
+              </Link>
+              <Link href="/refund-policy" className="hover:text-foreground">
+                {footer.refundLabel}
+              </Link>
+            </div>
           </div>
         </div>
       </footer>

@@ -5,6 +5,8 @@ import { MarketingFooter } from './marketing-footer';
 import { MarketingNavbar } from './marketing-navbar';
 import { OperationalLifecycleDiagram } from './operational-lifecycle-diagram';
 import { PdfGuideSection } from './pdf-guide-section';
+import { PricingSection } from './pricing-section';
+import { RoadmapAndTrustSection } from './roadmap-and-trust-section';
 
 export interface MarketingHomePageProps {
   isAuthenticated: boolean;
@@ -21,6 +23,8 @@ export function MarketingHomePage({
         <OperationalLifecycleDiagram />
         <FinancialEngineDiagrams />
         <CapabilitiesAndReportsSection />
+        <PricingSection isAuthenticated={isAuthenticated} />
+        <RoadmapAndTrustSection />
         <PdfGuideSection />
       </main>
       <MarketingFooter isAuthenticated={isAuthenticated} />
