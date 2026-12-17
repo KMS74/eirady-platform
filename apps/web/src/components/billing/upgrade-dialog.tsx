@@ -139,14 +139,15 @@ export function UpgradeDialog() {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-5 pt-1">
+        <div className="space-y-4 pt-1 sm:space-y-5">
           {/* Monthly / Annual Toggle */}
-          <div className="inline-flex items-center rounded-xl border border-border bg-muted/60 p-1">
+          <div className="grid w-full grid-cols-2 items-center rounded-xl border border-border/80 bg-muted/60 p-1 sm:inline-flex sm:w-auto">
             <button
               type="button"
+              aria-pressed={!isAnnual}
               onClick={() => setInterval(BillingInterval.MONTHLY)}
               className={cn(
-                'rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                'min-h-8 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors',
                 !isAnnual
                   ? 'bg-card text-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground',
@@ -156,9 +157,10 @@ export function UpgradeDialog() {
             </button>
             <button
               type="button"
+              aria-pressed={isAnnual}
               onClick={() => setInterval(BillingInterval.ANNUAL)}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                'inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
                 isAnnual
                   ? 'bg-card text-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground',
@@ -188,7 +190,7 @@ export function UpgradeDialog() {
                   disabled={disabled}
                   onClick={() => setSelectedPlan(code)}
                   className={cn(
-                    'flex flex-col justify-between rounded-xl border p-4 text-start transition-colors',
+                    'flex min-w-0 flex-col justify-between rounded-xl border p-3.5 text-start transition-colors sm:p-4',
                     disabled && 'cursor-not-allowed opacity-45',
                     isSelected
                       ? 'border-brand bg-brand-subtle/40 ring-1 ring-brand'
@@ -196,7 +198,7 @@ export function UpgradeDialog() {
                   )}
                 >
                   <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-1">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <span className="font-display text-sm font-bold text-foreground">
                         {tBill(`plans.${code}`)}
                       </span>
@@ -207,7 +209,7 @@ export function UpgradeDialog() {
                       ) : null}
                     </div>
 
-                    <div className="flex items-baseline gap-1">
+                    <div className="flex flex-wrap items-baseline gap-1">
                       <span className="font-display text-xl font-bold text-foreground tabular-nums">
                         {formatWholeEgp(price, locale)}
                       </span>
@@ -219,16 +221,16 @@ export function UpgradeDialog() {
                     </div>
 
                     <ul className="space-y-1.5 pt-1 text-xs text-muted-foreground">
-                      <li className="flex items-center gap-1.5">
-                        <Check className="h-3.5 w-3.5 shrink-0 text-brand" />
+                      <li className="flex items-start gap-1.5">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />
                         <span>
                           {tBill('upgradeDialog.upToUnits', {
                             count: def.limits.units ?? 200,
                           })}
                         </span>
                       </li>
-                      <li className="flex items-center gap-1.5">
-                        <Check className="h-3.5 w-3.5 shrink-0 text-brand" />
+                      <li className="flex items-start gap-1.5">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />
                         <span>
                           {def.limits.properties === null
                             ? tBill('upgradeDialog.unlimitedProps')
@@ -237,8 +239,8 @@ export function UpgradeDialog() {
                               })}
                         </span>
                       </li>
-                      <li className="flex items-center gap-1.5">
-                        <Check className="h-3.5 w-3.5 shrink-0 text-brand" />
+                      <li className="flex items-start gap-1.5">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />
                         <span>{tBill('upgradeDialog.exportsIncluded')}</span>
                       </li>
                     </ul>
@@ -261,10 +263,10 @@ export function UpgradeDialog() {
               type="button"
               onClick={() => void handleCheckout()}
               disabled={startCheckout.isPending}
-              className="w-full bg-brand text-brand-foreground hover:bg-brand/90 sm:w-auto"
+              className="h-auto min-h-10 w-full whitespace-normal py-2 sm:w-auto"
             >
               {startCheckout.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
               ) : null}
               <span>{tBill('upgradeDialog.continueCheckout')}</span>
             </Button>

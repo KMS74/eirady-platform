@@ -159,7 +159,7 @@ export default function BillingInvoicePrintPage() {
               </p>
             </div>
 
-            <div className="space-y-1.5 text-xs sm:border-s sm:border-border/80 sm:ps-5">
+            <div className="space-y-2 border-t border-border/80 pt-4 text-xs sm:border-s sm:border-t-0 sm:ps-5 sm:pt-0 print:border-s print:border-t-0 print:border-slate-200 print:ps-4 print:pt-0">
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">
                   {tBill('invoices.date')}

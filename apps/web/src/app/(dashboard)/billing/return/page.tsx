@@ -113,44 +113,44 @@ export default function BillingReturnPage() {
             <div className="grid gap-2.5">
               <Button
                 type="button"
-                className="justify-start gap-2.5 bg-brand text-brand-foreground hover:bg-brand/90"
+                className="h-auto min-h-10 justify-start gap-2.5 whitespace-normal py-2.5 text-start"
                 disabled={completeMock.isPending}
                 onClick={() => void handleMockSettle(true, 'card')}
               >
-                <CreditCard className="h-4 w-4" />
+                <CreditCard className="h-4 w-4 shrink-0" />
                 <span>{tBill('returnPage.mockPayCard')}</span>
               </Button>
 
               <Button
                 type="button"
                 variant="outline"
-                className="justify-start gap-2.5"
+                className="h-auto min-h-10 justify-start gap-2.5 whitespace-normal py-2.5 text-start"
                 disabled={completeMock.isPending}
                 onClick={() => void handleMockSettle(true, 'wallet')}
               >
-                <Smartphone className="h-4 w-4 text-brand" />
+                <Smartphone className="h-4 w-4 shrink-0 text-brand" />
                 <span>{tBill('returnPage.mockPayWallet')}</span>
               </Button>
 
               <Button
                 type="button"
                 variant="outline"
-                className="justify-start gap-2.5"
+                className="h-auto min-h-10 justify-start gap-2.5 whitespace-normal py-2.5 text-start"
                 disabled={completeMock.isPending}
                 onClick={() => void handleMockSettle(true, 'kiosk')}
               >
-                <Store className="h-4 w-4 text-brand" />
+                <Store className="h-4 w-4 shrink-0 text-brand" />
                 <span>{tBill('returnPage.mockPayKiosk')}</span>
               </Button>
 
               <Button
                 type="button"
                 variant="ghost"
-                className="justify-start gap-2.5 text-destructive hover:text-destructive"
+                className="h-auto min-h-10 justify-start gap-2.5 whitespace-normal py-2.5 text-start text-destructive hover:text-destructive"
                 disabled={completeMock.isPending}
                 onClick={() => void handleMockSettle(false, 'card')}
               >
-                <XCircle className="h-4 w-4" />
+                <XCircle className="h-4 w-4 shrink-0" />
                 <span>{tBill('returnPage.mockPayFail')}</span>
               </Button>
             </div>
@@ -230,21 +230,22 @@ export default function BillingReturnPage() {
             </div>
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <div className="flex w-full flex-col items-center justify-center gap-2.5 pt-2 sm:w-auto sm:flex-row">
             {invoice ? (
-              <Button asChild variant="outline" size="sm" className="gap-1.5">
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="w-full gap-1.5 sm:w-auto"
+              >
                 <Link href={`/billing/invoices/${invoice.id}`}>
-                  <FileText className="h-3.5 w-3.5" />
+                  <FileText className="h-3.5 w-3.5 shrink-0" />
                   <span>{tBill('returnPage.openInvoice')}</span>
                 </Link>
               </Button>
             ) : null}
 
-            <Button
-              asChild
-              size="sm"
-              className="bg-brand text-brand-foreground hover:bg-brand/90"
-            >
+            <Button asChild size="sm" className="w-full sm:w-auto">
               <Link href="/settings?tab=billing">
                 {tBill('returnPage.goToBilling')}
               </Link>

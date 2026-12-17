@@ -105,9 +105,9 @@ export function BillingSettings() {
   if (entQuery.isLoading || subQuery.isLoading) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-44 w-full rounded-xl" />
-        <Skeleton className="h-48 w-full rounded-xl" />
-        <Skeleton className="h-72 w-full rounded-xl" />
+        <Skeleton className="h-36 w-full rounded-2xl" />
+        <Skeleton className="h-44 w-full rounded-2xl" />
+        <Skeleton className="h-72 w-full rounded-2xl" />
       </div>
     );
   }
@@ -183,14 +183,14 @@ export function BillingSettings() {
     }
   };
 
-  const statusTone =
+  const statusBadgeVariant =
     sub.status === SubscriptionStatus.ACTIVE
-      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+      ? 'positive'
       : sub.status === SubscriptionStatus.TRIALING
-        ? 'bg-brand-subtle text-brand border-brand/30'
+        ? 'brand'
         : sub.status === SubscriptionStatus.PAST_DUE
-          ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/35'
-          : 'bg-muted text-muted-foreground border-border';
+          ? 'warning'
+          : 'neutral';
 
   const renderDateSummary = () => {
     if (sub.status === SubscriptionStatus.TRIALING && sub.trialEndsAt) {
@@ -236,31 +236,26 @@ export function BillingSettings() {
     <div className="space-y-6">
       {/* 1. Current Subscription Status Summary */}
       <Card>
-        <CardHeader className="pb-4">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-1">
+        <CardHeader>
+          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+            <div className="min-w-0 space-y-1.5">
               <p className="text-xs font-medium text-muted-foreground">
                 {tBill('currentPlanLabel')}
               </p>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <CardTitle className="font-display text-2xl font-bold">
+              <div className="flex flex-wrap items-center gap-2">
+                <CardTitle className="font-display text-xl font-bold sm:text-2xl">
                   {tBill(`plans.${ent.effectivePlan}`)}
                 </CardTitle>
-                <span
-                  className={cn(
-                    'rounded-full border px-2.5 py-0.5 text-xs font-semibold',
-                    statusTone,
-                  )}
-                >
+                <Badge variant={statusBadgeVariant}>
                   {tBill(`statuses.${sub.status}`)}
-                </span>
+                </Badge>
                 {sub.interval ? (
-                  <Badge variant="outline" className="text-xs">
+                  <Badge variant="outline">
                     {tBill(`intervals.${sub.interval}`)}
                   </Badge>
                 ) : null}
               </div>
-              <CardDescription className="pt-1 text-xs sm:text-sm">
+              <CardDescription className="pt-0.5 text-xs sm:text-sm">
                 {renderDateSummary()}
               </CardDescription>
             </div>
@@ -273,6 +268,7 @@ export function BillingSettings() {
                   type="button"
                   variant="outline"
                   size="sm"
+                  className="w-full sm:w-auto"
                   onClick={() => setCancelDialogOpen(true)}
                 >
                   {tBill('actions.cancelAtPeriodEnd')}
@@ -284,6 +280,7 @@ export function BillingSettings() {
                 <Button
                   type="button"
                   size="sm"
+                  className="w-full sm:w-auto"
                   onClick={() => void handleResume()}
                   disabled={resumeMutation.isPending}
                 >
@@ -296,10 +293,15 @@ export function BillingSettings() {
                 </Button>
               ) : null}
 
-              <Button asChild variant="ghost" size="sm" className="gap-1.5">
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="w-full gap-1.5 sm:w-auto"
+              >
                 <Link href="/pricing" target="_blank">
                   <span>{tBill('actions.viewPublicPricing')}</span>
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                 </Link>
               </Button>
             </div>
@@ -318,10 +320,10 @@ export function BillingSettings() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-3.5 sm:grid-cols-3">
             {/* Active Units */}
-            <div className="space-y-2 rounded-xl border border-border/80 bg-muted/25 p-4">
-              <div className="flex items-center justify-between text-xs">
+            <div className="space-y-2 rounded-xl border border-border/80 bg-muted/30 p-4">
+              <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-medium text-muted-foreground">
                   {tBill('usage.units')}
                 </span>
@@ -347,8 +349,8 @@ export function BillingSettings() {
             </div>
 
             {/* Active Properties */}
-            <div className="space-y-2 rounded-xl border border-border/80 bg-muted/25 p-4">
-              <div className="flex items-center justify-between text-xs">
+            <div className="space-y-2 rounded-xl border border-border/80 bg-muted/30 p-4">
+              <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-medium text-muted-foreground">
                   {tBill('usage.properties')}
                 </span>
@@ -374,8 +376,8 @@ export function BillingSettings() {
             </div>
 
             {/* Attachment Storage */}
-            <div className="space-y-2 rounded-xl border border-border/80 bg-muted/25 p-4">
-              <div className="flex items-center justify-between text-xs">
+            <div className="space-y-2 rounded-xl border border-border/80 bg-muted/30 p-4">
+              <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-medium text-muted-foreground">
                   {tBill('usage.storage')}
                 </span>
@@ -404,17 +406,18 @@ export function BillingSettings() {
       {/* 3. Upgrade or Renew Plan Selector */}
       <Card>
         <CardHeader className="pb-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <CardTitle className="font-display text-lg">
               {tBill('actions.upgradeOrRenew')}
             </CardTitle>
 
-            <div className="inline-flex items-center rounded-xl border border-border bg-muted/60 p-1">
+            <div className="grid w-full grid-cols-2 items-center rounded-xl border border-border/80 bg-muted/60 p-1 sm:inline-flex sm:w-auto">
               <button
                 type="button"
+                aria-pressed={!isAnnual}
                 onClick={() => setInterval(BillingInterval.MONTHLY)}
                 className={cn(
-                  'rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                  'min-h-8 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors',
                   !isAnnual
                     ? 'bg-card text-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground',
@@ -424,9 +427,10 @@ export function BillingSettings() {
               </button>
               <button
                 type="button"
+                aria-pressed={isAnnual}
                 onClick={() => setInterval(BillingInterval.ANNUAL)}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                  'inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
                   isAnnual
                     ? 'bg-card text-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground',
@@ -442,15 +446,14 @@ export function BillingSettings() {
         </CardHeader>
 
         <CardContent className="space-y-4">
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {PAID_PLANS.map((code) => {
               const def = PLANS[code];
               const price = isAnnual
                 ? def.priceEgp.ANNUAL
                 : def.priceEgp.MONTHLY;
               const isSelected = selectedPlan === code;
-              const isSamePaidPlan =
-                hasActivePaidPeriod && sub.plan === code;
+              const isSamePaidPlan = hasActivePaidPeriod && sub.plan === code;
               const isLowerThanActivePaid =
                 hasActivePaidPeriod && PLAN_RANK[code] < PLAN_RANK[sub.plan];
 
@@ -461,15 +464,15 @@ export function BillingSettings() {
                     if (!isLowerThanActivePaid) setSelectedPlan(code);
                   }}
                   className={cn(
-                    'flex cursor-pointer flex-col justify-between rounded-2xl border p-5 transition-colors',
+                    'flex min-w-0 cursor-pointer flex-col justify-between rounded-2xl border p-5 transition-all',
                     isLowerThanActivePaid && 'cursor-not-allowed opacity-55',
                     isSelected
-                      ? 'border-brand bg-brand-subtle/30 ring-1 ring-brand'
-                      : 'border-border bg-card hover:border-foreground/30',
+                      ? 'border-brand bg-brand-subtle/35 ring-1 ring-brand'
+                      : 'border-border bg-card/70 hover:border-foreground/30',
                   )}
                 >
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="font-display text-base font-bold text-foreground">
                         {tBill(`plans.${code}`)}
                       </h3>
@@ -478,13 +481,13 @@ export function BillingSettings() {
                           {tBill('actions.currentActiveTier')}
                         </Badge>
                       ) : code === PlanCode.PRO ? (
-                        <span className="rounded-full bg-brand px-2.5 py-0.5 text-[10px] font-semibold text-brand-foreground">
+                        <Badge variant="brand" className="text-[11px]">
                           {tBill('upgradeDialog.recommendedBadge')}
-                        </span>
+                        </Badge>
                       ) : null}
                     </div>
 
-                    <div className="flex items-baseline gap-1.5">
+                    <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                       <span className="font-display text-2xl font-bold text-foreground tabular-nums">
                         {formatWholeEgp(price, locale)}
                       </span>
@@ -496,16 +499,16 @@ export function BillingSettings() {
                     </div>
 
                     <ul className="space-y-1.5 pt-1 text-xs text-muted-foreground">
-                      <li className="flex items-center gap-2">
-                        <Check className="h-3.5 w-3.5 shrink-0 text-brand" />
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />
                         <span>
                           {tBill('upgradeDialog.upToUnits', {
                             count: def.limits.units ?? 200,
                           })}
                         </span>
                       </li>
-                      <li className="flex items-center gap-2">
-                        <Check className="h-3.5 w-3.5 shrink-0 text-brand" />
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />
                         <span>
                           {def.limits.properties === null
                             ? tBill('upgradeDialog.unlimitedProps')
@@ -514,8 +517,8 @@ export function BillingSettings() {
                               })}
                         </span>
                       </li>
-                      <li className="flex items-center gap-2">
-                        <Check className="h-3.5 w-3.5 shrink-0 text-brand" />
+                      <li className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />
                         <span>{tBill('upgradeDialog.exportsIncluded')}</span>
                       </li>
                     </ul>
@@ -529,20 +532,16 @@ export function BillingSettings() {
                         checkoutMutation.isPending || isLowerThanActivePaid
                       }
                       variant={isSelected ? 'default' : 'outline'}
-                      className={cn(
-                        'w-full gap-1.5',
-                        isSelected &&
-                          'bg-brand text-brand-foreground hover:bg-brand/90',
-                      )}
+                      className="h-auto min-h-9 w-full whitespace-normal px-3 py-2 text-center leading-snug"
                       onClick={(e) => {
                         e.stopPropagation();
                         void handleCheckout(code);
                       }}
                     >
                       {checkoutMutation.isPending && isSelected ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
                       ) : (
-                        <CreditCard className="h-3.5 w-3.5" />
+                        <CreditCard className="h-3.5 w-3.5 shrink-0" />
                       )}
                       <span>
                         {isSamePaidPlan
@@ -567,7 +566,7 @@ export function BillingSettings() {
         </CardContent>
       </Card>
 
-      {/* 4. Billing Invoices History */}
+      {/* 4. Billing Invoices History (Mobile Cards + Desktop Table) */}
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="font-display text-lg">
@@ -582,111 +581,172 @@ export function BillingSettings() {
               {tBill('invoices.empty')}
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-xl border border-border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="text-xs">
-                      {tBill('invoices.number')}
-                    </TableHead>
-                    <TableHead className="text-xs">
-                      {tBill('invoices.plan')}
-                    </TableHead>
-                    <TableHead className="text-xs">
-                      {tBill('invoices.amount')}
-                    </TableHead>
-                    <TableHead className="text-xs">
-                      {tBill('invoices.method')}
-                    </TableHead>
-                    <TableHead className="text-xs">
-                      {tBill('invoices.status')}
-                    </TableHead>
-                    <TableHead className="text-xs">
-                      {tBill('invoices.date')}
-                    </TableHead>
-                    <TableHead className="text-end text-xs">
-                      {tCommon('actions')}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {invoicesQuery.data.map((inv) => (
-                    <TableRow key={inv.id}>
-                      <TableCell
-                        className="font-mono text-xs font-semibold"
-                        dir="ltr"
-                      >
+            <>
+              {/* Mobile Card Stack (< md) */}
+              <div className="space-y-3 md:hidden">
+                {invoicesQuery.data.map((inv) => (
+                  <div
+                    key={inv.id}
+                    className="space-y-3 rounded-xl border border-border/80 bg-muted/20 p-4 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono font-bold" dir="ltr">
                         {inv.number}
-                      </TableCell>
-                      <TableCell className="text-xs">
+                      </span>
+                      <Badge
+                        variant={
+                          inv.status === BillingInvoiceStatus.PAID
+                            ? 'positive'
+                            : inv.status === BillingInvoiceStatus.FAILED
+                              ? 'destructive'
+                              : 'warning'
+                        }
+                        className="text-[11px]"
+                      >
+                        {tBill(`invoiceStatuses.${inv.status}`)}
+                      </Badge>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-muted-foreground">
                         {tBill(`plans.${inv.plan}`)} —{' '}
                         {tBill(`intervals.${inv.interval}`)}
-                      </TableCell>
-                      <TableCell className="text-xs font-semibold tabular-nums">
+                      </span>
+                      <span className="font-display text-sm font-bold text-foreground tabular-nums">
                         {formatEgp(inv.amount, locale)}
-                      </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
-                        {inv.paymentMethodLabel ?? '—'}
-                      </TableCell>
-                      <TableCell className="text-xs">
-                        <Badge
-                          variant={
-                            inv.status === BillingInvoiceStatus.PAID
-                              ? 'positive'
-                              : inv.status === BillingInvoiceStatus.FAILED
-                                ? 'destructive'
-                                : 'warning'
-                          }
-                          className="text-[11px]"
-                        >
-                          {tBill(`invoiceStatuses.${inv.status}`)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-xs text-muted-foreground tabular-nums">
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-muted-foreground">
+                      <span className="tabular-nums">
                         {formatCairoDate(
                           (inv.paidAt ?? inv.createdAt).slice(0, 10),
                           locale,
                         )}
-                      </TableCell>
-                      <TableCell className="text-end">
-                        <Button
-                          asChild
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 gap-1.5 text-xs"
-                        >
-                          <Link href={`/billing/invoices/${inv.id}`}>
-                            <FileText className="h-3.5 w-3.5" />
-                            <span>{tBill('invoices.viewInvoice')}</span>
-                          </Link>
-                        </Button>
-                      </TableCell>
+                      </span>
+                      <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="h-8 gap-1.5 text-xs"
+                      >
+                        <Link href={`/billing/invoices/${inv.id}`}>
+                          <FileText className="h-3.5 w-3.5" />
+                          <span>{tBill('invoices.viewInvoice')}</span>
+                        </Link>
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table (md+) */}
+              <div className="hidden overflow-hidden rounded-xl border border-border md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="text-xs">
+                        {tBill('invoices.number')}
+                      </TableHead>
+                      <TableHead className="text-xs">
+                        {tBill('invoices.plan')}
+                      </TableHead>
+                      <TableHead className="text-xs">
+                        {tBill('invoices.amount')}
+                      </TableHead>
+                      <TableHead className="text-xs">
+                        {tBill('invoices.method')}
+                      </TableHead>
+                      <TableHead className="text-xs">
+                        {tBill('invoices.status')}
+                      </TableHead>
+                      <TableHead className="text-xs">
+                        {tBill('invoices.date')}
+                      </TableHead>
+                      <TableHead className="text-end text-xs">
+                        {tCommon('actions')}
+                      </TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                  </TableHeader>
+                  <TableBody>
+                    {invoicesQuery.data.map((inv) => (
+                      <TableRow key={inv.id}>
+                        <TableCell
+                          className="font-mono text-xs font-semibold"
+                          dir="ltr"
+                        >
+                          {inv.number}
+                        </TableCell>
+                        <TableCell className="text-xs">
+                          {tBill(`plans.${inv.plan}`)} —{' '}
+                          {tBill(`intervals.${inv.interval}`)}
+                        </TableCell>
+                        <TableCell className="text-xs font-semibold tabular-nums">
+                          {formatEgp(inv.amount, locale)}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground">
+                          {inv.paymentMethodLabel ?? '—'}
+                        </TableCell>
+                        <TableCell className="text-xs">
+                          <Badge
+                            variant={
+                              inv.status === BillingInvoiceStatus.PAID
+                                ? 'positive'
+                                : inv.status === BillingInvoiceStatus.FAILED
+                                  ? 'destructive'
+                                  : 'warning'
+                            }
+                            className="text-[11px]"
+                          >
+                            {tBill(`invoiceStatuses.${inv.status}`)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground tabular-nums">
+                          {formatCairoDate(
+                            (inv.paidAt ?? inv.createdAt).slice(0, 10),
+                            locale,
+                          )}
+                        </TableCell>
+                        <TableCell className="text-end">
+                          <Button
+                            asChild
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 gap-1.5 text-xs"
+                          >
+                            <Link href={`/billing/invoices/${inv.id}`}>
+                              <FileText className="h-3.5 w-3.5" />
+                              <span>{tBill('invoices.viewInvoice')}</span>
+                            </Link>
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>
 
       {/* 5. Non-production Local Mock Sandbox Helper */}
       {process.env.NODE_ENV !== 'production' ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border bg-muted/25 px-4 py-3 text-xs text-muted-foreground">
+        <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-dashed border-border bg-muted/25 px-4 py-3 text-xs text-muted-foreground sm:flex-row sm:items-center">
           <div className="flex items-center gap-2">
-            <FlaskConical className="h-4 w-4 text-brand" />
-            <span>BILLING_PROVIDER={sub.provider}</span>
+            <FlaskConical className="h-4 w-4 shrink-0 text-brand" />
+            <span dir="ltr">BILLING_PROVIDER={sub.provider}</span>
           </div>
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="h-8 text-xs"
+            className="h-auto min-h-8 w-full whitespace-normal py-1.5 text-xs sm:w-auto"
             disabled={simulateExpiryMutation.isPending}
             onClick={() => void handleSimulateExpiry()}
           >
             {simulateExpiryMutation.isPending ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" />
             ) : null}
             <span>{tBill('actions.devSimulateExpiry')}</span>
           </Button>
