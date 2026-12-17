@@ -36,8 +36,56 @@ export const envSchema = z
     PAYMOB_PUBLIC_KEY: z.string().optional(),
     PAYMOB_HMAC_SECRET: z.string().optional(),
     PAYMOB_INTEGRATION_IDS: z.string().optional(),
+    MAIL_PROVIDER: z.enum(['mock', 'smtp']).default('mock'),
+    MAIL_FROM: z.string().min(3).default('Eirady <noreply@eirady.local>'),
+    SMTP_HOST: z.string().optional(),
+    SMTP_PORT: z.coerce.number().int().positive().default(1025),
+    SMTP_SECURE: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
+    SMTP_USER: z.string().optional(),
+    SMTP_PASS: z.string().optional(),
+    EMAIL_VERIFICATION_TTL_SECONDS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(86400),
+    EMAIL_VERIFICATION_RESEND_COOLDOWN_SECONDS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(60),
   })
   .superRefine((data, ctx) => {
+    if (data.MAIL_PROVIDER === 'smtp') {
+      if (!data.SMTP_HOST || data.SMTP_HOST.trim().length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['SMTP_HOST'],
+          message: 'SMTP_HOST is required when MAIL_PROVIDER=smtp',
+        });
+      }
+      if (!data.MAIL_FROM || data.MAIL_FROM.trim().length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['MAIL_FROM'],
+          message: 'MAIL_FROM is required when MAIL_PROVIDER=smtp',
+        });
+      }
+      if (
+        data.SMTP_USER &&
+        data.SMTP_USER.trim().length > 0 &&
+        (!data.SMTP_PASS || data.SMTP_PASS.trim().length === 0)
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['SMTP_PASS'],
+          message: 'SMTP_PASS is required when SMTP_USER is configured',
+        });
+      }
+    }
+
     if (data.BILLING_PROVIDER === 'paymob') {
       if (!data.PAYMOB_SECRET_KEY || data.PAYMOB_SECRET_KEY.trim().length === 0) {
         ctx.addIssue({
