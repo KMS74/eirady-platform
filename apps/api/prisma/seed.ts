@@ -128,6 +128,7 @@ async function clearOwnerData(ownerId: string): Promise<void> {
   await prisma.property.deleteMany({ where: { ownerId } });
   await prisma.billingInvoice.deleteMany({ where: { ownerId } });
   await prisma.subscription.deleteMany({ where: { ownerId } });
+  await prisma.emailVerificationToken.deleteMany({ where: { userId: ownerId } });
   await prisma.refreshToken.deleteMany({ where: { userId: ownerId } });
 }
 
@@ -140,10 +141,13 @@ async function main(): Promise<void> {
     type: argon2.argon2id,
   });
 
+  const verifiedAt = new Date();
+
   // 1. Upsert Primary Landlord (Arabic RTL) & Secondary Landlord (English LTR for multi-tenant isolation testing)
   const primaryOwner = await prisma.user.upsert({
     where: { email: DEMO_PRIMARY_EMAIL },
     update: {
+      emailVerifiedAt: verifiedAt,
       fullName: 'م. أحمد منصور',
       businessName: 'مكتب منصور لإدارة الأملاك',
       phone: '+201002345678',
@@ -153,6 +157,7 @@ async function main(): Promise<void> {
     },
     create: {
       email: DEMO_PRIMARY_EMAIL,
+      emailVerifiedAt: verifiedAt,
       passwordHash,
       fullName: 'م. أحمد منصور',
       businessName: 'مكتب منصور لإدارة الأملاك',
@@ -165,6 +170,7 @@ async function main(): Promise<void> {
   const secondaryOwner = await prisma.user.upsert({
     where: { email: DEMO_SECONDARY_EMAIL },
     update: {
+      emailVerifiedAt: verifiedAt,
       fullName: 'Dr. Sara El-Shafei',
       phone: '+201229876543',
       preferredLanguage: 'en',
@@ -173,6 +179,7 @@ async function main(): Promise<void> {
     },
     create: {
       email: DEMO_SECONDARY_EMAIL,
+      emailVerifiedAt: verifiedAt,
       passwordHash,
       fullName: 'Dr. Sara El-Shafei',
       phone: '+201229876543',
