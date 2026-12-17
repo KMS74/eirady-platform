@@ -1,0 +1,243 @@
+import { Injectable } from '@nestjs/common';
+import {
+  type BillingInterval,
+  type EntitlementsDto,
+  type FeatureKey,
+  getMinimumPlanForFeature,
+  getMinimumPlanForLimit,
+  PLANS,
+  PlanCode,
+  SubscriptionStatus,
+  TRIAL_DAYS,
+  TRIAL_PLAN,
+} from '@pms/shared';
+import { PrismaService } from '../../database/prisma.service';
+import {
+  computeDaysRemaining,
+  computeGraceEndsAt,
+  resolveEffectivePlan,
+  type SubscriptionStateSnapshot,
+} from './domain/subscription-state';
+import {
+  FeatureNotInPlanException,
+  PlanLimitException,
+} from './exceptions/entitlement.exceptions';
+
+const BYTES_PER_MIB = 1024 * 1024;
+
+@Injectable()
+export class EntitlementsService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async ensureSubscriptionRecord(ownerId: string, now = new Date()) {
+    const existing = await this.prisma.subscription.findUnique({
+      where: { ownerId },
+    });
+    if (existing) {
+      return existing;
+    }
+
+    return this.prisma.subscription.create({
+      data: {
+        ownerId,
+        plan: TRIAL_PLAN,
+        status: SubscriptionStatus.TRIALING,
+        trialEndsAt: new Date(now.getTime() + TRIAL_DAYS * 24 * 60 * 60 * 1000),
+      },
+    });
+  }
+
+  async getEntitlements(
+    ownerId: string,
+    now = new Date(),
+  ): Promise<EntitlementsDto> {
+    const [sub, activeUnits, activeProperties, storageAgg] = await Promise.all([
+      this.ensureSubscriptionRecord(ownerId, now),
+      this.prisma.unit.count({
+        where: {
+          ownerId,
+          administrativeStatus: { not: 'ARCHIVED' },
+        },
+      }),
+      this.prisma.property.count({
+        where: {
+          ownerId,
+          status: { not: 'ARCHIVED' },
+        },
+      }),
+      this.prisma.attachment.aggregate({
+        where: { ownerId },
+        _sum: { sizeBytes: true },
+      }),
+    ]);
+
+    const snapshot: SubscriptionStateSnapshot = {
+      id: sub.id,
+      plan: sub.plan as PlanCode,
+      interval: (sub.interval as BillingInterval | null) ?? null,
+      status: sub.status as SubscriptionStatus,
+      trialEndsAt: sub.trialEndsAt,
+      currentPeriodStart: sub.currentPeriodStart,
+      currentPeriodEnd: sub.currentPeriodEnd,
+      cancelAtPeriodEnd: sub.cancelAtPeriodEnd,
+    };
+
+    const effectivePlan = resolveEffectivePlan(snapshot, now);
+    const planDef = PLANS[effectivePlan];
+    const storageBytes = storageAgg._sum.sizeBytes ?? 0;
+    const storageMb = Number((storageBytes / BYTES_PER_MIB).toFixed(2));
+
+    const graceEndsAt =
+      (snapshot.status === SubscriptionStatus.PAST_DUE ||
+        (snapshot.status === SubscriptionStatus.ACTIVE &&
+          !snapshot.cancelAtPeriodEnd &&
+          snapshot.currentPeriodEnd &&
+          now.getTime() >= snapshot.currentPeriodEnd.getTime())) &&
+      snapshot.currentPeriodEnd
+        ? computeGraceEndsAt(snapshot.currentPeriodEnd)
+        : null;
+
+    return {
+      effectivePlan,
+      subscribedPlan: snapshot.plan,
+      status: snapshot.status,
+      interval: snapshot.interval,
+      trialEndsAt: snapshot.trialEndsAt
+        ? snapshot.trialEndsAt.toISOString()
+        : null,
+      currentPeriodStart: snapshot.currentPeriodStart
+        ? snapshot.currentPeriodStart.toISOString()
+        : null,
+      currentPeriodEnd: snapshot.currentPeriodEnd
+        ? snapshot.currentPeriodEnd.toISOString()
+        : null,
+      graceEndsAt: graceEndsAt ? graceEndsAt.toISOString() : null,
+      cancelAtPeriodEnd: snapshot.cancelAtPeriodEnd,
+      daysRemainingInTrial:
+        snapshot.status === SubscriptionStatus.TRIALING
+          ? computeDaysRemaining(snapshot.trialEndsAt, now)
+          : null,
+      daysRemainingInPeriod:
+        snapshot.status === SubscriptionStatus.ACTIVE ||
+        snapshot.status === SubscriptionStatus.CANCELED
+          ? computeDaysRemaining(snapshot.currentPeriodEnd, now)
+          : null,
+      daysRemainingInGrace: graceEndsAt
+        ? computeDaysRemaining(graceEndsAt, now)
+        : null,
+      limits: planDef.limits,
+      usage: {
+        units: activeUnits,
+        properties: activeProperties,
+        storageBytes,
+        storageMb,
+      },
+      features: planDef.features,
+    };
+  }
+
+  async assertCanCreateProperties(
+    ownerId: string,
+    additionalCount = 1,
+  ): Promise<void> {
+    const ent = await this.getEntitlements(ownerId);
+    const limit = ent.limits.properties;
+    if (limit === null) {
+      return;
+    }
+
+    const desired = ent.usage.properties + additionalCount;
+    if (desired > limit) {
+      throw new PlanLimitException({
+        resource: 'properties',
+        limit,
+        current: ent.usage.properties,
+        requested: additionalCount,
+        currentPlan: ent.effectivePlan,
+        requiredPlan: getMinimumPlanForLimit('properties', desired),
+      });
+    }
+  }
+
+  async assertCanCreateUnits(
+    ownerId: string,
+    additionalCount = 1,
+  ): Promise<void> {
+    const ent = await this.getEntitlements(ownerId);
+    const limit = ent.limits.units;
+    if (limit === null) {
+      return;
+    }
+
+    const desired = ent.usage.units + additionalCount;
+    if (desired > limit) {
+      throw new PlanLimitException({
+        resource: 'units',
+        limit,
+        current: ent.usage.units,
+        requested: additionalCount,
+        currentPlan: ent.effectivePlan,
+        requiredPlan: getMinimumPlanForLimit('units', desired),
+      });
+    }
+  }
+
+  /**
+   * Soft downgrade policy on lease creation:
+   * Landlords within their active unit limit can freely create/renew leases.
+   * If a downgraded portfolio currently exceeds the effective plan's unit cap,
+   * existing leases & payments keep working, while creating new leases requires
+   * upgrading or archiving extra vacant units down to the plan limit.
+   */
+  async assertPortfolioWithinUnitCapForNewLease(
+    ownerId: string,
+  ): Promise<void> {
+    const ent = await this.getEntitlements(ownerId);
+    const limit = ent.limits.units;
+    if (limit === null) {
+      return;
+    }
+
+    if (ent.usage.units > limit) {
+      throw new PlanLimitException({
+        resource: 'units',
+        limit,
+        current: ent.usage.units,
+        currentPlan: ent.effectivePlan,
+        requiredPlan: getMinimumPlanForLimit('units', ent.usage.units),
+      });
+    }
+  }
+
+  async assertStorageAvailable(
+    ownerId: string,
+    additionalBytes: number,
+  ): Promise<void> {
+    const ent = await this.getEntitlements(ownerId);
+    const maxBytes = ent.limits.storageMb * BYTES_PER_MIB;
+    const desiredBytes = ent.usage.storageBytes + additionalBytes;
+
+    if (desiredBytes > maxBytes) {
+      const desiredMb = Math.ceil(desiredBytes / BYTES_PER_MIB);
+      throw new PlanLimitException({
+        resource: 'storageMb',
+        limit: ent.limits.storageMb,
+        current: Math.ceil(ent.usage.storageMb),
+        requested: Math.max(1, Math.ceil(additionalBytes / BYTES_PER_MIB)),
+        currentPlan: ent.effectivePlan,
+        requiredPlan: getMinimumPlanForLimit('storageMb', desiredMb),
+      });
+    }
+  }
+
+  async assertFeature(ownerId: string, feature: FeatureKey): Promise<void> {
+    const ent = await this.getEntitlements(ownerId);
+    if (!ent.features[feature]) {
+      throw new FeatureNotInPlanException({
+        feature,
+        currentPlan: ent.effectivePlan,
+        requiredPlan: getMinimumPlanForFeature(feature),
+      });
+    }
+  }
+}
