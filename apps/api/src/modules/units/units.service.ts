@@ -90,6 +90,11 @@ export class UnitsService {
     }
 
     if ((dto.administrativeStatus ?? 'ACTIVE') !== 'ARCHIVED') {
+      if (property.status === 'ARCHIVED') {
+        throw new ConflictException(
+          'Cannot create an active unit inside an archived property',
+        );
+      }
       await this.entitlementsService.assertCanCreateUnits(ownerId, 1);
     }
 
@@ -266,6 +271,7 @@ export class UnitsService {
   ): Promise<UnitDto> {
     const existing = await this.prisma.unit.findFirst({
       where: { id: unitId, ownerId },
+      include: { property: { select: { status: true } } },
     });
     if (!existing) {
       throw new NotFoundException('Unit not found');
@@ -276,6 +282,11 @@ export class UnitsService {
       dto.administrativeStatus !== undefined &&
       dto.administrativeStatus !== 'ARCHIVED'
     ) {
+      if (existing.property.status === 'ARCHIVED') {
+        throw new ConflictException(
+          'Cannot activate a unit inside an archived property',
+        );
+      }
       await this.entitlementsService.assertCanCreateUnits(ownerId, 1);
     }
 
@@ -380,12 +391,14 @@ export class UnitsService {
   ): Promise<DuplicateUnitsResponseDto> {
     const sourceUnit = await this.prisma.unit.findFirst({
       where: { id: sourceUnitId, ownerId },
+      include: { property: { select: { status: true } } },
     });
     if (!sourceUnit) {
       throw new NotFoundException('Unit not found');
     }
 
     const targetPropertyId = dto.propertyId ?? sourceUnit.propertyId;
+    let targetPropertyStatus = sourceUnit.property.status;
     if (targetPropertyId !== sourceUnit.propertyId) {
       const targetProperty = await this.prisma.property.findFirst({
         where: { id: targetPropertyId, ownerId },
@@ -393,6 +406,7 @@ export class UnitsService {
       if (!targetProperty) {
         throw new NotFoundException('Property not found');
       }
+      targetPropertyStatus = targetProperty.status;
     }
 
     const { normalized, duplicatesInBatch, hasEmpty } =
@@ -409,6 +423,11 @@ export class UnitsService {
     }
 
     if (sourceUnit.administrativeStatus !== 'ARCHIVED') {
+      if (targetPropertyStatus === 'ARCHIVED') {
+        throw new ConflictException(
+          'Cannot duplicate an active unit into an archived property',
+        );
+      }
       await this.entitlementsService.assertCanCreateUnits(
         ownerId,
         normalized.length,

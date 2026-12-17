@@ -53,10 +53,12 @@ export class EntitlementsService {
   ): Promise<EntitlementsDto> {
     const [sub, activeUnits, activeProperties, storageAgg] = await Promise.all([
       this.ensureSubscriptionRecord(ownerId, now),
+      // Only active (non-archived) units inside non-archived properties count against active unit cap
       this.prisma.unit.count({
         where: {
           ownerId,
           administrativeStatus: { not: 'ARCHIVED' },
+          property: { status: { not: 'ARCHIVED' } },
         },
       }),
       this.prisma.property.count({
@@ -97,6 +99,16 @@ export class EntitlementsService {
         ? computeGraceEndsAt(snapshot.currentPeriodEnd)
         : null;
 
+    const isOverPropertyLimit =
+      planDef.limits.properties !== null &&
+      activeProperties > planDef.limits.properties;
+    const isOverUnitLimit =
+      planDef.limits.units !== null && activeUnits > planDef.limits.units;
+    const isOverStorageLimit =
+      storageBytes > planDef.limits.storageMb * BYTES_PER_MIB;
+    const isOverAnyLimit =
+      isOverPropertyLimit || isOverUnitLimit || isOverStorageLimit;
+
     return {
       effectivePlan,
       subscribedPlan: snapshot.plan,
@@ -133,6 +145,10 @@ export class EntitlementsService {
         storageMb,
       },
       features: planDef.features,
+      isOverPropertyLimit,
+      isOverUnitLimit,
+      isOverStorageLimit,
+      isOverAnyLimit,
     };
   }
 
@@ -164,6 +180,22 @@ export class EntitlementsService {
     additionalCount = 1,
   ): Promise<void> {
     const ent = await this.getEntitlements(ownerId);
+
+    // If the portfolio currently exceeds the property cap after a downgrade,
+    // block adding new active units until properties are archived or the plan is upgraded.
+    if (ent.limits.properties !== null && ent.isOverPropertyLimit) {
+      throw new PlanLimitException({
+        resource: 'properties',
+        limit: ent.limits.properties,
+        current: ent.usage.properties,
+        currentPlan: ent.effectivePlan,
+        requiredPlan: getMinimumPlanForLimit(
+          'properties',
+          ent.usage.properties,
+        ),
+      });
+    }
+
     const limit = ent.limits.units;
     if (limit === null) {
       return;
@@ -183,25 +215,32 @@ export class EntitlementsService {
   }
 
   /**
-   * Soft downgrade policy on lease creation:
-   * Landlords within their active unit limit can freely create/renew leases.
-   * If a downgraded portfolio currently exceeds the effective plan's unit cap,
-   * existing leases & payments keep working, while creating new leases requires
-   * upgrading or archiving extra vacant units down to the plan limit.
+   * Soft downgrade policy on new lease creation & draft activation:
+   * Landlords within their active property & unit limits can freely create/activate leases.
+   * If a downgraded portfolio exceeds the effective plan's property or unit cap,
+   * existing active leases & payments keep working (including endDate extensions),
+   * while creating or activating new leases requires upgrading or archiving extra properties/units.
    */
-  async assertPortfolioWithinUnitCapForNewLease(
-    ownerId: string,
-  ): Promise<void> {
+  async assertPortfolioWithinCapsForNewLease(ownerId: string): Promise<void> {
     const ent = await this.getEntitlements(ownerId);
-    const limit = ent.limits.units;
-    if (limit === null) {
-      return;
+
+    if (ent.limits.properties !== null && ent.isOverPropertyLimit) {
+      throw new PlanLimitException({
+        resource: 'properties',
+        limit: ent.limits.properties,
+        current: ent.usage.properties,
+        currentPlan: ent.effectivePlan,
+        requiredPlan: getMinimumPlanForLimit(
+          'properties',
+          ent.usage.properties,
+        ),
+      });
     }
 
-    if (ent.usage.units > limit) {
+    if (ent.limits.units !== null && ent.isOverUnitLimit) {
       throw new PlanLimitException({
         resource: 'units',
-        limit,
+        limit: ent.limits.units,
         current: ent.usage.units,
         currentPlan: ent.effectivePlan,
         requiredPlan: getMinimumPlanForLimit('units', ent.usage.units),

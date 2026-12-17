@@ -199,7 +199,7 @@ export class LeasesService {
       );
     }
 
-    await this.entitlementsService.assertPortfolioWithinUnitCapForNewLease(
+    await this.entitlementsService.assertPortfolioWithinCapsForNewLease(
       ownerId,
     );
 
@@ -1042,6 +1042,10 @@ export class LeasesService {
     if (lease.unit.administrativeStatus === 'ARCHIVED') {
       throw new ConflictException('Cannot activate a lease on an archived unit');
     }
+
+    await this.entitlementsService.assertPortfolioWithinCapsForNewLease(
+      ownerId,
+    );
 
     await this.assertNoOverlappingActiveLease(
       ownerId,

@@ -291,6 +291,19 @@ export class PropertiesService {
       await this.assertNoActiveLeases(ownerId, propertyId);
     } else if (dto.status === 'ACTIVE' && existing.status === 'ARCHIVED') {
       await this.entitlementsService.assertCanCreateProperties(ownerId, 1);
+      const nonArchivedUnitsCount = await this.prisma.unit.count({
+        where: {
+          ownerId,
+          propertyId,
+          administrativeStatus: { not: 'ARCHIVED' },
+        },
+      });
+      if (nonArchivedUnitsCount > 0) {
+        await this.entitlementsService.assertCanCreateUnits(
+          ownerId,
+          nonArchivedUnitsCount,
+        );
+      }
     }
 
     const updated = await this.prisma.$transaction(async (tx) => {

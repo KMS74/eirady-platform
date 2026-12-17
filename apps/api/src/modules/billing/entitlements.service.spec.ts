@@ -118,4 +118,59 @@ describe('EntitlementsService', () => {
       service.assertFeature('owner-3', 'reportsExport'),
     ).rejects.toBeInstanceOf(FeatureNotInPlanException);
   });
+
+  it('excludes archived properties units from active unit count and enforces property cap on unit/lease creation', async () => {
+    mockPrisma.subscription.findUnique.mockResolvedValue({
+      id: 'sub-free-multi',
+      ownerId: 'owner-4',
+      plan: PlanCode.FREE,
+      interval: null,
+      status: SubscriptionStatus.EXPIRED,
+      trialEndsAt: null,
+      currentPeriodStart: null,
+      currentPeriodEnd: null,
+      cancelAtPeriodEnd: false,
+    });
+    // 2 active properties with 1 active unit each (total units = 2 <= 3, but properties = 2 > 1)
+    mockPrisma.unit.count.mockResolvedValue(2);
+    mockPrisma.property.count.mockResolvedValue(2);
+    mockPrisma.attachment.aggregate.mockResolvedValue({
+      _sum: { sizeBytes: 1024 },
+    });
+
+    const ent = await service.getEntitlements('owner-4');
+    expect(mockPrisma.unit.count).toHaveBeenCalledWith({
+      where: {
+        ownerId: 'owner-4',
+        administrativeStatus: { not: 'ARCHIVED' },
+        property: { status: { not: 'ARCHIVED' } },
+      },
+    });
+    expect(ent.isOverPropertyLimit).toBe(true);
+    expect(ent.isOverUnitLimit).toBe(false);
+    expect(ent.isOverAnyLimit).toBe(true);
+
+    // Even though units (2) < 3, creating another unit or lease must reject with resource='properties'
+    await expect(service.assertCanCreateUnits('owner-4', 1)).rejects.toMatchObject({
+      status: HttpStatus.PAYMENT_REQUIRED,
+    });
+
+    try {
+      await service.assertPortfolioWithinCapsForNewLease('owner-4');
+      throw new Error('Expected PlanLimitException');
+    } catch (err) {
+      expect(err).toBeInstanceOf(PlanLimitException);
+      const body = (err as PlanLimitException).getResponse() as Record<
+        string,
+        unknown
+      >;
+      expect(body['entitlement']).toEqual({
+        resource: 'properties',
+        limit: 1,
+        current: 2,
+        currentPlan: PlanCode.FREE,
+        requiredPlan: PlanCode.STARTER,
+      });
+    }
+  });
 });
