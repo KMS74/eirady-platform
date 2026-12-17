@@ -242,12 +242,13 @@ describe('Phase 2 Rental Domain — Leases, Attachments, Schedules, Amendments &
     expect(activatedDraft.body.status).toBe('ACTIVE');
     expect(activatedDraft.body.rentSchedules).toHaveLength(6);
 
-    // 7. Block direct rent overwrite on ACTIVE lease (409), then apply explicit RentAmendment
+    // 7. Block unreasoned direct rent edit on clean ACTIVE lease (400), apply explicit RentAmendment,
+    //    then verify contractual terms are locked against direct overwrite (409)
     await request(server)
       .patch(`/api/v1/leases/${leaseId}`)
       .set('Authorization', authA)
       .send({ monthlyRent: 21000 })
-      .expect(409);
+      .expect(400);
 
     const amendedRes = await request(server)
       .post(`/api/v1/leases/${leaseId}/amend-rent`)
@@ -258,6 +259,12 @@ describe('Phase 2 Rental Domain — Leases, Attachments, Schedules, Amendments &
         reason: 'زيادة نصف سنوية متفق عليها بملحق عقد',
       })
       .expect(200);
+
+    await request(server)
+      .patch(`/api/v1/leases/${leaseId}`)
+      .set('Authorization', authA)
+      .send({ monthlyRent: 22000, reason: 'محاولة تعديل مباشر بعد الملحق' })
+      .expect(409);
 
     expect(amendedRes.body.monthlyRent).toBe('21000.00');
     expect(amendedRes.body.rentAmendments).toHaveLength(1);
