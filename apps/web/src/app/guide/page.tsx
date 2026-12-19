@@ -1,3 +1,4 @@
+import * as React from 'react';
 import {
   AUTH_COOKIE_NAMES,
   SUPPORTED_LOCALES,
@@ -7,6 +8,7 @@ import type { Metadata } from 'next';
 import { getLocale } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import { UserGuideDocument } from '@/components/guide/user-guide-document';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = (await getLocale()) as SupportedLocale;
@@ -24,7 +26,7 @@ interface GuidePageProps {
   searchParams: Promise<{ lang?: string }>;
 }
 
-export default async function GuidePage({ searchParams }: GuidePageProps) {
+async function GuidePageContent({ searchParams }: GuidePageProps) {
   const params = await searchParams;
   const activeLocale = (await getLocale()) as SupportedLocale;
   const requestedLang = params.lang;
@@ -46,5 +48,20 @@ export default async function GuidePage({ searchParams }: GuidePageProps) {
       guideLocale={guideLocale}
       isAuthenticated={isAuthenticated}
     />
+  );
+}
+
+export default function GuidePage({ searchParams }: GuidePageProps) {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="mx-auto max-w-4xl space-y-6 px-4 py-12">
+          <Skeleton className="h-12 w-72 rounded-xl" />
+          <Skeleton className="h-[520px] w-full rounded-2xl" />
+        </div>
+      }
+    >
+      <GuidePageContent searchParams={searchParams} />
+    </React.Suspense>
   );
 }

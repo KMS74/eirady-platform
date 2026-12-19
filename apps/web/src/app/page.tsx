@@ -1,8 +1,9 @@
+import * as React from 'react';
 import { AUTH_COOKIE_NAMES } from '@pms/shared';
 import { cookies } from 'next/headers';
 import { MarketingHomePage } from '@/components/marketing/marketing-home-page';
 
-export default async function HomePage() {
+async function MarketingHomeAuthShell() {
   const cookieStore = await cookies();
   const isAuthenticated = Boolean(
     cookieStore.get(AUTH_COOKIE_NAMES.ACCESS_TOKEN)?.value ||
@@ -10,4 +11,12 @@ export default async function HomePage() {
   );
 
   return <MarketingHomePage isAuthenticated={isAuthenticated} />;
+}
+
+export default function HomePage() {
+  return (
+    <React.Suspense fallback={<div className="min-h-dvh bg-transparent" />}>
+      <MarketingHomeAuthShell />
+    </React.Suspense>
+  );
 }
