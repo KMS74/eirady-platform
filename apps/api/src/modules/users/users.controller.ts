@@ -72,11 +72,15 @@ export class UsersController {
 
     const isProd =
       this.configService.get('NODE_ENV', { infer: true }) === 'production';
+    const cookieDomain = this.configService
+      .get('COOKIE_DOMAIN', { infer: true })
+      ?.trim();
     res.cookie(AUTH_COOKIE_NAMES.LOCALE, updated.preferredLanguage, {
       httpOnly: false,
       secure: isProd,
       sameSite: 'lax',
       path: '/',
+      ...(cookieDomain ? { domain: cookieDomain } : {}),
       maxAge: 365 * 24 * 60 * 60 * 1000,
     });
 

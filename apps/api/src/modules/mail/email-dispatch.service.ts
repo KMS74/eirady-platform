@@ -53,22 +53,21 @@ export class EmailDispatchService implements OnModuleInit, OnModuleDestroy {
       return;
     }
 
+    const redisUrl = this.configService.get('REDIS_URL', { infer: true });
     const host = this.configService.get('REDIS_HOST', { infer: true });
     const port = this.configService.get('REDIS_PORT', { infer: true });
 
     try {
-      this.queueConnection = new IORedis({
-        host,
-        port,
+      const redisOpts = {
         maxRetriesPerRequest: null,
         enableReadyCheck: false,
-      });
-      this.workerConnection = new IORedis({
-        host,
-        port,
-        maxRetriesPerRequest: null,
-        enableReadyCheck: false,
-      });
+      };
+      this.queueConnection = redisUrl
+        ? new IORedis(redisUrl, redisOpts)
+        : new IORedis({ host, port, ...redisOpts });
+      this.workerConnection = redisUrl
+        ? new IORedis(redisUrl, redisOpts)
+        : new IORedis({ host, port, ...redisOpts });
 
       this.queueConnection.on('error', (err) => {
         this.logger.warn(`Email queue Redis warning: ${err.message}`);
@@ -97,6 +96,8 @@ export class EmailDispatchService implements OnModuleInit, OnModuleDestroy {
         {
           connection: this.workerConnection,
           concurrency: 2,
+          drainDelay: 30,
+          stalledInterval: 300_000,
         },
       );
 

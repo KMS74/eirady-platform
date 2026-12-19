@@ -192,7 +192,10 @@ export class AuthController {
 
     const isProd =
       this.configService.get('NODE_ENV', { infer: true }) === 'production';
-    clearAuthCookies(res, isProd);
+    const cookieDomain = this.configService.get('COOKIE_DOMAIN', {
+      infer: true,
+    });
+    clearAuthCookies(res, isProd, cookieDomain);
     return { success: true };
   }
 
@@ -208,11 +211,15 @@ export class AuthController {
   private attachLocaleCookie(res: Response, locale: SupportedLocale): void {
     const isProd =
       this.configService.get('NODE_ENV', { infer: true }) === 'production';
+    const cookieDomain = this.configService
+      .get('COOKIE_DOMAIN', { infer: true })
+      ?.trim();
     res.cookie(AUTH_COOKIE_NAMES.LOCALE, locale, {
       httpOnly: false,
       secure: isProd,
       sameSite: 'lax',
       path: '/',
+      ...(cookieDomain ? { domain: cookieDomain } : {}),
       maxAge: 365 * 24 * 60 * 60 * 1000,
     });
   }
@@ -232,6 +239,7 @@ export class AuthController {
         infer: true,
       }),
       locale,
+      cookieDomain: this.configService.get('COOKIE_DOMAIN', { infer: true }),
     });
   }
 }
