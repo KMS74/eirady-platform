@@ -1,7 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { TRIAL_DAYS, type SupportedLocale } from '@pms/shared';
+import { PlanCode, TRIAL_DAYS, type SupportedLocale } from '@pms/shared';
 import type { EnvConfig } from '../../config/env.config';
+import {
+  buildBillingLifecycleEmail,
+  type LifecycleEmailKind,
+} from './templates/billing-lifecycle.template';
 import { buildPasswordChangedEmail } from './templates/password-changed.template';
 import { buildPasswordResetEmail } from './templates/password-reset.template';
 import { buildVerificationEmail } from './templates/verification-email.template';
@@ -40,6 +44,19 @@ export interface SendPasswordChangedEmailParams {
   viaReset: boolean;
 }
 
+export interface SendBillingLifecycleEmailParams {
+  to: string;
+  fullName: string;
+  locale: SupportedLocale;
+  kind: LifecycleEmailKind;
+  plan?: PlanCode;
+  invoiceId?: string;
+  invoiceNumber?: string;
+  amountEgp?: string;
+  periodEndDate?: string;
+  graceDays?: number;
+}
+
 @Injectable()
 export class MailService {
   constructor(
@@ -68,6 +85,14 @@ export class MailService {
 
   buildPasswordResetUrl(rawToken: string): string {
     return `${this.getAppPublicUrl()}/reset-password?token=${encodeURIComponent(rawToken)}`;
+  }
+
+  buildBillingSettingsUrl(): string {
+    return `${this.getAppPublicUrl()}/settings?tab=billing`;
+  }
+
+  buildInvoiceUrl(invoiceId: string): string {
+    return `${this.getAppPublicUrl()}/billing/invoices/${encodeURIComponent(invoiceId)}`;
   }
 
   async sendEmailVerification(
@@ -156,6 +181,38 @@ export class MailService {
       loginUrl,
       locale: params.locale,
       viaReset: params.viaReset,
+    });
+
+    const result = await this.transport.sendMail({
+      to: params.to,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+
+    return {
+      messageId: result.messageId,
+    };
+  }
+
+  async sendBillingLifecycleEmail(
+    params: SendBillingLifecycleEmailParams,
+  ): Promise<{ messageId: string }> {
+    const billingUrl = this.buildBillingSettingsUrl();
+    const invoiceUrl = params.invoiceId
+      ? this.buildInvoiceUrl(params.invoiceId)
+      : undefined;
+    const rendered = buildBillingLifecycleEmail({
+      kind: params.kind,
+      fullName: params.fullName,
+      locale: params.locale,
+      billingUrl,
+      invoiceUrl,
+      plan: params.plan,
+      invoiceNumber: params.invoiceNumber,
+      amountEgp: params.amountEgp,
+      periodEndDate: params.periodEndDate,
+      graceDays: params.graceDays,
     });
 
     const result = await this.transport.sendMail({

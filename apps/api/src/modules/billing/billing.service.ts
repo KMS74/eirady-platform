@@ -15,6 +15,7 @@ import {
   type BillingInvoiceStatus,
   type CheckoutSessionResponseDto,
   DEFAULT_CURRENCY,
+  DEFAULT_LOCALE,
   GRACE_DAYS,
   NotificationType,
   ORDERED_PLANS,
@@ -23,7 +24,9 @@ import {
   type SubscriptionDto,
   type SubscriptionLifecycleRunResultDto,
   SubscriptionStatus,
+  SUPPORTED_LOCALES,
   type SupportedCurrency,
+  type SupportedLocale,
   TRIAL_DAYS,
   TRIAL_PLAN,
 } from '@pms/shared';
@@ -38,6 +41,8 @@ import type { EnvConfig } from '../../config/env.config';
 import { toMoneyString } from '../../common/utils/decimal.utils';
 import { PrismaService } from '../../database/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import { EmailDispatchService } from '../mail/email-dispatch.service';
+import type { LifecycleEmailKind } from '../mail/templates/billing-lifecycle.template';
 import {
   computeCheckoutQuote,
   computeGraceEndsAt,
@@ -74,6 +79,7 @@ export class BillingService {
     private readonly configService: ConfigService<EnvConfig, true>,
     private readonly entitlementsService: EntitlementsService,
     private readonly auditLogs: AuditLogsService,
+    private readonly emailDispatch: EmailDispatchService,
     private readonly mockProvider: MockBillingProvider,
     @Inject(BILLING_PROVIDER_TOKEN)
     private readonly provider: BillingProvider,
@@ -627,6 +633,38 @@ export class BillingService {
       });
     });
 
+    const owner = await this.prisma.user.findUnique({
+      where: { id: invoice.ownerId },
+      select: { email: true, fullName: true, preferredLanguage: true },
+    });
+    if (owner) {
+      const updatedInv = await this.prisma.billingInvoice.findUnique({
+        where: { id: invoice.id },
+        select: { periodEnd: true },
+      });
+      await this.emailDispatch
+        .dispatchLifecycleEmailOnce({
+          ownerId: invoice.ownerId,
+          to: owner.email,
+          fullName: owner.fullName,
+          locale: this.resolveLocale(owner.preferredLanguage),
+          kind: 'PAYMENT_RECEIPT',
+          dedupeKey: `invoice:${invoice.id}`,
+          plan: invoice.plan as PlanCode,
+          invoiceId: invoice.id,
+          invoiceNumber: invoice.number,
+          amountEgp: invoice.amount.toFixed(2),
+          periodEndDate: updatedInv?.periodEnd?.toISOString().slice(0, 10),
+        })
+        .catch((err) => {
+          this.logger.warn(
+            `Payment receipt email dispatch failed for invoice ${invoice.id}: ${
+              err instanceof Error ? err.message : String(err)
+            }`,
+          );
+        });
+    }
+
     return { received: true, status: 'PAID' };
   }
 
@@ -704,6 +742,15 @@ export class BillingService {
             SubscriptionStatus.PAST_DUE,
             SubscriptionStatus.CANCELED,
           ],
+        },
+      },
+      include: {
+        owner: {
+          select: {
+            email: true,
+            fullName: true,
+            preferredLanguage: true,
+          },
         },
       },
     });
@@ -784,6 +831,39 @@ export class BillingService {
             }
           }
         });
+
+        if (decision.notification) {
+          const emailKind = this.mapNotificationToEmailKind(
+            decision.notification.type,
+            decision.notification.dedupeKey,
+          );
+          if (emailKind) {
+            const periodEndDate = (
+              sub.currentPeriodEnd ?? sub.trialEndsAt
+            )
+              ?.toISOString()
+              .slice(0, 10);
+            await this.emailDispatch
+              .dispatchLifecycleEmailOnce({
+                ownerId: sub.ownerId,
+                to: sub.owner.email,
+                fullName: sub.owner.fullName,
+                locale: this.resolveLocale(sub.owner.preferredLanguage),
+                kind: emailKind,
+                dedupeKey: `${sub.id}:${decision.notification.dedupeKey}`,
+                plan: sub.plan as PlanCode,
+                periodEndDate,
+                graceDays: GRACE_DAYS,
+              })
+              .catch((err) => {
+                this.logger.warn(
+                  `Lifecycle email dispatch failed (${emailKind}) for ${sub.id}: ${
+                    err instanceof Error ? err.message : String(err)
+                  }`,
+                );
+              });
+          }
+        }
       } catch (err) {
         this.logger.error(
           `Failed processing subscription lifecycle for ${sub.id}: ${
@@ -801,5 +881,35 @@ export class BillingService {
       expiredCanceledCount,
       notificationsCreated,
     };
+  }
+
+  private resolveLocale(value: string): SupportedLocale {
+    return SUPPORTED_LOCALES.includes(value as SupportedLocale)
+      ? (value as SupportedLocale)
+      : DEFAULT_LOCALE;
+  }
+
+  private mapNotificationToEmailKind(
+    type: NotificationType,
+    dedupeKey: string,
+  ): LifecycleEmailKind | null {
+    switch (type) {
+      case NotificationType.SUBSCRIPTION_TRIAL_ENDING:
+        return dedupeKey.startsWith('trial-ending-1d:')
+          ? 'TRIAL_ENDING_1D'
+          : 'TRIAL_ENDING_3D';
+      case NotificationType.SUBSCRIPTION_TRIAL_EXPIRED:
+        return 'TRIAL_ENDED';
+      case NotificationType.SUBSCRIPTION_RENEWAL_DUE:
+        if (dedupeKey.startsWith('sub-renewal-1d:')) return 'RENEWAL_1D';
+        if (dedupeKey.startsWith('sub-renewal-3d:')) return 'RENEWAL_3D';
+        return 'RENEWAL_7D';
+      case NotificationType.SUBSCRIPTION_PAST_DUE:
+        return 'GRACE_STARTED';
+      case NotificationType.SUBSCRIPTION_EXPIRED:
+        return 'DOWNGRADED_TO_FREE';
+      default:
+        return null;
+    }
   }
 }
