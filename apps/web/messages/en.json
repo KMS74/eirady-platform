@@ -91,6 +91,8 @@
     "haveAccount": "Already have an account?",
     "signInLink": "Sign in",
     "forgotPasswordLink": "Forgot password?",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "forgotPassword": {
       "title": "Reset your password",
       "subtitle": "Enter your account email address and we will send you a single-use reset link.",
