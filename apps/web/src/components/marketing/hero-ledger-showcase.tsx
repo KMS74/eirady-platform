@@ -144,18 +144,6 @@ export function HeroLedgerShowcase({
               </Link>
             </Button>
           </div>
-
-          {/* Crisp Trust & Clarity Highlights */}
-          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-border/70 pt-5 text-xs font-medium text-muted-foreground sm:text-[13px]">
-            {hero.trustHighlights.map((item) => (
-              <li key={item} className="inline-flex items-center gap-2">
-                <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-brand/12 text-brand">
-                  <Check className="h-3 w-3" />
-                </span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
         </div>
 
         {/* Right: Interactive 3-Step Product Preview Window */}

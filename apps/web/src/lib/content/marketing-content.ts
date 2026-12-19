@@ -60,7 +60,6 @@ export interface MarketingCopy {
     primaryCtaGuest: string;
     primaryCtaAuth: string;
     secondaryCtaPdf: string;
-    trustHighlights: readonly string[];
     demoTitle: string;
     demoNextStepLabel: string;
     demoRestartLabel: string;
@@ -181,11 +180,6 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
       primaryCtaGuest: 'ابدأ تجربة 14 يوماً مجاناً',
       primaryCtaAuth: 'افتح لوحة التحكم',
       secondaryCtaPdf: 'استعرض الباقات والأسعار',
-      trustHighlights: [
-        'بدون بطاقة بنكية',
-        'إيصالات PDF وواتساب فورية',
-        'مصمم بالجنيه المصري',
-      ],
       demoTitle: 'جرّب خطوات العمل في إيرادي',
       demoNextStepLabel: 'الخطوة التالية',
       demoRestartLabel: 'إعادة العرض',
@@ -536,11 +530,6 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
       primaryCtaGuest: 'Start 14-day free trial',
       primaryCtaAuth: 'Open Dashboard',
       secondaryCtaPdf: 'View plans & EGP pricing',
-      trustHighlights: [
-        'No credit card required',
-        'Instant WhatsApp & PDF receipts',
-        'Built for EGP & Egypt',
-      ],
       demoTitle: 'See how Eirady works in 3 steps',
       demoNextStepLabel: 'Next step',
       demoRestartLabel: 'Replay flow',
