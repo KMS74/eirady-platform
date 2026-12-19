@@ -12,7 +12,7 @@
     "dev:api": "pnpm --filter @pms/api dev",
     "dev:web": "pnpm --filter @pms/web dev",
     "build": "pnpm --filter @pms/shared build && pnpm --filter @pms/api build && pnpm --filter @pms/web build",
-    "typecheck": "pnpm --filter @pms/shared typecheck && pnpm --filter @pms/api typecheck && pnpm --filter @pms/web typecheck",
+    "typecheck": "pnpm --filter @pms/shared build && pnpm --filter @pms/shared typecheck && pnpm --filter @pms/api typecheck && pnpm --filter @pms/web typecheck",
     "lint": "pnpm -r run lint",
     "test": "pnpm --filter @pms/api test",
     "test:e2e": "pnpm --filter @pms/api test:e2e",

@@ -2,23 +2,8 @@ import type { SupportedLocale } from '@pms/shared';
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
-import { Alexandria, Plus_Jakarta_Sans } from 'next/font/google';
 import { AppProviders } from '@/components/providers/app-providers';
 import './globals.css';
-
-const alexandria = Alexandria({
-  subsets: ['arabic', 'latin'],
-  variable: '--font-alexandria',
-  display: 'swap',
-  preload: true,
-});
-
-const plusJakartaSans = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  variable: '--font-jakarta',
-  display: 'swap',
-  preload: true,
-});
 
 const APP_BASE_URL =
   process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
@@ -116,7 +101,6 @@ export default async function RootLayout({
       lang={locale}
       dir={dir}
       suppressHydrationWarning
-      className={`${alexandria.variable} ${plusJakartaSans.variable}`}
     >
       <body className="min-h-dvh overflow-x-hidden font-sans">
         <NextIntlClientProvider locale={locale} messages={messages}>

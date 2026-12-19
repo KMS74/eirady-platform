@@ -95,6 +95,8 @@
   /* Minimal 2-family variable font stacks with seamless cross-script fallbacks */
   :root,
   [lang='ar'] {
+    --font-alexandria: 'Alexandria', 'Tahoma', 'Arial', sans-serif;
+    --font-jakarta: 'Plus Jakarta Sans', 'Avenir Next', 'Segoe UI', sans-serif;
     --font-display: var(--font-alexandria), var(--font-jakarta);
     --font-body: var(--font-alexandria), var(--font-jakarta);
   }
