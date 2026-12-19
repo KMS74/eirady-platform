@@ -807,11 +807,15 @@ export interface NotificationScanResultDto {
 // Phase 6 — SaaS Subscriptions, Billing & Entitlements Contracts
 // =========================================================================
 
+export type BillingMode = 'sandbox' | 'live';
+
 export interface PlansCatalogResponseDto {
   currency: SupportedCurrency;
   trialDays: number;
   graceDays: number;
   trialPlan: PlanCode;
+  billingMode: BillingMode;
+  checkoutEnabled: boolean;
   plans: readonly PlanDefinition[];
 }
 
@@ -835,6 +839,8 @@ export interface EntitlementsDto {
   daysRemainingInTrial: number | null;
   daysRemainingInPeriod: number | null;
   daysRemainingInGrace: number | null;
+  billingMode: BillingMode;
+  checkoutEnabled: boolean;
   limits: PlanLimits;
   usage: UsageSnapshotDto;
   features: Record<FeatureKey, boolean>;

@@ -36,6 +36,12 @@ export const envSchema = z
       .default('true')
       .transform((v) => v === 'true'),
     BILLING_PROVIDER: z.enum(['mock', 'paymob']).default('mock'),
+    BILLING_MODE: z.enum(['sandbox', 'live']).optional(),
+    BILLING_SANDBOX_ALLOW_CHECKOUT: z
+      .enum(['true', 'false'])
+      .default('true')
+      .transform((v) => v === 'true'),
+    TRIAL_DAYS_OVERRIDE: z.coerce.number().int().min(1).max(365).optional(),
     PAYMOB_BASE_URL: z.string().url().default('https://accept.paymob.com'),
     PAYMOB_SECRET_KEY: z.string().optional(),
     PAYMOB_PUBLIC_KEY: z.string().optional(),

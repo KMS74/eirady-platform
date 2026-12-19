@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   type BillingInterval,
   type EntitlementsDto,
@@ -8,10 +9,11 @@ import {
   PLANS,
   PlanCode,
   SubscriptionStatus,
-  TRIAL_DAYS,
   TRIAL_PLAN,
 } from '@pms/shared';
+import type { EnvConfig } from '../../config/env.config';
 import { PrismaService } from '../../database/prisma.service';
+import { resolveBillingRuntimeConfig } from './domain/billing-mode';
 import {
   computeDaysRemaining,
   computeGraceEndsAt,
@@ -27,7 +29,29 @@ const BYTES_PER_MIB = 1024 * 1024;
 
 @Injectable()
 export class EntitlementsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional()
+    private readonly configService?: ConfigService<EnvConfig, true>,
+  ) {}
+
+  getRuntimeConfig() {
+    return resolveBillingRuntimeConfig({
+      billingProvider:
+        this.configService?.get('BILLING_PROVIDER', { infer: true }) ?? 'mock',
+      billingMode: this.configService?.get('BILLING_MODE', { infer: true }),
+      paymobSecretKey: this.configService?.get('PAYMOB_SECRET_KEY', {
+        infer: true,
+      }),
+      sandboxAllowCheckout: this.configService?.get(
+        'BILLING_SANDBOX_ALLOW_CHECKOUT',
+        { infer: true },
+      ),
+      trialDaysOverride: this.configService?.get('TRIAL_DAYS_OVERRIDE', {
+        infer: true,
+      }),
+    });
+  }
 
   async ensureSubscriptionRecord(ownerId: string, now = new Date()) {
     const existing = await this.prisma.subscription.findUnique({
@@ -37,12 +61,14 @@ export class EntitlementsService {
       return existing;
     }
 
+    const { trialDays } = this.getRuntimeConfig();
+
     return this.prisma.subscription.create({
       data: {
         ownerId,
         plan: TRIAL_PLAN,
         status: SubscriptionStatus.TRIALING,
-        trialEndsAt: new Date(now.getTime() + TRIAL_DAYS * 24 * 60 * 60 * 1000),
+        trialEndsAt: new Date(now.getTime() + trialDays * 24 * 60 * 60 * 1000),
       },
     });
   }
@@ -109,6 +135,8 @@ export class EntitlementsService {
     const isOverAnyLimit =
       isOverPropertyLimit || isOverUnitLimit || isOverStorageLimit;
 
+    const { billingMode, checkoutEnabled } = this.getRuntimeConfig();
+
     return {
       effectivePlan,
       subscribedPlan: snapshot.plan,
@@ -137,6 +165,8 @@ export class EntitlementsService {
       daysRemainingInGrace: graceEndsAt
         ? computeDaysRemaining(graceEndsAt, now)
         : null,
+      billingMode,
+      checkoutEnabled,
       limits: planDef.limits,
       usage: {
         units: activeUnits,

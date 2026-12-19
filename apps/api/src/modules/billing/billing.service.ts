@@ -27,7 +27,6 @@ import {
   SUPPORTED_LOCALES,
   type SupportedCurrency,
   type SupportedLocale,
-  TRIAL_DAYS,
   TRIAL_PLAN,
 } from '@pms/shared';
 import {
@@ -86,11 +85,15 @@ export class BillingService {
   ) {}
 
   getCatalog(): PlansCatalogResponseDto {
+    const { billingMode, checkoutEnabled, trialDays } =
+      this.entitlementsService.getRuntimeConfig();
     return {
       currency: DEFAULT_CURRENCY,
-      trialDays: TRIAL_DAYS,
+      trialDays,
       graceDays: GRACE_DAYS,
       trialPlan: TRIAL_PLAN,
+      billingMode,
+      checkoutEnabled,
       plans: ORDERED_PLANS,
     };
   }
@@ -229,6 +232,14 @@ export class BillingService {
     ownerId: string,
     dto: CreateCheckoutDto,
   ): Promise<CheckoutSessionResponseDto> {
+    const { billingMode, checkoutEnabled } =
+      this.entitlementsService.getRuntimeConfig();
+    if (billingMode === 'sandbox' && !checkoutEnabled) {
+      throw new ForbiddenException(
+        'Online subscription checkout is currently paused during Early-Access Beta. Please contact support for a free pilot extension.',
+      );
+    }
+
     const now = new Date();
     const [user, sub] = await Promise.all([
       this.prisma.user.findUnique({ where: { id: ownerId } }),
