@@ -18,7 +18,8 @@
     "prisma:deploy": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
     "prisma:studio": "prisma studio --port 5555",
-    "mail:test": "node scripts/test-smtp.mjs"
+    "mail:test": "node scripts/test-smtp.mjs",
+    "smoke": "node scripts/smoke-test.mjs"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"

@@ -10,7 +10,9 @@ export const envSchema = z
     APP_PUBLIC_URL: z.string().url().default('http://localhost:3000'),
     API_PUBLIC_URL: z.string().url().default('http://localhost:4000'),
     DATABASE_URL: z.string().url(),
+    DIRECT_URL: z.string().url().optional(),
     TEST_DATABASE_URL: z.string().url().optional(),
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
     JWT_ACCESS_SECRET: z.string().min(32),
     JWT_REFRESH_SECRET: z.string().min(32),
     JWT_ACCESS_TTL_SECONDS: z.coerce.number().int().positive().default(900),
@@ -176,12 +178,31 @@ export const envSchema = z
             'APP_PUBLIC_URL and CORS_ORIGIN must not point to localhost in production',
         });
       }
-      if (!data.COOKIE_DOMAIN || data.COOKIE_DOMAIN.trim().length === 0) {
+      if (!data.DIRECT_URL || data.DIRECT_URL.trim().length === 0) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          path: ['COOKIE_DOMAIN'],
-          message: 'COOKIE_DOMAIN is required in production (e.g. .eirady.com)',
+          path: ['DIRECT_URL'],
+          message:
+            'DIRECT_URL is required in production (Neon non-pooled connection URL for Prisma migrations)',
         });
+      }
+      if (data.COOKIE_DOMAIN && data.COOKIE_DOMAIN.trim().length > 0) {
+        const normalizedDomain = data.COOKIE_DOMAIN.trim()
+          .toLowerCase()
+          .replace(/^\./, '');
+        if (
+          normalizedDomain === 'vercel.app' ||
+          normalizedDomain.endsWith('.vercel.app') ||
+          normalizedDomain === 'onrender.com' ||
+          normalizedDomain.endsWith('.onrender.com')
+        ) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['COOKIE_DOMAIN'],
+            message:
+              'COOKIE_DOMAIN cannot be set on public suffixes (vercel.app / onrender.com); omit it for host-only cookies behind the Vercel proxy',
+          });
+        }
       }
     }
   });
