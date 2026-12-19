@@ -1,5 +1,6 @@
 import {
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -10,13 +11,23 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiOperation, ApiPropertyOptional, ApiTags } from '@nestjs/swagger';
-import type {
-  NotificationDto,
-  NotificationScanResultDto,
-  NotificationsListResponseDto,
+import {
+  NotificationCategory,
+  type NotificationDto,
+  type NotificationScanResultDto,
+  type NotificationsListResponseDto,
 } from '@pms/shared';
 import { Transform, Type } from 'class-transformer';
-import { IsBoolean, IsInt, IsOptional, Max, Min } from 'class-validator';
+import {
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import {
   type AuthenticatedUser,
   CurrentUser,
@@ -30,6 +41,17 @@ class ListNotificationsQueryDto {
   @IsBoolean()
   unreadOnly?: boolean;
 
+  @ApiPropertyOptional({ enum: Object.values(NotificationCategory) })
+  @IsOptional()
+  @IsIn(Object.values(NotificationCategory))
+  category?: NotificationCategory;
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  search?: string;
+
   @ApiPropertyOptional({ minimum: 1, maximum: 100, default: 30 })
   @IsOptional()
   @Type(() => Number)
@@ -37,6 +59,13 @@ class ListNotificationsQueryDto {
   @Min(1)
   @Max(100)
   limit?: number;
+
+  @ApiPropertyOptional({ minimum: 0, default: 0 })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  offset?: number;
 }
 
 @ApiTags('Notifications')
@@ -46,7 +75,7 @@ export class NotificationsController {
 
   @Get()
   @ApiOperation({
-    summary: 'List owner-scoped rent notifications and unread count',
+    summary: 'List owner-scoped notifications and unread/total counts',
   })
   async list(
     @CurrentUser() user: AuthenticatedUser,
@@ -76,6 +105,15 @@ export class NotificationsController {
     return this.notificationsService.markAsRead(user.userId, id);
   }
 
+  @Patch(':id/unread')
+  @ApiOperation({ summary: 'Mark a single notification as unread' })
+  async markAsUnread(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<NotificationDto> {
+    return this.notificationsService.markAsUnread(user.userId, id);
+  }
+
   @Post('read-all')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Mark all unread notifications as read' })
@@ -83,5 +121,24 @@ export class NotificationsController {
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<{ updatedCount: number }> {
     return this.notificationsService.markAllAsRead(user.userId);
+  }
+
+  @Delete('read')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Delete all read notifications for the current owner' })
+  async clearRead(
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<{ deletedCount: number }> {
+    return this.notificationsService.clearRead(user.userId);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Delete a single notification' })
+  async remove(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<{ deleted: true }> {
+    return this.notificationsService.remove(user.userId, id);
   }
 }

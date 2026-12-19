@@ -1,14 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import type {
-  RentScheduleDto,
-  RentScheduleStatus,
-  SupportedLocale,
-} from '@pms/shared';
+import { RentScheduleStatus, type RentScheduleDto, type SupportedLocale } from '@pms/shared';
 import { CalendarClock, History, Pencil, RotateCcw, Wallet } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { RentScheduleStatusBadge } from '@/components/leases/status-badges';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -53,12 +50,40 @@ export default function RentSchedulesPage() {
   const locale = useLocale() as SupportedLocale;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
+  const searchParams = useSearchParams();
+  const initialStatusParam = searchParams.get('status');
+  const validInitialStatus: RentScheduleStatus | '' =
+    initialStatusParam &&
+    Object.values(RentScheduleStatus).includes(
+      initialStatusParam as RentScheduleStatus,
+    )
+      ? (initialStatusParam as RentScheduleStatus)
+      : '';
+  const initialOverdueOnly = searchParams.get('overdueOnly') === 'true';
+
   const { page, limit, setPage, setLimit, resetPage } = usePagination();
   const [propertyId, setPropertyId] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<
     RentScheduleStatus | ''
-  >('');
-  const [overdueOnly, setOverdueOnly] = React.useState(false);
+  >(validInitialStatus);
+  const [overdueOnly, setOverdueOnly] = React.useState(initialOverdueOnly);
+
+  React.useEffect(() => {
+    const paramStatus = searchParams.get('status');
+    const nextStatus: RentScheduleStatus | '' =
+      paramStatus &&
+      Object.values(RentScheduleStatus).includes(
+        paramStatus as RentScheduleStatus,
+      )
+        ? (paramStatus as RentScheduleStatus)
+        : '';
+    const nextOverdue = searchParams.get('overdueOnly') === 'true';
+    if (paramStatus !== null || searchParams.get('overdueOnly') !== null) {
+      setStatusFilter(nextStatus);
+      setOverdueOnly(nextOverdue);
+      resetPage();
+    }
+  }, [searchParams, resetPage]);
   const [fromDueDate, setFromDueDate] = React.useState('');
   const [toDueDate, setToDueDate] = React.useState('');
   const [editingSchedule, setEditingSchedule] =

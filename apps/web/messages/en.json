@@ -67,6 +67,7 @@
     "expenses": "Expenses",
     "reports": "Financial Reports",
     "billing": "Subscription & Billing",
+    "notifications": "Notifications",
     "userGuide": "User Guide (PDF)",
     "settings": "Settings",
     "logout": "Sign out",
@@ -809,13 +810,56 @@
     "emptyState": "No matching financial records found for the selected filters."
   },
   "notifications": {
-    "title": "Rent Alerts & Notifications",
+    "title": "Notifications & Alerts",
+    "shortTitle": "Notifications",
+    "pageTitle": "Notification Center",
+    "pageSubtitle": "Track rent due alerts, overdue installments, and subscription billing updates in one place.",
+    "unreadBadge": "{count} unread",
+    "unreadIndicator": "Unread",
     "markAllRead": "Mark all read",
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "dismiss": "Delete notification",
+    "clearRead": "Clear read",
+    "clearReadConfirmTitle": "Clear all read notifications?",
+    "clearReadConfirmDescription": "All read notifications will be permanently deleted. Unread notifications will remain untouched.",
+    "clearedRead": "{count, plural, one {Cleared # read notification} other {Cleared # read notifications}}",
+    "clearReadNone": "There are no read notifications to clear.",
     "refresh": "Check alerts",
-    "empty": "You're all caught up — no rent alerts right now.",
-    "viewSchedules": "Open Rent Schedules",
+    "filterLabel": "Filter notifications",
+    "unreadOnlyToggle": "Unread only",
+    "searchPlaceholder": "Search notifications...",
+    "clearSearch": "Clear search",
+    "resetFilters": "Reset filters",
+    "loadError": "Could not load notifications. Please try again.",
+    "retry": "Retry",
+    "empty": "You're all caught up — no notifications right now.",
+    "emptyUnread": "All caught up! You have no unread notifications.",
+    "emptyRent": "No rent alerts right now — all schedules are up to date.",
+    "emptyBilling": "No billing or subscription notifications right now.",
+    "emptyFiltered": "No notifications match your current filters.",
+    "viewAll": "View all notifications",
+    "viewSchedules": "Rent Schedules",
     "scanCreated": "{count, plural, one {# new rent alert added} other {# new rent alerts added}}",
-    "scanNone": "Alerts are up to date — no new overdue or upcoming items."
+    "scanNone": "Alerts are up to date — no new overdue or upcoming items.",
+    "tabs": {
+      "all": "All",
+      "unread": "Unread",
+      "rent": "Rent",
+      "billing": "Billing"
+    },
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "earlier": "Earlier"
+    },
+    "actions": {
+      "openOverdue": "View overdue",
+      "openDueToday": "View due today",
+      "openUpcoming": "View upcoming",
+      "viewInvoice": "View invoice",
+      "manageBilling": "Manage billing"
+    }
   },
   "billing": {
     "title": "Subscription & Billing",

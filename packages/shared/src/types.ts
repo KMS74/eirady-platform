@@ -793,6 +793,7 @@ export interface NotificationDto {
 
 export interface NotificationsListResponseDto {
   unreadCount: number;
+  totalCount: number;
   items: NotificationDto[];
 }
 

@@ -260,5 +260,62 @@ describe('Phase 5 Production Readiness — Notifications, Idempotency & Security
       .set('Authorization', `Bearer ${tokenA}`)
       .expect(200);
     expect(listAfter.body.unreadCount).toBe(0);
+    expect(listAfter.body.totalCount).toBeGreaterThanOrEqual(1);
+
+    // 9. Mark unread + category/search filtering + cross-owner IDOR checks
+    await request(server)
+      .patch(`/api/v1/notifications/${firstAlertId}/unread`)
+      .set('Authorization', `Bearer ${tokenB}`)
+      .expect(404);
+
+    const unreadOne = await request(server)
+      .patch(`/api/v1/notifications/${firstAlertId}/unread`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(200);
+    expect(unreadOne.body.readAt).toBeNull();
+
+    const rentOnly = await request(server)
+      .get('/api/v1/notifications?category=RENT&search=U-10')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(200);
+    expect(rentOnly.body.totalCount).toBeGreaterThanOrEqual(1);
+
+    const billingOnly = await request(server)
+      .get('/api/v1/notifications?category=BILLING')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(200);
+    expect(billingOnly.body.totalCount).toBe(0);
+
+    // 10. Cross-owner delete MUST be rejected with 404
+    await request(server)
+      .delete(`/api/v1/notifications/${firstAlertId}`)
+      .set('Authorization', `Bearer ${tokenB}`)
+      .expect(404);
+
+    // 11. Clear read only deletes read notifications (leaving the unread one intact)
+    await request(server)
+      .delete('/api/v1/notifications/read')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(200);
+
+    const remainingAfterClear = await request(server)
+      .get('/api/v1/notifications')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(200);
+    expect(remainingAfterClear.body.unreadCount).toBe(1);
+    expect(remainingAfterClear.body.totalCount).toBe(1);
+
+    // 12. Delete single notification
+    await request(server)
+      .delete(`/api/v1/notifications/${firstAlertId}`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(200);
+
+    const emptyAfterDelete = await request(server)
+      .get('/api/v1/notifications')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(200);
+    expect(emptyAfterDelete.body.totalCount).toBe(0);
+    expect(emptyAfterDelete.body.items).toHaveLength(0);
   });
 });

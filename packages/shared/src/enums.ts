@@ -150,6 +150,13 @@ export const NotificationType = {
 export type NotificationType =
   (typeof NotificationType)[keyof typeof NotificationType];
 
+export const NotificationCategory = {
+  RENT: 'RENT',
+  BILLING: 'BILLING',
+} as const;
+export type NotificationCategory =
+  (typeof NotificationCategory)[keyof typeof NotificationCategory];
+
 export const AuthErrorCode = {
   EMAIL_NOT_VERIFIED: 'EMAIL_NOT_VERIFIED',
   VERIFICATION_TOKEN_INVALID: 'VERIFICATION_TOKEN_INVALID',
