@@ -61,6 +61,8 @@ export interface MarketingCopy {
     primaryCtaAuth: string;
     secondaryCtaPdf: string;
     demoTitle: string;
+    demoNextStepLabel: string;
+    demoRestartLabel: string;
     demoSteps: readonly LedgerDemoStep[];
   };
   lifecycle: {
@@ -178,7 +180,9 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
       primaryCtaGuest: 'ابدأ تجربة 14 يوماً مجاناً',
       primaryCtaAuth: 'افتح لوحة التحكم',
       secondaryCtaPdf: 'استعرض الباقات والأسعار',
-      demoTitle: 'مثال سريع لكيف يعمل إيرادي',
+      demoTitle: 'جرّب خطوات العمل في إيرادي',
+      demoNextStepLabel: 'الخطوة التالية',
+      demoRestartLabel: 'إعادة العرض',
       demoSteps: [
         {
           id: 'lease',
@@ -526,7 +530,9 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
       primaryCtaGuest: 'Start 14-day free trial',
       primaryCtaAuth: 'Open Dashboard',
       secondaryCtaPdf: 'View plans & EGP pricing',
-      demoTitle: 'Quick preview of how Eirady works',
+      demoTitle: 'See how Eirady works in 3 steps',
+      demoNextStepLabel: 'Next step',
+      demoRestartLabel: 'Replay flow',
       demoSteps: [
         {
           id: 'lease',

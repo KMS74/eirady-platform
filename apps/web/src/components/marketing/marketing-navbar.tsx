@@ -44,7 +44,10 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+        <nav
+          aria-label="Primary"
+          className="hidden items-center gap-1 rounded-xl border border-border/70 bg-muted/45 p-1 dark:bg-white/[0.03] md:flex"
+        >
           {navLinks.map((item) => {
             const isActive =
               item.matchPath !== null && pathname === item.matchPath;
@@ -53,10 +56,10 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'rounded-lg px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   isActive
-                    ? 'bg-brand/10 font-semibold text-brand dark:bg-emerald-500/15 dark:text-emerald-300'
-                    : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground',
+                    ? 'bg-card font-semibold text-foreground shadow-sm dark:bg-white/[0.09]'
+                    : 'text-muted-foreground hover:text-foreground',
                 )}
               >
                 {item.label}
@@ -66,7 +69,7 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <div className="hidden items-center gap-2 sm:flex">
+          <div className="hidden items-center gap-1 rounded-xl border border-border/70 bg-muted/40 p-0.5 dark:bg-white/[0.03] sm:flex">
             <ThemeToggle />
             <LocaleSwitcher />
           </div>
@@ -116,7 +119,7 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
       </div>
 
       {mobileOpen ? (
-        <div className="glass-floating border-t border-border/80 px-4 pb-5 pt-3 md:hidden">
+        <div className="border-t border-border bg-card px-4 pb-5 pt-3 shadow-lg md:hidden">
           <nav className="flex flex-col gap-1">
             {navLinks.map((item) => {
               const isActive =

@@ -105,6 +105,7 @@ export function useVerifyEmail() {
     onSuccess: (res) => {
       setClientLocaleCookie(res.user.preferredLanguage);
       queryClient.setQueryData(AUTH_QUERY_KEY, res.user);
+      void queryClient.invalidateQueries({ queryKey: ONBOARDING_QUERY_KEY });
     },
   });
 }
@@ -154,6 +155,7 @@ export function useUpdateProfile() {
     onSuccess: (updated) => {
       setClientLocaleCookie(updated.preferredLanguage);
       queryClient.setQueryData(AUTH_QUERY_KEY, updated);
+      void queryClient.invalidateQueries({ queryKey: ONBOARDING_QUERY_KEY });
     },
   });
 }

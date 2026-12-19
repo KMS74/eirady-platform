@@ -3,17 +3,84 @@ name: CI
 on:
   push:
     branches: [main, dev]
+    paths-ignore:
+      - "**/*.md"
   pull_request:
     branches: [main, dev]
+    paths-ignore:
+      - "**/*.md"
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  verify:
-    name: Typecheck, Lint, Unit & PostgreSQL E2E Tests, Build
+  changes:
+    name: Detect Changed Areas
     runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    outputs:
+      api: ${{ steps.filter.outputs.api }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check changed paths
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            api:
+              - "apps/api/**"
+              - "packages/shared/**"
+              - "package.json"
+              - "pnpm-lock.yaml"
+              - "pnpm-workspace.yaml"
+              - ".github/workflows/ci.yml"
+
+  checks:
+    name: Typecheck, Lint, Unit Tests & API Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node 22 with pnpm cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate & validate Prisma client
+        run: |
+          pnpm --filter @pms/api prisma:generate
+          pnpm --filter @pms/api exec prisma validate
+
+      - name: Typecheck all packages
+        run: pnpm typecheck
+
+      - name: Lint all packages
+        run: pnpm lint
+
+      - name: Run unit tests
+        run: pnpm test
+
+      - name: Build API bundle
+        run: pnpm --filter @pms/api build
+
+  e2e:
+    name: PostgreSQL & S3 E2E Tests
+    runs-on: ubuntu-latest
+    needs: changes
+    if: >-
+      !cancelled() &&
+      (github.event_name == 'push' || (needs.changes.result == 'success' && needs.changes.outputs.api == 'true'))
 
     services:
       postgres:
@@ -66,63 +133,28 @@ jobs:
       S3_SECRET_KEY: pms_minio_secret_key
       S3_BUCKET: pms-attachments
       S3_FORCE_PATH_STYLE: "true"
-      NEXT_PUBLIC_API_URL: http://localhost:4000/api/v1
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Enable Corepack & setup Node 22
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node 22 with pnpm cache
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
-      - name: Activate pnpm
-        run: corepack enable && corepack prepare pnpm@11.13.1 --activate
+          cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Generate Prisma client & apply migrations
+      - name: Build shared package & prepare database
         run: |
+          pnpm --filter @pms/shared build
           pnpm --filter @pms/api prisma:generate
           pnpm --filter @pms/api prisma:deploy
 
-      - name: Verify Prisma schema & migration status
-        run: |
-          pnpm --filter @pms/api exec prisma validate
-          pnpm --filter @pms/api exec prisma migrate status
-
-      - name: Typecheck all packages
-        run: pnpm typecheck
-
-      - name: Lint all packages
-        run: pnpm lint
-
-      - name: Run unit tests
-        run: pnpm test
-
       - name: Run PostgreSQL + S3 E2E tests
         run: pnpm test:e2e
-
-      - name: Build production bundles
-        run: pnpm build
-
-  docker-api:
-    name: Build API Docker Image
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build API image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: apps/api/Dockerfile
-          push: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max

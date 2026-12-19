@@ -22,20 +22,22 @@ export function MarketingFooter({ isAuthenticated }: MarketingFooterProps) {
   return (
     <>
       {/* Clean Final CTA Band */}
-      <section className="bg-[#0A1E1A] py-12 text-white sm:py-14">
+      <section className="border-t border-white/[0.08] bg-[#0E151D] py-12 text-white sm:py-16">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
-          <div className="max-w-xl space-y-1.5">
-            <h2 className="font-display text-2xl font-bold tracking-tight text-white">
+          <div className="max-w-xl space-y-2">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
               {cta.title}
             </h2>
-            <p className="text-sm text-emerald-100/75">{cta.subtitle}</p>
+            <p className="text-sm leading-relaxed text-slate-300/85">
+              {cta.subtitle}
+            </p>
           </div>
 
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
             <Button
               asChild
               size="lg"
-              className="h-11 w-full bg-emerald-400 bg-none px-6 text-sm font-semibold text-[#062019] shadow-md hover:bg-emerald-300 hover:brightness-100 sm:w-auto"
+              className="h-11 w-full bg-emerald-400 bg-none px-6 text-sm font-semibold text-slate-950 shadow-md hover:bg-emerald-300 hover:brightness-100 sm:w-auto"
             >
               <Link href={isAuthenticated ? '/dashboard' : '/register'}>
                 {isAuthenticated ? cta.primaryAuth : cta.primaryGuest}
@@ -46,10 +48,10 @@ export function MarketingFooter({ isAuthenticated }: MarketingFooterProps) {
               asChild
               variant="outline"
               size="lg"
-              className="h-11 w-full gap-2 border-emerald-400/35 bg-white/[0.05] px-5 text-sm font-medium text-white hover:bg-white/10 hover:text-white sm:w-auto"
+              className="h-11 w-full gap-2 border-white/15 bg-white/[0.04] px-5 text-sm font-medium text-white hover:border-white/25 hover:bg-white/[0.09] hover:text-white sm:w-auto"
             >
               <a href={content.guideSection.primaryPdfHref} download>
-                <Download className="h-4 w-4 shrink-0 text-emerald-300" />
+                <Download className="h-4 w-4 shrink-0 text-emerald-400" />
                 <span>{cta.secondaryPdf}</span>
               </a>
             </Button>

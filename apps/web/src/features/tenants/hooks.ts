@@ -12,6 +12,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { apiFetch, buildQueryString } from '@/lib/api/client';
+import { ONBOARDING_QUERY_KEY } from '@/features/auth/hooks';
 
 export interface ListTenantsParams {
   search?: string;
@@ -55,6 +56,7 @@ export function useCreateTenant() {
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['tenants'] });
+      void queryClient.invalidateQueries({ queryKey: ONBOARDING_QUERY_KEY });
     },
   });
 }

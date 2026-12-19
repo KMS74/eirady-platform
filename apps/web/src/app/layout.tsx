@@ -9,6 +9,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale } from 'next-intl/server';
 import { AppProviders } from '@/components/providers/app-providers';
 import { getCachedMessages } from '@/i18n/cached-messages';
+import { jetbrainsMono, notoSansArabic, plusJakartaSans } from './fonts';
 import './globals.css';
 
 const APP_BASE_URL =
@@ -118,7 +119,12 @@ export default function RootLayout({
   const defaultDir = DEFAULT_LOCALE === 'ar' ? 'rtl' : 'ltr';
 
   return (
-    <html lang={DEFAULT_LOCALE} dir={defaultDir} suppressHydrationWarning>
+    <html
+      lang={DEFAULT_LOCALE}
+      dir={defaultDir}
+      className={`${notoSansArabic.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
       </head>

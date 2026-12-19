@@ -78,350 +78,358 @@ export const USER_GUIDE_CONTENT: Record<SupportedLocale, UserGuideContent> = {
       openApp: 'لوحة التحكم',
       switchLangLabel: 'English Version',
       switchLangHref: '/guide?lang=en',
-      downloadPdf: 'تحميل نسخة PDF جاهزة',
+      downloadPdf: 'تحميل نسخة PDF',
       downloadPdfHref: '/docs/eirady-user-guide-ar.pdf',
       printButton: 'طباعة / حفظ PDF',
     },
     cover: {
-      eyebrow: 'دليل الاستخدام الرسمي لمنصة إيرادي (Eirady)',
-      title: 'دليل المالك لإدارة العقارات وتحصيل الإيجارات بدقة محاسبية',
+      eyebrow: 'دليل استخدام منصة إيرادي (Eirady)',
+      title: 'دليلك البسيط لإدارة عقاراتك وتحصيل الإيجارات بسهولة',
       subtitle:
-        'مرجع عملي شامل يوضح خطوة بخطوة كيفية تسجيل العقارات والوحدات، تفعيل عقود الإيجار، متابعة جداول الاستحقاق، تحصيل الدفعات عبر النقدي أو إنستاباي أو التحويل البنكي، عزل مبالغ التأمين، واستخراج التقارير المالية.',
-      metaVersion: 'الإصدار 1.0 — دليل المستخدم النهائي',
-      metaAudience: 'لملاك العقارات وأصحاب المحافظ الإيجارية في مصر',
-      metaRegion: 'إدارة العقارات والعقود وتحصيل الإيجارات في مصر',
-      tocTitle: 'محتويات الدليل',
+        'خطوات واضحة وبسيطة تساعدك على تسجيل عماراتك وشققك، متابعة عقود الإيجار، تحصيل الدفعات وإرسال الإيصالات على واتساب، ومعرفة صافي دخلك الشهري في دقائق.',
+      metaVersion: 'الإصدار 1.0 — دليل المستخدم',
+      metaAudience: 'لملاك العقارات والشقق والمحلات في مصر',
+      metaRegion: 'مصمم لسهولة المتابعة اليومية بالعربية والإنجليزية',
+      tocTitle: 'ماذا ستجد في هذا الدليل؟',
     },
-    workflowDiagramTitle: 'خارطة العمل القياسية في إيرادي (من التأسيس حتى صافي الربح)',
+    workflowDiagramTitle: 'كيف تبدأ في 5 خطوات بسيطة؟',
     workflowDiagramSteps: [
-      { step: '1', label: 'العقار والوحدات', note: 'تأسيس الأصول' },
-      { step: '2', label: 'المستأجر والعقد', note: 'تفعيل ومنع تداخل' },
-      { step: '3', label: 'جداول الاستحقاق', note: 'توليد شهري تلقائي' },
-      { step: '4', label: 'التحصيل والإيصال', note: 'FIFO / يدوي + PDF' },
-      { step: '5', label: 'المصروفات والتقارير', note: 'صافي التدفق وExcel' },
+      { step: '1', label: 'أضف عقاراتك', note: 'العمارات والشقق والمحلات' },
+      { step: '2', label: 'سجّل المستأجرين', note: 'الاسم ورقم الموبايل' },
+      { step: '3', label: 'أنشئ العقد', note: 'تتولد الأقساط تلقائياً' },
+      { step: '4', label: 'سجّل التحصيل', note: 'وأرسل الإيصال على واتساب' },
+      { step: '5', label: 'تابع أرباحك', note: 'المصروفات والتقارير الشهرية' },
     ],
     chapters: [
       {
         number: '01',
         id: 'chapter-1',
-        title: 'البدء السريع وإعداد حساب المالك',
+        title: 'إنشاء حسابك وتجهيز المنصة',
         summary:
-          'تبدأ رحلتك بإنشاء حساب مالك مستقل تماماً (مع عزل كامل لبياناتك عن أي مستخدم آخر) وضبط اللغة والمظهر المناسبين لعملك اليومي.',
+          'في أقل من دقيقة يمكنك إنشاء حساب خاص بك وحدك، واختيار اللغة والمظهر المريح لعينيك.',
         steps: [
           {
-            title: 'إنشاء الحساب أو تسجيل الدخول',
+            title: 'سجّل حسابك الجديد',
             detail:
-              'من الصفحة الرئيسية اضغط على "ابدأ مجاناً وأنشئ حسابك" (/register)، وأدخل الاسم الكامل، البريد الإلكتروني، رقم الهاتف (موبايل / واتساب)، وكلمة مرور قوية.',
+              'من الصفحة الرئيسية اضغط على "ابدأ مجاناً"، ثم اكتب اسمك، بريدك الإلكتروني، رقم هاتفك، وكلمة مرور خاصة بك.',
           },
           {
-            title: 'التبديل بين العربية والإنجليزية والمظهر',
+            title: 'اختر اللغة والمظهر المناسبين لك',
             detail:
-              'يمكنك التبديل الفوري بين الواجهة العربية (RTL) والإنجليزية (LTR) وبين الوضع النهاري والليلي من الشريط العلوي، كما يمكنك حفظ تفضيلاتك بشكل دائم من صفحة "الإعدادات".',
+              'من الشريط العلوي يمكنك التبديل في أي وقت بين العربية والإنجليزية، وبين الوضع النهاري والليلي. كما يمكنك حفظ تفضيلاتك من صفحة "الإعدادات".',
           },
           {
-            title: 'دقة الحسابات والمبالغ',
+            title: 'حسابك وبياناتك في أمان تام',
             detail:
-              'تُعرض جميع المبالغ بالجنيه المصري بدقة كاملة دون أخطاء تقريب، وتُحسب تواريخ الاستحقاق والتأخير تلقائياً كل يوم.',
+              'جميع عقاراتك وأرقامك وحساباتك خاصة بك وحدك ولا يمكن لأي شخص آخر الاطلاع عليها، ويمكنك تغيير كلمة المرور في أي وقت.',
           },
         ],
-        tipTitle: 'نصيحة أمان',
+        tipTitle: 'معلومة سريعة',
         tipBody:
-          'تُحفظ جلسة الدخول عبر ملفات تعريف ارتباط آمنة (HttpOnly) مع تجديد تلقائي لرموز الجلسة. يمكنك تغيير كلمة المرور في أي وقت من صفحة الإعدادات.',
+          'تُحسب جميع المبالغ بالجنيه المصري تلقائياً، وتتحدث مواعيد الإيجار والمتأخرات كل يوم دون أي مجهود منك.',
       },
       {
         number: '02',
         id: 'chapter-2',
-        title: 'بناء المحفظة العقارية: العقارات والوحدات',
+        title: 'إضافة عقاراتك ووحداتك الإيجارية',
         summary:
-          'ينظم إيرادي أملاكك في مستويين واضحين: "العقار" (مثل عمارة سكنية أو فيلا أو برج تجاري) و"الوحدات" التابعة له (شقق، محلات، مكاتب، مخازن).',
+          'رتّب أملاكك ببساطة: أضف العقار أولاً (مثل عمارة أو فيلا)، ثم أضف تحته الشقق أو المحلات أو المكاتب.',
         steps: [
           {
-            title: 'إضافة عقار جديد',
+            title: 'أضف عقارك الأول',
             detail:
-              'انتقل إلى قسم "العقارات" واضغط "إضافة عقار جديد". أدخل اسم العقار، نوعه، العنوان، المدينة/المحافظة، والحي. يمكنك فتح صفحة العقار لاحقاً لمتابعة ملخصه المالي الشهري.',
+              'افتح قسم "العقارات" واضغط "إضافة عقار". اختر نوع العقار (عمارة، فيلا، عقار تجاري...)، واكتب اسمه والمدينة والعنوان.',
           },
           {
-            title: 'تسجيل الوحدات الإيجارية',
+            title: 'أضف الوحدات التابعة للعقار',
             detail:
-              'من قسم "الوحدات" اضغط "إضافة وحدة إيجارية"، اختر العقار التابع، وحدد رقم/كود الوحدة، الدور، نوع الوحدة، والمساحة بالمتر المربع.',
+              'افتح قسم "الوحدات" واضغط "إضافة وحدة". اختر العقار، ثم اكتب رقم الشقة أو المحل، الطابق، نوع الوحدة، والمساحة إن رغبت.',
           },
           {
-            title: 'الفرق بين الحالة الإدارية وحالة الإشغال',
+            title: 'معرفة الشقق المشغولة والشاغرة تلقائياً',
             detail:
-              'الحالة الإدارية (نشطة / تحت الصيانة / مؤرشفة) تتحكم أنت بها يدوياً. أما حالة الإشغال (مشغولة / شاغرة) فلا تُعدَّل يدوياً أبداً، بل تُحسب تلقائياً بناءً على وجود عقد نشط سارٍ اليوم.',
+              'لن تحتاج لتحديث حالة كل شقة يدوياً: بمجرد وجود عقد سارٍ تصبح الوحدة "مشغولة" تلقائياً، وعند انتهاء العقد تعود "شاغرة". يمكنك فقط تحديد إذا كانت الوحدة تحت الصيانة.',
           },
         ],
-        tipTitle: 'لماذا يُحسب الإشغال تلقائياً؟',
+        tipTitle: 'وفّر وقتك عند إضافة عدة شقق',
         tipBody:
-          'منع التعديل اليدوي لحالة الإشغال يضمن تطابق نسبة الإشغال في لوحة التحكم بنسبة 100% مع عقودك الفعلية دون أي نسيان عند انتهاء أو بدء أي عقد.',
+          'إذا كان لديك عدة شقق متشابهة في نفس العمارة، يمكنك إضافة شقة واحدة ثم استخدام زر "تكرار" لإنشاء باقي الشقق بترقيم تلقائي في ثوانٍ.',
       },
       {
         number: '03',
         id: 'chapter-3',
-        title: 'المستأجرون وتفعيل عقود الإيجار',
+        title: 'تسجيل المستأجرين وإنشاء عقود الإيجار',
         summary:
-          'العقد هو المحرك الأساسي في إيرادي: بمجرد تفعيل عقد إيجار، يربط النظام المستأجر بالوحدة ويبدأ توليد الأقساط الشهرية تلقائياً.',
+          'بمجرد تسجيل بيانات المستأجر وتفعيل العقد، يقوم إيرادي بتجهيز جدول الإيجارات الشهرية لك تلقائياً.',
         steps: [
           {
-            title: 'تسجيل بيانات المستأجر',
+            title: 'أضف بيانات المستأجر',
             detail:
-              'من قسم "المستأجرون" أضف الاسم الكامل، رقم الهاتف (يُستخدم لاحقاً لمشاركة إيصالات واتساب مباشرة)، البريد الإلكتروني (اختياري)، وأي ملاحظات.',
+              'من قسم "المستأجرون" اضغط "إضافة مستأجر"، وسجّل اسمه ورقم هاتفه (وهو نفس الرقم الذي سترسل عليه الإيصالات عبر واتساب لاحقاً).',
           },
           {
-            title: 'إنشاء عقد إيجار (مسودة أو نشط)',
+            title: 'أنشئ عقد الإيجار',
             detail:
-              'من قسم "عقود الإيجار" اضغط "إنشاء عقد إيجار". اختر العقار والوحدة والمستأجر، حدد تاريخ البداية والنهاية (أو استخدم أزرار المدة السريعة: 6 أشهر، سنة، سنتين، 3 سنوات)، الإيجار الشهري، يوم الاستحقاق (1 إلى 31)، ومبلغ التأمين المتفق عليه.',
+              'من قسم "عقود الإيجار" اضغط "إنشاء عقد إيجار". اختر العقار والوحدة والمستأجر، ثم حدد تاريخ البداية والنهاية، قيمة الإيجار الشهري، يوم الدفع، ومبلغ التأمين.',
           },
           {
-            title: 'إرفاق صورة العقد الموقع',
+            title: 'احتفظ بصورة العقد الموقع',
             detail:
-              'يمكنك رفع نسخة PDF أو صورة واضحة للعقد الموقع (حتى 10 ميجابايت) للرجوع إليها في أي وقت من صفحة تفاصيل العقد.',
+              'يمكنك رفع صورة واضحة أو ملف PDF للعقد الموقع ليظل محفوظاً مع بيانات العقد وتصل إليه من هاتفك أو جهازك في أي وقت.',
           },
           {
-            title: 'تفعيل العقد وتوليد الأقساط',
+            title: 'فعّل العقد لتجهيز الأقساط الشهرية',
             detail:
-              'إذا اخترت "إنشاء وتفعيل العقد" تُولَّد جميع الأقساط الشهرية فوراً. كما يرفض النظام تلقائياً أي عقد نشط تتداخل تواريخه مع عقد نشط آخر على نفس الوحدة.',
+              'عند تفعيل العقد، يُنشئ النظام جميع شهور الإيجار تلقائياً، ويمنعك من إنشاء عقدين في نفس الوقت على نفس الوحدة بالخطأ.',
           },
         ],
-        tipTitle: 'قاعدة أيام نهاية الشهر (29 – 31)',
+        tipTitle: 'ماذا لو كان يوم السداد آخر الشهر؟',
         tipBody:
-          'إذا حددت يوم الاستحقاق 31، يضبط النظام تاريخ الاستحقاق تلقائياً لآخر يوم صالح في الشهور القصيرة (مثل 28 أو 29 فبراير، و30 أبريل).',
+          'إذا اخترت يوم 30 أو 31 للسداد، يضبط النظام الشهور الأقصر تلقائياً (مثل 28 فبراير أو 30 أبريل) دون أي تدخل منك.',
       },
       {
         number: '04',
         id: 'chapter-4',
-        title: 'إدارة العقود النشطة: زيادة الإيجار، التأمين، والإنهاء المبكر',
+        title: 'تعديل الإيجار، متابعة التأمين، وإنهاء العقد مبكراً',
         summary:
-          'تتعامل صفحة تفاصيل العقد مع كل التغييرات الواقعية أثناء سريان العقد دون تشويه الحسابات التاريخية.',
+          'كل ما قد يحدث أثناء مدة العقد — مثل الزيادة السنوية أو استلام التأمين أو إخلاء الشقة مبكراً — له زر واضح ومباشر داخل صفحة العقد.',
         steps: [
           {
-            title: 'تعديل الإيجار المستقبلي (Rent Amendment)',
+            title: 'تطبيق الزيادة السنوية في الإيجار',
             detail:
-              'عند تطبيق زيادة سنوية، لا تعدّل الإيجار القديم عشوائياً. اضغط "تعديل الإيجار" وحدد تاريخ بداية الفترة الساري منها السعر الجديد، القيمة الجديدة، وسبب التعديل. الأقساط القديمة والمسددة تبقى كما هي، وتُحدّث الأقساط المستقبلية غير المسددة فقط.',
+              'افتح صفحة العقد واضغط "تعديل الإيجار". اختر الشهر الذي تبدأ منه القيمة الجديدة واكتب الإيجار الجديد. الشهور السابقة والمدفوعة تبقى كما هي دون تغيير.',
           },
           {
-            title: 'دفتر التأمين المعزول (Security Deposit Ledger)',
+            title: 'متابعة مبلغ التأمين بشكل مستقل',
             detail:
-              'من قسم التأمين داخل صفحة العقد، اضغط "تسجيل حركة تأمين" لتوثيق (تحصيل تأمين / خصم تلفيات أو متأخرات / استرداد تأمين). يُعرض الرصيد المحفوظ حالياً بوضوح دون أن يختلط بإيراد الإيجار.',
+              'من قسم "التأمين" داخل العقد، يمكنك تسجيل استلام التأمين، أو خصم أي تلفيات، أو رد التأمين للمستأجر عند الإخلاء، لترى دائماً الرصيد المتبقي بوضوح.',
           },
           {
-            title: 'الإنهاء المبكر للعقد (Early Termination)',
+            title: 'إنهاء العقد قبل موعده',
             detail:
-              'إذا أخلى المستأجر الوحدة قبل نهاية العقد، اضغط "إنهاء مبكر" وحدد تاريخ الإنهاء وسببه. يحفظ النظام كافة الأقساط السابقة والمسددة ويحوّل الأقساط المستقبلية غير المسددة بعد تاريخ الإنهاء إلى حالة "ملغى (VOIDED)".',
+              'إذا غادر المستأجر قبل نهاية المدة، اضغط "إنهاء مبكر" واختر تاريخ الإخلاء. يحتفظ النظام بسجل الشهور السابقة ويلغي الشهور المستقبلية غير المدفوعة تلقائياً.',
           },
         ],
-        tipTitle: 'قاعدة ذهبية للتأمين',
+        tipTitle: 'التأمين منفصل عن الإيجار',
         tipBody:
-          'مبالغ التأمين لا تُحتسب أبداً ضمن "الإيجار المحصل" أو "صافي التدفق النقدي" لأنها أمانة مستردة للمستأجر وليست ربحاً إيجارياً.',
+          'لا يدخل مبلغ التأمين ضمن أرباحك أو إيجارك الشهري، لأنه مبلغ أمانة يُرد للمستأجر عند انتهاء العقد.',
       },
       {
         number: '05',
         id: 'chapter-5',
-        title: 'متابعة جداول الاستحقاق ومركز التنبيهات',
+        title: 'متابعة الإيجارات المستحقة والتنبيهات اليومية',
         summary:
-          'يمنحك قسم "جدول الاستحقاقات" رؤية موحدة لكل قسط على مستوى جميع عقاراتك مع تحديث تلقائي لحالة السداد.',
+          'اعرف في لمحة واحدة من دفع إيجاره، ومن اقترب موعد سداده، ومن تأخر عن الدفع.',
         steps: [
           {
-            title: 'التصفية السريعة للمتأخرات',
+            title: 'راجع قائمة المتأخرات بضغطة واحدة',
             detail:
-              'استخدم خيار "المتأخرات فقط" لعرض كافة الأقساط المتأخرة، بما فيها المتبقي غير المسدد من الأقساط المدفوعة جزئياً التي تجاوزت تاريخ استحقاقها.',
+              'من قسم "جدول الاستحقاقات" فعّل خيار "المتأخرات فقط" لترى فوراً كل الشهور المتأخرة أو المبالغ المتبقية من الدفعات الجزئية.',
           },
           {
-            title: 'التعديل المضبوط أو إلغاء قسط غير مسدد',
+            title: 'تعديل موعد أو قيمة شهر محدد عند الحاجة',
             detail:
-              'يمكنك تعديل تاريخ استحقاق أو مبلغ قسط محدد أو إلغاء قسط غير مخصص له أي دفعة مع إلزام إدخال سبب تدقيق يوثق العملية.',
+              'إذا اتفقت مع المستأجر على تأجيل موعد شهر معين أو تعديل قيمته، يمكنك تعديله بسهولة مع كتابة ملاحظة قصيرة للتذكير.',
           },
           {
-            title: 'استخدام مركز التنبيهات اليومي',
+            title: 'تنبيهات يومية تلقائية',
             detail:
-              'يفحص النظام كل صباح الأقساط القريبة والمستحقة اليوم والمتأخرة وينشئ تنبيهات في أيقونة الجرس بأعلى الشاشة، كما يمكنك الضغط على "فحص التنبيهات" يدوياً في أي وقت.',
+              'كل صباح يظهر لك تنبيه في أيقونة الجرس بأعلى الشاشة بالإيجارات المستحقة اليوم أو المتأخرة، حتى لا يفوتك أي موعد تحصيل.',
           },
         ],
-        tipTitle: 'متابعة يومية في 30 ثانية',
+        tipTitle: 'روتينك اليومي في 30 ثانية',
         tipBody:
-          'ابدأ يومك بقائمة "المتأخرات" وقائمة "الاستحقاقات القادمة (30 يوماً)" في لوحة التحكم واضغط مباشرة على زر "تحصيل" بجوار أي قسط.',
+          'افتح "لوحة التحكم" صباحاً، راجع قائمة المتأخرات والدفعات القادمة، واضغط "تحصيل" بجوار أي إيجار تم استلامه.',
       },
       {
         number: '06',
         id: 'chapter-6',
-        title: 'تسجيل المدفوعات، التخصيص (FIFO / يدوي)، والإيصالات',
+        title: 'تسجيل الدفعات وإرسال الإيصالات على واتساب',
         summary:
-          'القلب المالي للمنصة: تسجيل كل مبلغ مستلم من المستأجر وربطه بالأقساط بدقة وإصدار إيصال فوري.',
+          'سجّل أي مبلغ تستلمه من المستأجر — نقداً أو إنستاباي أو تحويل بنكي — وأرسل له إيصالاً مرتباً في ثوانٍ.',
         steps: [
           {
-            title: 'تسجيل دفعة إيجار جديدة',
+            title: 'سجّل الدفعة المستلمة',
             detail:
-              'من قسم "المدفوعات" اضغط "تسجيل دفعة"، اختر العقد، وأدخل المبلغ المستلم، التاريخ، طريقة الدفع (نقدي / إنستاباي / تحويل بنكي / أخرى)، ورقم المرجع. يمكنك إرفاق لقطة شاشة لتحويل إنستاباي أو إيصال البنك.',
+              'من قسم "المدفوعات" اضغط "تسجيل دفعة". اختر العقد، اكتب المبلغ، التاريخ، وطريقة الدفع (نقدي، إنستاباي، تحويل بنكي...). يمكنك أيضاً إرفاق صورة التحويل.',
           },
           {
-            title: 'اختيار استراتيجية التخصيص',
+            title: 'توزيع المبلغ تلقائياً على الشهور',
             detail:
-              'التخصيص التلقائي (FIFO — الأقدم استحقاقاً أولاً) هو الخيار الافتراضي والموصى به. أما التخصيص اليدوي فيسمح لك بتحديد المبلغ المخصص لكل قسط بنفسك.',
+              'افتراضياً يوزّع النظام المبلغ تلقائياً على أقدم شهر غير مدفوع أولاً. وإذا رغبت، يمكنك اختيار الشهور التي تريد سدادها يدوياً.',
           },
           {
-            title: 'إدارة الرصيد المقدم (Unallocated Credit)',
+            title: 'الاحتفاظ بالمبالغ المقدمة كرصيد للمستأجر',
             detail:
-              'إذا دفع المستأجر مبلغاً يزيد عن الأقساط المستحقة حالياً، يُحفظ الفائض تلقائياً كـ "رصيد مقدم" على نفس العقد ويمكنك الضغط على "تخصيص الرصيد" لاحقاً لسداد الأقساط الجديدة.',
+              'إذا دفع المستأجر مبلغاً أكبر من المطلوب حالياً، يُحفظ الفائض كـ "رصيد مقدم" على نفس العقد لتستخدمه في سداد الشهور القادمة بضغطة واحدة.',
           },
           {
-            title: 'طباعة الإيصال ومشاركته عبر واتساب',
+            title: 'طباعة الإيصال أو إرساله عبر واتساب',
             detail:
-              'اضغط "الإيصال" بجوار أي دفعة لفتح سند تحصيل رسمي يوضح الأقساط المسددة ورقم المرجع. يمكنك طباعته كملف A4 PDF أو الضغط على "إرسال عبر واتساب" أو "نسخ ملخص واتساب".',
+              'اضغط "الإيصال" بجوار أي دفعة لعرض سند استلام رسمي ومنسّق. يمكنك حفظه كملف PDF أو إرسال ملخصه مباشرة للمستأجر على واتساب.',
           },
         ],
-        tipTitle: 'منع التكرار بالخطأ',
+        tipTitle: 'لا تقلق من تسجيل الدفعة مرتين',
         tipBody:
-          'يدعم النظام مفاتيح عدم التكرار وقفل الصفوف داخل قاعدة البيانات، مما يمنع تسجيل نفس الدفعة مرتين عند ضعف اتصال الإنترنت.',
+          'حتى لو كان الإنترنت ضعيفاً وضغطت على زر الحفظ أكثر من مرة، يحمي النظام حساباتك من تكرار نفس الدفعة بالخطأ.',
       },
       {
         number: '07',
         id: 'chapter-7',
-        title: 'تسجيل المصروفات وآلية العكس المحاسبي (Reversals)',
+        title: 'تسجيل المصروفات وتصحيح أي خطأ بسهولة',
         summary:
-          'حساب الربحية الحقيقية يتطلب تسجيل كافة المصروفات التشغيلية، كما يتطلب تصحيح الأخطاء دون طمس سجل المراجعة.',
+          'سجّل مصروفات الصيانة والخدمات لتعرف صافي ربحك الحقيقي، وصحّح أي إدخال خاطئ دون فقدان سجل حساباتك.',
         steps: [
           {
-            title: 'تسجيل مصروف على العقار أو الوحدة',
+            title: 'سجّل مصروفاً على العقار أو على شقة محددة',
             detail:
-              'من قسم "المصروفات" اضغط "تسجيل مصروف". اختر العقار، واترك خانة الوحدة فارغة إذا كان المصروف يخص العمارة بالكامل (مثل صيانة المصعد أو نظافة السلم) أو اختر وحدة محددة.',
+              'من قسم "المصروفات" اضغط "تسجيل مصروف". اختر العقار، واترك خانة الوحدة فارغة إذا كان المصروف للعمارة كلها (مثل المصعد أو النظافة)، أو اختر الشقة المحددة.',
           },
           {
-            title: 'التصنيف وإرفاق الفاتورة',
+            title: 'أضف التصنيف وصورة الفاتورة',
             detail:
-              'اختر التصنيف المناسب (صيانة، إصلاحات، مرافق، نظافة وأمن، رسوم عقار واتحاد ملاك، ضرائب ورسوم حكومية، أخرى)، وأضف اسم الفني أو المورد وصورة الفاتورة.',
+              'اختر نوع المصروف (صيانة، إصلاحات، مرافق، أمن ونظافة...) واكتب اسم الفني أو المورد، وارفق صورة الفاتورة للرجوع إليها لاحقاً.',
           },
           {
-            title: 'تصحيح خطأ عبر عكس القيد (Reverse)',
+            title: 'تصحيح خطأ في دفعة أو مصروف',
             detail:
-              'لا توجد خاصية حذف نهائي للدفعات أو المصروفات المعتمدة. لتصحيح قيد خاطئ اضغط "عكس الدفعة" أو "عكس المصروف" واكتب السبب؛ سيُستبعد المبلغ فوراً من الإحصائيات وتُعاد الأرصدة المتأثرة كما كانت.',
+              'إذا أخطأت في مبلغ دفعة أو مصروف، اضغط "عكس الدفعة" أو "عكس المصروف" واكتب سبباً قصيراً. تُصحّح الأرقام فوراً مع بقاء ملاحظة واضحة بما حدث.',
           },
         ],
-        tipTitle: 'سجل تدقيق دائم',
+        tipTitle: 'لماذا نستخدم "عكس القيد" بدلاً من الحذف؟',
         tipBody:
-          'كل عملية إنشاء أو تعديل إيجار أو تخصيص أو عكس قيد تُسجل تلقائياً في سجل التدقيق (AuditLog) لحماية حق المالك والمستأجر.',
+          'الاحتفاظ بسجل واضح للتصحيحات يحمي حقك وحق المستأجر ويجعل مراجعة حساباتك مع شريك أو محاسب سهلة وواضحة.',
       },
       {
         number: '08',
         id: 'chapter-8',
-        title: 'لوحة التحكم المالية والتقارير الستة وتصدير Excel',
+        title: 'لوحة التحكم والتقارير وتصدير ملفات Excel',
         summary:
-          'ترجمة كل حركة مسجلة إلى مؤشرات فورية وتقارير قابلة للمشاركة مع المحاسب أو الشركاء.',
+          'شاهد ملخص دخلك ومصروفاتك برسوم بيانية واضحة، وحمّل تقارير جاهزة للطباعة أو المشاركة.',
         steps: [
           {
-            title: 'قراءة لوحة التحكم المالية',
+            title: 'متابعة أرقامك من لوحة التحكم',
             detail:
-              'اختر الفترة الزمنية (الشهر الحالي، الشهر الماضي، الربع الحالي، منذ بداية العام، أو فترة مخصصة) وعقاراً محدداً أو جميع العقارات لمتابعة الإيجار المتوقع، المحصل، المتأخر، المصروفات، صافي التدفق، ونسبة التحصيل.',
+              'اختر الفترة التي تريدها (هذا الشهر، الشهر الماضي، هذا العام، أو فترة مخصصة) واختر عقاراً محدداً أو جميع عقاراتك لمتابعة التحصيل والمتأخرات وصافي الدخل.',
           },
           {
-            title: 'التنقل بين التقارير الستة',
+            title: 'استعراض التقارير الجاهزة',
             detail:
-              'في صفحة "التقارير المالية" ستجد 6 تبويبات: تحصيل الإيجار، الأرصدة المستحقة، الإيجار المتأخر، المصروفات، ربحية العقار، والتدفق النقدي الشهري.',
+              'في صفحة "التقارير المالية" تجد 6 تقارير منظمة: تحصيل الإيجار، المبالغ المستحقة، المتأخرات، المصروفات، أرباح كل عقار، والتدفق النقدي الشهري.',
           },
           {
-            title: 'التصدير إلى Excel (.xlsx) وCSV',
+            title: 'تحميل التقارير بصيغة Excel',
             detail:
-              'اضغط "تصدير Excel (.xlsx)" للحصول على ملف منسّق جاهز للطباعة باتجاه RTL، أو "تصدير CSV" بترميز UTF-8 BOM الذي يفتح باللغة العربية السليمة مباشرة في Microsoft Excel على Windows.',
+              'اضغط "تصدير Excel" لتحميل جدول منسّق وجاهز للطباعة أو الإرسال للمحاسب أو الشركاء بضغطة واحدة.',
           },
         ],
-        tipTitle: 'مراجعة شهرية موصى بها',
+        tipTitle: 'عادة شهرية مريحة',
         tipBody:
-          'في اليوم الخامس من كل شهر، افتح تقرير "الإيجار المتأخر" وتقرير "ربحية العقار" وصدّر نسخة Excel للأرشفة الشهرية.',
+          'في اليوم الخامس من كل شهر، ألقِ نظرة سريعة على تقرير "الإيجار المتأخر" وتقرير "ربحية العقار" واحفظ نسخة Excel لأرشيفك.',
       },
     ],
-    statusGlossaryTitle: 'دليل حالات أقساط الإيجار (المرجع السريع)',
+    statusGlossaryTitle: 'ماذا تعني ألوان وحالات الإيجار الشهري؟',
     statusGlossarySubtitle:
-      'يستخدم إيرادي ألواناً وأيقونات ونصوصاً صريحة لتمييز حالة كل قسط شهري بدقة:',
+      'يستخدم إيرادي ألواناً وكلمات واضحة لتعرف حالة كل شهر في ثانية:',
     statusColBadge: 'الحالة',
-    statusColMeaning: 'المعنى المحاسبي الدقيق',
-    statusColAction: 'الإجراء الموصى به',
+    statusColMeaning: 'ماذا تعني؟',
+    statusColAction: 'ما الذي تفعله؟',
     statuses: [
       {
-        badge: 'مسدد بالكامل (PAID)',
-        meaning: 'تم تخصيص دفعات معتمدة تساوي كامل مبلغ القسط المستحق.',
-        action: 'لا يوجد إجراء مطلوب — يمكنك طباعة الإيصال عند الحاجة.',
+        badge: 'مسدد بالكامل',
+        meaning: 'تم دفع كامل قيمة إيجار هذا الشهر.',
+        action: 'لا يوجد إجراء — يمكنك عرض أو مشاركة الإيصال في أي وقت.',
         tone: 'emerald',
       },
       {
-        badge: 'مسدد جزئياً (PARTIALLY_PAID)',
-        meaning: 'سُدد جزء من القسط وما زال هناك متبقٍ غير مسدد (ويُحسب المتبقي متأخراً إذا مر تاريخ الاستحقاق).',
-        action: 'تابع المستأجر لسداد المتبقي وسجل الدفعة التالية.',
+        badge: 'مسدد جزئياً',
+        meaning: 'دفع المستأجر جزءاً من الإيجار وما زال عليه مبلغ متبقٍ.',
+        action: 'تابع المستأجر لسداد الباقي وسجّل الدفعة عند استلامها.',
         tone: 'amber',
       },
       {
-        badge: 'مستحق اليوم (DUE)',
-        meaning: 'تاريخ استحقاق القسط يوافق اليوم ولم يُسدد بعد.',
-        action: 'ذكّر المستأجر بموعد السداد اليوم.',
+        badge: 'مستحق اليوم',
+        meaning: 'اليوم هو موعد سداد إيجار هذا الشهر ولم يُسجّل دفع بعد.',
+        action: 'أرسل تذكيراً لطيفاً للمستأجر بموعد السداد.',
         tone: 'amber',
       },
       {
-        badge: 'متأخر (OVERDUE)',
-        meaning: 'تجاوز القسط تاريخ استحقاقه ولم يُسدد بعد.',
-        action: 'تواصل مع المستأجر فوراً أو راجع تقرير الإيجار المتأخر.',
+        badge: 'متأخر',
+        meaning: 'مرّ موعد السداد ولم يتم دفع الإيجار بعد.',
+        action: 'تواصل مع المستأجر وتابع المبلغ من قائمة المتأخرات.',
         tone: 'crimson',
       },
       {
-        badge: 'قادم (UPCOMING)',
-        meaning: 'قسط مستقبلي لم يحن تاريخ استحقاقه بعد.',
-        action: 'لا يوجد إجراء حالياً — يُقبل سداد مقدم عليه كرصيد.',
+        badge: 'قادم',
+        meaning: 'شهر مستقبلي لم يحن موعد سداده بعد.',
+        action: 'لا يوجد إجراء الآن — ويمكن قبول سداد مقدم عليه في أي وقت.',
         tone: 'neutral',
       },
       {
-        badge: 'ملغى (VOIDED)',
-        meaning: 'قسط مستقبلي غير مسدد تم إلغاؤه بسبب إنهاء مبكر للعقد أو إلغاء مضبوط.',
-        action: 'مُستبعد من الإيجار المتوقع والمستحقات مع بقاء أثره للتدقيق.',
+        badge: 'ملغى',
+        meaning: 'شهر مستقبلي تم إلغاؤه (مثلاً عند إنهاء العقد مبكراً).',
+        action: 'لا يُحسب ضمن المبالغ المطلوبة من المستأجر.',
         tone: 'neutral',
       },
     ],
-    formulasTitle: 'المعادلات المالية المعتمدة في لوحة التحكم والتقارير',
+    formulasTitle: 'كيف تُحسب أرقامك في لوحة التحكم؟',
     formulasSubtitle:
-      'كل مؤشر في إيرادي مبني على معادلة رياضية واضحة بتاريخ أساس محدد:',
-    formulaColMetric: 'المؤشر المالي',
-    formulaColFormula: 'معادلة الاحتساب',
-    formulaColNote: 'ملاحظة محاسبية',
+      'شرح بسيط وواضح لكل رقم تراه في لوحة التحكم والتقارير:',
+    formulaColMetric: 'الرقم المعروض',
+    formulaColFormula: 'كيف يُحسب ببساطة؟',
+    formulaColNote: 'ملاحظة مهمة',
     formulas: [
       {
-        metric: 'الإيجار المتوقع (لفترة)',
-        formula: 'مجموع (مبلغ القسط) للأقساط غير الملغاة التي يقع تاريخ استحقاقها ضمن الفترة',
-        note: 'أساس الاستحقاق التعاقدي',
+        metric: 'الإيجار المتوقع',
+        formula: 'مجموع إيجارات الشهور المستحقة خلال الفترة التي اخترتها.',
+        note: 'لا يشمل الشهور الملغاة.',
       },
       {
-        metric: 'الإيجار المحصل (لفترة)',
-        formula: 'مجموع (الدفعات المعتمدة POSTED) التي يقع تاريخ دفعها ضمن الفترة',
-        note: 'أساس نقدي — يستبعد التأمين والدفعات المعكوسة',
+        metric: 'الإيجار المحصل',
+        formula: 'إجمالي مبالغ الإيجار التي استلمتها فعلياً خلال الفترة.',
+        note: 'لا يشمل مبالغ التأمين أو الدفعات المعكوسة.',
       },
       {
-        metric: 'المستحق غير المحصل',
-        formula: 'مجموع (مبلغ القسط − التخصيصات الصالحة) للأقساط المستحقة حتى اليوم',
-        note: 'لا يقل أبداً عن 0.00 ج.م',
+        metric: 'المتبقي غير المحصل',
+        formula: 'إجمالي الإيجارات المستحقة حتى اليوم ولم تُدفع بعد.',
+        note: 'يتحدث تلقائياً فور تسجيل أي دفعة.',
       },
       {
         metric: 'صافي التدفق النقدي',
-        formula: 'الإيجار المحصل خلال الفترة − إجمالي المصروفات المعتمدة خلال الفترة',
-        note: 'يمثل الفائض أو العجز النقدي الفعلي للعقار',
+        formula: 'الإيجار المحصل ناقص المصروفات التي دفعتها في نفس الفترة.',
+        note: 'يوضح صافي الربح الفعلي في جيبك.',
       },
       {
         metric: 'نسبة التحصيل',
-        formula: '(المخصص على أقساط الفترة ÷ الإيجار المتوقع للفترة) × 100',
-        note: 'تُعرض بأمان 0% إذا كان المتوقع صفراً',
+        formula: 'النسبة المئوية لما تم تحصيله مقارنة بالإيجار المتوقع.',
+        note: 'تساعدك على معرفة انتظام السداد بسرعة.',
       },
     ],
-    faqTitle: 'أسئلة شائعة للملاك الجدد',
+    faqTitle: 'أسئلة شائعة للملاك',
     faqs: [
       {
-        q: 'هل يمكنني تسجيل دفعة لثلاثة أشهر مقدماً مرة واحدة؟',
-        a: 'نعم. سجّل إجمالي المبلغ في دفعة واحدة مع التخصيص التلقائي FIFO؛ سيسدد النظام الأقساط المستحقة أولاً ويحفظ الباقي كرصيد مقدم على نفس العقد لتخصيصه على الشهور القادمة.',
+        q: 'هل يمكنني تسجيل دفعة لعدة أشهر مقدماً مرة واحدة؟',
+        a: 'نعم بكل سهولة. سجّل المبلغ الإجمالي كدفعة واحدة، وسيقوم إيرادي بتسديد الشهور المستحقة أولاً وحفظ الباقي كرصيد مقدم للمستأجر يُخصم من الشهور القادمة.',
       },
       {
-        q: 'لماذا لا أستطيع حذف دفعة سجلتها بالخطأ؟',
-        a: 'لحماية دقة دفترك المالي، يمنع إيرادي الحذف النهائي. استخدم زر "عكس الدفعة" واذكر السبب، فينعكس الأثر المالي فوراً وتبقى عملية التصحيح موثّقة في السجل.',
+        q: 'ماذا لو دفع المستأجر نصف الإيجار فقط هذا الشهر؟',
+        a: 'سجّل المبلغ الذي استلمته فقط. ستتحول حالة الشهر تلقائياً إلى "مسدد جزئياً" ويظل المبلغ المتبقي ظاهراً حتى يسدده المستأجر لاحقاً.',
       },
       {
-        q: 'هل يظهر التأمين الذي استلمته من المستأجر ضمن الإيجار المحصل؟',
-        a: 'لا. سجّل التأمين من قسم "دفتر التأمين" داخل صفحة العقد حتى يظل معزولاً عن الإيراد الشهري وصافي التدفق النقدي.',
+        q: 'هل يظهر مبلغ التأمين ضمن أرباح الإيجار؟',
+        a: 'لا. عند تسجيل التأمين من قسم التأمين داخل صفحة العقد، يظل محفوظاً في رصيد منفصل ولا يختلط أبداً بإيرادات الإيجار الشهري.',
+      },
+      {
+        q: 'سجّلت دفعة بمبلغ خاطئ، كيف أصححها؟',
+        a: 'اضغط على زر "عكس الدفعة" بجوار الدفعة واكتب سبباً بسيطاً (مثل: خطأ في المبلغ)، ثم سجّل الدفعة الصحيحة. تتحدث كل الأرقام فوراً.',
+      },
+      {
+        q: 'هل يمكنني استخدام إيرادي من الموبايل؟',
+        a: 'نعم، تعمل المنصة بسلاسة على الموبايل والكمبيوتر، ويمكنك تسجيل الدفعات وإرسال إيصالات واتساب مباشرة من هاتفك.',
       },
     ],
     footerNote:
-      'إيرادي (Eirady) — منصة الإدارة المالية الاحترافية للأملاك الإيجارية في مصر • دليل المستخدم النهائي v1.0',
+      'إيرادي (Eirady) — إدارة عقاراتك وإيجاراتك ببساطة ووضوح • دليل المستخدم',
   },
   en: {
     toolbar: {
@@ -429,349 +437,357 @@ export const USER_GUIDE_CONTENT: Record<SupportedLocale, UserGuideContent> = {
       openApp: 'Open Dashboard',
       switchLangLabel: 'النسخة العربية',
       switchLangHref: '/guide?lang=ar',
-      downloadPdf: 'Download Ready PDF',
+      downloadPdf: 'Download PDF',
       downloadPdfHref: '/docs/eirady-user-guide-en.pdf',
       printButton: 'Print / Save PDF',
     },
     cover: {
-      eyebrow: 'Official Eirady (إيرادي) End-User Handbook',
-      title: 'The Landlord’s Complete Guide to Financial-First Property Management',
+      eyebrow: 'Eirady (إيرادي) User Guide',
+      title: 'A Simple Guide to Managing Your Properties & Collecting Rent',
       subtitle:
-        'A practical step-by-step manual covering portfolio setup, overlap-proof lease activation, automated rent schedules, Cash/InstaPay/Bank payment collection, isolated security deposits, audited reversals, and Excel/CSV financial reporting.',
+        'Clear, everyday steps to add your buildings and units, create leases, record rent payments, send WhatsApp receipts, track expenses, and see your real monthly profit.',
       metaVersion: 'Version 1.0 — End-User Guide',
-      metaAudience: 'For individual landlords & small property portfolios in Egypt',
-      metaRegion: 'Built for rental properties & landlords in Egypt',
-      tocTitle: 'Table of Contents',
+      metaAudience: 'Made for landlords & property owners in Egypt',
+      metaRegion: 'Simple daily management in Arabic & English',
+      tocTitle: 'What’s inside this guide',
     },
-    workflowDiagramTitle: 'Standard Eirady Operational Flow (Setup to Net Cash Flow)',
+    workflowDiagramTitle: 'Get started in 5 simple steps',
     workflowDiagramSteps: [
-      { step: '1', label: 'Properties & Units', note: 'Structure assets' },
-      { step: '2', label: 'Tenant & Lease', note: 'Activate overlap-free' },
-      { step: '3', label: 'Rent Schedules', note: 'Auto monthly dues' },
-      { step: '4', label: 'Payments & Receipts', note: 'FIFO / Manual + PDF' },
-      { step: '5', label: 'Expenses & Reports', note: 'Net Cash Flow + XLSX' },
+      { step: '1', label: 'Add Properties', note: 'Buildings, villas & units' },
+      { step: '2', label: 'Add Tenants', note: 'Name & phone number' },
+      { step: '3', label: 'Create a Lease', note: 'Monthly rent auto-created' },
+      { step: '4', label: 'Collect Rent', note: 'Send WhatsApp receipts' },
+      { step: '5', label: 'Track Profit', note: 'Expenses & Excel reports' },
     ],
     chapters: [
       {
         number: '01',
         id: 'chapter-1',
-        title: 'Quick Start & Landlord Account Setup',
+        title: 'Create Your Account & Pick Your Preferences',
         summary:
-          'Get started by creating an isolated landlord workspace and choosing your preferred interface language and theme.',
+          'Set up your private landlord workspace in under a minute and choose the language and theme that feel best.',
         steps: [
           {
-            title: 'Create your account or sign in',
+            title: 'Sign up or sign in',
             detail:
-              'Click "Create free landlord account" (/register) from the homepage. Enter your full name, email address, mobile/WhatsApp number, and a strong password.',
+              'Click "Start free" on the homepage, then enter your name, email address, phone number, and a password.',
           },
           {
-            title: 'Switch between Arabic (RTL), English (LTR) & Dark/Light Mode',
+            title: 'Switch language and Light / Dark mode anytime',
             detail:
-              'Use the top-bar Language Switcher and Theme Toggle anytime. Updating your language while signed in also saves your preference automatically in Account Settings.',
+              'Use the buttons in the top bar to switch between Arabic and English, or between Light and Dark mode. You can also save your defaults in Settings.',
           },
           {
-            title: 'Accurate Rent & Balance Math',
+            title: 'Private and secure by default',
             detail:
-              'All amounts are tracked in Egyptian Pounds with exact decimal accuracy, and due dates and overdue alerts update automatically every day.',
+              'Only you can see your properties, tenants, and financial figures. You can update your password anytime from Settings.',
           },
         ],
-        tipTitle: 'Security Note',
+        tipTitle: 'Good to know',
         tipBody:
-          'Sessions use HttpOnly cookies with rotating refresh tokens. Every record in your workspace is strictly isolated to your landlord account.',
+          'All amounts are tracked accurately in Egyptian Pounds (EGP), and due dates and late rent alerts update automatically every day.',
       },
       {
         number: '02',
         id: 'chapter-2',
-        title: 'Building Your Portfolio: Properties & Units',
+        title: 'Add Your Properties & Rental Units',
         summary:
-          'Eirady organizes real estate into two clear levels: parent Properties (buildings, villas, commercial blocks) and individual Rental Units.',
+          'Keep your portfolio neat: add each property first (like a building or villa), then add the apartments, shops, or offices inside it.',
         steps: [
           {
-            title: 'Add a Property',
+            title: 'Add a property',
             detail:
-              'Open Properties and click "Add Property". Provide the property name, type (Residential Building, Apartment, Villa, Commercial, Mixed Use), street address, city/governorate, and district.',
+              'Go to Properties and click "Add Property". Pick the property type (Residential Building, Villa, Commercial, etc.), then enter its name, city, and address.',
           },
           {
-            title: 'Register Units under the Property',
+            title: 'Add units under that property',
             detail:
-              'Open Units and click "Add Unit". Select the parent property, enter unit number/code (e.g., 302 or Shop-A), floor, unit type, and area in square meters.',
+              'Go to Units and click "Add Unit". Choose the property, enter the unit number (like Apt 302 or Shop 1), pick the floor and unit type, and add the area if you know it.',
           },
           {
-            title: 'Administrative Status vs. Derived Occupancy',
+            title: 'Occupied & Vacant status updates automatically',
             detail:
-              'You control Administrative Status (Active, Under Maintenance, Archived). Occupancy (Occupied vs. Vacant) is never toggled manually — it is derived automatically from whether an ACTIVE lease covers today.',
+              'You never have to manually mark a unit as occupied or vacant. Whenever a unit has an active lease, Eirady marks it Occupied automatically — and Vacant once the lease ends.',
           },
         ],
-        tipTitle: 'Why occupancy is derived automatically',
+        tipTitle: 'Save time with multiple similar units',
         tipBody:
-          'Because occupancy comes directly from active lease dates, your dashboard occupancy rate can never drift out of sync with reality.',
+          'Have 10 similar apartments in one building? Add the first unit, then click "Duplicate" to create the rest with automatic unit numbering in seconds.',
       },
       {
         number: '03',
         id: 'chapter-3',
-        title: 'Registering Tenants & Activating Leases',
+        title: 'Add Tenants & Create Leases',
         summary:
-          'Leases are the operational core of Eirady: activating a lease links a tenant to a unit and automatically creates monthly rent schedules.',
+          'Once you save a tenant and activate their lease, Eirady automatically prepares every monthly rent due date for you.',
         steps: [
           {
-            title: 'Create a Tenant profile',
+            title: 'Save a tenant’s contact info',
             detail:
-              'Go to Tenants and click "Add Tenant". Enter full name, phone number (used to launch one-click WhatsApp receipt sharing), optional email, and notes.',
+              'Go to Tenants and click "Add Tenant". Enter their full name and phone number (used to share receipts directly on WhatsApp), plus an optional email or notes.',
           },
           {
-            title: 'Create a Draft or Active Lease',
+            title: 'Create a lease',
             detail:
-              'Go to Leases and click "Create Lease". Pick Property, Unit, and Tenant; set Start & End dates (or use 6m / 1y / 2y / 3y presets), Monthly Rent in EGP, Monthly Due Day (1–31), and Agreed Security Deposit.',
+              'Go to Leases and click "Create Lease". Pick the Property, Unit, and Tenant, choose the start and end dates, enter the monthly rent, due day (1–31), and security deposit.',
           },
           {
-            title: 'Attach the Signed Contract',
+            title: 'Attach a photo or PDF of the signed contract',
             detail:
-              'Upload a scanned PDF or clear photo (JPG/PNG/WEBP up to 10 MB) of the signed lease so it is always available on the lease detail page.',
+              'Upload a clear photo or PDF copy of the signed contract so you always have it handy on your phone or computer.',
           },
           {
-            title: 'Activate & Generate Schedules',
+            title: 'Activate the lease to generate monthly rent',
             detail:
-              'Choosing "Create & Activate Lease" immediately generates monthly rent obligations. PostgreSQL constraints prevent activating two overlapping leases on the same unit.',
+              'Activating the lease immediately creates the monthly rent schedule. Eirady also prevents accidentally creating two overlapping leases for the same unit.',
           },
         ],
-        tipTitle: 'Month-End Due Day Clamping (29–31)',
+        tipTitle: 'What if rent is due at the end of the month?',
         tipBody:
-          'If a lease uses due day 31, Eirady automatically clamps shorter months to their last valid calendar day (e.g., Feb 28/29 and Apr 30).',
+          'If you pick day 30 or 31, Eirady automatically adjusts shorter months (like February 28/29 or April 30) so no month is ever missed.',
       },
       {
         number: '04',
         id: 'chapter-4',
-        title: 'Managing Active Leases: Amendments, Deposits & Early Termination',
+        title: 'Rent Increases, Security Deposits & Early Move-Outs',
         summary:
-          'Handle real-world mid-contract changes cleanly from the Lease Detail page without corrupting historical accounting.',
+          'Handle everyday mid-lease changes right from the Lease page without messing up past months.',
         steps: [
           {
-            title: 'Apply a Future Rent Amendment',
+            title: 'Apply an annual rent increase',
             detail:
-              'For annual rent escalations, click "Amend Rent" on the lease page. Choose the effective starting period, new monthly rent, and required audit reason. Past and allocated schedules remain untouched; only future unallocated schedules update.',
+              'Open the lease and click "Amend Rent". Pick the starting month for the new rent and enter the new amount. Past and already-paid months stay untouched.',
           },
           {
-            title: 'Track Security Deposits Separately',
+            title: 'Keep security deposits separate',
             detail:
-              'In the Security Deposit Ledger section of the lease, click "Record Deposit Entry" to log Collection, Damage/Arrears Deduction, or Refund transactions. Eirady calculates the Currently Held Balance automatically.',
+              'Inside the lease’s Security Deposit section, record when you collect the deposit, deduct any repair costs, or refund it at move-out — so you always know the exact balance held.',
           },
           {
-            title: 'Terminate a Lease Early',
+            title: 'End a lease early',
             detail:
-              'If a tenant moves out early, click "Terminate Early", enter the effective termination date and reason. Historical and paid schedules are preserved while future unallocated schedules after the termination date are marked VOIDED.',
+              'If a tenant moves out ahead of schedule, click "Terminate Early" and pick the move-out date. Past months are kept for your records and future unpaid months are automatically cancelled.',
           },
         ],
-        tipTitle: 'Golden Rule for Security Deposits',
+        tipTitle: 'Deposits stay separate from rent income',
         tipBody:
-          'Deposit transactions never inflate Collected Rent, Collection Rate, or Net Cash Flow — they remain isolated custodial liabilities.',
+          'Security deposits never count as rental profit because they are held on behalf of the tenant until move-out.',
       },
       {
         number: '05',
         id: 'chapter-5',
-        title: 'Monitoring Monthly Rent Schedules & Daily Alerts',
+        title: 'Check Monthly Rent & Daily Reminders',
         summary:
-          'The Rent Schedules screen gives you a portfolio-wide ledger of every contractual rent obligation and its exact unpaid balance.',
+          'See at a glance who has paid, who is due soon, and who is overdue.',
         steps: [
           {
-            title: 'Filter Overdue Arrears Instantly',
+            title: 'Filter late rent in one click',
             detail:
-              'Toggle "Overdue arrears only" to isolate every past-due schedule, including the unpaid remainder on partially paid past-due schedules.',
+              'Open Rent Schedules and turn on "Overdue only" to see every late month, including any unpaid remainder from partial payments.',
           },
           {
-            title: 'Controlled Schedule Corrections & Voiding',
+            title: 'Adjust a single month when needed',
             detail:
-              'Adjust a due date or amount due (or void an unallocated schedule) using the row actions — every change requires an explicit audit reason.',
+              'Need to shift a due date or adjust one month’s rent? Use the row menu on that month and add a quick note explaining why.',
           },
           {
-            title: 'Daily Notification Center',
+            title: 'Automatic daily alerts',
             detail:
-              'Every morning, the system checks your leases for upcoming, due-today, and overdue rent and posts alerts to the header bell icon. You can also check alerts manually anytime.',
+              'Each morning, Eirady checks for rent that is coming up, due today, or overdue and notifies you in the bell icon at the top of the screen.',
           },
         ],
-        tipTitle: '30-Second Daily Routine',
+        tipTitle: 'Your 30-second morning check',
         tipBody:
-          'Open the Dashboard each morning to inspect the Overdue Rent Queue and Upcoming Obligations (Next 30 Days), then click "Collect" directly beside any schedule.',
+          'Open the Dashboard each morning to glance at Overdue and Upcoming rent, then click "Collect" right next to any payment you receive.',
       },
       {
         number: '06',
         id: 'chapter-6',
-        title: 'Recording Rent Payments, Advance Credit & Official Receipts',
+        title: 'Record Payments & Send WhatsApp Receipts',
         summary:
-          'Log received rent, allocate it to schedules automatically or manually, and share verified receipts with tenants.',
+          'Log every payment you receive — Cash, InstaPay, or Bank Transfer — and share a clean receipt in seconds.',
         steps: [
           {
-            title: 'Record a Rent Payment',
+            title: 'Record a rent payment',
             detail:
-              'Open Payments and click "Record Payment". Select the lease, enter amount received (EGP), payment date, method (Cash, InstaPay, Bank Transfer, Other), reference number, and optional transfer screenshot/PDF.',
+              'Go to Payments and click "Record Payment". Pick the lease, enter the amount received, date, and payment method (Cash, InstaPay, Bank Transfer, etc.). You can also attach a transfer screenshot.',
           },
           {
-            title: 'Choose FIFO or Manual Allocation',
+            title: 'Apply rent automatically (oldest month first)',
             detail:
-              'Automatic FIFO (Oldest Due First) settles the oldest unpaid or partial schedules in chronological order. Manual Selection lets you assign exact amounts to specific schedules.',
+              'By default, Eirady applies the payment to the oldest unpaid month first. If you prefer, you can choose specific months manually.',
           },
           {
-            title: 'Use Unallocated Lease Credit',
+            title: 'Save extra payments as advance credit',
             detail:
-              'Any overpayment stays on that lease as Unallocated Credit. Later, click "Allocate Credit" on the payment row to apply that credit to newly due schedules on the same lease.',
+              'If a tenant pays more than what is currently due, Eirady saves the extra amount as Advance Credit on their lease so you can apply it to future months with one click.',
           },
           {
-            title: 'Print A4 PDF Receipts & Share on WhatsApp',
+            title: 'Print a PDF receipt or send on WhatsApp',
             detail:
-              'Click "Receipt" on any payment to open the formal voucher showing settled schedules and proof attachments. Click "Print / Save PDF", "Copy WhatsApp Summary", or "Send via WhatsApp".',
+              'Click "Receipt" next to any payment to view a clean, official voucher. You can print or save it as PDF, or tap "Send via WhatsApp" to share it with your tenant right away.',
           },
         ],
-        tipTitle: 'Concurrency & Retry Protection',
+        tipTitle: 'Protected against accidental double-entry',
         tipBody:
-          'Payments use idempotency keys and PostgreSQL row-level locking so weak mobile connections never double-allocate a schedule.',
+          'Even on a slow mobile connection, Eirady makes sure tapping Save twice won’t record the same payment twice.',
       },
       {
         number: '07',
         id: 'chapter-7',
-        title: 'Tracking Property/Unit Expenses & Audited Reversals',
+        title: 'Track Expenses & Fix Mistakes Easily',
         summary:
-          'Measure true property yield by capturing every operating expense and correcting mistakes through append-only reversals.',
+          'Record maintenance and running costs to see your real profit, and correct any entry without losing track of your history.',
         steps: [
           {
-            title: 'Record an Expense',
+            title: 'Record a property or unit expense',
             detail:
-              'Open Expenses and click "Record Expense". Select the property, optionally select a specific unit (or leave blank for whole-property costs like elevator servicing), pick a category, and enter amount, date, payment method, and vendor.',
+              'Go to Expenses and click "Record Expense". Pick the property — leave Unit blank for whole-building costs (like elevator servicing or cleaning), or pick a specific unit.',
           },
           {
-            title: 'Attach Vendor Invoices',
+            title: 'Pick a category and attach the receipt',
             detail:
-              'Upload a PDF invoice or photo of the technician’s receipt so every cost line item is backed by evidence.',
+              'Choose a category (Maintenance, Repairs, Utilities, Cleaning & Security, etc.), add the technician or vendor name, and upload a photo of the bill.',
           },
           {
-            title: 'Correct Mistakes with Reversals',
+            title: 'Fix an entry with one click',
             detail:
-              'Posted payments and expenses are never hard-deleted. Click "Reverse Payment" or "Reverse Expense" and provide a mandatory reason — totals update immediately and affected schedules restore their unpaid balance.',
+              'Entered the wrong amount for a payment or expense? Click "Reverse Payment" or "Reverse Expense" and add a short note. Your totals update immediately and your history stays crystal clear.',
           },
         ],
-        tipTitle: 'Full Audit Trail',
+        tipTitle: 'Why reverse instead of delete?',
         tipBody:
-          'Every creation, allocation, rent amendment, and reversal writes an immutable AuditLog entry inside the same database transaction.',
+          'Keeping a clear record of corrections prevents confusion later — especially when reviewing numbers with partners or an accountant.',
       },
       {
         number: '08',
         id: 'chapter-8',
-        title: 'Financial Dashboard & Exporting the 6 Reports',
+        title: 'Dashboard, Reports & Excel Export',
         summary:
-          'Turn daily rent and expense entries into clear portfolio KPIs and shareable Excel/CSV statements.',
+          'See how your properties are performing with clear charts and download ready-to-share Excel reports.',
         steps: [
           {
-            title: 'Analyze Dashboard KPIs & Charts',
+            title: 'Check your Financial Dashboard',
             detail:
-              'Filter by This Month, Last Month, This Quarter, Year to Date, or Custom range (and by specific property) to inspect Expected Rent, Collected Rent, Outstanding, Overdue, Expenses, Net Cash Flow, and Collection Rate.',
+              'Filter by This Month, Last Month, This Quarter, Year to Date, or any custom dates — and view all properties together or focus on one building.',
           },
           {
-            title: 'Explore All 6 Financial Reports',
+            title: 'Explore all 6 ready-made reports',
             detail:
               'Open Financial Reports to switch between Rent Collection, Outstanding Balances, Overdue Rent, Expenses, Property Profitability, and Monthly Cash Flow.',
           },
           {
-            title: 'Export to Excel (.xlsx) or CSV',
+            title: 'Download as Excel or CSV',
             detail:
-              'Click "Export Excel (.xlsx)" for styled workbooks or "Export CSV" for UTF-8 BOM spreadsheets that open cleanly with Arabic and English characters in Microsoft Excel.',
+              'Click "Export Excel" for a neatly formatted spreadsheet ready to print or share with your accountant or co-owners.',
           },
         ],
-        tipTitle: 'Recommended Monthly Close',
+        tipTitle: 'A simple monthly habit',
         tipBody:
-          'On the 5th of each month, review the Overdue Rent and Property Profitability tabs and export an Excel copy for your monthly records.',
+          'On the 5th of each month, open Overdue Rent and Property Profitability and save an Excel copy for your monthly records.',
       },
     ],
-    statusGlossaryTitle: 'Rent Schedule Status Quick Reference',
+    statusGlossaryTitle: 'What Each Rent Status Means',
     statusGlossarySubtitle:
-      'Every monthly rent schedule carries an explicit status badge paired with color and clear meaning:',
+      'Color-coded badges make it easy to see where every monthly rent stands:',
     statusColBadge: 'Status',
-    statusColMeaning: 'Exact Accounting Meaning',
-    statusColAction: 'Recommended Landlord Action',
+    statusColMeaning: 'What it means',
+    statusColAction: 'What to do',
     statuses: [
       {
-        badge: 'PAID',
-        meaning: 'Valid posted payment allocations equal the full amount due.',
-        action: 'No action needed — open the payment receipt anytime.',
+        badge: 'Paid',
+        meaning: 'The full rent for this month has been paid.',
+        action: 'All set — view or share the receipt anytime.',
         tone: 'emerald',
       },
       {
-        badge: 'PARTIALLY_PAID',
-        meaning: 'Partially settled; unpaid remainder counts in Overdue Rent if past due date.',
-        action: 'Follow up for the remaining balance and record the next payment.',
+        badge: 'Partially Paid',
+        meaning: 'Part of the rent was paid, and a remaining balance is still open.',
+        action: 'Follow up with the tenant for the remaining amount.',
         tone: 'amber',
       },
       {
-        badge: 'DUE',
-        meaning: 'Due date is today with no payment recorded yet.',
-        action: 'Send a same-day payment reminder to the tenant.',
+        badge: 'Due Today',
+        meaning: 'This month’s rent is due today and hasn’t been recorded yet.',
+        action: 'Send a friendly payment reminder to the tenant.',
         tone: 'amber',
       },
       {
-        badge: 'OVERDUE',
-        meaning: 'Due date is strictly in the past with zero valid allocations.',
-        action: 'Contact the tenant immediately and monitor in Overdue Rent report.',
+        badge: 'Overdue',
+        meaning: 'The due date has passed and this rent is still unpaid.',
+        action: 'Contact the tenant and track it in your Overdue Rent list.',
         tone: 'crimson',
       },
       {
-        badge: 'UPCOMING',
-        meaning: 'Future schedule whose due date has not arrived yet.',
-        action: 'No action required — advance payments are accepted as lease credit.',
+        badge: 'Upcoming',
+        meaning: 'A future month whose due date hasn’t arrived yet.',
+        action: 'No action needed — advance payments are always welcome.',
         tone: 'neutral',
       },
       {
-        badge: 'VOIDED',
-        meaning: 'Cancelled unallocated future schedule (e.g., after early lease termination).',
-        action: 'Excluded from expected & outstanding rent while preserved for audit.',
+        badge: 'Cancelled',
+        meaning: 'A future month that was cancelled (for example, after an early move-out).',
+        action: 'Automatically excluded from what the tenant owes.',
         tone: 'neutral',
       },
     ],
-    formulasTitle: 'Core Financial Formulas & Date Bases',
+    formulasTitle: 'How Your Numbers Are Calculated',
     formulasSubtitle:
-      'Every KPI on the dashboard and reports follows a transparent, auditable definition:',
-    formulaColMetric: 'Financial Metric',
-    formulaColFormula: 'Formula',
-    formulaColNote: 'Accounting Basis',
+      'A plain-language explanation of the key numbers on your dashboard and reports:',
+    formulaColMetric: 'Number',
+    formulaColFormula: 'How it’s calculated',
+    formulaColNote: 'Helpful note',
     formulas: [
       {
-        metric: 'Expected Rent ([from, to])',
-        formula: 'SUM(amountDue) of non-voided schedules with dueDate in [from, to]',
-        note: 'Contractual accrual basis',
+        metric: 'Expected Rent',
+        formula: 'Total rent scheduled to be due during the period you picked.',
+        note: 'Excludes cancelled months.',
       },
       {
-        metric: 'Collected Rent ([from, to])',
-        formula: 'SUM(amount) of POSTED payments with paymentDate in [from, to]',
-        note: 'Cash basis — excludes deposits & reversals',
+        metric: 'Collected Rent',
+        formula: 'Actual rent money you received during that period.',
+        note: 'Excludes security deposits and reversed payments.',
       },
       {
-        metric: 'Outstanding Rent (asOfDate)',
-        formula: 'SUM(amountDue − validAllocatedAmount) due on or before asOfDate',
-        note: 'Guaranteed >= 0.00 EGP',
+        metric: 'Still Owed (Outstanding)',
+        formula: 'Total rent due up to today that hasn’t been paid yet.',
+        note: 'Updates automatically as soon as you record a payment.',
       },
       {
-        metric: 'Net Cash Flow ([from, to])',
-        formula: 'Collected Rent ([from, to]) − Total Posted Expenses ([from, to])',
-        note: 'True net cash surplus or deficit',
+        metric: 'Net Cash Flow',
+        formula: 'Collected Rent minus Expenses paid during the same period.',
+        note: 'Shows your real net profit for the period.',
       },
       {
-        metric: 'Collection Rate ([from, to])',
-        formula: '(Valid allocations on period schedules ÷ Expected Rent) × 100',
-        note: 'Safely displays 0% when Expected Rent = 0',
+        metric: 'Collection Rate',
+        formula: 'Percentage of expected rent you have already collected.',
+        note: 'A quick pulse check on on-time payments.',
       },
     ],
     faqTitle: 'Frequently Asked Questions',
     faqs: [
       {
-        q: 'Can I record a lump-sum payment covering 3 months in advance?',
-        a: 'Yes. Record the full transfer as one payment using Automatic FIFO. Eirady settles any open schedules first and keeps the excess as Unallocated Credit on that lease for future months.',
+        q: 'Can I record one payment that covers 3 months in advance?',
+        a: 'Yes. Record the full amount as a single payment. Eirady automatically pays off any open months first and saves the rest as Advance Credit on the lease for upcoming months.',
       },
       {
-        q: 'Why can’t I hard-delete a payment or expense I entered by mistake?',
-        a: 'To protect accounting integrity, posted ledger entries are append-only. Use "Reverse Payment" or "Reverse Expense" with a reason — totals and schedule balances update immediately while preserving the audit trail.',
+        q: 'What if a tenant only pays half the rent this month?',
+        a: 'Record the amount you received. That month automatically updates to "Partially Paid" and clearly shows the remaining balance until they pay the rest.',
       },
       {
-        q: 'Does a collected security deposit appear in Collected Rent?',
-        a: 'No. Record deposits inside the lease’s Security Deposit Ledger so they stay strictly separated from monthly rental income and Net Cash Flow.',
+        q: 'Does a security deposit show up as rent income?',
+        a: 'No. When you record a deposit in the lease’s Security Deposit section, it stays completely separate from your monthly rent and net profit.',
+      },
+      {
+        q: 'I entered the wrong amount for a payment — how do I fix it?',
+        a: 'Click "Reverse Payment" on that entry, add a short note (like "Wrong amount"), and then record the right payment. All totals update right away.',
+      },
+      {
+        q: 'Can I use Eirady from my phone?',
+        a: 'Yes! Eirady works smoothly on both mobile and desktop, so you can record payments and send WhatsApp receipts from anywhere.',
       },
     ],
     footerNote:
-      'Eirady (إيرادي) — Financial-First Property Management SaaS for Egypt • End-User Guide v1.0',
+      'Eirady (إيرادي) — Simple, Clear Property Management for Landlords in Egypt • User Guide',
   },
 };

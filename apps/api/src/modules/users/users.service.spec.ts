@@ -1,0 +1,120 @@
+import { NotFoundException } from '@nestjs/common';
+import {
+  LeaseStatus,
+  PropertyStatus,
+  TransactionStatus,
+  UnitAdministrativeStatus,
+} from '@prisma/client';
+import type { PrismaService } from '../../database/prisma.service';
+import type { AuditLogsService } from '../audit-logs/audit-logs.service';
+import type { MailService } from '../mail/mail.service';
+import { UsersService } from './users.service';
+
+describe('UsersService.getOnboardingStatus', () => {
+  const userId = 'owner-1';
+
+  function createService() {
+    const prisma = {
+      user: { findUnique: jest.fn() },
+      property: { count: jest.fn() },
+      unit: { count: jest.fn() },
+      tenant: { count: jest.fn() },
+      lease: { count: jest.fn() },
+      payment: { count: jest.fn() },
+    };
+
+    const service = new UsersService(
+      prisma as unknown as PrismaService,
+      {} as AuditLogsService,
+      {} as MailService,
+    );
+
+    return { service, prisma };
+  }
+
+  it('excludes archived properties and archived/parent-archived units when computing onboarding status', async () => {
+    const { service, prisma } = createService();
+    prisma.user.findUnique.mockResolvedValue({
+      emailVerifiedAt: new Date('2026-12-19T10:00:00Z'),
+      businessName: null,
+      onboardingDismissedAt: null,
+    });
+    prisma.property.count.mockResolvedValue(1);
+    prisma.unit.count.mockResolvedValue(1);
+    prisma.tenant.count.mockResolvedValue(0);
+    prisma.lease.count.mockResolvedValue(0);
+    prisma.payment.count.mockResolvedValue(0);
+
+    const status = await service.getOnboardingStatus(userId);
+
+    expect(prisma.property.count).toHaveBeenCalledWith({
+      where: {
+        ownerId: userId,
+        status: { not: PropertyStatus.ARCHIVED },
+      },
+    });
+    expect(prisma.unit.count).toHaveBeenCalledWith({
+      where: {
+        ownerId: userId,
+        administrativeStatus: { not: UnitAdministrativeStatus.ARCHIVED },
+        property: { status: { not: PropertyStatus.ARCHIVED } },
+      },
+    });
+    expect(prisma.lease.count).toHaveBeenCalledWith({
+      where: { ownerId: userId, status: LeaseStatus.ACTIVE },
+    });
+    expect(prisma.payment.count).toHaveBeenCalledWith({
+      where: { ownerId: userId, status: TransactionStatus.POSTED },
+    });
+
+    expect(status.completedCount).toBe(3);
+    expect(status.steps.find((s) => s.key === 'add_property')?.completed).toBe(
+      true,
+    );
+    expect(status.steps.find((s) => s.key === 'add_unit')?.completed).toBe(
+      true,
+    );
+  });
+
+  it('marks add_property and add_unit as incomplete once active counts drop to zero', async () => {
+    const { service, prisma } = createService();
+    prisma.user.findUnique.mockResolvedValue({
+      emailVerifiedAt: new Date('2026-12-19T10:00:00Z'),
+      businessName: null,
+      onboardingDismissedAt: null,
+    });
+    prisma.property.count.mockResolvedValue(0);
+    prisma.unit.count.mockResolvedValue(0);
+    prisma.tenant.count.mockResolvedValue(0);
+    prisma.lease.count.mockResolvedValue(0);
+    prisma.payment.count.mockResolvedValue(0);
+
+    const status = await service.getOnboardingStatus(userId);
+
+    expect(status.completedCount).toBe(1);
+    expect(status.percentComplete).toBe(14);
+    expect(status.steps.find((s) => s.key === 'verify_email')?.completed).toBe(
+      true,
+    );
+    expect(status.steps.find((s) => s.key === 'add_property')?.completed).toBe(
+      false,
+    );
+    expect(status.steps.find((s) => s.key === 'add_unit')?.completed).toBe(
+      false,
+    );
+  });
+
+  it('throws NotFoundException if user does not exist', async () => {
+    const { service, prisma } = createService();
+    prisma.user.findUnique.mockResolvedValue(null);
+    prisma.property.count.mockResolvedValue(0);
+    prisma.unit.count.mockResolvedValue(0);
+    prisma.tenant.count.mockResolvedValue(0);
+    prisma.lease.count.mockResolvedValue(0);
+    prisma.payment.count.mockResolvedValue(0);
+
+    await expect(service.getOnboardingStatus(userId)).rejects.toThrow(
+      NotFoundException,
+    );
+  });
+});

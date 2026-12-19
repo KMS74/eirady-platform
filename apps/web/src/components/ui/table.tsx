@@ -22,7 +22,7 @@ const TableHeader = React.forwardRef<
   <thead
     ref={ref}
     className={cn(
-      'bg-white/45 backdrop-blur-sm dark:bg-white/[0.03] [&_tr]:border-b [&_tr]:border-border/70',
+      'bg-muted/55 dark:bg-white/[0.025] [&_tr]:border-b [&_tr]:border-border/80',
       className,
     )}
     {...props}
