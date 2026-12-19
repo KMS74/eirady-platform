@@ -4,8 +4,10 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { configureNestApp } from './app.setup';
 import type { EnvConfig } from './config/env.config';
+import { initApiSentry } from './observability/sentry';
 
 async function bootstrap(): Promise<void> {
+  initApiSentry();
   const app = await NestFactory.create(AppModule);
   app.enableShutdownHooks();
 

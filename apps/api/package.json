@@ -36,6 +36,7 @@
     "@nestjs/throttler": "^6.4.0",
     "@pms/shared": "workspace:*",
     "@prisma/client": "^6.5.0",
+    "@sentry/nestjs": "^11.28.0",
     "archiver": "^8.0.0",
     "argon2": "^0.41.1",
     "bullmq": "^6.7.13",
