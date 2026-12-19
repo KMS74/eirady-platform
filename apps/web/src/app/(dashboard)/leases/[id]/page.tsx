@@ -491,7 +491,7 @@ export default function LeaseDetailPage() {
 
         {/* Tab 2: Security Deposit Ledger */}
         <TabsContent value="deposits" className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
             <Card>
               <CardHeader className="pb-1">
                 <CardTitle className="text-xs text-muted-foreground">
@@ -602,7 +602,7 @@ export default function LeaseDetailPage() {
                             ? tLeases(`paymentMethods.${dt.paymentMethod}`)
                             : '—'}
                         </TableCell>
-                        <TableCell className="max-w-xs truncate text-xs text-muted-foreground">
+                        <TableCell className="max-w-[180px] truncate text-xs text-muted-foreground sm:max-w-xs">
                           {dt.status === 'REVERSED'
                             ? dt.reversalReason
                             : (dt.reason ?? dt.referenceNumber ?? '—')}

@@ -121,7 +121,7 @@ export default function PropertyDetailPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -147,7 +147,7 @@ export default function PropertyDetailPage() {
         <h2 className="text-sm font-semibold text-muted-foreground">
           {tProp('financialSummary.title')}
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-xs font-medium text-muted-foreground">
@@ -228,9 +228,9 @@ export default function PropertyDetailPage() {
       </div>
 
       <Card className="overflow-hidden">
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
           <CardTitle className="text-base">{tUnits('title')}</CardTitle>
-          <span className="text-xs text-muted-foreground tabular-nums">
+          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
             {tProp('occupiedOfTotal', {
               occupied: property.occupiedUnitsCount,
               total: property.totalUnitsCount,

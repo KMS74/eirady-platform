@@ -142,7 +142,7 @@ export default function ExpensesPage() {
       </div>
 
       {/* Filters */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div className="relative">
           <Search className="pointer-events-none absolute start-3 top-3 h-4 w-4 text-muted-foreground" />
           <Input
@@ -326,7 +326,7 @@ export default function ExpensesPage() {
                         {tExp(`categories.${exp.category}`)}
                       </Badge>
                     </TableCell>
-                    <TableCell className="max-w-xs">
+                    <TableCell className="max-w-[180px] sm:max-w-xs">
                       <div className="truncate font-medium">
                         {exp.description}
                       </div>

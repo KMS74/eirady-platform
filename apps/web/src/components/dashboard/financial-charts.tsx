@@ -93,7 +93,7 @@ function FinancialTooltipCard({
   return (
     <div
       dir={locale === 'ar' ? 'rtl' : 'ltr'}
-      className="glass-floating min-w-[190px] rounded-2xl p-3.5 text-xs text-popover-foreground"
+      className="glass-floating min-w-[160px] max-w-[calc(100vw-3rem)] rounded-2xl p-3 text-xs text-popover-foreground sm:p-3.5"
     >
       <p className="mb-2 border-b border-border/65 pb-1.5 font-semibold text-foreground">
         {label}
@@ -187,6 +187,8 @@ export function MonthlyIncomeExpensesChart({
             />
             <XAxis
               dataKey="monthLabel"
+              interval="preserveStartEnd"
+              minTickGap={12}
               tickLine={false}
               axisLine={false}
               tick={{
@@ -198,7 +200,7 @@ export function MonthlyIncomeExpensesChart({
             <YAxis
               tickLine={false}
               axisLine={false}
-              width={48}
+              width={42}
               tickFormatter={formatCompactTick}
               tick={{
                 fontSize: 11,
@@ -292,6 +294,8 @@ export function NetCashFlowTrendChart({
             />
             <XAxis
               dataKey="monthLabel"
+              interval="preserveStartEnd"
+              minTickGap={12}
               tickLine={false}
               axisLine={false}
               tick={{
@@ -303,7 +307,7 @@ export function NetCashFlowTrendChart({
             <YAxis
               tickLine={false}
               axisLine={false}
-              width={48}
+              width={42}
               tickFormatter={formatCompactTick}
               tick={{
                 fontSize: 11,

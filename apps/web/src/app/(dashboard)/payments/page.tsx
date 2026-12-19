@@ -135,8 +135,8 @@ export default function PaymentsPage() {
       </div>
 
       {/* Filters */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <div className="relative">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="relative sm:col-span-2 xl:col-span-1">
           <Search className="pointer-events-none absolute start-3 top-3 h-4 w-4 text-muted-foreground" />
           <Input
             value={search}

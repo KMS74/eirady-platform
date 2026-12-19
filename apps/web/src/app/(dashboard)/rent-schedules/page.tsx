@@ -128,7 +128,7 @@ export default function RentSchedulesPage() {
       </div>
 
       {/* Filters */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Select
           dir={dir}
           value={propertyId || '__all__'}
@@ -208,7 +208,7 @@ export default function RentSchedulesPage() {
           clearable
         />
 
-        <div className="flex items-center justify-between gap-2 rounded-md border border-input bg-card px-3 py-2">
+        <div className="flex items-center justify-between gap-2 rounded-md border border-input bg-card px-3 py-2 sm:col-span-2 xl:col-span-1">
           <label
             htmlFor="overdue-only-switch"
             className="cursor-pointer text-xs font-medium"

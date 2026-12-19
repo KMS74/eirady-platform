@@ -164,7 +164,7 @@ export default function PaymentReceiptPage() {
     <div className="mx-auto max-w-[780px] space-y-5 print:max-w-none print:space-y-0">
       {/* Screen-only Action Toolbar */}
       <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 print:hidden">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <Button asChild variant="ghost" size="sm" className="gap-1.5 px-2">
             <Link href="/payments">
               <BackIcon className="h-4 w-4" />
@@ -244,7 +244,7 @@ export default function PaymentReceiptPage() {
         ) : null}
 
         {/* 1. Architectural Branded Header Band */}
-        <header className="relative bg-sidebar px-6 py-6 text-white sm:px-9 sm:py-7 print:bg-slate-900 print:px-6 print:py-4 print:text-white">
+        <header className="relative bg-sidebar px-4 py-5 text-white sm:px-9 sm:py-7 print:bg-slate-900 print:px-6 print:py-4 print:text-white">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center print:flex-row print:items-center print:gap-3">
             <div className="flex items-center gap-3.5 print:gap-3">
               {payment.showPoweredByBranding ? (
@@ -297,7 +297,7 @@ export default function PaymentReceiptPage() {
         </header>
 
         {/* Body Content */}
-        <div className="relative z-20 space-y-7 px-6 py-7 sm:px-9 sm:py-8 print:space-y-4 print:px-6 print:py-4">
+        <div className="relative z-20 space-y-6 px-4 py-6 sm:space-y-7 sm:px-9 sm:py-8 print:space-y-4 print:px-6 print:py-4">
           {/* Reversed Audit Notice */}
           {isReversed ? (
             <div className="flex items-start gap-3 rounded-xl border border-destructive/35 bg-destructive/10 p-4 text-sm text-destructive dark:text-red-300 print:border-red-300 print:bg-red-50 print:p-3 print:text-xs print:text-red-800">
@@ -325,7 +325,7 @@ export default function PaymentReceiptPage() {
               </p>
               <p
                 className={cn(
-                  'font-display text-3xl font-bold tracking-tight tabular-nums sm:text-4xl print:text-2xl',
+                  'break-words font-display text-3xl font-bold tracking-tight tabular-nums sm:text-4xl print:text-2xl',
                   isReversed
                     ? 'text-destructive line-through opacity-80'
                     : 'text-emerald-700 dark:text-emerald-400 print:text-emerald-700',
@@ -373,13 +373,13 @@ export default function PaymentReceiptPage() {
               </div>
 
               {payment.referenceNumber ? (
-                <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-1.5 text-muted-foreground print:text-slate-500">
+                <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 text-muted-foreground print:text-slate-500">
                     <Hash className="h-3.5 w-3.5" />
                     <span>{tPay('referenceNumber')}</span>
                   </span>
                   <span
-                    className="font-mono text-xs font-semibold text-foreground print:text-[11px] print:text-slate-900"
+                    className="min-w-0 break-all text-end font-mono text-xs font-semibold text-foreground print:text-[11px] print:text-slate-900"
                     dir="ltr"
                   >
                     {payment.referenceNumber}
@@ -586,7 +586,7 @@ export default function PaymentReceiptPage() {
         </div>
 
         {/* 7. Formal Verification Footer */}
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/25 px-6 py-4 text-[11px] text-muted-foreground sm:px-9 print:border-slate-200 print:bg-slate-50 print:px-6 print:py-2.5 print:text-[10px] print:text-slate-500">
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/25 px-4 py-4 text-[11px] text-muted-foreground sm:px-9 print:border-slate-200 print:bg-slate-50 print:px-6 print:py-2.5 print:text-[10px] print:text-slate-500">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 shrink-0 text-brand" />
             <span>

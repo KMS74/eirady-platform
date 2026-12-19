@@ -110,7 +110,12 @@ export default function TenantDetailPage() {
           </p>
         </div>
 
-        <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-fit"
+          onClick={() => setEditOpen(true)}
+        >
           <Pencil className="h-4 w-4" />
           <span>{tCommon('edit')}</span>
         </Button>

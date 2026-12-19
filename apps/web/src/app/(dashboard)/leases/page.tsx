@@ -102,8 +102,8 @@ export default function LeasesPage() {
 
       <PortfolioLimitBanner />
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="relative">
+      <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+        <div className="relative sm:col-span-2 md:col-span-1">
           <Search className="pointer-events-none absolute start-3 top-3 h-4 w-4 text-muted-foreground" />
           <Input
             value={search}

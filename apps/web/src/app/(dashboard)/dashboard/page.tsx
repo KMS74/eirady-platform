@@ -206,7 +206,7 @@ export default function FinancialDashboardPage() {
       {/* Period Preset & Property Filter Toolbar */}
       <Card>
         <CardContent className="flex flex-col gap-3 p-3.5 sm:p-3.5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="glass-subtle flex items-center gap-1 overflow-x-auto rounded-xl p-1 sm:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="glass-subtle flex max-w-full items-center gap-1 overflow-x-auto rounded-xl p-1 sm:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {PRESET_KEYS.map((key) => (
               <button
                 key={key}
@@ -226,7 +226,7 @@ export default function FinancialDashboardPage() {
 
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             {preset === 'custom' ? (
-              <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+              <div className="grid w-full grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:flex sm:w-auto">
                 <div className="w-full sm:w-40">
                   <DatePicker
                     value={fromDate}
@@ -349,21 +349,21 @@ export default function FinancialDashboardPage() {
                 </div>
 
                 <div className="mt-5 grid grid-cols-2 gap-3 border-t border-border/65 pt-4 text-xs">
-                  <div>
+                  <div className="min-w-0">
                     <p className="inline-flex items-center gap-1 text-muted-foreground">
-                      <span>{t('collectedRent')}</span>
+                      <span className="truncate">{t('collectedRent')}</span>
                       <MetricInfoTooltip text={t('tooltips.collectedRent')} />
                     </p>
-                    <p className="mt-1 font-display text-base font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+                    <p className="mt-1 font-display text-sm font-bold text-emerald-700 tabular-nums sm:text-base dark:text-emerald-400">
                       {formatEgp(kpis.collectedRent, locale)}
                     </p>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <p className="inline-flex items-center gap-1 text-muted-foreground">
-                      <span>{t('totalExpenses')}</span>
+                      <span className="truncate">{t('totalExpenses')}</span>
                       <MetricInfoTooltip text={t('tooltips.totalExpenses')} />
                     </p>
-                    <p className="mt-1 font-display text-base font-bold text-rose-600 tabular-nums dark:text-rose-400">
+                    <p className="mt-1 font-display text-sm font-bold text-rose-600 tabular-nums sm:text-base dark:text-rose-400">
                       {formatEgp(kpis.totalExpenses, locale)}
                     </p>
                   </div>
@@ -441,7 +441,7 @@ export default function FinancialDashboardPage() {
                       }}
                     />
                   </div>
-                  <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground tabular-nums">
                     <span>
                       {t('occupiedUnits')}:{' '}
                       <strong className="text-foreground">
@@ -459,7 +459,7 @@ export default function FinancialDashboardPage() {
 
                 <Separator className="my-1" />
 
-                <div className="flex items-center justify-between text-xs tabular-nums">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
                   <Link
                     href="/properties"
                     className="inline-flex items-center gap-1 text-muted-foreground hover:text-brand"
@@ -484,7 +484,7 @@ export default function FinancialDashboardPage() {
           </Card>
 
           {/* 4 Focused Financial KPI Cards */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Card className="glass-panel-interactive">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -496,7 +496,7 @@ export default function FinancialDashboardPage() {
                 </span>
               </CardHeader>
               <CardContent>
-                <div className="font-display text-2xl font-bold tabular-nums">
+                <div className="font-display text-xl font-bold tabular-nums sm:text-2xl">
                   {formatEgp(kpis.expectedRent, locale)}
                 </div>
               </CardContent>
@@ -513,7 +513,7 @@ export default function FinancialDashboardPage() {
                 </span>
               </CardHeader>
               <CardContent>
-                <div className="font-display text-2xl font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+                <div className="font-display text-xl font-bold text-emerald-700 tabular-nums sm:text-2xl dark:text-emerald-400">
                   {formatEgp(kpis.collectedRent, locale)}
                 </div>
               </CardContent>
@@ -530,7 +530,7 @@ export default function FinancialDashboardPage() {
                 </span>
               </CardHeader>
               <CardContent>
-                <div className="font-display text-2xl font-bold text-amber-700 tabular-nums dark:text-amber-400">
+                <div className="font-display text-xl font-bold text-amber-700 tabular-nums sm:text-2xl dark:text-amber-400">
                   {formatEgp(kpis.outstandingRent, locale)}
                 </div>
               </CardContent>
@@ -556,7 +556,7 @@ export default function FinancialDashboardPage() {
               <CardContent>
                 <div
                   className={cn(
-                    'font-display text-2xl font-bold tabular-nums',
+                    'font-display text-xl font-bold tabular-nums sm:text-2xl',
                     overdueNum > 0
                       ? 'text-red-600 dark:text-red-400'
                       : 'text-emerald-700 dark:text-emerald-400',
@@ -579,7 +579,7 @@ export default function FinancialDashboardPage() {
                   {t('charts.incomeVsExpensesDesc')}
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="px-3 sm:px-6">
                 <MonthlyIncomeExpensesChart
                   series={data.monthlySeries}
                   locale={locale}
@@ -596,7 +596,7 @@ export default function FinancialDashboardPage() {
                   {t('charts.netCashFlowTrendDesc')}
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="px-3 sm:px-6">
                 <NetCashFlowTrendChart
                   series={data.monthlySeries}
                   locale={locale}
@@ -609,7 +609,7 @@ export default function FinancialDashboardPage() {
           <div className="grid gap-4 lg:grid-cols-2">
             {/* Overdue Rent Queue */}
             <Card className="flex flex-col">
-              <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
                 <div className="flex items-center gap-2">
                   <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400" />
                   <CardTitle className="font-display text-base font-semibold">
@@ -689,7 +689,7 @@ export default function FinancialDashboardPage() {
 
             {/* Upcoming Obligations (Next 30 Days) */}
             <Card className="flex flex-col">
-              <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
                 <div className="flex items-center gap-2">
                   <CalendarClock className="h-4 w-4 text-brand" />
                   <CardTitle className="font-display text-base font-semibold">
@@ -766,7 +766,7 @@ export default function FinancialDashboardPage() {
 
           {/* Property-Level Financial Summary Table */}
           <Card className="overflow-hidden">
-            <CardHeader className="flex flex-row items-center justify-between pb-3">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
               <CardTitle className="font-display text-base font-semibold">
                 {t('queues.propertySummaryTitle')}
               </CardTitle>
@@ -784,8 +784,7 @@ export default function FinancialDashboardPage() {
                   {t('queues.propertySummaryEmpty')}
                 </p>
               ) : (
-                <div className="table-scrollbar overflow-x-auto">
-                  <Table>
+                <Table>
                     <TableHeader>
                       <TableRow>
                         <TableHead>{tProp('name')}</TableHead>
@@ -869,14 +868,13 @@ export default function FinancialDashboardPage() {
                       })}
                     </TableBody>
                   </Table>
-                </div>
               )}
             </CardContent>
           </Card>
 
           {/* Recent Posted Payments Feed */}
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-3">
+            <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 pb-3">
               <CardTitle className="font-display text-base font-semibold">
                 {t('queues.recentPaymentsTitle')}
               </CardTitle>

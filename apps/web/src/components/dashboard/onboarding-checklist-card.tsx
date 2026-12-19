@@ -58,11 +58,11 @@ export function OnboardingChecklistCard() {
 
   return (
     <Card className="relative overflow-hidden border-brand/30 bg-gradient-to-br from-brand-subtle/40 via-card to-card">
-      <CardHeader className="flex flex-row items-start justify-between gap-4 pb-3">
-        <div className="flex items-center gap-3.5">
+      <CardHeader className="flex flex-row items-start justify-between gap-2 pb-3 sm:gap-4">
+        <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-3.5">
           {/* Progress Ring */}
-          <div className="relative flex h-14 w-14 shrink-0 items-center justify-center">
-            <svg className="h-14 w-14 -rotate-90" viewBox="0 0 56 56">
+          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center sm:h-14 sm:w-14">
+            <svg className="h-12 w-12 -rotate-90 sm:h-14 sm:w-14" viewBox="0 0 56 56">
               <circle
                 cx="28"
                 cy="28"
@@ -85,12 +85,12 @@ export function OnboardingChecklistCard() {
                 className="text-brand transition-all duration-500"
               />
             </svg>
-            <span className="absolute text-xs font-bold tabular-nums">
+            <span className="absolute text-[11px] font-bold tabular-nums sm:text-xs">
               {onboarding.percentComplete}%
             </span>
           </div>
 
-          <div className="space-y-1">
+          <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
               <CardTitle className="flex items-center gap-1.5 font-display text-base sm:text-lg">
                 <Sparkles className="h-4 w-4 text-brand" />
