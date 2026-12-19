@@ -1,6 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { EnvConfig } from '../../config/env.config';
+import { EmailDispatchService } from './email-dispatch.service';
 import { MailService } from './mail.service';
 import { MAIL_TRANSPORT_TOKEN } from './transports/mail-transport.interface';
 import { MockMailTransport } from './transports/mock-mail.transport';
@@ -10,6 +11,7 @@ import { SmtpMailTransport } from './transports/smtp-mail.transport';
 @Module({
   providers: [
     MailService,
+    EmailDispatchService,
     MockMailTransport,
     SmtpMailTransport,
     {
@@ -25,6 +27,6 @@ import { SmtpMailTransport } from './transports/smtp-mail.transport';
       },
     },
   ],
-  exports: [MailService, MockMailTransport],
+  exports: [MailService, EmailDispatchService, MockMailTransport],
 })
 export class MailModule {}
