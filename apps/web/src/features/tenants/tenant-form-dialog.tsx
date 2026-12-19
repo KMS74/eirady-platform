@@ -22,7 +22,6 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
@@ -129,30 +128,33 @@ export function TenantFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg p-0">
-        {/* Header */}
-        <div className="border-b border-border/80 px-5 py-4 sm:px-6 sm:py-5">
-          <DialogHeader className="space-y-0">
-            <div className="flex items-start gap-3.5">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/12 text-brand ring-1 ring-brand/20">
-                <HeaderIcon className="h-5 w-5" />
-              </div>
-              <div className="min-w-0 space-y-1">
-                <DialogTitle className="text-base sm:text-lg">
-                  {tenant ? tTenants('editTenant') : tTenants('addTenant')}
-                </DialogTitle>
-                <DialogDescription className="text-xs sm:text-sm">
-                  {tenant
-                    ? tTenants('form.editSubtitle')
-                    : tTenants('form.addSubtitle')}
-                </DialogDescription>
-              </div>
+      <DialogContent className="flex max-h-[90dvh] max-w-lg flex-col gap-0 overflow-hidden p-0 sm:p-0">
+        {/* Sticky Header */}
+        <DialogHeader className="shrink-0 border-b border-border/70 bg-muted/25 px-4 py-4 pe-11 dark:bg-white/[0.02] sm:px-6 sm:py-5 sm:pe-12">
+          <div className="flex items-start gap-3.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/12 text-brand ring-1 ring-brand/20">
+              <HeaderIcon className="h-5 w-5" />
             </div>
-          </DialogHeader>
-        </div>
+            <div className="min-w-0 space-y-1">
+              <DialogTitle className="text-lg font-semibold tracking-tight">
+                {tenant ? tTenants('editTenant') : tTenants('addTenant')}
+              </DialogTitle>
+              <DialogDescription className="text-xs sm:text-sm">
+                {tenant
+                  ? tTenants('form.editSubtitle')
+                  : tTenants('form.addSubtitle')}
+              </DialogDescription>
+            </div>
+          </div>
+        </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate>
-          <div className="space-y-5 px-5 py-5 sm:px-6">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          {/* Scrollable Form Body */}
+          <div className="dialog-scrollbar flex-1 space-y-6 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
             {/* Section 1: Identity */}
             <div className="space-y-3.5">
               <p className="text-xs font-semibold text-muted-foreground">
@@ -298,8 +300,8 @@ export function TenantFormDialog({
             </div>
           </div>
 
-          {/* Footer */}
-          <DialogFooter className="border-t border-border/80 bg-muted/25 px-5 py-3.5 sm:px-6 dark:bg-white/[0.02]">
+          {/* Sticky Footer */}
+          <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-border/70 bg-muted/25 px-4 py-3.5 dark:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-end sm:px-6 sm:py-4">
             <Button
               type="button"
               variant="outline"
@@ -318,7 +320,7 @@ export function TenantFormDialog({
                   : tTenants('form.submitCreate')}
               </span>
             </Button>
-          </DialogFooter>
+          </div>
         </form>
       </DialogContent>
     </Dialog>
