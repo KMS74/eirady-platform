@@ -18,13 +18,13 @@ export function PdfGuideSection() {
       className="scroll-mt-20 border-b border-border/80 bg-background py-14 sm:py-18"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
           <div className="grid items-center lg:grid-cols-12">
-            <div className="bg-[#0A1E1A] p-6 text-white sm:p-8 lg:col-span-5">
+            <div className="bg-[#0E151D] p-6 text-white sm:p-8 lg:col-span-5">
               <h2 className="font-display text-xl font-bold text-white">
                 {copy.coverTitle}
               </h2>
-              <div className="mt-4 overflow-hidden rounded-xl border border-emerald-400/20 bg-[#0F2D27]">
+              <div className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-[#141D28]">
                 <Image
                   src="/brand/guide-cover-illustration.jpg"
                   alt={copy.coverTitle}

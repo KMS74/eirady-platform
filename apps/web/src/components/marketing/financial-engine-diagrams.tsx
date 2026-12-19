@@ -112,8 +112,8 @@ export function FinancialEngineDiagrams() {
               </div>
 
               <div className="grid items-center gap-5 lg:grid-cols-12">
-                <div className="rounded-xl border border-emerald-500/30 bg-[#0A1E1A] p-5 text-white lg:col-span-4">
-                  <div className="flex items-center gap-2 text-xs text-emerald-300">
+                <div className="rounded-xl border border-white/10 bg-[#0E151D] p-5 text-white shadow-sm lg:col-span-4">
+                  <div className="flex items-center gap-2 text-xs text-emerald-400">
                     <Wallet className="h-4 w-4" />
                     <span>{copy.tabs.split.incomingLabel}</span>
                   </div>
