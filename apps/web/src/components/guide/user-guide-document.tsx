@@ -55,8 +55,8 @@ export function UserGuideDocument({
       className="min-h-dvh bg-background font-sans text-foreground print:bg-white print:text-slate-900"
       style={{
         fontFamily: isArabic
-          ? 'var(--font-alexandria), var(--font-jakarta), system-ui, sans-serif'
-          : 'var(--font-jakarta), var(--font-alexandria), system-ui, sans-serif',
+          ? 'var(--font-arabic), var(--font-latin), system-ui, sans-serif'
+          : 'var(--font-latin), var(--font-arabic), system-ui, sans-serif',
       }}
     >
       {/* Screen-Only Action Toolbar */}

@@ -92,18 +92,16 @@
       0 6px 18px -4px rgba(0, 0, 0, 0.45);
   }
 
-  /* Minimal 2-family variable font stacks with seamless cross-script fallbacks */
+  /* Self-hosted variable font stacks (next/font/google) with seamless cross-script fallbacks */
   :root,
   [lang='ar'] {
-    --font-alexandria: 'Alexandria', 'Tahoma', 'Arial', sans-serif;
-    --font-jakarta: 'Plus Jakarta Sans', 'Avenir Next', 'Segoe UI', sans-serif;
-    --font-display: var(--font-alexandria), var(--font-jakarta);
-    --font-body: var(--font-alexandria), var(--font-jakarta);
+    --font-display: var(--font-arabic), var(--font-latin), 'Tahoma', 'Arial', sans-serif;
+    --font-body: var(--font-arabic), var(--font-latin), 'Tahoma', 'Arial', sans-serif;
   }
 
   [lang='en'] {
-    --font-display: var(--font-jakarta), var(--font-alexandria);
-    --font-body: var(--font-jakarta), var(--font-alexandria);
+    --font-display: var(--font-latin), var(--font-arabic), 'Segoe UI', sans-serif;
+    --font-body: var(--font-latin), var(--font-arabic), 'Segoe UI', sans-serif;
   }
 }
 
@@ -121,7 +119,7 @@
   }
 
   [lang='ar'] {
-    line-height: 1.65;
+    line-height: 1.7;
   }
 
   [lang='en'] {
@@ -162,11 +160,11 @@
   }
 
   [lang='ar'] :is(h1, h2) {
-    line-height: 1.32;
+    line-height: 1.35;
   }
 
   [lang='ar'] :is(h3, h4) {
-    line-height: 1.4;
+    line-height: 1.45;
   }
 
   [lang='en'] :is(h1, h2) {
