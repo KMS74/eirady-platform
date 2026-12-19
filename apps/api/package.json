@@ -17,7 +17,8 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
-    "prisma:studio": "prisma studio --port 5555"
+    "prisma:studio": "prisma studio --port 5555",
+    "mail:test": "node scripts/test-smtp.mjs"
   },
   "prisma": {
     "seed": "ts-node prisma/seed.ts"
@@ -44,6 +45,7 @@
     "exceljs": "^4.4.0",
     "helmet": "^8.0.0",
     "ioredis": "^6.1.1",
+    "nodemailer": "^10.6.7",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "reflect-metadata": "^0.2.2",
@@ -59,6 +61,7 @@
     "@types/express": "^5.0.0",
     "@types/jest": "^29.5.14",
     "@types/node": "^22.13.9",
+    "@types/nodemailer": "^8.0.2",
     "@types/passport-jwt": "^4.0.1",
     "@types/supertest": "^6.0.2",
     "eslint": "^9.21.0",

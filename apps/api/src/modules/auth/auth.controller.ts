@@ -11,7 +11,14 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { AUTH_COOKIE_NAMES, type UserProfileDto } from '@pms/shared';
+import {
+  AUTH_COOKIE_NAMES,
+  type RegisterResponseDto,
+  type ResendVerificationResponseDto,
+  type SupportedLocale,
+  type UserProfileDto,
+  type VerifyEmailResponseDto,
+} from '@pms/shared';
 import type { Request, Response } from 'express';
 import {
   type AuthenticatedUser,
@@ -24,6 +31,8 @@ import { clearAuthCookies, setAuthCookies } from './auth-cookies.helper';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
+import { ResendVerificationDto } from './dto/resend-verification.dto';
+import { VerifyEmailDto } from './dto/verify-email.dto';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -37,26 +46,62 @@ export class AuthController {
   @Public()
   @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Post('register')
-  @ApiOperation({ summary: 'Register a new landlord account' })
+  @ApiOperation({
+    summary: 'Register a new landlord account and send email verification link',
+  })
   async register(
     @Body() dto: RegisterDto,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<RegisterResponseDto> {
+    const result = await this.authService.register(dto);
+    this.attachLocaleCookie(res, result.user.preferredLanguage);
+    return result;
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Post('verify-email')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Verify landlord email with single-use token and open session',
+  })
+  async verifyEmail(
+    @Body() dto: VerifyEmailDto,
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
-  ): Promise<{ user: UserProfileDto }> {
-    const result = await this.authService.register(dto, {
+  ): Promise<VerifyEmailResponseDto> {
+    const result = await this.authService.verifyEmail(dto, {
       userAgent: req.headers['user-agent'],
       ipAddress: req.ip,
     });
 
     this.attachCookies(res, result.tokens, result.user.preferredLanguage);
-    return { user: result.user };
+    return {
+      user: result.user,
+      verified: true,
+    };
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Post('resend-verification')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Resend email verification link (anti-enumeration & cooldown-safe)',
+  })
+  async resendVerification(
+    @Body() dto: ResendVerificationDto,
+  ): Promise<ResendVerificationResponseDto> {
+    return this.authService.resendVerification(dto);
   }
 
   @Public()
   @Throttle({ default: { limit: 10, ttl: 60000 } })
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Authenticate landlord and set HttpOnly session cookies' })
+  @ApiOperation({
+    summary: 'Authenticate verified landlord and set HttpOnly session cookies',
+  })
   async login(
     @Body() dto: LoginDto,
     @Req() req: Request,
@@ -97,7 +142,9 @@ export class AuthController {
   @Public()
   @Post('logout')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Revoke refresh session and clear authentication cookies' })
+  @ApiOperation({
+    summary: 'Revoke refresh session and clear authentication cookies',
+  })
   async logout(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
@@ -121,6 +168,18 @@ export class AuthController {
   ): Promise<{ user: UserProfileDto }> {
     const profile = await this.usersService.findByIdOrThrow(user.userId);
     return { user: profile };
+  }
+
+  private attachLocaleCookie(res: Response, locale: SupportedLocale): void {
+    const isProd =
+      this.configService.get('NODE_ENV', { infer: true }) === 'production';
+    res.cookie(AUTH_COOKIE_NAMES.LOCALE, locale, {
+      httpOnly: false,
+      secure: isProd,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 365 * 24 * 60 * 60 * 1000,
+    });
   }
 
   private attachCookies(

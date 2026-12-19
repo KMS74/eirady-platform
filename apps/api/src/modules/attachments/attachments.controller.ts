@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
@@ -14,6 +15,7 @@ import { Throttle } from '@nestjs/throttler';
 import type {
   AttachmentDownloadUrlDto,
   AttachmentDto,
+  DeleteAttachmentResponseDto,
 } from '@pms/shared';
 import {
   type AuthenticatedUser,
@@ -60,5 +62,17 @@ export class AttachmentsController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<AttachmentDownloadUrlDto> {
     return this.attachmentsService.getDownloadUrl(user.userId, id);
+  }
+
+  @Delete(':id')
+  @ApiOperation({
+    summary:
+      'Delete an unlinked or DRAFT-lease attachment and reclaim storage quota',
+  })
+  async remove(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<DeleteAttachmentResponseDto> {
+    return this.attachmentsService.remove(user.userId, id);
   }
 }

@@ -1,5 +1,6 @@
 import {
   CreateBucketCommand,
+  DeleteObjectCommand,
   GetObjectCommand,
   HeadBucketCommand,
   PutObjectCommand,
@@ -8,6 +9,7 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
@@ -17,12 +19,14 @@ import type {
   AttachmentDownloadUrlDto,
   AttachmentDto,
   AttachmentEntityType,
+  DeleteAttachmentResponseDto,
 } from '@pms/shared';
 import { AuditAction, type Attachment } from '@prisma/client';
 import { createHash, randomUUID } from 'crypto';
 import type { EnvConfig } from '../../config/env.config';
 import { PrismaService } from '../../database/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import { EntitlementsService } from '../billing/entitlements.service';
 import { validateAttachmentBuffer } from './domain/file-validator';
 
 export interface UploadedBufferFile {
@@ -45,6 +49,7 @@ export class AttachmentsService {
     private readonly prisma: PrismaService,
     private readonly configService: ConfigService<EnvConfig, true>,
     private readonly auditLogs: AuditLogsService,
+    private readonly entitlementsService: EntitlementsService,
   ) {
     this.bucket = this.configService.get('S3_BUCKET', { infer: true });
     this.s3 = new S3Client({
@@ -84,6 +89,10 @@ export class AttachmentsService {
     }
 
     const validated = validateAttachmentBuffer(file.buffer, file.originalname);
+    await this.entitlementsService.assertStorageAvailable(
+      ownerId,
+      file.buffer.length,
+    );
     const checksumSha256 = createHash('sha256')
       .update(file.buffer)
       .digest('hex');
@@ -167,6 +176,94 @@ export class AttachmentsService {
       mimeType: attachment.mimeType,
       downloadUrl,
       expiresInSeconds: PRESIGNED_TTL_SECONDS,
+    };
+  }
+
+  async remove(
+    ownerId: string,
+    attachmentId: string,
+  ): Promise<DeleteAttachmentResponseDto> {
+    const attachment = await this.prisma.attachment.findFirst({
+      where: { id: attachmentId, ownerId },
+      include: {
+        leases: { select: { id: true, status: true } },
+        payments: { select: { id: true } },
+        depositTransactions: { select: { id: true } },
+        expenses: { select: { id: true } },
+      },
+    });
+
+    if (!attachment) {
+      throw new NotFoundException('Attachment not found');
+    }
+
+    const hasNonDraftLease = attachment.leases.some(
+      (lease) => lease.status !== 'DRAFT',
+    );
+    if (
+      hasNonDraftLease ||
+      attachment.payments.length > 0 ||
+      attachment.depositTransactions.length > 0 ||
+      attachment.expenses.length > 0
+    ) {
+      throw new ConflictException(
+        'Cannot delete an attachment linked to a posted financial record or non-draft lease',
+      );
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      if (attachment.leases.length > 0) {
+        await tx.lease.updateMany({
+          where: {
+            id: { in: attachment.leases.map((l) => l.id) },
+            ownerId,
+            status: 'DRAFT',
+          },
+          data: { contractAttachmentId: null },
+        });
+      }
+
+      await tx.attachment.delete({
+        where: { id: attachment.id },
+      });
+
+      await this.auditLogs.record(
+        {
+          ownerId,
+          actorUserId: ownerId,
+          entityType: 'ATTACHMENT',
+          entityId: attachment.id,
+          action: AuditAction.DELETE,
+          beforeSnapshot: {
+            entityType: attachment.entityType,
+            originalName: attachment.originalName,
+            mimeType: attachment.mimeType,
+            sizeBytes: attachment.sizeBytes,
+          },
+        },
+        tx,
+      );
+    });
+
+    try {
+      await this.s3.send(
+        new DeleteObjectCommand({
+          Bucket: attachment.storageBucket,
+          Key: attachment.storageKey,
+        }),
+      );
+    } catch (error) {
+      this.logger.warn(
+        `Deleted DB attachment ${attachment.id}, but S3 object cleanup warned: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+
+    return {
+      id: attachment.id,
+      deleted: true,
+      freedBytes: attachment.sizeBytes,
     };
   }
 

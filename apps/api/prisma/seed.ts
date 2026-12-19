@@ -1,13 +1,17 @@
 import {
   AuditAction,
+  BillingInterval,
+  BillingInvoiceStatus,
   DepositTransactionType,
   ExpenseCategory,
   LeaseStatus,
   PaymentMethod,
+  PlanCode,
   Prisma,
   PrismaClient,
   PropertyStatus,
   PropertyType,
+  SubscriptionStatus,
   TransactionStatus,
   UnitAdministrativeStatus,
   UnitType,
@@ -122,6 +126,9 @@ async function clearOwnerData(ownerId: string): Promise<void> {
   await prisma.unit.deleteMany({ where: { ownerId } });
   await prisma.tenant.deleteMany({ where: { ownerId } });
   await prisma.property.deleteMany({ where: { ownerId } });
+  await prisma.billingInvoice.deleteMany({ where: { ownerId } });
+  await prisma.subscription.deleteMany({ where: { ownerId } });
+  await prisma.emailVerificationToken.deleteMany({ where: { userId: ownerId } });
   await prisma.refreshToken.deleteMany({ where: { userId: ownerId } });
 }
 
@@ -134,11 +141,15 @@ async function main(): Promise<void> {
     type: argon2.argon2id,
   });
 
+  const verifiedAt = new Date();
+
   // 1. Upsert Primary Landlord (Arabic RTL) & Secondary Landlord (English LTR for multi-tenant isolation testing)
   const primaryOwner = await prisma.user.upsert({
     where: { email: DEMO_PRIMARY_EMAIL },
     update: {
+      emailVerifiedAt: verifiedAt,
       fullName: 'م. أحمد منصور',
+      businessName: 'مكتب منصور لإدارة الأملاك',
       phone: '+201002345678',
       preferredLanguage: 'ar',
       timezone: 'Africa/Cairo',
@@ -146,8 +157,10 @@ async function main(): Promise<void> {
     },
     create: {
       email: DEMO_PRIMARY_EMAIL,
+      emailVerifiedAt: verifiedAt,
       passwordHash,
       fullName: 'م. أحمد منصور',
+      businessName: 'مكتب منصور لإدارة الأملاك',
       phone: '+201002345678',
       preferredLanguage: 'ar',
       timezone: 'Africa/Cairo',
@@ -157,6 +170,7 @@ async function main(): Promise<void> {
   const secondaryOwner = await prisma.user.upsert({
     where: { email: DEMO_SECONDARY_EMAIL },
     update: {
+      emailVerifiedAt: verifiedAt,
       fullName: 'Dr. Sara El-Shafei',
       phone: '+201229876543',
       preferredLanguage: 'en',
@@ -165,6 +179,7 @@ async function main(): Promise<void> {
     },
     create: {
       email: DEMO_SECONDARY_EMAIL,
+      emailVerifiedAt: verifiedAt,
       passwordHash,
       fullName: 'Dr. Sara El-Shafei',
       phone: '+201229876543',
@@ -175,6 +190,57 @@ async function main(): Promise<void> {
 
   await clearOwnerData(primaryOwner.id);
   await clearOwnerData(secondaryOwner.id);
+
+  // Subscriptions & Sample Billing Invoice
+  const now = new Date();
+  const periodStart = new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000);
+  const periodEnd = new Date(periodStart.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+  const primarySub = await prisma.subscription.create({
+    data: {
+      ownerId: primaryOwner.id,
+      plan: PlanCode.PRO,
+      interval: BillingInterval.MONTHLY,
+      status: SubscriptionStatus.ACTIVE,
+      currentPeriodStart: periodStart,
+      currentPeriodEnd: periodEnd,
+      cancelAtPeriodEnd: false,
+      provider: 'paymob',
+    },
+  });
+
+  await prisma.billingInvoice.create({
+    data: {
+      ownerId: primaryOwner.id,
+      subscriptionId: primarySub.id,
+      number: 'EIR-2026-000101',
+      plan: PlanCode.PRO,
+      interval: BillingInterval.MONTHLY,
+      listPrice: new Prisma.Decimal('349.00'),
+      creditApplied: new Prisma.Decimal('0.00'),
+      amount: new Prisma.Decimal('349.00'),
+      currency: 'EGP',
+      status: BillingInvoiceStatus.PAID,
+      provider: 'paymob',
+      providerOrderId: 'PM-ORD-100245',
+      providerTxnId: 'PM-TXN-884512',
+      paymentMethodLabel: 'Visa •••• 4242',
+      periodStart,
+      periodEnd,
+      paidAt: periodStart,
+    },
+  });
+
+  await prisma.subscription.create({
+    data: {
+      ownerId: secondaryOwner.id,
+      plan: PlanCode.PRO,
+      status: SubscriptionStatus.TRIALING,
+      trialEndsAt: new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000),
+      cancelAtPeriodEnd: false,
+      provider: 'paymob',
+    },
+  });
 
   // =========================================================================
   // PRIMARY LANDLORD PORTFOLIO (م. أحمد منصور)

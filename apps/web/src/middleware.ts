@@ -12,6 +12,7 @@ const PROTECTED_PREFIXES = [
   '/expenses',
   '/reports',
   '/settings',
+  '/billing',
 ];
 
 const AUTH_ROUTES = ['/login', '/register'];
@@ -54,6 +55,7 @@ export const config = {
     '/expenses/:path*',
     '/reports/:path*',
     '/settings/:path*',
+    '/billing/:path*',
     '/login',
     '/register',
   ],

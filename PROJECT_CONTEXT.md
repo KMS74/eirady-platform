@@ -45,6 +45,8 @@ property-management-saas/
 │   │   │   └── modules/
 │   │   │       ├── auth/
 │   │   │       ├── users/
+│   │   │       ├── mail/               # Swappable SMTP (Nodemailer/Mailpit) & mock email transport
+│   │   │       ├── billing/            # SaaS subscriptions, Paymob Intention API & entitlements
 │   │   │       ├── properties/
 │   │   │       ├── units/
 │   │   │       ├── tenants/
@@ -62,7 +64,7 @@ property-management-saas/
 │       ├── messages/                   # ar.json (default) & en.json
 │       └── src/
 │           ├── app/
-│           │   ├── (auth)/             # /login, /register
+│           │   ├── (auth)/             # /login, /register, /verify-email
 │           │   └── (dashboard)/        # /dashboard, /properties, /units, /tenants, /leases,
 │           │                           # /rent-schedules, /payments, /expenses, /reports, /settings
 │           ├── components/
@@ -151,6 +153,8 @@ Every metric explicitly defines its date basis:
 5. **Deposit Isolation**: Security deposits (`DepositTransaction`) must never contribute to rental income, collected rent, or rent collection rate.
 6. **Full Auditability**: Every financial creation, allocation, amendment, and reversal writes an immutable `AuditLog` record inside the same database transaction.
 7. **Strict Owner Isolation**: Cross-owner data reads, mutations, or foreign-key links are strictly rejected at both the service layer and database composite foreign-key layer. Never trust a client-supplied `ownerId`.
+8. **Soft-Downgrade Ledger Continuity**: Subscription expiry or downgrade to `FREE` must never delete data or block recording rent payments/expenses on existing leases; plan limits (`402 Payment Required`) gate new portfolio expansion and premium exports/branding only.
+9. **Verified Idempotent Billing Webhooks**: Subscription activation requires constant-time HMAC signature verification, exact invoice amount/currency matching, and `BillingWebhookEvent` idempotency.
 
 ---
 

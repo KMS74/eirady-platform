@@ -29,7 +29,11 @@ export class UsersService {
     return {
       id: user.id,
       email: user.email,
+      emailVerifiedAt: user.emailVerifiedAt
+        ? user.emailVerifiedAt.toISOString()
+        : null,
       fullName: user.fullName,
+      businessName: user.businessName,
       phone: user.phone,
       preferredLanguage: locale,
       timezone: user.timezone,
@@ -64,6 +68,14 @@ export class UsersService {
       data: {
         ...(dto.fullName !== undefined
           ? { fullName: dto.fullName.trim() }
+          : {}),
+        ...(dto.businessName !== undefined
+          ? {
+              businessName:
+                dto.businessName && dto.businessName.trim().length > 0
+                  ? dto.businessName.trim()
+                  : null,
+            }
           : {}),
         ...(dto.phone !== undefined
           ? {

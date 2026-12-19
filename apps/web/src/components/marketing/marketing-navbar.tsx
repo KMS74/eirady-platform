@@ -5,11 +5,13 @@ import type { SupportedLocale } from '@pms/shared';
 import { Menu, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { BrandLogoMark } from '@/components/brand/brand-logo';
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { Button } from '@/components/ui/button';
 import { MARKETING_CONTENT } from '@/lib/content/marketing-content';
+import { cn } from '@/lib/utils';
 
 export interface MarketingNavbarProps {
   isAuthenticated: boolean;
@@ -17,19 +19,21 @@ export interface MarketingNavbarProps {
 
 export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
   const locale = useLocale() as SupportedLocale;
+  const pathname = usePathname();
   const tApp = useTranslations('app');
   const copy = MARKETING_CONTENT[locale].nav;
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   const navLinks = [
-    { href: '#how-it-works', label: copy.howItWorks },
-    { href: '#features', label: copy.features },
-    { href: '#user-guide', label: copy.userGuide },
+    { href: '/#how-it-works', label: copy.howItWorks, matchPath: null },
+    { href: '/#features', label: copy.features, matchPath: null },
+    { href: '/pricing', label: copy.pricing, matchPath: '/pricing' },
+    { href: '/#user-guide', label: copy.userGuide, matchPath: null },
   ] as const;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="glass-bar sticky top-0 z-40">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -41,15 +45,24 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-          {navLinks.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="rounded-lg px-3.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {item.label}
-            </a>
-          ))}
+          {navLinks.map((item) => {
+            const isActive =
+              item.matchPath !== null && pathname === item.matchPath;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  'rounded-lg px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  isActive
+                    ? 'bg-brand/10 font-semibold text-brand dark:bg-emerald-500/15 dark:text-emerald-300'
+                    : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground',
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -59,26 +72,29 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
           </div>
 
           {isAuthenticated ? (
-            <Button
-              asChild
-              size="sm"
-              className="h-9 bg-brand px-4 text-brand-foreground hover:bg-brand/90"
-            >
+            <Button asChild size="sm" className="h-9 px-3.5 sm:px-4">
               <Link href="/dashboard">{copy.openDashboard}</Link>
             </Button>
           ) : (
-            <div className="hidden items-center gap-2 sm:flex">
-              <Button asChild variant="ghost" size="sm" className="h-9 px-3.5">
-                <Link href="/login">{copy.signIn}</Link>
-              </Button>
+            <>
+              {/* Compact primary CTA visible even on mobile header */}
               <Button
                 asChild
                 size="sm"
-                className="h-9 bg-brand px-4 text-brand-foreground hover:bg-brand/90"
+                className="h-8 px-3 text-xs sm:hidden"
               >
                 <Link href="/register">{copy.createAccount}</Link>
               </Button>
-            </div>
+
+              <div className="hidden items-center gap-2 sm:flex">
+                <Button asChild variant="ghost" size="sm" className="h-9 px-3.5">
+                  <Link href="/login">{copy.signIn}</Link>
+                </Button>
+                <Button asChild size="sm" className="h-9 px-4">
+                  <Link href="/register">{copy.createAccount}</Link>
+                </Button>
+              </div>
+            </>
           )}
 
           <Button
@@ -100,48 +116,51 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
       </div>
 
       {mobileOpen ? (
-        <div className="border-t border-border bg-card px-4 pb-5 pt-3 md:hidden">
+        <div className="glass-floating border-t border-border/80 px-4 pb-5 pt-3 md:hidden">
           <nav className="flex flex-col gap-1">
-            {navLinks.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground hover:bg-muted"
-              >
-                {item.label}
-              </a>
-            ))}
+            {navLinks.map((item) => {
+              const isActive =
+                item.matchPath !== null && pathname === item.matchPath;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    'rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                    isActive
+                      ? 'bg-brand/12 font-semibold text-brand dark:bg-emerald-500/15 dark:text-emerald-300'
+                      : 'text-foreground hover:bg-muted/70',
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-            <div className="flex items-center gap-2">
-              <ThemeToggle />
-              <LocaleSwitcher />
+          <div className="mt-4 space-y-3 border-t border-border/80 pt-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <ThemeToggle />
+                <LocaleSwitcher />
+              </div>
             </div>
 
             {isAuthenticated ? (
-              <Button
-                asChild
-                size="sm"
-                className="bg-brand text-brand-foreground hover:bg-brand/90"
-              >
+              <Button asChild size="sm" className="h-10 w-full">
                 <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
                   {copy.openDashboard}
                 </Link>
               </Button>
             ) : (
-              <div className="flex items-center gap-2">
-                <Button asChild variant="outline" size="sm">
+              <div className="grid grid-cols-2 gap-2">
+                <Button asChild variant="outline" size="sm" className="h-10">
                   <Link href="/login" onClick={() => setMobileOpen(false)}>
                     {copy.signIn}
                   </Link>
                 </Button>
-                <Button
-                  asChild
-                  size="sm"
-                  className="bg-brand text-brand-foreground hover:bg-brand/90"
-                >
+                <Button asChild size="sm" className="h-10">
                   <Link href="/register" onClick={() => setMobileOpen(false)}>
                     {copy.createAccount}
                   </Link>

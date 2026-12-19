@@ -6,6 +6,7 @@ import { AppModule } from '../src/app.module';
 import { configureNestApp } from '../src/app.setup';
 import { getTodayIsoInTimezone } from '../src/common/utils/date.utils';
 import { PrismaService } from '../src/database/prisma.service';
+import { MockMailTransport } from '../src/modules/mail/transports/mock-mail.transport';
 
 function extractAccessToken(
   setCookieHeader: string[] | string | undefined,
@@ -23,12 +24,22 @@ function extractAccessToken(
   throw new Error('pms_access_token cookie not found');
 }
 
+function extractVerificationToken(text: string): string {
+  const match = text.match(/\/verify-email\?token=([^\s"'<>]+)/);
+  if (!match?.[1]) {
+    throw new Error('Verification token URL not found in mock email');
+  }
+  return decodeURIComponent(match[1]);
+}
+
 describe('Phase 3 Financial Domain — Payments, Allocations, Concurrency, Reversals & Expenses (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
+  let mockMail: MockMailTransport;
 
   beforeAll(async () => {
     process.env.NODE_ENV = 'test';
+    process.env.MAIL_PROVIDER = 'mock';
     process.env.DATABASE_URL =
       process.env.TEST_DATABASE_URL ??
       'postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public';
@@ -42,6 +53,8 @@ describe('Phase 3 Financial Domain — Payments, Allocations, Concurrency, Rever
     await app.init();
 
     prisma = app.get(PrismaService);
+    mockMail = app.get(MockMailTransport);
+    mockMail.clearOutbox();
     await cleanDatabase(prisma);
   });
 
@@ -68,8 +81,28 @@ describe('Phase 3 Financial Domain — Payments, Allocations, Concurrency, Rever
     await db.unit.deleteMany();
     await db.tenant.deleteMany();
     await db.property.deleteMany();
+    await db.emailVerificationToken.deleteMany();
     await db.refreshToken.deleteMany();
     await db.user.deleteMany();
+  }
+
+  async function registerAndVerifyOwner(
+    server: App,
+    payload: { fullName: string; email: string; password: string },
+  ): Promise<string> {
+    await request(server)
+      .post('/api/v1/auth/register')
+      .send(payload)
+      .expect(201);
+    const mail = mockMail.findLatestByRecipient(payload.email);
+    if (!mail) {
+      throw new Error(`Verification email not found for ${payload.email}`);
+    }
+    const verifyRes = await request(server)
+      .post('/api/v1/auth/verify-email')
+      .send({ token: extractVerificationToken(mail.text) })
+      .expect(200);
+    return `Bearer ${extractAccessToken(verifyRes.headers['set-cookie'])}`;
   }
 
   it('enforces payment idempotency, FIFO & manual allocations, advance credit, payment & expense reversals, concurrent row-locking invariants, and cross-owner isolation', async () => {
@@ -77,26 +110,18 @@ describe('Phase 3 Financial Domain — Payments, Allocations, Concurrency, Rever
     const todayIso = getTodayIsoInTimezone('Africa/Cairo');
     const yearMonth = todayIso.slice(0, 7);
 
-    // 1. Register Owner A & Owner B
-    const regA = await request(server)
-      .post('/api/v1/auth/register')
-      .send({
-        fullName: 'أحمد منصور',
-        email: 'owner.phase3.a@example.com',
-        password: 'StrongPassword#2026',
-      })
-      .expect(201);
-    const authA = `Bearer ${extractAccessToken(regA.headers['set-cookie'])}`;
+    // 1. Register & verify Owner A & Owner B
+    const authA = await registerAndVerifyOwner(server, {
+      fullName: 'أحمد منصور',
+      email: 'owner.phase3.a@example.com',
+      password: 'StrongPassword#2026',
+    });
 
-    const regB = await request(server)
-      .post('/api/v1/auth/register')
-      .send({
-        fullName: 'سارة الشافعي',
-        email: 'owner.phase3.b@example.com',
-        password: 'StrongPassword#2026',
-      })
-      .expect(201);
-    const authB = `Bearer ${extractAccessToken(regB.headers['set-cookie'])}`;
+    const authB = await registerAndVerifyOwner(server, {
+      fullName: 'سارة الشافعي',
+      email: 'owner.phase3.b@example.com',
+      password: 'StrongPassword#2026',
+    });
 
     // 2. Create 2 Properties, 2 Units, 1 Tenant, and 2 Active Leases
     const prop1 = await request(server)

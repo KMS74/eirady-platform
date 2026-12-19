@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import type { SupportedLocale } from '@pms/shared';
-import { Building2, Download } from 'lucide-react';
+import { Building2, CreditCard } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -39,7 +39,6 @@ export function HeroLedgerShowcase({
   const locale = useLocale() as SupportedLocale;
   const isArabic = locale === 'ar';
   const hero = MARKETING_CONTENT[locale].hero;
-  const guideHref = MARKETING_CONTENT[locale].guideSection.primaryPdfHref;
 
   const [activeIndex, setActiveIndex] = React.useState(0);
   const currentStep = hero.demoSteps[activeIndex] ?? hero.demoSteps[0]!;
@@ -87,10 +86,10 @@ export function HeroLedgerShowcase({
               size="lg"
               className="h-11 gap-2 px-5 text-sm font-medium"
             >
-              <a href={guideHref} download>
-                <Download className="h-4 w-4 text-brand" />
+              <Link href="/pricing">
+                <CreditCard className="h-4 w-4 text-brand" />
                 <span>{hero.secondaryCtaPdf}</span>
-              </a>
+              </Link>
             </Button>
           </div>
         </div>

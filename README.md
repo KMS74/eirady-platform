@@ -27,7 +27,8 @@ docker/
 - **Isolated Security Deposits**: `DepositTransaction` records (`COLLECTION`, `DEDUCTION`, `REFUND`) are strictly excluded from rental income and cash collection reports.
 - **Lease-Derived Occupancy**: Unit occupancy (`OCCUPIED` / `VACANT`) is computed deterministically from active lease contracts and dates, backed by PostgreSQL `btree_gist` overlap exclusion constraints.
 - **Strict Owner Isolation**: Every query and mutation scopes to the authenticated landlord (`@CurrentUser()`), reinforced by composite `(id, owner_id)` database foreign keys.
-- **Bilingual Arabic RTL & English LTR**: Arabic (`Noto Kufi Arabic`) default with instant switch to English (`Plus Jakarta Sans` + `DM Sans`), Light/Dark mode, localized Zod + API validation errors, and Egyptian Arabic (`arEG`) calendar pickers.
+- **Tiered Micro-SaaS Subscriptions & Paymob Billing (`EGP`)**: 4 plans (`Free`, `Starter 149 EGP`, `Pro 349 EGP`, `Business 799 EGP`) with a 14-day free Pro trial, soft-downgrade HTTP 402 entitlement enforcement, Paymob Unified Checkout Intention API (Cards, Wallets, Fawry), SHA-512 HMAC webhook verification, custom receipt branding, and printable invoices.
+- **Bilingual Arabic RTL & English LTR**: Arabic (`Alexandria`) default with instant switch to English (`Plus Jakarta Sans`), Light/Dark mode, localized Zod + API validation errors, and Egyptian Arabic (`arEG`) calendar pickers.
 
 ---
 
@@ -45,10 +46,11 @@ cp .env.example apps/api/.env
 ```
 > Note: Local PostgreSQL is mapped to host port **`5433`** (`pms_dev` and `pms_test`) to avoid colliding with existing local Postgres instances on `5432`.
 
-### 2. Start Infrastructure (PostgreSQL 16, Redis 7, RustFS S3)
+### 2. Start Infrastructure (PostgreSQL 16, Redis 7, RustFS S3, Mailpit)
 ```bash
 pnpm docker:up
 ```
+> Mailpit captures local SMTP emails (`localhost:1025`) with a web inbox at `http://localhost:8025` for testing account email verification.
 
 ### 3. Install Dependencies, Migrate & Seed Demo Portfolio
 ```bash
@@ -70,6 +72,7 @@ pnpm dev
 - **REST API**: `http://localhost:4000/api/v1`
 - **Swagger / OpenAPI**: `http://localhost:4000/api/docs`
 - **Health Readiness**: `http://localhost:4000/api/v1/health`
+- **Local Email Inbox (Mailpit)**: `http://localhost:8025`
 - **Prisma Studio**: `pnpm db:studio` (`http://localhost:5555`)
 
 ---
@@ -79,8 +82,8 @@ pnpm dev
 ```bash
 pnpm typecheck     # Strict TypeScript check across shared, api, web
 pnpm lint          # ESLint across all packages (zero warnings policy)
-pnpm test          # Backend domain unit tests (9 suites, 29 tests)
-pnpm test:e2e      # PostgreSQL + S3 E2E suites (5 suites incl. concurrency & exports)
+pnpm test          # Backend domain unit tests (18 suites, 100 tests)
+pnpm test:e2e      # PostgreSQL + S3 E2E suites (6 suites incl. billing, concurrency & exports)
 pnpm build         # Full production build across shared, api, web
 ```
 

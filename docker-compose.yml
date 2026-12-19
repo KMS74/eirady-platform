@@ -46,6 +46,14 @@ services:
     volumes:
       - pms_s3_data:/data
 
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: pms_mailpit
+    restart: unless-stopped
+    ports:
+      - "${SMTP_PORT:-1025}:1025"
+      - "${MAILPIT_WEB_PORT:-8025}:8025"
+
 volumes:
   pms_postgres_data:
   pms_redis_data:

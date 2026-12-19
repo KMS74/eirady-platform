@@ -12,8 +12,10 @@ This document tracks incremental delivery across six milestones (**Phase 0** thr
 | **Phase 1** | Foundation & Core Entities | **Completed** | Monorepo scaffolding, Docker Compose, Prisma schema + SQL constraints, Auth, User Settings (`ar`/`en`), Properties, Units, Tenants CRUD |
 | **Phase 2** | Rental Domain | **Completed** | Leases lifecycle, overlap exclusion (`btree_gist`), contract attachments, `RentAmendment`, `DepositTransaction` ledger, idempotent `RentSchedule` engine |
 | **Phase 3** | Financial Domain | **Completed** | Payments (`Cash`, `InstaPay`, `Bank Transfer`, `Other`), FIFO & manual `PaymentAllocation` engine, lease credit, receipts, reversals, Expenses, `AuditLog` |
-| **Phase 4** | Financial Dashboard & Reports | Pending | 11-metric Financial Dashboard, Recharts cash-flow visualizations, 6 filtered Financial Reports, CSV & Excel (`.xlsx`) exports |
-| **Phase 5** | Production Readiness | Pending | Security & IDOR audit, BullMQ scheduled status/notification worker, rate-limiting hardening, OpenAPI polish, Docker deployment & CI pipeline |
+| **Phase 4** | Financial Dashboard & Reports | **Completed** | 11-metric Financial Dashboard, Recharts cash-flow visualizations, 6 filtered Financial Reports, CSV & Excel (`.xlsx`) exports |
+| **Phase 5** | Production Readiness | **Completed** | Security & IDOR audit, BullMQ scheduled status/notification worker, rate-limiting hardening, OpenAPI polish, Docker deployment & CI pipeline |
+| **Phase 6** | Micro-SaaS Subscriptions & Billing | **Completed** | Tiered EGP plans (`FREE`/`STARTER`/`PRO`/`BUSINESS`), 14-day Pro trial, Paymob Intention API + SHA-512 HMAC webhooks, soft-downgrade HTTP 402 limits, `/pricing`, legal compliance pages, Billing Settings & printable invoices |
+| **Phase 6.1** | Email Verification on Signup | **Completed** | Strict email verification gate (`emailVerifiedAt`, single-use SHA-256 `EmailVerificationToken`), `MailModule` (Nodemailer SMTP + Mailpit + in-memory `MockMailTransport`), `/verify-email` flow, unverified login recovery, and anti-enumeration resend |
 
 ---
 
@@ -147,3 +149,37 @@ This document tracks incremental delivery across six milestones (**Phase 0** thr
 - [x] **Security & Performance Audit**: Verified SQL index coverage on `(owner_id, is_voided, due_date)`, `(owner_id, status, payment_date)`, `(owner_id, status, expense_date)`, and `(owner_id, read_at, created_at)`; added structured HTTP request logging with `X-Request-Id` correlation, graceful shutdown hooks (`SIGTERM`), production Swagger gating, `helmet`, CORS, `HttpOnly` cookies, rate limiting, and Phase 5 E2E IDOR/security verification (`5/5` E2E suites passing).
 - [x] **Realistic Demo Seed (`prisma/seed.ts`)**: Idempotent Egyptian landlord seed (`ahmed.mansour@eirady.eg` / `sara.elshafei@eirady.eg`, password `Password#2026`) covering Maadi, Nasr City, and Mohandessin properties, units, leases, InstaPay/Cash payments, partial arrears, and expenses.
 - [x] **Deployment & CI**: Multi-stage non-root `Dockerfile`s for `apps/api` and `apps/web` (standalone Next.js), `docker-compose.prod.yml`, `.dockerignore`, GitHub Actions CI workflow (`.github/workflows/ci.yml`), and complete setup/operations `README.md`.
+
+---
+
+## Phase 6 — Micro-SaaS Subscriptions, Paymob Billing & Entitlements
+
+### 6.1 Shared Plan Catalog & Database Layer
+- [x] Single-source-of-truth plan catalog (`packages/shared/src/plans.ts`) defining `FREE` (0 EGP, 3 units, 1 property, 200 MB), `STARTER` (149/1,490 EGP, 15 units, 5 properties, 2 GB), `PRO` (349/3,490 EGP, 50 units, unlimited properties, 10 GB), and `BUSINESS` (799/7,990 EGP, 200 units, unlimited properties, 50 GB), plus 14-day Pro trial and 3-day grace window.
+- [x] Prisma models (`Subscription`, `BillingInvoice`, `BillingWebhookEvent`, and `User.businessName`) with composite `(id, owner_id)` tenant constraints, financial positivity checks, and migration backfill granting existing users a 14-day Pro trial.
+
+### 6.2 Billing Engine, Paymob Gateway & Entitlement Enforcement (`BillingModule`)
+- [x] Pure subscription state engine (`subscription-state.ts`): deterministic real-time `resolveEffectivePlan`, stacked early renewals (zero lost days), prorated mid-cycle upgrade credits, 3-day grace window, and daily `06:30 Africa/Cairo` lifecycle transitions & reminders.
+- [x] Swappable `BillingProvider` interface with `PaymobBillingProvider` (Paymob Egypt Unified Checkout Intention API supporting Cards, Mobile Wallets, and Fawry/Kiosks) and `MockBillingProvider` (non-production local/E2E sandbox).
+- [x] Constant-time 20-field lexicographical SHA-512 HMAC verification (`paymob-hmac.ts`), strict invoice amount/currency matching, and `BillingWebhookEvent` idempotency.
+- [x] Soft-downgrade HTTP 402 enforcement (`PLAN_LIMIT_REACHED`, `FEATURE_NOT_IN_PLAN`) across Properties (create/restore checks both property and unit caps), Units (create/duplicate/unarchive + archived-property guard), Leases (`create` and `activate` check both property and unit caps, while `endDate` extension stays permitted on existing active leases), Attachments (storage cap + safe `DELETE /attachments/:id` for unlinked/`DRAFT` files), and `@RequiresFeature` Report gates — excluding units inside archived properties from active quota so downsizing cleanly unlocks Free limits while preserving read access and payment/expense recording on existing leases.
+- [x] Tier-aware receipt branding: custom `businessName` on paid plans vs. viral `"Powered by Eirady"` badge on Free receipts.
+
+### 6.3 Public Marketing, Legal Compliance & In-App Billing Workspace
+- [x] Public `/pricing` page (Monthly/Annual EGP switcher, Egyptian payment rails strip, 3-group comparison ledger table, and FAQ), home page pricing & roadmap sections, and bilingual legal pages (`/terms`, `/privacy`, `/refund-policy`) required for Paymob merchant onboarding.
+- [x] Tabbed `/settings` workspace with `BillingSettings` (plan summary, cancel/resume with dynamic over-Free warning, usage progress bars with over-limit states, checkout selector, invoice history), `PortfolioLimitBanner` across portfolio pages, global 402 `UpgradeDialog` (incl. report exports & attachment uploads), `SubscriptionBanner`, sidebar plan card, `/billing/return`, and printable `/billing/invoices/[id]`.
+- [x] Unit tests (`subscription-state.spec.ts`, `paymob-hmac.spec.ts`, `entitlements.service.spec.ts`, `auth.service.spec.ts`) and PostgreSQL E2E suite (`phase6-billing.e2e-spec.ts`) covering trial provisioning, soft downgrades, multi-property downsizing & draft lease gating, 402 payloads, HMAC tampering rejections, amount mismatch rejections, webhook replay idempotency, prorated upgrades, attachment cleanup, and cross-owner IDOR isolation.
+
+---
+
+## Email Verification on Account Registration
+
+- [x] **Schema & Migration (`20261217210000_add_email_verification`)**: Added `User.emailVerifiedAt` (with migration backfill for existing accounts) and `EmailVerificationToken` storing SHA-256 token hashes, expiry, single-use `usedAt`, and `revokedAt`.
+- [x] **Mail Infrastructure (`MailModule`)**: Added swappable `MAIL_TRANSPORT_TOKEN` (`SmtpMailTransport` via Nodemailer + Mailpit in `docker-compose.yml` for local dev, `MockMailTransport` in-memory outbox for unit/E2E tests) and bilingual Arabic RTL / English LTR HTML+text templates with HTML-escaping.
+- [x] **Strict Verification Enforcement (`AuthModule`)**:
+  - `POST /api/v1/auth/register` creates unverified accounts (or safely recovers unverified re-registrations outside cooldown), provisions the trial subscription, dispatches the verification link, and returns `201` without issuing session cookies.
+  - `POST /api/v1/auth/login` verifies Argon2id credentials first and blocks unverified accounts with `403 EMAIL_NOT_VERIFIED`; `POST /api/v1/auth/refresh` blocks unverified sessions.
+  - `POST /api/v1/auth/verify-email` atomically claims the single-use token, sets `emailVerifiedAt`, resets the 14-day Pro trial start window to verification time, and issues `HttpOnly` session cookies.
+  - `POST /api/v1/auth/resend-verification` enforces `@Throttle` + per-account cooldown with anti-enumeration responses.
+- [x] **Frontend Verification UX (`apps/web`)**: Added `/verify-email` (`VerifyEmailView`), updated `/register` redirect, added inline unverified login recovery banner + 1-click resend on `/login`, displayed verified email badge in `/settings`, and localized all messages in Arabic (`ar.json`) and English (`en.json`).
+- [x] **Tests**: Added unit tests (`verification-email.template.spec.ts`, expanded `auth.service.spec.ts`) and updated all 6 PostgreSQL E2E suites (`18/18` unit suites / `100/100` tests, `6/6` E2E suites passing).

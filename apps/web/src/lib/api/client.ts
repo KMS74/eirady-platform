@@ -1,4 +1,8 @@
-import type { ApiErrorResponse } from '@pms/shared';
+import type {
+  ApiErrorEntitlementMeta,
+  ApiErrorResponse,
+} from '@pms/shared';
+import { openUpgradeDialog } from '@/lib/billing/upgrade-events';
 
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1';
@@ -6,16 +10,22 @@ const API_BASE_URL =
 export class ApiClientError extends Error {
   public readonly statusCode: number;
   public readonly details?: Record<string, string[]>;
+  public readonly code?: string;
+  public readonly entitlement?: ApiErrorEntitlementMeta;
 
   constructor(
     message: string,
     statusCode: number,
     details?: Record<string, string[]>,
+    code?: string,
+    entitlement?: ApiErrorEntitlementMeta,
   ) {
     super(message);
     this.name = 'ApiClientError';
     this.statusCode = statusCode;
     this.details = details;
+    this.code = code;
+    this.entitlement = entitlement;
   }
 }
 
@@ -92,7 +102,21 @@ export async function apiFetch<T>(
       parsedError?.message ??
       `Request failed (${response.status})`;
 
-    throw new ApiClientError(message, response.status, parsedError?.details);
+    if (response.status === 402) {
+      openUpgradeDialog({
+        code: parsedError?.code,
+        message,
+        entitlement: parsedError?.entitlement,
+      });
+    }
+
+    throw new ApiClientError(
+      message,
+      response.status,
+      parsedError?.details,
+      parsedError?.code,
+      parsedError?.entitlement,
+    );
   }
 
   if (response.status === 204) {

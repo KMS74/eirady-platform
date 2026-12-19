@@ -16,6 +16,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
+import { PortfolioLimitBanner } from '@/components/billing/portfolio-limit-banner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ConfirmActionDialog } from '@/components/ui/confirm-action-dialog';
@@ -127,6 +128,8 @@ export default function PropertiesPage() {
           <span>{tProp('addProperty')}</span>
         </Button>
       </div>
+
+      <PortfolioLimitBanner />
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">

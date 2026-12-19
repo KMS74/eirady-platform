@@ -60,13 +60,17 @@ export function RegisterForm() {
 
   const onSubmit = async (values: RegisterFormValues) => {
     try {
-      await registerMutation.mutateAsync({
+      const result = await registerMutation.mutateAsync({
         ...values,
         phone: values.phone || undefined,
         preferredLanguage: locale,
       });
-      router.replace('/dashboard');
-      router.refresh();
+      const params = new URLSearchParams({
+        email: result.user.email,
+        sent: '1',
+        cooldown: String(result.resendCooldownSeconds),
+      });
+      router.replace(`/verify-email?${params.toString()}`);
     } catch (error) {
       toast.error(localizeApiError(error, locale));
     }
