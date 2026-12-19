@@ -5,11 +5,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { AuthErrorCode, type SupportedLocale } from '@pms/shared';
 import {
   AlertCircle,
+  ArrowLeft,
+  ArrowRight,
   CheckCircle2,
+  Clock,
   Info,
   Loader2,
+  Mail,
   MailCheck,
   Send,
+  ShieldCheck,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -31,6 +36,7 @@ import { Label } from '@/components/ui/label';
 import { useResendVerification, useVerifyEmail } from '@/features/auth/hooks';
 import { ApiClientError } from '@/lib/api/client';
 import { localizeApiError } from '@/lib/api/error-messages';
+import { cn } from '@/lib/utils';
 import { requiredEmailSchema } from '@/lib/validations/schemas';
 
 const resendSchema = z.object({
@@ -46,6 +52,86 @@ type VerifyOutcome =
   | { state: 'already_used' }
   | { state: 'expired' }
   | { state: 'invalid' };
+
+type EmblemTone = 'brand' | 'success' | 'destructive';
+
+const EMBLEM_STYLES: Record<
+  EmblemTone,
+  { outer: string; inner: string; topBar: string; glow: string }
+> = {
+  brand: {
+    outer: 'bg-brand/[0.07] ring-1 ring-brand/15',
+    inner: 'bg-brand/12 text-brand ring-1 ring-brand/25',
+    topBar: 'via-brand opacity-85',
+    glow: 'from-brand/[0.09] via-brand/[0.03] to-transparent',
+  },
+  success: {
+    outer: 'bg-emerald-500/[0.08] ring-1 ring-emerald-500/20',
+    inner:
+      'bg-emerald-500/15 text-emerald-600 ring-1 ring-emerald-500/30 dark:text-emerald-400',
+    topBar: 'via-emerald-500 opacity-90',
+    glow: 'from-emerald-500/[0.11] via-emerald-500/[0.04] to-transparent',
+  },
+  destructive: {
+    outer: 'bg-destructive/[0.07] ring-1 ring-destructive/15',
+    inner: 'bg-destructive/12 text-destructive ring-1 ring-destructive/25',
+    topBar: 'via-destructive opacity-85',
+    glow: 'from-destructive/[0.08] via-destructive/[0.02] to-transparent',
+  },
+};
+
+function CardSurfaceAccents({ tone }: { tone: EmblemTone }) {
+  const style = EMBLEM_STYLES[tone];
+  return (
+    <>
+      <div
+        aria-hidden
+        className={cn(
+          'pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-transparent to-transparent',
+          style.topBar,
+        )}
+      />
+      <div
+        aria-hidden
+        className={cn(
+          'pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b',
+          style.glow,
+        )}
+      />
+    </>
+  );
+}
+
+function StatusEmblem({
+  tone,
+  size = 'lg',
+  children,
+}: {
+  tone: EmblemTone;
+  size?: 'md' | 'lg';
+  children: React.ReactNode;
+}) {
+  const style = EMBLEM_STYLES[tone];
+  return (
+    <div
+      className={cn(
+        'inline-flex w-fit items-center justify-center rounded-[1.25rem]',
+        size === 'lg' ? 'p-2' : 'p-1.5',
+        style.outer,
+      )}
+    >
+      <div
+        className={cn(
+          'flex items-center justify-center rounded-2xl shadow-sm',
+          size === 'lg' ? 'h-12 w-12' : 'h-10 w-10 rounded-xl',
+          style.inner,
+        )}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
 
 export function VerifyEmailView() {
   const t = useTranslations('auth');
@@ -153,22 +239,31 @@ export function VerifyEmailView() {
 
   if (outcome.state === 'verifying') {
     return (
-      <Card className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand to-transparent opacity-80"
-        />
-        <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/12 text-brand ring-1 ring-brand/25">
+      <Card
+        role="status"
+        aria-live="polite"
+        className="relative overflow-hidden"
+      >
+        <CardSurfaceAccents tone="brand" />
+        <CardContent className="relative flex flex-col items-center gap-6 px-6 py-10 text-center sm:px-8 sm:py-12">
+          <StatusEmblem tone="brand">
             <Loader2 className="h-6 w-6 animate-spin" />
-          </div>
-          <div className="space-y-1.5">
-            <h1 className="font-display text-xl font-bold tracking-tight">
+          </StatusEmblem>
+
+          <div className="space-y-2">
+            <h1 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
               {tVerify('verifyingTitle')}
             </h1>
-            <p className="text-sm text-muted-foreground">
+            <p className="mx-auto max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
               {tVerify('verifyingSubtitle')}
             </p>
+          </div>
+
+          <div
+            aria-hidden
+            className="h-1.5 w-44 overflow-hidden rounded-full bg-brand/12"
+          >
+            <div className="h-full w-1/2 rounded-full bg-gradient-to-r from-brand/60 via-brand to-brand/60 animate-verify-indeterminate" />
           </div>
         </CardContent>
       </Card>
@@ -177,33 +272,46 @@ export function VerifyEmailView() {
 
   if (outcome.state === 'success') {
     return (
-      <Card className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-500 to-transparent opacity-90"
-        />
-        <CardContent className="flex flex-col items-center gap-5 py-10 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-600 ring-1 ring-emerald-500/30 dark:text-emerald-400">
-            <CheckCircle2 className="h-7 w-7" />
-          </div>
+      <Card
+        role="status"
+        aria-live="polite"
+        className="relative overflow-hidden"
+      >
+        <CardSurfaceAccents tone="success" />
+        <CardContent className="relative flex flex-col items-center gap-6 px-6 py-10 text-center sm:px-8 sm:py-11">
+          <StatusEmblem tone="success">
+            <CheckCircle2 className="h-6 w-6" />
+          </StatusEmblem>
+
           <div className="space-y-2">
-            <h1 className="font-display text-2xl font-bold tracking-tight">
+            <h1 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
               {tVerify('successTitle')}
             </h1>
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            <p className="mx-auto max-w-[36ch] text-sm leading-relaxed text-muted-foreground">
               {tVerify('successSubtitle')}
             </p>
           </div>
-          <Button
-            type="button"
-            className="w-full"
-            onClick={() => {
-              router.replace('/dashboard');
-              router.refresh();
-            }}
-          >
-            {tVerify('goToDashboard')}
-          </Button>
+
+          <div className="w-full space-y-3 pt-1">
+            <div
+              aria-hidden
+              className="h-1.5 w-full overflow-hidden rounded-full bg-emerald-500/15"
+            >
+              <div className="h-full w-full rounded-full bg-emerald-500 animate-verify-redirect" />
+            </div>
+
+            <Button
+              type="button"
+              className="w-full"
+              onClick={() => {
+                router.replace('/dashboard');
+                router.refresh();
+              }}
+            >
+              <span>{tVerify('goToDashboard')}</span>
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+            </Button>
+          </div>
         </CardContent>
       </Card>
     );
@@ -212,24 +320,26 @@ export function VerifyEmailView() {
   if (outcome.state === 'already_used') {
     return (
       <Card className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand to-transparent opacity-80"
-        />
-        <CardContent className="flex flex-col items-center gap-5 py-10 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand/12 text-brand ring-1 ring-brand/25">
-            <Info className="h-7 w-7" />
-          </div>
+        <CardSurfaceAccents tone="brand" />
+        <CardContent className="relative flex flex-col items-center gap-6 px-6 py-10 text-center sm:px-8 sm:py-11">
+          <StatusEmblem tone="brand">
+            <ShieldCheck className="h-6 w-6" />
+          </StatusEmblem>
+
           <div className="space-y-2">
-            <h1 className="font-display text-2xl font-bold tracking-tight">
+            <h1 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
               {tVerify('alreadyUsedTitle')}
             </h1>
-            <p className="text-sm leading-relaxed text-muted-foreground">
+            <p className="mx-auto max-w-[36ch] text-sm leading-relaxed text-muted-foreground">
               {tVerify('alreadyUsedSubtitle')}
             </p>
           </div>
+
           <Button asChild className="w-full">
-            <Link href="/login">{tVerify('goToLogin')}</Link>
+            <Link href="/login">
+              <span>{tVerify('goToLogin')}</span>
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+            </Link>
           </Button>
         </CardContent>
       </Card>
@@ -238,59 +348,63 @@ export function VerifyEmailView() {
 
   const isErrorRecovery =
     outcome.state === 'expired' || outcome.state === 'invalid';
+  const tone: EmblemTone = isErrorRecovery ? 'destructive' : 'brand';
 
   return (
     <Card className="relative overflow-hidden">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand to-transparent opacity-80"
-      />
-      <CardHeader className="space-y-2">
-        <div
-          className={
-            isErrorRecovery
-              ? 'flex h-11 w-11 items-center justify-center rounded-xl bg-destructive/12 text-destructive ring-1 ring-destructive/25'
-              : 'flex h-11 w-11 items-center justify-center rounded-xl bg-brand/12 text-brand ring-1 ring-brand/25'
-          }
-        >
+      <CardSurfaceAccents tone={tone} />
+
+      <CardHeader className="relative space-y-3 px-6 pt-7 pb-4 sm:px-8 sm:pt-8">
+        <StatusEmblem tone={tone} size="md">
           {isErrorRecovery ? (
             <AlertCircle className="h-5 w-5" />
           ) : (
             <MailCheck className="h-5 w-5" />
           )}
+        </StatusEmblem>
+
+        <div className="space-y-1.5">
+          <CardTitle className="font-display text-xl font-bold tracking-tight sm:text-2xl">
+            {outcome.state === 'expired'
+              ? tVerify('expiredTitle')
+              : outcome.state === 'invalid'
+                ? tVerify('invalidTitle')
+                : tVerify('pendingTitle')}
+          </CardTitle>
+          <CardDescription className="leading-relaxed">
+            {outcome.state === 'expired'
+              ? tVerify('expiredSubtitle')
+              : outcome.state === 'invalid'
+                ? tVerify('invalidSubtitle')
+                : tVerify('pendingSubtitle')}
+          </CardDescription>
         </div>
-        <CardTitle className="font-display text-2xl font-bold tracking-tight">
-          {outcome.state === 'expired'
-            ? tVerify('expiredTitle')
-            : outcome.state === 'invalid'
-              ? tVerify('invalidTitle')
-              : tVerify('pendingTitle')}
-        </CardTitle>
-        <CardDescription className="leading-relaxed">
-          {outcome.state === 'expired'
-            ? tVerify('expiredSubtitle')
-            : outcome.state === 'invalid'
-              ? tVerify('invalidSubtitle')
-              : tVerify('pendingSubtitle')}
-        </CardDescription>
       </CardHeader>
 
       <form onSubmit={resendForm.handleSubmit(handleResendSubmit)} noValidate>
-        <CardContent className="space-y-4">
+        <CardContent className="relative space-y-4 px-6 pb-5 sm:px-8 sm:pb-6">
           {!isErrorRecovery && emailParam ? (
-            <div className="space-y-2 rounded-xl border border-border/80 bg-muted/40 p-3.5 text-sm">
-              <p className="text-xs font-medium text-muted-foreground">
-                {tVerify('sentToLabel')}
-              </p>
-              <p
-                dir="ltr"
-                className="truncate font-semibold text-foreground text-start"
-              >
-                {emailParam}
-              </p>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                {tVerify('expiresHint')}
-              </p>
+            <div className="overflow-hidden rounded-xl border border-border/80 bg-muted/35">
+              <div className="flex items-center gap-3 p-3.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand ring-1 ring-brand/20">
+                  <Mail className="h-4 w-4" />
+                </div>
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {tVerify('sentToLabel')}
+                  </p>
+                  <p
+                    dir="ltr"
+                    className="truncate text-sm font-semibold text-foreground text-start"
+                  >
+                    {emailParam}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 border-t border-border/60 bg-background/50 px-3.5 py-2.5 text-xs text-muted-foreground">
+                <Clock className="h-3.5 w-3.5 shrink-0 text-brand/80" />
+                <span className="leading-relaxed">{tVerify('expiresHint')}</span>
+              </div>
             </div>
           ) : (
             <div className="space-y-1.5">
@@ -314,13 +428,14 @@ export function VerifyEmailView() {
           )}
 
           {!isErrorRecovery ? (
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              {tVerify('spamHint')}
-            </p>
+            <div className="flex items-start gap-2 rounded-lg bg-muted/30 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground/80" />
+              <p>{tVerify('spamHint')}</p>
+            </div>
           ) : null}
         </CardContent>
 
-        <CardFooter className="flex flex-col gap-3">
+        <CardFooter className="relative flex flex-col gap-4 px-6 pb-7 sm:px-8 sm:pb-8">
           <Button
             type="submit"
             variant={isErrorRecovery ? 'default' : 'outline'}
@@ -339,25 +454,26 @@ export function VerifyEmailView() {
             </span>
           </Button>
 
-          <p className="text-center text-sm text-muted-foreground">
+          <div className="flex w-full flex-col items-center gap-2 border-t border-border/60 pt-4">
             <Link
               href="/login"
-              className="font-semibold text-brand hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
             >
-              {tVerify('backToSignIn')}
+              <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+              <span>{tVerify('backToSignIn')}</span>
             </Link>
-          </p>
-          {isErrorRecovery ? (
-            <p className="text-center text-xs text-muted-foreground">
-              {t('noAccount')}{' '}
-              <Link
-                href="/register"
-                className="font-semibold text-brand hover:underline"
-              >
-                {t('createAccountLink')}
-              </Link>
-            </p>
-          ) : null}
+            {isErrorRecovery ? (
+              <p className="text-center text-xs text-muted-foreground">
+                {t('noAccount')}{' '}
+                <Link
+                  href="/register"
+                  className="font-semibold text-brand hover:underline"
+                >
+                  {t('createAccountLink')}
+                </Link>
+              </p>
+            ) : null}
+          </div>
         </CardFooter>
       </form>
     </Card>
