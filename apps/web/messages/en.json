@@ -163,6 +163,22 @@
     "collectionRate": "Collection Rate",
     "occupancyRate": "Occupancy Rate",
     "quickActions": "Quick Actions",
+    "onboarding": {
+      "title": "Get started with Eirady",
+      "subtitle": "Complete these quick steps to issue your first official rent receipt.",
+      "progress": "{completed} of {total} done",
+      "trialDaysLeft": "{days}d left in Pro trial",
+      "dismiss": "Dismiss checklist",
+      "steps": {
+        "verify_email": "Verify email",
+        "add_property": "Add first property",
+        "add_unit": "Add first unit",
+        "add_tenant": "Add first tenant",
+        "activate_lease": "Activate a lease",
+        "record_payment": "Record first payment",
+        "set_business_name": "Set business name"
+      }
+    },
     "addProperty": "Add Property",
     "addUnit": "Add Unit",
     "addTenant": "Add Tenant",

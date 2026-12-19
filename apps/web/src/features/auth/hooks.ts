@@ -3,6 +3,7 @@
 import type {
   AccountDeletionStatusDto,
   ForgotPasswordResponseDto,
+  OnboardingStatusDto,
   RegisterResponseDto,
   ResendVerificationResponseDto,
   ResetPasswordResponseDto,
@@ -227,6 +228,28 @@ export function useCancelAccountDeletion() {
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
+    },
+  });
+}
+
+export const ONBOARDING_QUERY_KEY = ['users', 'me', 'onboarding'] as const;
+
+export function useOnboardingStatus() {
+  return useQuery({
+    queryKey: ONBOARDING_QUERY_KEY,
+    queryFn: () => apiFetch<OnboardingStatusDto>('/users/me/onboarding'),
+  });
+}
+
+export function useDismissOnboarding() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      apiFetch<OnboardingStatusDto>('/users/me/onboarding/dismiss', {
+        method: 'POST',
+      }),
+    onSuccess: (data) => {
+      queryClient.setQueryData(ONBOARDING_QUERY_KEY, data);
     },
   });
 }
