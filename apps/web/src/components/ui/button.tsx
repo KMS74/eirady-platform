@@ -9,17 +9,17 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-gradient-to-b from-brand to-primary text-brand-foreground shadow-brand-glow hover:brightness-105',
+          'bg-brand text-brand-foreground shadow-brand-glow hover:bg-brand/92',
         destructive:
-          'bg-destructive text-destructive-foreground shadow-[0_6px_18px_-4px_hsl(var(--destructive)/0.38),inset_0_1px_0_0_rgba(255,255,255,0.2)] hover:bg-destructive/90',
+          'bg-destructive text-destructive-foreground shadow-[0_4px_14px_-4px_hsl(var(--destructive)/0.38)] hover:bg-destructive/90',
         outline:
-          'glass-input text-foreground hover:border-brand/40 hover:bg-white/90 hover:text-foreground dark:hover:bg-white/[0.09]',
+          'glass-input text-foreground hover:border-brand/40 hover:bg-muted/60 hover:text-foreground dark:hover:bg-white/[0.06]',
         secondary:
-          'glass-subtle text-secondary-foreground hover:border-brand/30 hover:bg-secondary/85',
+          'bg-secondary text-secondary-foreground border border-border/60 hover:bg-secondary/80',
         ghost:
-          'hover:bg-brand/[0.08] hover:text-foreground dark:hover:bg-emerald-400/10',
+          'hover:bg-muted/80 hover:text-foreground dark:hover:bg-white/[0.06]',
         glass:
-          'glass-panel text-foreground hover:border-brand/40 hover:brightness-105',
+          'glass-panel text-foreground hover:border-brand/40 hover:bg-card',
         link: 'text-brand underline-offset-4 hover:underline active:scale-100',
       },
       size: {

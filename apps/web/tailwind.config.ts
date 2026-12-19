@@ -87,7 +87,7 @@ const config: Config = {
         'glass-floating':
           'var(--glass-highlight), var(--glass-shadow-floating)',
         'brand-glow':
-          '0 8px 24px -6px hsl(var(--brand) / 0.42), inset 0 1px 0 0 rgba(255, 255, 255, 0.24)',
+          '0 4px 14px -4px hsl(var(--brand) / 0.34), inset 0 1px 0 0 rgba(255, 255, 255, 0.16)',
       },
     },
   },

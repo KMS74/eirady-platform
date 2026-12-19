@@ -4,92 +4,92 @@
 
 @layer base {
   :root {
-    --background: 165 24% 96%;
-    --foreground: 170 44% 10%;
+    --background: 210 20% 97.5%;
+    --foreground: 220 26% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 170 44% 10%;
+    --card-foreground: 220 26% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 170 44% 10%;
-    --primary: 163 78% 23%;
-    --primary-foreground: 156 35% 98%;
-    --brand: 162 81% 27%;
+    --popover-foreground: 220 26% 11%;
+    --primary: 162 78% 24%;
+    --primary-foreground: 0 0% 100%;
+    --brand: 161 78% 28%;
     --brand-foreground: 0 0% 100%;
-    --brand-subtle: 158 55% 93%;
-    --secondary: 166 22% 92%;
-    --secondary-foreground: 170 38% 14%;
-    --muted: 168 20% 93%;
-    --muted-foreground: 172 14% 38%;
-    --accent: 160 36% 91%;
-    --accent-foreground: 168 48% 12%;
-    --destructive: 0 72% 48%;
+    --brand-subtle: 158 50% 94%;
+    --secondary: 214 18% 93%;
+    --secondary-foreground: 220 22% 18%;
+    --muted: 214 18% 94.5%;
+    --muted-foreground: 215 14% 43%;
+    --accent: 160 32% 93%;
+    --accent-foreground: 165 48% 15%;
+    --destructive: 0 72% 49%;
     --destructive-foreground: 0 0% 98%;
-    --border: 168 20% 85%;
-    --input: 168 20% 82%;
-    --ring: 162 81% 27%;
-    --sidebar: 170 48% 9%;
-    --sidebar-foreground: 160 18% 93%;
-    --sidebar-border: 168 32% 17%;
-    --sidebar-accent: 165 40% 16%;
+    --border: 214 18% 88%;
+    --input: 214 18% 84%;
+    --ring: 161 78% 28%;
+    --sidebar: 215 28% 9%;
+    --sidebar-foreground: 210 20% 92%;
+    --sidebar-border: 215 22% 16%;
+    --sidebar-accent: 215 22% 15%;
     --radius: 0.75rem;
 
-    /* Glassmorphism Materiality Tokens — Light Mode */
-    --glass-bg: rgba(255, 255, 255, 0.74);
-    --glass-bg-elevated: rgba(255, 255, 255, 0.88);
-    --glass-bg-subtle: rgba(255, 255, 255, 0.52);
-    --glass-bg-input: rgba(255, 255, 255, 0.72);
-    --glass-border: rgba(255, 255, 255, 0.78);
-    --glass-outline: rgba(15, 45, 39, 0.09);
-    --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+    /* Subtle Modern Surface Tokens — Light Mode */
+    --glass-bg: rgba(255, 255, 255, 0.94);
+    --glass-bg-elevated: rgba(255, 255, 255, 0.98);
+    --glass-bg-subtle: rgba(244, 246, 249, 0.88);
+    --glass-bg-input: rgba(255, 255, 255, 0.98);
+    --glass-border: rgba(15, 23, 42, 0.08);
+    --glass-outline: rgba(15, 23, 42, 0.08);
+    --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
     --glass-shadow:
-      0 10px 32px -12px rgba(10, 35, 29, 0.09),
-      0 2px 8px -2px rgba(10, 35, 29, 0.04);
+      0 1px 3px 0 rgba(15, 23, 42, 0.04),
+      0 6px 20px -8px rgba(15, 23, 42, 0.06);
     --glass-shadow-floating:
-      0 20px 48px -14px rgba(10, 35, 29, 0.16),
-      0 4px 14px -4px rgba(10, 35, 29, 0.07);
+      0 20px 44px -12px rgba(15, 23, 42, 0.14),
+      0 4px 14px -4px rgba(15, 23, 42, 0.06);
   }
 
   .dark {
-    --background: 168 36% 5%;
-    --foreground: 160 18% 94%;
-    --card: 168 28% 9%;
-    --card-foreground: 160 18% 94%;
-    --popover: 168 28% 10%;
-    --popover-foreground: 160 18% 94%;
-    --primary: 160 72% 43%;
-    --primary-foreground: 168 52% 6%;
-    --brand: 160 72% 44%;
-    --brand-foreground: 168 52% 6%;
-    --brand-subtle: 164 44% 14%;
-    --secondary: 168 22% 14%;
-    --secondary-foreground: 160 16% 91%;
-    --muted: 168 22% 12%;
-    --muted-foreground: 165 12% 64%;
-    --accent: 166 26% 16%;
-    --accent-foreground: 160 18% 96%;
-    --destructive: 0 70% 55%;
+    --background: 220 24% 6.5%;
+    --foreground: 210 24% 94%;
+    --card: 220 22% 10%;
+    --card-foreground: 210 24% 94%;
+    --popover: 220 22% 11.5%;
+    --popover-foreground: 210 24% 94%;
+    --primary: 158 68% 44%;
+    --primary-foreground: 220 35% 7%;
+    --brand: 158 70% 46%;
+    --brand-foreground: 220 35% 7%;
+    --brand-subtle: 160 36% 14%;
+    --secondary: 220 18% 15%;
+    --secondary-foreground: 210 20% 90%;
+    --muted: 220 18% 13.5%;
+    --muted-foreground: 215 15% 63%;
+    --accent: 220 18% 17%;
+    --accent-foreground: 210 24% 96%;
+    --destructive: 0 72% 56%;
     --destructive-foreground: 0 0% 98%;
-    --border: 166 22% 18%;
-    --input: 166 22% 20%;
-    --ring: 160 72% 44%;
-    --sidebar: 168 36% 6%;
-    --sidebar-foreground: 160 16% 92%;
-    --sidebar-border: 166 24% 14%;
-    --sidebar-accent: 165 32% 14%;
+    --border: 220 16% 18.5%;
+    --input: 220 16% 21%;
+    --ring: 158 70% 46%;
+    --sidebar: 222 26% 7.5%;
+    --sidebar-foreground: 210 20% 91%;
+    --sidebar-border: 220 18% 14.5%;
+    --sidebar-accent: 220 20% 13.5%;
 
-    /* Glassmorphism Materiality Tokens — Dark Mode */
-    --glass-bg: rgba(12, 27, 24, 0.66);
-    --glass-bg-elevated: rgba(14, 31, 27, 0.86);
-    --glass-bg-subtle: rgba(15, 34, 30, 0.48);
-    --glass-bg-input: rgba(11, 25, 22, 0.62);
-    --glass-border: rgba(110, 231, 183, 0.14);
-    --glass-outline: rgba(110, 231, 183, 0.12);
-    --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+    /* Subtle Modern Surface Tokens — Dark Mode */
+    --glass-bg: rgba(19, 24, 32, 0.93);
+    --glass-bg-elevated: rgba(23, 29, 39, 0.97);
+    --glass-bg-subtle: rgba(25, 31, 41, 0.85);
+    --glass-bg-input: rgba(15, 19, 26, 0.94);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-outline: rgba(255, 255, 255, 0.08);
+    --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.045);
     --glass-shadow:
-      0 14px 36px -12px rgba(0, 0, 0, 0.55),
-      0 2px 10px -2px rgba(0, 0, 0, 0.35);
+      0 1px 2px 0 rgba(0, 0, 0, 0.32),
+      0 10px 28px -12px rgba(0, 0, 0, 0.45);
     --glass-shadow-floating:
-      0 24px 56px -12px rgba(0, 0, 0, 0.72),
-      0 6px 18px -4px rgba(0, 0, 0, 0.45);
+      0 24px 52px -12px rgba(0, 0, 0, 0.68),
+      0 6px 18px -4px rgba(0, 0, 0, 0.42);
   }
 
   /* Self-hosted variable font stacks (next/font/google) with seamless cross-script fallbacks */
@@ -134,17 +134,15 @@
   body {
     @apply relative bg-background text-foreground antialiased selection:bg-brand/20 selection:text-foreground;
     background-image:
-      radial-gradient(ellipse 68% 48% at 12% -6%, rgba(16, 185, 129, 0.13), transparent 62%),
-      radial-gradient(ellipse 56% 42% at 90% 6%, rgba(13, 148, 136, 0.09), transparent 58%),
-      radial-gradient(ellipse 60% 50% at 50% 102%, rgba(16, 185, 129, 0.06), transparent 65%);
+      radial-gradient(ellipse 65% 40% at 15% -10%, rgba(16, 185, 129, 0.045), transparent 60%),
+      radial-gradient(ellipse 55% 35% at 88% 4%, rgba(15, 118, 110, 0.03), transparent 55%);
     background-attachment: fixed;
   }
 
   .dark body {
     background-image:
-      radial-gradient(ellipse 70% 50% at 14% -8%, rgba(16, 185, 129, 0.16), transparent 62%),
-      radial-gradient(ellipse 55% 44% at 88% 8%, rgba(20, 184, 166, 0.1), transparent 58%),
-      radial-gradient(ellipse 62% 48% at 50% 105%, rgba(5, 150, 105, 0.1), transparent 65%);
+      radial-gradient(ellipse 65% 42% at 18% -12%, rgba(16, 185, 129, 0.07), transparent 58%),
+      radial-gradient(ellipse 50% 36% at 86% 6%, rgba(56, 189, 248, 0.035), transparent 55%);
   }
 
   h1,
@@ -179,16 +177,16 @@
 }
 
 @layer components {
-  /* Core Frosted Glass Card / Surface */
+  /* Core Modern Elevated Card / Surface (Subtle Glass) */
   .glass-panel {
     background-color: var(--glass-bg);
-    backdrop-filter: blur(18px) saturate(165%);
-    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(6px) saturate(115%);
+    -webkit-backdrop-filter: blur(6px) saturate(115%);
     border: 1px solid var(--glass-outline);
     box-shadow: var(--glass-highlight), var(--glass-shadow);
   }
 
-  /* Interactive Glass Surface with Specular Hover Lift */
+  /* Interactive Surface with Clean Hover Border */
   .glass-panel-interactive {
     @apply glass-panel transition-all duration-200;
   }
@@ -197,83 +195,85 @@
     border-color: hsl(var(--brand) / 0.35);
     box-shadow:
       var(--glass-highlight),
-      0 14px 36px -10px rgba(13, 125, 91, 0.14),
-      0 4px 12px -2px rgba(10, 35, 29, 0.06);
+      0 10px 26px -10px rgba(15, 23, 42, 0.1),
+      0 2px 6px -2px rgba(15, 23, 42, 0.04);
   }
 
-  /* Elevated Floating Glass (Dialogs, Popovers, Menus, Tooltips) */
+  .dark .glass-panel-interactive:hover {
+    border-color: hsl(var(--brand) / 0.38);
+    box-shadow:
+      var(--glass-highlight),
+      0 12px 30px -10px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Elevated Floating Surface (Dialogs, Popovers, Menus, Tooltips) */
   .glass-floating {
     background-color: var(--glass-bg-elevated);
-    backdrop-filter: blur(24px) saturate(185%);
-    -webkit-backdrop-filter: blur(24px) saturate(185%);
+    backdrop-filter: blur(10px) saturate(120%);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
     border: 1px solid var(--glass-outline);
     box-shadow: var(--glass-highlight), var(--glass-shadow-floating);
   }
 
-  /* Subtle Recessed Glass (Filter strips, Segmented Tabs, Toolbars) */
+  /* Subtle Recessed Surface (Filter strips, Segmented Tabs, Toolbars) */
   .glass-subtle {
     background-color: var(--glass-bg-subtle);
-    backdrop-filter: blur(14px) saturate(150%);
-    -webkit-backdrop-filter: blur(14px) saturate(150%);
     border: 1px solid var(--glass-outline);
     box-shadow: var(--glass-highlight);
   }
 
-  /* Sticky Top Glass Navigation Bar */
+  /* Sticky Top Navigation Bar */
   .glass-bar {
-    background-color: var(--glass-bg);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    background-color: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(10px) saturate(120%);
+    -webkit-backdrop-filter: blur(10px) saturate(120%);
     border-bottom: 1px solid var(--glass-outline);
-    box-shadow:
-      var(--glass-highlight),
-      0 4px 20px -6px rgba(10, 35, 29, 0.06);
   }
 
-  /* Deep Nile Spruce Architectural Dark Glass Sidebar */
+  .dark .glass-bar {
+    background-color: rgba(14, 18, 25, 0.88);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  /* Architectural Dark Sidebar */
   .glass-sidebar {
     background:
-      radial-gradient(ellipse 90% 42% at 20% 0%, rgba(16, 185, 129, 0.16), transparent 65%),
-      radial-gradient(ellipse 80% 40% at 85% 100%, rgba(20, 184, 166, 0.09), transparent 65%),
-      rgba(8, 25, 22, 0.92);
-    backdrop-filter: blur(24px) saturate(170%);
-    -webkit-backdrop-filter: blur(24px) saturate(170%);
+      radial-gradient(ellipse 90% 35% at 20% 0%, rgba(16, 185, 129, 0.09), transparent 62%),
+      #0e141b;
     box-shadow: inset -1px 0 0 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .dark .glass-sidebar {
+    background:
+      radial-gradient(ellipse 90% 35% at 20% 0%, rgba(16, 185, 129, 0.07), transparent 62%),
+      #0c1017;
   }
 
   [dir='rtl'] .glass-sidebar {
     box-shadow: inset 1px 0 0 0 rgba(255, 255, 255, 0.06);
   }
 
-  /* Tactile Frosted Form Control */
+  /* Crisp Tactile Form Control */
   .glass-input {
     background-color: var(--glass-bg-input);
-    backdrop-filter: blur(12px) saturate(145%);
-    -webkit-backdrop-filter: blur(12px) saturate(145%);
-    border: 1px solid hsl(var(--input) / 0.85);
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.55),
-      0 1px 2px 0 rgba(10, 35, 29, 0.04);
+    border: 1px solid hsl(var(--input));
+    box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.035);
   }
 
   .dark .glass-input {
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
-      0 1px 2px 0 rgba(0, 0, 0, 0.25);
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, 0.22);
   }
 
-  /* Deep Obsidian-Emerald Showcase Glass (Hero / Auth / Feature Bands) */
+  /* Deep Obsidian Showcase Surface (Hero / Auth / Feature Bands) */
   .glass-dark-showcase {
     background:
-      radial-gradient(ellipse 75% 48% at 15% 0%, rgba(16, 185, 129, 0.2), transparent 65%),
-      radial-gradient(ellipse 60% 45% at 90% 100%, rgba(20, 163, 127, 0.13), transparent 62%),
-      rgba(9, 28, 24, 0.9);
-    backdrop-filter: blur(22px) saturate(165%);
-    -webkit-backdrop-filter: blur(22px) saturate(165%);
-    border: 1px solid rgba(52, 211, 153, 0.24);
+      radial-gradient(ellipse 70% 42% at 15% 0%, rgba(16, 185, 129, 0.14), transparent 62%),
+      #0f1720;
+    border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
-      0 24px 54px -16px rgba(6, 20, 17, 0.45);
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+      0 20px 44px -16px rgba(0, 0, 0, 0.42);
   }
 }
 
@@ -339,7 +339,7 @@
 .dark .dialog-scrollbar::-webkit-scrollbar-thumb,
 .dark [data-dialog-content]::-webkit-scrollbar-thumb,
 .dark [data-dialog-content] *:not(.no-scrollbar)::-webkit-scrollbar-thumb {
-  background-color: rgba(167, 243, 208, 0.22);
+  background-color: rgba(148, 163, 184, 0.24);
 }
 
 .dark .dialog-scrollbar::-webkit-scrollbar-thumb:hover,
@@ -379,7 +379,7 @@
   .dark .dialog-scrollbar,
   .dark [data-dialog-content],
   .dark [data-dialog-content] *:not(.no-scrollbar) {
-    scrollbar-color: rgba(167, 243, 208, 0.24) transparent;
+    scrollbar-color: rgba(148, 163, 184, 0.26) transparent;
   }
 }
 
@@ -430,11 +430,11 @@
 }
 
 .dark .table-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(167, 243, 208, 0.22);
+  background-color: rgba(148, 163, 184, 0.22);
 }
 
 .dark .table-scrollbar:hover::-webkit-scrollbar-thumb {
-  background-color: rgba(167, 243, 208, 0.34);
+  background-color: rgba(148, 163, 184, 0.34);
 }
 
 .dark .table-scrollbar::-webkit-scrollbar-thumb:hover {
@@ -462,7 +462,7 @@
   }
 
   .dark .table-scrollbar {
-    scrollbar-color: rgba(167, 243, 208, 0.26) transparent;
+    scrollbar-color: rgba(148, 163, 184, 0.26) transparent;
   }
 }
 
