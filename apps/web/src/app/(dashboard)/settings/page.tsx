@@ -1,10 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import { CreditCard, UserCog } from 'lucide-react';
+import { CreditCard, ShieldCheck, UserCog } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { SecuritySettings } from '@/features/auth/security-settings';
 import { SettingsForms } from '@/features/auth/settings-forms';
 import { BillingSettings } from '@/features/billing/billing-settings';
 
@@ -14,10 +15,15 @@ export default function SettingsPage() {
   const router = useRouter();
 
   const tabParam = searchParams.get('tab');
-  const activeTab = tabParam === 'billing' ? 'billing' : 'account';
+  const activeTab =
+    tabParam === 'billing'
+      ? 'billing'
+      : tabParam === 'security'
+        ? 'security'
+        : 'account';
 
   const handleTabChange = (next: string) => {
-    const url = next === 'billing' ? '/settings?tab=billing' : '/settings';
+    const url = next === 'account' ? '/settings' : `/settings?tab=${next}`;
     router.replace(url, { scroll: false });
   };
 
@@ -31,10 +37,14 @@ export default function SettingsPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={handleTabChange}>
-        <TabsList>
+        <TabsList className="flex-wrap">
           <TabsTrigger value="account" className="gap-1.5">
             <UserCog className="h-4 w-4" />
             <span>{t('tabs.account')}</span>
+          </TabsTrigger>
+          <TabsTrigger value="security" className="gap-1.5">
+            <ShieldCheck className="h-4 w-4" />
+            <span>{t('tabs.security')}</span>
           </TabsTrigger>
           <TabsTrigger value="billing" className="gap-1.5">
             <CreditCard className="h-4 w-4" />
@@ -44,6 +54,10 @@ export default function SettingsPage() {
 
         <TabsContent value="account">
           <SettingsForms />
+        </TabsContent>
+
+        <TabsContent value="security">
+          <SecuritySettings />
         </TabsContent>
 
         <TabsContent value="billing">

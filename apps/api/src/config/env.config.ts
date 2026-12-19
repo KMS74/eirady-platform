@@ -56,6 +56,16 @@ export const envSchema = z
       .int()
       .positive()
       .default(60),
+    PASSWORD_RESET_TTL_SECONDS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(1800),
+    PASSWORD_RESET_COOLDOWN_SECONDS: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(60),
   })
   .superRefine((data, ctx) => {
     if (data.MAIL_PROVIDER === 'smtp') {

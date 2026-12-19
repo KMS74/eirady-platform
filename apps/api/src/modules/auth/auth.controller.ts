@@ -13,8 +13,10 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
   AUTH_COOKIE_NAMES,
+  type ForgotPasswordResponseDto,
   type RegisterResponseDto,
   type ResendVerificationResponseDto,
+  type ResetPasswordResponseDto,
   type SupportedLocale,
   type UserProfileDto,
   type VerifyEmailResponseDto,
@@ -29,9 +31,11 @@ import type { EnvConfig } from '../../config/env.config';
 import { UsersService } from '../users/users.service';
 import { clearAuthCookies, setAuthCookies } from './auth-cookies.helper';
 import { AuthService } from './auth.service';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
 
 @ApiTags('Auth')
@@ -93,6 +97,37 @@ export class AuthController {
     @Body() dto: ResendVerificationDto,
   ): Promise<ResendVerificationResponseDto> {
     return this.authService.resendVerification(dto);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({
+    summary: 'Request password reset link (anti-enumeration & cooldown-safe)',
+  })
+  async forgotPassword(
+    @Body() dto: ForgotPasswordDto,
+  ): Promise<ForgotPasswordResponseDto> {
+    return this.authService.forgotPassword(dto);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Reset password with single-use token and revoke all active sessions',
+  })
+  async resetPassword(
+    @Body() dto: ResetPasswordDto,
+    @Req() req: Request,
+  ): Promise<ResetPasswordResponseDto> {
+    return this.authService.resetPassword(dto, {
+      userAgent: req.headers['user-agent'],
+      ipAddress: req.ip,
+    });
   }
 
   @Public()
