@@ -91,6 +91,7 @@ export interface UserProfileDto {
   phone: string | null;
   preferredLanguage: SupportedLocale;
   timezone: string;
+  deletionScheduledAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -119,6 +120,12 @@ export interface ForgotPasswordResponseDto {
 
 export interface ResetPasswordResponseDto {
   reset: true;
+}
+
+export interface AccountDeletionStatusDto {
+  scheduled: boolean;
+  deletionScheduledAt: string | null;
+  graceDays: number;
 }
 
 export interface PropertyFinancialSummaryDto {
