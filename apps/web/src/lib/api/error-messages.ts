@@ -49,6 +49,15 @@ const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
       'تعذر إرسال رسالة إعادة تعيين كلمة المرور حالياً. يرجى المحاولة مرة أخرى بعد قليل.',
   },
   {
+    pattern: /your account is scheduled for deletion/i,
+    message:
+      'حسابك مجدول للحذف النهائي حالياً. ألغِ طلب الحذف من إعدادات البيانات والخصوصية لاستئناف التعديل.',
+  },
+  {
+    pattern: /please type delete/i,
+    message: 'يرجى كتابة كلمة DELETE أو حذف لتأكيد طلب حذف الحساب',
+  },
+  {
     pattern: /current password is incorrect/i,
     message: 'كلمة المرور الحالية غير صحيحة',
   },

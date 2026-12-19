@@ -1,6 +1,7 @@
 'use client';
 
 import type {
+  AccountDeletionStatusDto,
   ForgotPasswordResponseDto,
   RegisterResponseDto,
   ResendVerificationResponseDto,
@@ -195,5 +196,37 @@ export function useResetPassword() {
         body: payload,
         skipAuthRefresh: true,
       }),
+  });
+}
+
+export interface RequestAccountDeletionPayload {
+  currentPassword: string;
+  confirmation: string;
+}
+
+export function useRequestAccountDeletion() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (payload: RequestAccountDeletionPayload) =>
+      apiFetch<AccountDeletionStatusDto>('/account/deletion', {
+        method: 'POST',
+        body: payload,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
+    },
+  });
+}
+
+export function useCancelAccountDeletion() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () =>
+      apiFetch<AccountDeletionStatusDto>('/account/deletion/cancel', {
+        method: 'POST',
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
+    },
   });
 }

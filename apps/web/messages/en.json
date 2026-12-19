@@ -548,6 +548,7 @@
     "tabs": {
       "account": "Account & Preferences",
       "security": "Security",
+      "privacy": "Data & Privacy",
       "billing": "Subscription & Billing"
     },
     "profileSection": "Profile & Preferences",
@@ -566,7 +567,33 @@
     "newPassword": "New password",
     "updatePassword": "Update password",
     "profileSaved": "Account preferences saved",
-    "passwordSaved": "Password updated successfully"
+    "passwordSaved": "Password updated successfully",
+    "privacy": {
+      "exportTitle": "Export All Account Data (ZIP)",
+      "exportDescription": "Download a complete copy of your properties, units, tenants, leases, schedules, payments, expenses, invoices, and attachment links. Available on all plans including Free.",
+      "exportIncludes": "Includes Excel-compatible UTF-8 CSV files for every table plus 24-hour signed download links for uploaded receipts and contracts.",
+      "exportButton": "Download Full Export (.zip)",
+      "exporting": "Preparing ZIP archive...",
+      "exportSuccess": "Your data export ZIP has been downloaded.",
+      "exportFailed": "Failed to generate data export. Please try again.",
+      "dangerTitle": "Danger Zone — Delete Account",
+      "dangerDescription": "Schedule permanent deletion of your Eirady account and all property, tenant, lease, payment, and attachment records.",
+      "deletionNotice": "Account deletion includes a 14-day grace period during which you can sign in, export your data, or cancel the request. Issued billing invoices are anonymized for statutory tax retention.",
+      "scheduleDeletionButton": "Schedule Account Deletion",
+      "pendingTitle": "Account scheduled for permanent deletion on {date}",
+      "pendingDescription": "Your workspace is currently read-only while deletion is pending. You can cancel anytime before the scheduled date to restore full access.",
+      "cancelDeletionButton": "Cancel Deletion Request",
+      "deletionScheduledToast": "Account deletion scheduled with a 14-day grace period.",
+      "deletionCanceledToast": "Account deletion canceled — full access restored.",
+      "dialogTitle": "Confirm Account Deletion",
+      "dialogDescription": "Enter your current password and type DELETE to schedule permanent account deletion after 14 days.",
+      "passwordLabel": "Current password",
+      "confirmationLabel": "Type DELETE (or حذف) to confirm",
+      "cancelAction": "Cancel",
+      "confirmDeletionButton": "Schedule Deletion",
+      "bannerMessage": "Your account is scheduled for permanent deletion on {date}. Editing is temporarily locked.",
+      "bannerCta": "Manage or cancel deletion"
+    }
   },
   "validation": {
     "positiveArea": "Area must be a positive number greater than zero",

@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { SubscriptionBanner } from '@/components/billing/subscription-banner';
 import { UpgradeDialog } from '@/components/billing/upgrade-dialog';
 import { AppSidebar } from './app-sidebar';
+import { PendingDeletionBanner } from './pending-deletion-banner';
 import { TopHeader } from './top-header';
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
@@ -32,6 +33,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <div className="absolute top-1/3 -end-20 h-96 w-96 rounded-full bg-teal-400/10 blur-3xl dark:bg-teal-500/10" />
         </div>
         <TopHeader />
+        <PendingDeletionBanner />
         <SubscriptionBanner />
         <div
           ref={scrollContainerRef}

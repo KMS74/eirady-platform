@@ -1,10 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import { CreditCard, ShieldCheck, UserCog } from 'lucide-react';
+import { CreditCard, Database, ShieldCheck, UserCog } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PrivacySettings } from '@/features/auth/privacy-settings';
 import { SecuritySettings } from '@/features/auth/security-settings';
 import { SettingsForms } from '@/features/auth/settings-forms';
 import { BillingSettings } from '@/features/billing/billing-settings';
@@ -20,7 +21,9 @@ export default function SettingsPage() {
       ? 'billing'
       : tabParam === 'security'
         ? 'security'
-        : 'account';
+        : tabParam === 'privacy'
+          ? 'privacy'
+          : 'account';
 
   const handleTabChange = (next: string) => {
     const url = next === 'account' ? '/settings' : `/settings?tab=${next}`;
@@ -46,6 +49,10 @@ export default function SettingsPage() {
             <ShieldCheck className="h-4 w-4" />
             <span>{t('tabs.security')}</span>
           </TabsTrigger>
+          <TabsTrigger value="privacy" className="gap-1.5">
+            <Database className="h-4 w-4" />
+            <span>{t('tabs.privacy')}</span>
+          </TabsTrigger>
           <TabsTrigger value="billing" className="gap-1.5">
             <CreditCard className="h-4 w-4" />
             <span>{t('tabs.billing')}</span>
@@ -58,6 +65,10 @@ export default function SettingsPage() {
 
         <TabsContent value="security">
           <SecuritySettings />
+        </TabsContent>
+
+        <TabsContent value="privacy">
+          <PrivacySettings />
         </TabsContent>
 
         <TabsContent value="billing">
