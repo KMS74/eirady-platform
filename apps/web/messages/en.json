@@ -263,7 +263,21 @@
       "expenses": "Expenses",
       "netCashFlow": "Net Cash Flow"
     },
-    "archiveConfirm": "Archive this property? Its historical financial ledger remains intact, and its units are excluded from your active plan quota."
+    "archiveConfirm": "Archive this property? Its historical financial ledger remains intact, and its units are excluded from your active plan quota.",
+    "form": {
+      "addSubtitle": "Register a building, villa, or commercial property to start adding rental units.",
+      "editSubtitle": "Update your property details and location information.",
+      "sectionBasics": "Property basics",
+      "sectionLocation": "Location",
+      "sectionDetails": "Additional details",
+      "namePlaceholder": "e.g., Maadi Gardens Building 4",
+      "cityPlaceholder": "e.g., Cairo, Giza, Alexandria",
+      "districtPlaceholder": "e.g., Maadi, Nasr City, Zamalek",
+      "addressPlaceholder": "e.g., 14 Street 9, near Maadi Metro",
+      "descriptionPlaceholder": "Add helpful notes about entrances, parking, or building amenities...",
+      "submitCreate": "Add Property",
+      "submitUpdate": "Save Changes"
+    }
   },
   "units": {
     "title": "Rental Units",
@@ -334,6 +348,24 @@
       "successToast": "Unit {unitNumber} deleted successfully",
       "occupiedDisabledHint": "Cannot delete an occupied unit with an active lease",
       "hasLeasesDisabledHint": "Cannot delete a unit with lease history — archive it instead"
+    },
+    "form": {
+      "addSubtitle": "New units start vacant automatically until you activate a lease.",
+      "editSubtitle": "Update this unit's number, specifications, or availability status.",
+      "sectionIdentity": "Unit identification",
+      "sectionSpecs": "Specifications",
+      "sectionStatus": "Availability & notes",
+      "unitNumberPlaceholder": "e.g., 302, Apt 4B, or Shop 1",
+      "areaPlaceholder": "e.g., 120",
+      "sqmUnit": "m²",
+      "notesPlaceholder": "Add details like finishing level, meter numbers, or key notes...",
+      "adminStatusHints": {
+        "ACTIVE": "Ready to rent",
+        "MAINTENANCE": "Temporarily unavailable",
+        "ARCHIVED": "Hidden from active portfolio"
+      },
+      "submitCreate": "Add Unit",
+      "submitUpdate": "Save Changes"
     }
   },
   "tenants": {
@@ -349,7 +381,21 @@
     "activeLeases": "Active Leases",
     "outstandingBalance": "Outstanding Balance",
     "leaseHistory": "Lease History",
-    "noLeases": "No leases recorded for this tenant yet."
+    "noLeases": "No leases recorded for this tenant yet.",
+    "form": {
+      "addSubtitle": "Save tenant contact details so you can link leases and share WhatsApp receipts.",
+      "editSubtitle": "Keep your tenant's contact information up to date.",
+      "sectionIdentity": "Tenant identity",
+      "sectionContact": "Contact information",
+      "sectionNotes": "Notes",
+      "fullNamePlaceholder": "e.g., Ahmed Mohamed Hassan",
+      "phonePlaceholder": "e.g., 01012345678",
+      "phoneHint": "Used for one-click WhatsApp rent receipts and payment reminders.",
+      "emailPlaceholder": "e.g., ahmed@example.com",
+      "notesPlaceholder": "National ID reference, emergency contact, or preferred payment day...",
+      "submitCreate": "Add Tenant",
+      "submitUpdate": "Save Changes"
+    }
   },
   "leases": {
     "title": "Leases",

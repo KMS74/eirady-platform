@@ -3,7 +3,16 @@
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { SupportedLocale, TenantDto } from '@pms/shared';
-import { Loader2 } from 'lucide-react';
+import {
+  AlertCircle,
+  Loader2,
+  Mail,
+  MessageCircle,
+  Phone,
+  User,
+  UserCheck,
+  UserPlus,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -12,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -20,6 +30,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { localizeApiError } from '@/lib/api/error-messages';
+import { cn } from '@/lib/utils';
 import {
   fullNameSchema,
   optionalEmailSchema,
@@ -88,6 +99,7 @@ export function TenantFormDialog({
   }, [open, tenant, reset]);
 
   const isSubmitting = createMutation.isPending || updateMutation.isPending;
+  const HeaderIcon = tenant ? UserCheck : UserPlus;
 
   const onSubmit = async (values: TenantFormValues) => {
     try {
@@ -117,73 +129,182 @@ export function TenantFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {tenant ? tTenants('editTenant') : tTenants('addTenant')}
-          </DialogTitle>
-        </DialogHeader>
+      <DialogContent className="max-w-lg p-0">
+        {/* Header */}
+        <div className="border-b border-border/80 px-5 py-4 sm:px-6 sm:py-5">
+          <DialogHeader className="space-y-0">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/12 text-brand ring-1 ring-brand/20">
+                <HeaderIcon className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 space-y-1">
+                <DialogTitle className="text-base sm:text-lg">
+                  {tenant ? tTenants('editTenant') : tTenants('addTenant')}
+                </DialogTitle>
+                <DialogDescription className="text-xs sm:text-sm">
+                  {tenant
+                    ? tTenants('form.editSubtitle')
+                    : tTenants('form.addSubtitle')}
+                </DialogDescription>
+              </div>
+            </div>
+          </DialogHeader>
+        </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="tenant-name">{tTenants('fullName')}</Label>
-            <Input id="tenant-name" {...register('fullName')} />
-            {errors.fullName ? (
-              <p className="text-xs text-destructive">
-                {errors.fullName.message}
+        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+          <div className="space-y-5 px-5 py-5 sm:px-6">
+            {/* Section 1: Identity */}
+            <div className="space-y-3.5">
+              <p className="text-xs font-semibold text-muted-foreground">
+                {tTenants('form.sectionIdentity')}
               </p>
-            ) : null}
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="tenant-phone">{tTenants('phone')}</Label>
-              <Input
-                id="tenant-phone"
-                type="tel"
-                dir="ltr"
-                {...register('phone')}
-              />
-              {errors.phone ? (
-                <p className="text-xs text-destructive">
-                  {errors.phone.message}
-                </p>
-              ) : null}
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="tenant-name"
+                  className="flex items-center gap-1"
+                >
+                  <span>{tTenants('fullName')}</span>
+                  <span className="text-destructive" aria-hidden>
+                    *
+                  </span>
+                </Label>
+                <div className="relative">
+                  <User className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    id="tenant-name"
+                    placeholder={tTenants('form.fullNamePlaceholder')}
+                    aria-invalid={Boolean(errors.fullName)}
+                    className={cn(
+                      'ps-9',
+                      errors.fullName &&
+                        'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20',
+                    )}
+                    {...register('fullName')}
+                  />
+                </div>
+                {errors.fullName ? (
+                  <p className="flex items-center gap-1.5 text-xs text-destructive">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>{errors.fullName.message}</span>
+                  </p>
+                ) : null}
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="tenant-email">
-                {tTenants('email')} ({tCommon('optional')})
+            {/* Section 2: Contact Details */}
+            <div className="space-y-3.5 border-t border-border/70 pt-4">
+              <p className="text-xs font-semibold text-muted-foreground">
+                {tTenants('form.sectionContact')}
+              </p>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="tenant-phone"
+                    className="flex items-center gap-1"
+                  >
+                    <span>{tTenants('phone')}</span>
+                    <span className="text-destructive" aria-hidden>
+                      *
+                    </span>
+                  </Label>
+                  <div className="relative" dir="ltr">
+                    <Phone className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="tenant-phone"
+                      type="tel"
+                      placeholder={tTenants('form.phonePlaceholder')}
+                      aria-invalid={Boolean(errors.phone)}
+                      className={cn(
+                        'ps-9',
+                        errors.phone &&
+                          'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20',
+                      )}
+                      {...register('phone')}
+                    />
+                  </div>
+                  {errors.phone ? (
+                    <p className="flex items-center gap-1.5 text-xs text-destructive">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                      <span>{errors.phone.message}</span>
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="tenant-email"
+                    className="flex items-center justify-between gap-2"
+                  >
+                    <span>{tTenants('email')}</span>
+                    <span className="text-[11px] font-normal text-muted-foreground">
+                      {tCommon('optional')}
+                    </span>
+                  </Label>
+                  <div className="relative" dir="ltr">
+                    <Mail className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="tenant-email"
+                      type="email"
+                      placeholder={tTenants('form.emailPlaceholder')}
+                      aria-invalid={Boolean(errors.email)}
+                      className={cn(
+                        'ps-9',
+                        errors.email &&
+                          'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20',
+                      )}
+                      {...register('email')}
+                    />
+                  </div>
+                  {errors.email ? (
+                    <p className="flex items-center gap-1.5 text-xs text-destructive">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                      <span>{errors.email.message}</span>
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 rounded-lg border border-brand/20 bg-brand-subtle/40 px-3 py-2 text-xs text-muted-foreground dark:bg-brand/10">
+                <MessageCircle className="h-3.5 w-3.5 shrink-0 text-brand" />
+                <span>{tTenants('form.phoneHint')}</span>
+              </div>
+            </div>
+
+            {/* Section 3: Notes */}
+            <div className="space-y-1.5 border-t border-border/70 pt-4">
+              <Label
+                htmlFor="tenant-notes"
+                className="flex items-center justify-between gap-2"
+              >
+                <span>{tCommon('notes')}</span>
+                <span className="text-[11px] font-normal text-muted-foreground">
+                  {tCommon('optional')}
+                </span>
               </Label>
-              <Input
-                id="tenant-email"
-                type="email"
-                dir="ltr"
-                {...register('email')}
+              <Textarea
+                id="tenant-notes"
+                rows={3}
+                placeholder={tTenants('form.notesPlaceholder')}
+                {...register('notes')}
               />
-              {errors.email ? (
-                <p className="text-xs text-destructive">
-                  {errors.email.message}
+              {errors.notes ? (
+                <p className="flex items-center gap-1.5 text-xs text-destructive">
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                  <span>{errors.notes.message}</span>
                 </p>
               ) : null}
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="tenant-notes">
-              {tCommon('notes')} ({tCommon('optional')})
-            </Label>
-            <Textarea id="tenant-notes" {...register('notes')} />
-            {errors.notes ? (
-              <p className="text-xs text-destructive">{errors.notes.message}</p>
-            ) : null}
-          </div>
-
-          <DialogFooter>
+          {/* Footer */}
+          <DialogFooter className="border-t border-border/80 bg-muted/25 px-5 py-3.5 sm:px-6 dark:bg-white/[0.02]">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
+              disabled={isSubmitting}
             >
               {tCommon('cancel')}
             </Button>
@@ -191,7 +312,11 @@ export function TenantFormDialog({
               {isSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : null}
-              <span>{tCommon('save')}</span>
+              <span>
+                {tenant
+                  ? tTenants('form.submitUpdate')
+                  : tTenants('form.submitCreate')}
+              </span>
             </Button>
           </DialogFooter>
         </form>

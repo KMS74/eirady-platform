@@ -9,7 +9,15 @@ import {
   type SupportedLocale,
   type UnitDto,
 } from '@pms/shared';
-import { Loader2 } from 'lucide-react';
+import {
+  AlertCircle,
+  Building2,
+  DoorOpen,
+  Hash,
+  Loader2,
+  Ruler,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
@@ -18,6 +26,7 @@ import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -33,6 +42,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { localizeApiError } from '@/lib/api/error-messages';
+import { cn } from '@/lib/utils';
 import {
   requiredTextSchema,
   requiredUuidSchema,
@@ -58,6 +68,15 @@ const UNIT_ADMIN_VALUES = [
   UnitAdministrativeStatus.MAINTENANCE,
   UnitAdministrativeStatus.ARCHIVED,
 ] as const;
+
+const ADMIN_STATUS_DOT: Record<
+  (typeof UNIT_ADMIN_VALUES)[number],
+  string
+> = {
+  [UnitAdministrativeStatus.ACTIVE]: 'bg-emerald-500',
+  [UnitAdministrativeStatus.MAINTENANCE]: 'bg-amber-500',
+  [UnitAdministrativeStatus.ARCHIVED]: 'bg-slate-400',
+};
 
 const unitFormSchema = z.object({
   propertyId: requiredUuidSchema('selectProperty'),
@@ -179,164 +198,300 @@ export function UnitFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {unit ? tUnits('editUnit') : tUnits('addUnit')}
-          </DialogTitle>
-        </DialogHeader>
+      <DialogContent className="max-w-xl p-0">
+        {/* Header */}
+        <div className="border-b border-border/80 px-5 py-4 sm:px-6 sm:py-5">
+          <DialogHeader className="space-y-0">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/12 text-brand ring-1 ring-brand/20">
+                <DoorOpen className="h-5 w-5" />
+              </div>
+              <div className="min-w-0 space-y-1">
+                <DialogTitle className="text-base sm:text-lg">
+                  {unit ? tUnits('editUnit') : tUnits('addUnit')}
+                </DialogTitle>
+                <DialogDescription className="text-xs sm:text-sm">
+                  {unit
+                    ? tUnits('form.editSubtitle')
+                    : tUnits('form.addSubtitle')}
+                </DialogDescription>
+              </div>
+            </div>
+          </DialogHeader>
+        </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-          {!unit ? (
-            <div className="space-y-1.5">
-              <Label htmlFor="unit-property">{tUnits('property')}</Label>
-              <Controller
-                control={control}
-                name="propertyId"
-                render={({ field }) => (
-                  <Select
-                    dir={dir}
-                    disabled={Boolean(defaultPropertyId)}
-                    value={field.value || undefined}
-                    onValueChange={field.onChange}
+        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+          <div className="space-y-6 px-5 py-5 sm:px-6">
+            {/* Section 1: Property & Unit Identification */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                <Building2 className="h-3.5 w-3.5 text-brand" />
+                <span>{tUnits('form.sectionIdentity')}</span>
+              </div>
+
+              {!unit ? (
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="unit-property"
+                    className="flex items-center gap-1"
                   >
-                    <SelectTrigger id="unit-property">
-                      <SelectValue placeholder={tUnits('selectProperty')} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {properties.map((p) => (
-                        <SelectItem key={p.id} value={p.id}>
-                          {p.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              {errors.propertyId ? (
-                <p className="text-xs text-destructive">
-                  {errors.propertyId.message}
-                </p>
+                    <span>{tUnits('property')}</span>
+                    <span className="text-destructive" aria-hidden>
+                      *
+                    </span>
+                  </Label>
+                  <Controller
+                    control={control}
+                    name="propertyId"
+                    render={({ field }) => (
+                      <Select
+                        dir={dir}
+                        disabled={Boolean(defaultPropertyId)}
+                        value={field.value || undefined}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger
+                          id="unit-property"
+                          className={cn(
+                            errors.propertyId && 'border-destructive',
+                          )}
+                        >
+                          <SelectValue placeholder={tUnits('selectProperty')} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {properties.map((p) => (
+                            <SelectItem key={p.id} value={p.id}>
+                              {p.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                  {errors.propertyId ? (
+                    <p className="flex items-center gap-1.5 text-xs text-destructive">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                      <span>{errors.propertyId.message}</span>
+                    </p>
+                  ) : null}
+                </div>
               ) : null}
-            </div>
-          ) : null}
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="unit-number">{tUnits('unitNumber')}</Label>
-              <Input id="unit-number" {...register('unitNumber')} />
-              {errors.unitNumber ? (
-                <p className="text-xs text-destructive">
-                  {errors.unitNumber.message}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="unit-floor">
-                {tUnits('floor')} ({tCommon('optional')})
-              </Label>
-              <Input
-                id="unit-floor"
-                placeholder={tUnits('floorPlaceholder')}
-                {...register('floor')}
-              />
-              <FloorQuickPresets
-                value={watch('floor')}
-                onSelect={(val) =>
-                  setValue('floor', val, {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  })
-                }
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="unit-type">{tUnits('unitType')}</Label>
-              <Controller
-                control={control}
-                name="unitType"
-                render={({ field }) => (
-                  <Select
-                    dir={dir}
-                    value={field.value}
-                    onValueChange={field.onChange}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="unit-number"
+                    className="flex items-center gap-1"
                   >
-                    <SelectTrigger id="unit-type">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {UNIT_TYPE_VALUES.map((ut) => (
-                        <SelectItem key={ut} value={ut}>
-                          {tUnits(`types.${ut}`)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />
+                    <span>{tUnits('unitNumber')}</span>
+                    <span className="text-destructive" aria-hidden>
+                      *
+                    </span>
+                  </Label>
+                  <div className="relative">
+                    <Hash className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="unit-number"
+                      placeholder={tUnits('form.unitNumberPlaceholder')}
+                      aria-invalid={Boolean(errors.unitNumber)}
+                      className={cn(
+                        'ps-9',
+                        errors.unitNumber &&
+                          'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20',
+                      )}
+                      {...register('unitNumber')}
+                    />
+                  </div>
+                  {errors.unitNumber ? (
+                    <p className="flex items-center gap-1.5 text-xs text-destructive">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                      <span>{errors.unitNumber.message}</span>
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="unit-floor"
+                    className="flex items-center justify-between gap-2"
+                  >
+                    <span>{tUnits('floor')}</span>
+                    <span className="text-[11px] font-normal text-muted-foreground">
+                      {tCommon('optional')}
+                    </span>
+                  </Label>
+                  <Input
+                    id="unit-floor"
+                    placeholder={tUnits('floorPlaceholder')}
+                    {...register('floor')}
+                  />
+                  <FloorQuickPresets
+                    value={watch('floor')}
+                    onSelect={(val) =>
+                      setValue('floor', val, {
+                        shouldDirty: true,
+                        shouldValidate: true,
+                      })
+                    }
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="unit-area">
-                {tUnits('areaSqm')} ({tCommon('optional')})
-              </Label>
-              <Input
-                id="unit-area"
-                type="number"
-                step="0.01"
-                dir="ltr"
-                {...register('areaSqm')}
-              />
-              {errors.areaSqm ? (
-                <p className="text-xs text-destructive">
-                  {errors.areaSqm.message}
-                </p>
-              ) : null}
-            </div>
-          </div>
+            {/* Section 2: Specifications */}
+            <div className="space-y-4 border-t border-border/70 pt-5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                <Ruler className="h-3.5 w-3.5 text-brand" />
+                <span>{tUnits('form.sectionSpecs')}</span>
+              </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="unit-admin">{tUnits('adminStatus')}</Label>
-            <Controller
-              control={control}
-              name="administrativeStatus"
-              render={({ field }) => (
-                <Select
-                  dir={dir}
-                  value={field.value}
-                  onValueChange={field.onChange}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="unit-type">{tUnits('unitType')}</Label>
+                  <Controller
+                    control={control}
+                    name="unitType"
+                    render={({ field }) => (
+                      <Select
+                        dir={dir}
+                        value={field.value}
+                        onValueChange={field.onChange}
+                      >
+                        <SelectTrigger id="unit-type">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {UNIT_TYPE_VALUES.map((ut) => (
+                            <SelectItem key={ut} value={ut}>
+                              {tUnits(`types.${ut}`)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="unit-area"
+                    className="flex items-center justify-between gap-2"
+                  >
+                    <span>{tUnits('areaSqm')}</span>
+                    <span className="text-[11px] font-normal text-muted-foreground">
+                      {tCommon('optional')}
+                    </span>
+                  </Label>
+                  <div className="relative" dir="ltr">
+                    <Input
+                      id="unit-area"
+                      type="number"
+                      step="0.01"
+                      placeholder={tUnits('form.areaPlaceholder')}
+                      aria-invalid={Boolean(errors.areaSqm)}
+                      className={cn(
+                        'pe-12',
+                        errors.areaSqm &&
+                          'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20',
+                      )}
+                      {...register('areaSqm')}
+                    />
+                    <span className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-xs font-medium text-muted-foreground">
+                      {tUnits('form.sqmUnit')}
+                    </span>
+                  </div>
+                  {errors.areaSqm ? (
+                    <p className="flex items-center gap-1.5 text-xs text-destructive">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                      <span>{errors.areaSqm.message}</span>
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+
+            {/* Section 3: Status & Notes */}
+            <div className="space-y-4 border-t border-border/70 pt-5">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                <SlidersHorizontal className="h-3.5 w-3.5 text-brand" />
+                <span>{tUnits('form.sectionStatus')}</span>
+              </div>
+
+              <div className="space-y-2">
+                <Label>{tUnits('adminStatus')}</Label>
+                <Controller
+                  control={control}
+                  name="administrativeStatus"
+                  render={({ field }) => (
+                    <div
+                      role="radiogroup"
+                      aria-label={tUnits('adminStatus')}
+                      className="grid gap-2 sm:grid-cols-3"
+                    >
+                      {UNIT_ADMIN_VALUES.map((st) => {
+                        const selected = field.value === st;
+                        return (
+                          <button
+                            key={st}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            onClick={() => field.onChange(st)}
+                            className={cn(
+                              'flex flex-col items-start gap-1 rounded-xl border px-3 py-2.5 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                              selected
+                                ? 'border-brand bg-brand/10 text-foreground shadow-sm ring-1 ring-brand/25 dark:bg-brand/15'
+                                : 'border-border/80 bg-muted/30 text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground dark:bg-white/[0.02] dark:hover:bg-white/[0.05]',
+                            )}
+                          >
+                            <span className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                              <span
+                                aria-hidden
+                                className={cn(
+                                  'h-2 w-2 rounded-full',
+                                  ADMIN_STATUS_DOT[st],
+                                )}
+                              />
+                              <span>{tUnits(`adminStatuses.${st}`)}</span>
+                            </span>
+                            <span className="text-[11px] leading-snug text-muted-foreground">
+                              {tUnits(`form.adminStatusHints.${st}`)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="unit-notes"
+                  className="flex items-center justify-between gap-2"
                 >
-                  <SelectTrigger id="unit-admin">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {UNIT_ADMIN_VALUES.map((st) => (
-                      <SelectItem key={st} value={st}>
-                        {tUnits(`adminStatuses.${st}`)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
+                  <span>{tCommon('notes')}</span>
+                  <span className="text-[11px] font-normal text-muted-foreground">
+                    {tCommon('optional')}
+                  </span>
+                </Label>
+                <Textarea
+                  id="unit-notes"
+                  rows={3}
+                  placeholder={tUnits('form.notesPlaceholder')}
+                  {...register('notes')}
+                />
+              </div>
+            </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="unit-notes">
-              {tCommon('notes')} ({tCommon('optional')})
-            </Label>
-            <Textarea id="unit-notes" {...register('notes')} />
-          </div>
-
-          <DialogFooter>
+          {/* Footer */}
+          <DialogFooter className="border-t border-border/80 bg-muted/25 px-5 py-3.5 sm:px-6 dark:bg-white/[0.02]">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
+              disabled={isSubmitting}
             >
               {tCommon('cancel')}
             </Button>
@@ -344,7 +499,9 @@ export function UnitFormDialog({
               {isSubmitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : null}
-              <span>{tCommon('save')}</span>
+              <span>
+                {unit ? tUnits('form.submitUpdate') : tUnits('form.submitCreate')}
+              </span>
             </Button>
           </DialogFooter>
         </form>
