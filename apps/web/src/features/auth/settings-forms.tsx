@@ -27,18 +27,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  useChangePassword,
-  useCurrentUser,
-  useUpdateProfile,
-} from '@/features/auth/hooks';
+import { useCurrentUser, useUpdateProfile } from '@/features/auth/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { cn } from '@/lib/utils';
 import {
   fullNameSchema,
-  newPasswordSchema,
   optionalPhoneSchema,
-  requiredPasswordSchema,
 } from '@/lib/validations/schemas';
 import { applyLocalizedZodErrorMap } from '@/lib/validations/zod-error-map';
 
@@ -50,18 +44,6 @@ const profileSchema = z.object({
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
-
-const passwordSchema = z
-  .object({
-    currentPassword: requiredPasswordSchema,
-    newPassword: newPasswordSchema,
-  })
-  .refine((data) => data.newPassword !== data.currentPassword, {
-    params: { i18nKey: 'newPasswordMustDiffer' },
-    path: ['newPassword'],
-  });
-
-type PasswordFormValues = z.infer<typeof passwordSchema>;
 
 export function SettingsForms() {
   const tSettings = useTranslations('settings');
@@ -80,7 +62,6 @@ export function SettingsForms() {
 
   const { data: user, isLoading } = useCurrentUser();
   const updateProfileMutation = useUpdateProfile();
-  const changePasswordMutation = useChangePassword();
 
   const profileForm = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -89,14 +70,6 @@ export function SettingsForms() {
       businessName: '',
       phone: '',
       preferredLanguage: 'ar',
-    },
-  });
-
-  const passwordForm = useForm<PasswordFormValues>({
-    resolver: zodResolver(passwordSchema),
-    defaultValues: {
-      currentPassword: '',
-      newPassword: '',
     },
   });
 
@@ -130,16 +103,6 @@ export function SettingsForms() {
       }
       toast.success(tSettings('profileSaved'));
       router.refresh();
-    } catch (error) {
-      toast.error(localizeApiError(error, locale));
-    }
-  };
-
-  const onChangePassword = async (values: PasswordFormValues) => {
-    try {
-      await changePasswordMutation.mutateAsync(values);
-      passwordForm.reset();
-      toast.success(tSettings('passwordSaved'));
     } catch (error) {
       toast.error(localizeApiError(error, locale));
     }
@@ -324,67 +287,6 @@ export function SettingsForms() {
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : null}
                 <span>{tCommon('save')}</span>
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-
-      {/* Password Security */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-display text-lg">
-            {tSettings('securitySection')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form
-            onSubmit={passwordForm.handleSubmit(onChangePassword)}
-            className="grid gap-4 sm:grid-cols-2"
-          >
-            <div className="space-y-1.5">
-              <Label htmlFor="currentPassword">
-                {tSettings('currentPassword')}
-              </Label>
-              <Input
-                id="currentPassword"
-                type="password"
-                dir="ltr"
-                {...passwordForm.register('currentPassword')}
-              />
-              {passwordForm.formState.errors.currentPassword ? (
-                <p className="text-xs text-destructive">
-                  {passwordForm.formState.errors.currentPassword.message}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="newPassword">{tSettings('newPassword')}</Label>
-              <Input
-                id="newPassword"
-                type="password"
-                dir="ltr"
-                {...passwordForm.register('newPassword')}
-              />
-              {passwordForm.formState.errors.newPassword ? (
-                <p className="text-xs text-destructive">
-                  {passwordForm.formState.errors.newPassword.message}
-                </p>
-              ) : null}
-            </div>
-
-            <div className="flex justify-end pt-2 sm:col-span-2">
-              <Button
-                type="submit"
-                variant="outline"
-                className="w-full sm:w-auto"
-                disabled={changePasswordMutation.isPending}
-              >
-                {changePasswordMutation.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : null}
-                <span>{tSettings('updatePassword')}</span>
               </Button>
             </div>
           </form>

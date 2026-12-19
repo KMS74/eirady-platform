@@ -32,6 +32,23 @@ const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
       'تعذر إرسال رسالة التحقق عبر البريد الإلكتروني حالياً. يرجى المحاولة مرة أخرى بعد قليل.',
   },
   {
+    pattern: /password reset link has expired/i,
+    message: 'انتهت صلاحية رابط إعادة تعيين كلمة المرور. يرجى طلب رابط جديد',
+  },
+  {
+    pattern: /password reset link has already been used/i,
+    message: 'تم استخدام رابط إعادة تعيين كلمة المرور مسبقاً',
+  },
+  {
+    pattern: /password reset link is invalid/i,
+    message: 'رابط إعادة تعيين كلمة المرور غير صالح أو تم استبداله برابط أحدث',
+  },
+  {
+    pattern: /unable to send password reset email/i,
+    message:
+      'تعذر إرسال رسالة إعادة تعيين كلمة المرور حالياً. يرجى المحاولة مرة أخرى بعد قليل.',
+  },
+  {
     pattern: /current password is incorrect/i,
     message: 'كلمة المرور الحالية غير صحيحة',
   },

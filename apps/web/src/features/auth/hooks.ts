@@ -1,8 +1,10 @@
 'use client';
 
 import type {
+  ForgotPasswordResponseDto,
   RegisterResponseDto,
   ResendVerificationResponseDto,
+  ResetPasswordResponseDto,
   SupportedLocale,
   UserProfileDto,
   VerifyEmailResponseDto,
@@ -162,9 +164,36 @@ export interface ChangePasswordPayload {
 export function useChangePassword() {
   return useMutation({
     mutationFn: async (payload: ChangePasswordPayload) =>
-      apiFetch<void>('/users/me/change-password', {
+      apiFetch<void>('/users/me/password', {
+        method: 'PATCH',
+        body: payload,
+      }),
+  });
+}
+
+export function useForgotPassword() {
+  return useMutation({
+    mutationFn: async (email: string) =>
+      apiFetch<ForgotPasswordResponseDto>('/auth/forgot-password', {
+        method: 'POST',
+        body: { email },
+        skipAuthRefresh: true,
+      }),
+  });
+}
+
+export interface ResetPasswordPayload {
+  token: string;
+  newPassword: string;
+}
+
+export function useResetPassword() {
+  return useMutation({
+    mutationFn: async (payload: ResetPasswordPayload) =>
+      apiFetch<ResetPasswordResponseDto>('/auth/reset-password', {
         method: 'POST',
         body: payload,
+        skipAuthRefresh: true,
       }),
   });
 }

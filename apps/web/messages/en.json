@@ -90,6 +90,33 @@
     "createAccountLink": "Create one",
     "haveAccount": "Already have an account?",
     "signInLink": "Sign in",
+    "forgotPasswordLink": "Forgot password?",
+    "forgotPassword": {
+      "title": "Reset your password",
+      "subtitle": "Enter your account email address and we will send you a single-use reset link.",
+      "submitButton": "Send reset link",
+      "sentToast": "If an account exists for this email, a reset link has been sent.",
+      "sentTitle": "Check your email inbox",
+      "sentDescription": "If an account matches {email}, we sent a password reset link valid for 30 minutes.",
+      "resendButton": "Send another reset link",
+      "resendCooldown": "Resend available in {seconds}s",
+      "backToLogin": "Back to sign in"
+    },
+    "resetPassword": {
+      "title": "Choose a new password",
+      "subtitle": "Enter a strong new password for your Eirady account. All active sessions will be signed out.",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "passwordsMismatch": "Passwords do not match",
+      "submitButton": "Reset password",
+      "successToast": "Password updated successfully",
+      "successTitle": "Password reset complete",
+      "successSubtitle": "Your password has been updated and all previous sessions were signed out. You can now sign in.",
+      "signInNow": "Sign in to your account",
+      "missingTokenTitle": "Reset link is incomplete",
+      "missingTokenSubtitle": "This link is missing its reset token. Request a new password reset email below.",
+      "requestNewLink": "Request a new reset link"
+    },
     "verifyEmail": {
       "pendingTitle": "Verify your email address",
       "pendingSubtitle": "We sent a one-time verification link to activate your landlord account.",
@@ -520,6 +547,7 @@
     "subtitle": "Manage your personal profile, receipt business branding, active plan, and billing invoices",
     "tabs": {
       "account": "Account & Preferences",
+      "security": "Security",
       "billing": "Subscription & Billing"
     },
     "profileSection": "Profile & Preferences",
@@ -530,6 +558,7 @@
     "businessNamePlaceholder": "e.g., Mansour Property Management",
     "businessNameHint": "Displayed on official rent receipts on Starter, Pro, and Business plans.",
     "securitySection": "Change Password",
+    "securityHint": "Updating your password signs out all other active devices while keeping your current session signed in.",
     "language": "Interface Language",
     "languageAr": "العربية (RTL - Default)",
     "languageEn": "English (LTR)",
