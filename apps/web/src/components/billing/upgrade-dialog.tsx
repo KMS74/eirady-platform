@@ -20,7 +20,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { useStartCheckout } from '@/features/billing/hooks';
+import { SandboxBillingBanner } from '@/components/billing/sandbox-billing-banner';
+import { SandboxCheckoutConfirmDialog } from '@/components/billing/sandbox-checkout-confirm-dialog';
+import { useEntitlements, useStartCheckout } from '@/features/billing/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
 import {
   subscribeUpgradeRequired,
@@ -43,6 +45,7 @@ export function UpgradeDialog() {
   const startCheckout = useStartCheckout();
 
   const [open, setOpen] = React.useState(false);
+  const [sandboxConfirmOpen, setSandboxConfirmOpen] = React.useState(false);
   const [prompt, setPrompt] = React.useState<UpgradePromptPayload | null>(null);
   const [interval, setInterval] = React.useState<BillingInterval>(
     BillingInterval.MONTHLY,
@@ -50,6 +53,7 @@ export function UpgradeDialog() {
   const [selectedPlan, setSelectedPlan] = React.useState<PaidTier>(
     PlanCode.PRO,
   );
+  const { data: ent } = useEntitlements(open);
 
   React.useEffect(() => {
     return subscribeUpgradeRequired((payload) => {
@@ -124,12 +128,16 @@ export function UpgradeDialog() {
     return null;
   }, [meta, tBill]);
 
-  const handleCheckout = async () => {
+  const isSandbox = ent?.billingMode === 'sandbox';
+  const isCheckoutPaused = isSandbox && ent?.checkoutEnabled === false;
+
+  const executeCheckout = async () => {
     try {
       const session = await startCheckout.mutateAsync({
         plan: selectedPlan,
         interval,
       });
+      setSandboxConfirmOpen(false);
       setOpen(false);
       window.location.assign(session.checkoutUrl);
     } catch (error) {
@@ -137,10 +145,22 @@ export function UpgradeDialog() {
     }
   };
 
+  const handleCheckout = async () => {
+    if (isCheckoutPaused) {
+      return;
+    }
+    if (isSandbox) {
+      setSandboxConfirmOpen(true);
+      return;
+    }
+    await executeCheckout();
+  };
+
   const isAnnual = interval === BillingInterval.ANNUAL;
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <>
+      <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-w-2xl">
         <DialogHeader className="space-y-2">
           <div className="inline-flex w-fit items-center gap-1.5 rounded-full bg-brand-subtle px-3 py-1 text-xs font-semibold text-brand">
@@ -161,6 +181,15 @@ export function UpgradeDialog() {
         </DialogHeader>
 
         <div className="space-y-4 pt-1 sm:space-y-5">
+          {isSandbox ? (
+            <SandboxBillingBanner
+              compact
+              showTestCard={false}
+              billingMode={ent?.billingMode}
+              checkoutEnabled={ent?.checkoutEnabled}
+            />
+          ) : null}
+
           {/* Monthly / Annual Toggle */}
           <div className="grid w-full grid-cols-2 items-center rounded-xl border border-border/80 bg-muted/60 p-1 sm:inline-flex sm:w-auto">
             <button
@@ -283,17 +312,29 @@ export function UpgradeDialog() {
             <Button
               type="button"
               onClick={() => void handleCheckout()}
-              disabled={startCheckout.isPending}
+              disabled={startCheckout.isPending || isCheckoutPaused}
               className="h-auto min-h-10 w-full whitespace-normal py-2 sm:w-auto"
             >
               {startCheckout.isPending ? (
                 <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
               ) : null}
-              <span>{tBill('upgradeDialog.continueCheckout')}</span>
+              <span>
+                {isCheckoutPaused
+                  ? tBill('sandbox.checkoutPausedCta')
+                  : tBill('upgradeDialog.continueCheckout')}
+              </span>
             </Button>
           </div>
         </div>
       </DialogContent>
     </Dialog>
+
+    <SandboxCheckoutConfirmDialog
+      open={sandboxConfirmOpen}
+      onOpenChange={setSandboxConfirmOpen}
+      loading={startCheckout.isPending}
+      onConfirm={executeCheckout}
+    />
+    </>
   );
 }

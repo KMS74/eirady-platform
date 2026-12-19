@@ -24,9 +24,11 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { SandboxBillingBanner } from '@/components/billing/sandbox-billing-banner';
 import {
   useBillingInvoice,
   useCompleteMockCheckout,
+  useEntitlements,
 } from '@/features/billing/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { formatEgp } from '@/lib/utils';
@@ -41,6 +43,7 @@ export default function BillingReturnPage() {
   const invoiceQuery = useBillingInvoice(invoiceId, {
     refetchInterval: isMock ? false : 2500,
   });
+  const entQuery = useEntitlements();
   const completeMock = useCompleteMockCheckout();
 
   const invoice = invoiceQuery.data;
@@ -166,7 +169,13 @@ export default function BillingReturnPage() {
     invoice?.status === BillingInvoiceStatus.EXPIRED;
 
   return (
-    <div className="mx-auto max-w-xl py-8">
+    <div className="mx-auto max-w-xl space-y-4 py-8">
+      <SandboxBillingBanner
+        compact
+        showTestCard={false}
+        billingMode={entQuery.data?.billingMode}
+        checkoutEnabled={entQuery.data?.checkoutEnabled}
+      />
       <Card>
         <CardContent className="flex flex-col items-center gap-5 py-10 text-center">
           {isPaid ? (

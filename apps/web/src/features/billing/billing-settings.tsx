@@ -35,6 +35,8 @@ import {
 } from '@/components/ui/card';
 import { ConfirmActionDialog } from '@/components/ui/confirm-action-dialog';
 import { PortfolioLimitBanner } from '@/components/billing/portfolio-limit-banner';
+import { SandboxBillingBanner } from '@/components/billing/sandbox-billing-banner';
+import { SandboxCheckoutConfirmDialog } from '@/components/billing/sandbox-checkout-confirm-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -93,6 +95,8 @@ export function BillingSettings() {
       : PlanCode.PRO,
   );
   const [cancelDialogOpen, setCancelDialogOpen] = React.useState(false);
+  const [pendingSandboxPlan, setPendingSandboxPlan] =
+    React.useState<PaidPlanCode | null>(null);
 
   const entQuery = useEntitlements();
   const subQuery = useSubscription();
@@ -144,16 +148,32 @@ export function BillingSettings() {
     Boolean(sub.currentPeriodEnd) &&
     new Date(sub.currentPeriodEnd!).getTime() > Date.now();
 
-  const handleCheckout = async (planCode: PaidPlanCode) => {
+  const isSandbox = ent.billingMode === 'sandbox';
+  const isCheckoutPaused = isSandbox && !ent.checkoutEnabled;
+
+  const executeCheckout = async (planCode: PaidPlanCode) => {
     try {
       const session = await checkoutMutation.mutateAsync({
         plan: planCode,
         interval,
       });
+      setPendingSandboxPlan(null);
       window.location.assign(session.checkoutUrl);
     } catch (error) {
       toast.error(localizeApiError(error, locale));
     }
+  };
+
+  const handleCheckout = async (planCode: PaidPlanCode) => {
+    if (isCheckoutPaused) {
+      return;
+    }
+    if (isSandbox) {
+      setSelectedPlan(planCode);
+      setPendingSandboxPlan(planCode);
+      return;
+    }
+    await executeCheckout(planCode);
   };
 
   const handleCancel = async () => {
@@ -250,6 +270,10 @@ export function BillingSettings() {
 
   return (
     <div className="space-y-6">
+      <SandboxBillingBanner
+        billingMode={ent.billingMode}
+        checkoutEnabled={ent.checkoutEnabled}
+      />
       <PortfolioLimitBanner hideManageLink />
 
       {/* 1. Current Subscription Status Summary */}
@@ -608,7 +632,9 @@ export function BillingSettings() {
                       type="button"
                       size="sm"
                       disabled={
-                        checkoutMutation.isPending || isLowerThanActivePaid
+                        checkoutMutation.isPending ||
+                        isLowerThanActivePaid ||
+                        isCheckoutPaused
                       }
                       variant={isSelected ? 'default' : 'outline'}
                       className="h-auto min-h-9 w-full whitespace-normal px-3 py-2 text-center leading-snug"
@@ -623,11 +649,13 @@ export function BillingSettings() {
                         <CreditCard className="h-3.5 w-3.5 shrink-0" />
                       )}
                       <span>
-                        {isSamePaidPlan
-                          ? tBill('actions.renewCurrent')
-                          : tBill('actions.payViaPaymob', {
-                              amount: `${formatWholeEgp(price, locale)} ${locale === 'ar' ? 'ج.م' : 'EGP'}`,
-                            })}
+                        {isCheckoutPaused
+                          ? tBill('sandbox.checkoutPausedCta')
+                          : isSamePaidPlan
+                            ? tBill('actions.renewCurrent')
+                            : tBill('actions.payViaPaymob', {
+                                amount: `${formatWholeEgp(price, locale)} ${locale === 'ar' ? 'ج.م' : 'EGP'}`,
+                              })}
                       </span>
                     </Button>
                   </div>
@@ -831,6 +859,19 @@ export function BillingSettings() {
           </Button>
         </div>
       ) : null}
+
+      <SandboxCheckoutConfirmDialog
+        open={pendingSandboxPlan !== null}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setPendingSandboxPlan(null);
+        }}
+        loading={checkoutMutation.isPending}
+        onConfirm={async () => {
+          if (pendingSandboxPlan) {
+            await executeCheckout(pendingSandboxPlan);
+          }
+        }}
+      />
 
       <ConfirmActionDialog
         open={cancelDialogOpen}

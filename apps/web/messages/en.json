@@ -1049,6 +1049,27 @@
       "storageCount": "{used} of {limit} MB",
       "upgradeCta": "Upgrade Plan",
       "manageCta": "Manage Billing & Limits"
+    },
+    "sandbox": {
+      "badge": "Sandbox / Test Mode",
+      "title": "Early-Access Beta — Paymob is in Test Mode (No Real Charges)",
+      "descEnabled": "You can test the full upgrade checkout using Paymob's official test card below. Do NOT enter a real bank card — no real money will be charged.",
+      "descPaused": "Online subscription payments are paused while we finalize live Paymob activation. All real property, lease, and manual rent tracking (Cash, InstaPay, Bank Transfer) works in full during your free pilot.",
+      "testCardTitle": "Paymob Official Test Card (Demo Only)",
+      "cardNumber": "Card Number",
+      "cardHolder": "Name",
+      "expiry": "Expiry",
+      "cvv": "CVV",
+      "copyCard": "Copy card",
+      "copiedCard": "Test card number copied",
+      "requestPilotCta": "Request Free Pilot Extension",
+      "checkoutPausedCta": "Online Checkout Launching Soon",
+      "confirmTitle": "Entering Paymob Sandbox (Test Mode)",
+      "confirmDesc": "Paymob is currently in test mode for this MVP beta. Never enter a real credit or debit card. Use the official Paymob test card below to preview the checkout experience:",
+      "confirmContinue": "I understand — Continue to Test Checkout",
+      "invoiceWatermark": "SANDBOX TEST RECEIPT — NO REAL PAYMENT CHARGED",
+      "pricingNoticeTitle": "Early-Access Pilot",
+      "pricingNoticeBody": "Every new account starts with a free Pro trial — no credit card required. Online Paymob billing is currently in sandbox/test mode while live merchant activation completes."
     }
   }
 }
