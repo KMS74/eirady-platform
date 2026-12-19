@@ -16,8 +16,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PasswordInput } from '@/components/ui/password-input';
 import { useChangePassword } from '@/features/auth/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
 import {
@@ -78,10 +78,8 @@ export function SecuritySettings() {
             <Label htmlFor="currentPassword">
               {tSettings('currentPassword')}
             </Label>
-            <Input
+            <PasswordInput
               id="currentPassword"
-              type="password"
-              dir="ltr"
               autoComplete="current-password"
               {...passwordForm.register('currentPassword')}
             />
@@ -94,10 +92,8 @@ export function SecuritySettings() {
 
           <div className="space-y-1.5">
             <Label htmlFor="newPassword">{tSettings('newPassword')}</Label>
-            <Input
+            <PasswordInput
               id="newPassword"
-              type="password"
-              dir="ltr"
               autoComplete="new-password"
               {...passwordForm.register('newPassword')}
             />

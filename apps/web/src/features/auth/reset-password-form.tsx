@@ -19,8 +19,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PasswordInput } from '@/components/ui/password-input';
 import { useResetPassword } from '@/features/auth/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { newPasswordSchema } from '@/lib/validations/schemas';
@@ -125,10 +125,8 @@ export function ResetPasswordForm() {
         <CardContent className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="reset-new-password">{t('newPassword')}</Label>
-            <Input
+            <PasswordInput
               id="reset-new-password"
-              type="password"
-              dir="ltr"
               autoComplete="new-password"
               {...register('newPassword')}
             />
@@ -143,10 +141,8 @@ export function ResetPasswordForm() {
             <Label htmlFor="reset-confirm-password">
               {t('confirmPassword')}
             </Label>
-            <Input
+            <PasswordInput
               id="reset-confirm-password"
-              type="password"
-              dir="ltr"
               autoComplete="new-password"
               {...register('confirmPassword')}
             />

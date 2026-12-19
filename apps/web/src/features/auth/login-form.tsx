@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PasswordInput } from '@/components/ui/password-input';
 import { useLogin, useResendVerification } from '@/features/auth/hooks';
 import { ApiClientError } from '@/lib/api/client';
 import { localizeApiError } from '@/lib/api/error-messages';
@@ -182,10 +183,8 @@ export function LoginForm() {
                 {t('forgotPasswordLink')}
               </Link>
             </div>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
-              dir="ltr"
               autoComplete="current-password"
               {...register('password')}
             />

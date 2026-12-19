@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PasswordInput } from '@/components/ui/password-input';
 import { useRegister } from '@/features/auth/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
 import {
@@ -135,10 +136,8 @@ export function RegisterForm() {
 
           <div className="space-y-1.5">
             <Label htmlFor="password">{t('password')}</Label>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
-              dir="ltr"
               autoComplete="new-password"
               {...register('password')}
             />
