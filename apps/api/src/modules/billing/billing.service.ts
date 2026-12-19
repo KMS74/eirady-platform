@@ -149,7 +149,7 @@ export class BillingService {
         email: string;
         phone: string | null;
         businessName: string | null;
-      };
+      } | null;
     },
   ): BillingInvoiceDto {
     return {
@@ -254,6 +254,8 @@ export class BillingService {
       data: {
         ownerId,
         subscriptionId: sub.id,
+        customerName: user.businessName ?? user.fullName,
+        customerEmail: user.email,
         number: invoiceNumber,
         plan: quote.plan,
         interval: quote.interval,
@@ -541,9 +543,11 @@ export class BillingService {
     }
 
     await this.prisma.$transaction(async (tx) => {
-      const sub = await tx.subscription.findUnique({
-        where: { id: invoice.subscriptionId },
-      });
+      const sub = invoice.subscriptionId
+        ? await tx.subscription.findUnique({
+            where: { id: invoice.subscriptionId },
+          })
+        : null;
 
       const snapshot = sub ? this.toSubscriptionSnapshot(sub) : null;
       const { periodStart, periodEnd } = computeSettledPeriod(
@@ -569,8 +573,22 @@ export class BillingService {
         },
       });
 
+      if (!invoice.ownerId || !invoice.subscriptionId) {
+        await tx.billingWebhookEvent.update({
+          where: { id: webhookEvent.id },
+          data: {
+            processedAt: now,
+            errorNote: 'Invoice belongs to a deleted account',
+          },
+        });
+        return;
+      }
+
+      const invoiceOwnerId = invoice.ownerId;
+      const invoiceSubscriptionId = invoice.subscriptionId;
+
       await tx.subscription.update({
-        where: { id: invoice.subscriptionId },
+        where: { id: invoiceSubscriptionId },
         data: {
           plan: invoice.plan,
           interval: invoice.interval,
@@ -588,7 +606,7 @@ export class BillingService {
 
       await tx.notification.create({
         data: {
-          ownerId: invoice.ownerId,
+          ownerId: invoiceOwnerId,
           type: NotificationType.SUBSCRIPTION_PAYMENT_SUCCEEDED,
           entityType: 'BILLING_INVOICE',
           entityId: invoice.id,
@@ -601,10 +619,10 @@ export class BillingService {
 
       await this.auditLogs.record(
         {
-          ownerId: invoice.ownerId,
+          ownerId: invoiceOwnerId,
           actorUserId: null,
           entityType: 'SUBSCRIPTION',
-          entityId: invoice.subscriptionId,
+          entityId: invoiceSubscriptionId,
           action: AuditAction.ACTIVATE,
           beforeSnapshot: sub
             ? {
@@ -633,11 +651,13 @@ export class BillingService {
       });
     });
 
-    const owner = await this.prisma.user.findUnique({
-      where: { id: invoice.ownerId },
-      select: { email: true, fullName: true, preferredLanguage: true },
-    });
-    if (owner) {
+    const owner = invoice.ownerId
+      ? await this.prisma.user.findUnique({
+          where: { id: invoice.ownerId },
+          select: { email: true, fullName: true, preferredLanguage: true },
+        })
+      : null;
+    if (owner && invoice.ownerId) {
       const updatedInv = await this.prisma.billingInvoice.findUnique({
         where: { id: invoice.id },
         select: { periodEnd: true },

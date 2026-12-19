@@ -89,7 +89,7 @@ export const LEGAL_CONTENT: Record<
         {
           heading: '4. حقوقك في البيانات',
           paragraphs: [
-            'يمكنك تصدير تقاريرك المالية وتعديل بياناتك أو طلب إغلاق الحساب وحذف البيانات بالتواصل مع فريق الدعم.',
+            'يمكنك في أي وقت تنزيل نسخة كاملة من جميع بياناتك (ملف ZIP يحتوي على ملفات CSV وروابط المرفقات) من صفحة الإعدادات → البيانات والخصوصية حتى على الباقة المجانية. كما يمكنك جدولة حذف حسابك نهائياً بمهلة سماح 14 يوماً يمكنك خلالها إلغاء الطلب، وبعد انتهاء المهلة تُحذف جميع العقارات والعقود والمدفوعات والمرفقات مع الاحتفاظ بسجلات الفواتير الضريبية مجهولة الهوية وفقاً للقانون المصري.',
           ],
         },
       ],
@@ -192,7 +192,7 @@ export const LEGAL_CONTENT: Record<
         {
           heading: '4. Data Export & Deletion',
           paragraphs: [
-            'You may export your financial records anytime or contact support to request permanent account deletion.',
+            'You may download a complete ZIP export of all your records (CSVs and attachment links) anytime from Settings → Data & Privacy on any plan, including Free. You may also schedule permanent account deletion with a 14-day grace period during which you can cancel. After 14 days, all properties, leases, payments, and attachments are permanently erased, while issued billing invoices are anonymized for statutory tax retention.',
           ],
         },
       ],

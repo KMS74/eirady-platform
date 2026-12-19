@@ -9,6 +9,7 @@ import { DEFAULT_TIMEZONE } from '@pms/shared';
 import { Queue, Worker } from 'bullmq';
 import IORedis from 'ioredis';
 import type { EnvConfig } from '../../config/env.config';
+import { AccountService } from '../account/account.service';
 import { BillingService } from '../billing/billing.service';
 import { NotificationsService } from './notifications.service';
 
@@ -30,6 +31,7 @@ export class NotificationsWorkerService
     private readonly configService: ConfigService<EnvConfig, true>,
     private readonly notificationsService: NotificationsService,
     private readonly billingService: BillingService,
+    private readonly accountService: AccountService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -85,10 +87,12 @@ export class NotificationsWorkerService
         async (job) => {
           if (job.name === DAILY_SUBSCRIPTION_LIFECYCLE_JOB_NAME) {
             const subResult = await this.billingService.runDailyLifecycle();
+            const deletionResult =
+              await this.accountService.processScheduledDeletions();
             this.logger.log(
-              `Daily subscription lifecycle finished: processed=${subResult.processedCount}, expiredTrials=${subResult.expiredTrialsCount}, pastDue=${subResult.movedToPastDueCount}, expiredGrace=${subResult.expiredGraceCount}, notifications=${subResult.notificationsCreated}`,
+              `Daily subscription lifecycle finished: processed=${subResult.processedCount}, expiredTrials=${subResult.expiredTrialsCount}, pastDue=${subResult.movedToPastDueCount}, expiredGrace=${subResult.expiredGraceCount}, notifications=${subResult.notificationsCreated}, hardDeletedAccounts=${deletionResult.deletedUsersCount}, anonymizedInvoices=${deletionResult.anonymizedInvoicesCount}`,
             );
-            return subResult;
+            return { subResult, deletionResult };
           }
 
           const result =
