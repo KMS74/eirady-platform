@@ -7,7 +7,7 @@ services:
     region: frankfurt
     plan: free
     healthCheckPath: /api/v1/health/live
-    preDeployCommand: pnpm --filter @pms/api prisma:deploy
+    preDeployCommand: npx prisma migrate deploy
     envVars:
       - key: NODE_ENV
         value: production

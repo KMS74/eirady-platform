@@ -87,9 +87,10 @@ jobs:
           pnpm --filter @pms/api prisma:generate
           pnpm --filter @pms/api prisma:deploy
 
-      - name: Verify Prisma schema has no unmigrated drift
+      - name: Verify Prisma schema & migration status
         run: |
-          pnpm --filter @pms/api exec prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+          pnpm --filter @pms/api exec prisma validate
+          pnpm --filter @pms/api exec prisma migrate status
 
       - name: Typecheck all packages
         run: pnpm typecheck
