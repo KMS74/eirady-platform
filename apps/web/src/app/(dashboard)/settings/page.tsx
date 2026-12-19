@@ -40,7 +40,7 @@ export default function SettingsPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={handleTabChange}>
-        <TabsList className="flex-wrap">
+        <TabsList className="grid w-full grid-cols-2 sm:inline-flex sm:w-auto">
           <TabsTrigger value="account" className="gap-1.5">
             <UserCog className="h-4 w-4" />
             <span>{t('tabs.account')}</span>

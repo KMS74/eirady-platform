@@ -143,7 +143,7 @@ export default function NotificationsPage() {
       {/* Page Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="font-display text-2xl font-bold tracking-tight">
               {t('pageTitle')}
             </h1>
@@ -204,12 +204,12 @@ export default function NotificationsPage() {
 
       {/* Filters Toolbar */}
       <Card>
-        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <CardContent className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <div
               role="tablist"
               aria-label={t('filterLabel')}
-              className="inline-flex items-center gap-1 rounded-xl bg-muted/60 p-1"
+              className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-muted/60 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {categoryTabs.map((tab) => {
                 const isActive = category === tab.key;
@@ -221,7 +221,7 @@ export default function NotificationsPage() {
                     aria-selected={isActive}
                     onClick={() => setCategory(tab.key)}
                     className={cn(
-                      'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
+                      'shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
                       isActive
                         ? 'bg-background text-foreground shadow-xs'
                         : 'text-muted-foreground hover:text-foreground',
@@ -233,7 +233,7 @@ export default function NotificationsPage() {
               })}
             </div>
 
-            <div className="flex items-center gap-2 ps-2">
+            <div className="flex items-center gap-2 sm:ps-2">
               <Switch
                 id="notifications-unread-only"
                 checked={unreadOnly}
@@ -248,7 +248,7 @@ export default function NotificationsPage() {
             </div>
           </div>
 
-          <div className="relative w-full sm:w-72">
+          <div className="relative w-full md:w-64 lg:w-72">
             <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={searchInput}

@@ -266,7 +266,7 @@ export function RollbackPaymentDialog({
             ) : (
               <>
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-foreground">
                       {tSched('paymentRollback.allocationsTitle')}
                     </span>
@@ -304,7 +304,7 @@ export function RollbackPaymentDialog({
                           )}
                         >
                           <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-start gap-2.5">
+                            <div className="flex min-w-0 items-start gap-2.5">
                               {isMulti ? (
                                 isSelected ? (
                                   <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
@@ -328,7 +328,7 @@ export function RollbackPaymentDialog({
                                     )}
                                   </Badge>
                                   {alloc.referenceNumber ? (
-                                    <span className="text-[11px] text-muted-foreground">
+                                    <span className="break-all text-[11px] text-muted-foreground">
                                       #{alloc.referenceNumber}
                                     </span>
                                   ) : null}
@@ -447,7 +447,7 @@ export function RollbackPaymentDialog({
                           {otherAffectedSchedules.map((other) => (
                             <li
                               key={other.allocationId}
-                              className="flex items-center justify-between gap-2 rounded-lg bg-background/70 px-2.5 py-1 text-[11px] tabular-nums"
+                              className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-lg bg-background/70 px-2.5 py-1.5 text-[11px] tabular-nums"
                             >
                               <span>
                                 {formatCairoDate(other.dueDate, locale)} (

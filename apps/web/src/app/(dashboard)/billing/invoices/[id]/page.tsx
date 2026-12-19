@@ -95,7 +95,7 @@ export default function BillingInvoicePrintPage() {
 
       {/* Printable Invoice Voucher */}
       <article className="glass-panel overflow-hidden rounded-2xl print:rounded-xl print:border print:border-slate-300 print:bg-white print:text-slate-900 print:shadow-none">
-        <header className="bg-sidebar px-6 py-6 text-white sm:px-9 sm:py-7 print:bg-slate-900 print:px-6 print:py-4">
+        <header className="bg-sidebar px-4 py-5 text-white sm:px-9 sm:py-7 print:bg-slate-900 print:px-6 print:py-4">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3.5">
               <BrandLogoMark size="lg" />
@@ -139,10 +139,10 @@ export default function BillingInvoicePrintPage() {
           </div>
         </header>
 
-        <div className="space-y-6 px-6 py-7 sm:px-9 sm:py-8 print:px-6 print:py-5">
+        <div className="space-y-6 px-4 py-5 sm:px-9 sm:py-8 print:px-6 print:py-5">
           {/* Customer & Invoice Meta */}
-          <section className="grid gap-4 rounded-xl border border-border bg-muted/30 p-5 sm:grid-cols-2 print:border-slate-200 print:bg-slate-50">
-            <div className="space-y-1 text-xs">
+          <section className="grid gap-4 rounded-xl border border-border bg-muted/30 p-4 sm:grid-cols-2 sm:p-5 print:border-slate-200 print:bg-slate-50">
+            <div className="min-w-0 space-y-1 text-xs">
               <p className="font-medium text-muted-foreground">
                 {tBill('invoices.issuedTo')}
               </p>
@@ -154,17 +154,17 @@ export default function BillingInvoicePrintPage() {
               <p className="text-sm font-semibold text-foreground">
                 {invoice.customerName}
               </p>
-              <p className="text-muted-foreground" dir="ltr">
+              <p className="break-all text-muted-foreground" dir="ltr">
                 {invoice.customerEmail}
               </p>
             </div>
 
-            <div className="space-y-2 border-t border-border/80 pt-4 text-xs sm:border-s sm:border-t-0 sm:ps-5 sm:pt-0 print:border-s print:border-t-0 print:border-slate-200 print:ps-4 print:pt-0">
-              <div className="flex items-center justify-between">
+            <div className="min-w-0 space-y-2 border-t border-border/80 pt-4 text-xs sm:border-s sm:border-t-0 sm:ps-5 sm:pt-0 print:border-s print:border-t-0 print:border-slate-200 print:ps-4 print:pt-0">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
                 <span className="text-muted-foreground">
                   {tBill('invoices.date')}
                 </span>
-                <span className="font-semibold tabular-nums">
+                <span className="text-end font-semibold tabular-nums">
                   {formatCairoDate(
                     (invoice.paidAt ?? invoice.createdAt).slice(0, 10),
                     locale,
@@ -172,32 +172,35 @@ export default function BillingInvoicePrintPage() {
                 </span>
               </div>
               {invoice.periodStart && invoice.periodEnd ? (
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
                   <span className="text-muted-foreground">
                     {tBill('invoices.billingPeriod')}
                   </span>
-                  <span className="font-semibold tabular-nums">
+                  <span className="text-end font-semibold tabular-nums">
                     {formatCairoDate(invoice.periodStart.slice(0, 10), locale)}{' '}
                     — {formatCairoDate(invoice.periodEnd.slice(0, 10), locale)}
                   </span>
                 </div>
               ) : null}
               {invoice.paymentMethodLabel ? (
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
                   <span className="text-muted-foreground">
                     {tBill('invoices.method')}
                   </span>
-                  <span className="font-semibold">
+                  <span className="text-end font-semibold">
                     {invoice.paymentMethodLabel}
                   </span>
                 </div>
               ) : null}
               {invoice.providerTxnId ? (
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5">
                   <span className="text-muted-foreground">
                     {tBill('invoices.txnRef')}
                   </span>
-                  <span className="font-mono font-semibold" dir="ltr">
+                  <span
+                    className="min-w-0 break-all text-end font-mono font-semibold"
+                    dir="ltr"
+                  >
                     {invoice.providerTxnId}
                   </span>
                 </div>

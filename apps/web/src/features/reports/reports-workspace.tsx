@@ -1041,7 +1041,7 @@ export function ReportsWorkspace() {
                   ) : (
                     expensesQuery.data.summary.categoryBreakdown.map((item) => (
                       <div key={item.category} className="space-y-1">
-                        <div className="flex items-center justify-between text-xs tabular-nums">
+                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs tabular-nums">
                           <span className="font-medium text-foreground">
                             {tExp(`categories.${item.category}`)} ({item.count})
                           </span>

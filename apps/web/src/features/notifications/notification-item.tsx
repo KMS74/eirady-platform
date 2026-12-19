@@ -128,7 +128,7 @@ export function NotificationItem({
         </p>
 
         {/* Footer meta row: timestamp + action CTA + quick actions */}
-        <div className="flex items-center justify-between gap-2 pt-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-0.5">
           <div className="flex min-w-0 items-center gap-2">
             <Tooltip>
               <TooltipTrigger asChild>
@@ -168,7 +168,7 @@ export function NotificationItem({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                  className="h-8 w-8 text-muted-foreground hover:text-foreground sm:h-7 sm:w-7"
                   aria-label={isUnread ? t('markRead') : t('markUnread')}
                   onClick={() =>
                     isUnread ? onMarkRead(item.id) : onMarkUnread(item.id)
@@ -192,7 +192,7 @@ export function NotificationItem({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                  className="h-8 w-8 text-muted-foreground hover:text-destructive sm:h-7 sm:w-7"
                   aria-label={t('dismiss')}
                   onClick={() => onDelete(item.id)}
                 >

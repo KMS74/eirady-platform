@@ -376,7 +376,7 @@ export function ScheduleHistoryDialog({
                           {diffs.map((diff) => (
                             <div
                               key={diff.key}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-border/60 bg-background/70 px-2 py-1 text-xs"
+                              className="inline-flex max-w-full flex-wrap items-center gap-1.5 break-words rounded-lg border border-border/60 bg-background/70 px-2 py-1 text-xs"
                             >
                               <span className="text-muted-foreground">
                                 {diff.label}:

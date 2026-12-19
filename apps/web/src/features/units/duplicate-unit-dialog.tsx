@@ -434,7 +434,7 @@ export function DuplicateUnitDialog({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5" dir="ltr">
+                <div className="flex flex-wrap items-center gap-1.5" dir="ltr">
                   {QUICK_COPY_PRESETS.map((preset) => {
                     const active = copiesCount === preset;
                     return (
@@ -470,7 +470,7 @@ export function DuplicateUnitDialog({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:grid-cols-3">
                   {unitNumbers.map((value, idx) => {
                     const trimmed = value.trim();
                     const isEmpty = trimmed.length === 0;

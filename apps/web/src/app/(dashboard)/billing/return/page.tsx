@@ -202,15 +202,15 @@ export default function BillingReturnPage() {
 
           {invoice ? (
             <div className="w-full max-w-sm rounded-xl border border-border bg-muted/30 p-4 text-xs">
-              <div className="flex items-center justify-between py-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 py-1">
                 <span className="text-muted-foreground">
                   {tBill('invoices.number')}
                 </span>
-                <span className="font-mono font-semibold" dir="ltr">
+                <span className="break-all font-mono font-semibold" dir="ltr">
                   {invoice.number}
                 </span>
               </div>
-              <div className="flex items-center justify-between py-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 py-1">
                 <span className="text-muted-foreground">
                   {tBill('invoices.plan')}
                 </span>
@@ -219,7 +219,7 @@ export default function BillingReturnPage() {
                   {tBill(`intervals.${invoice.interval}`)}
                 </span>
               </div>
-              <div className="flex items-center justify-between py-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 py-1">
                 <span className="text-muted-foreground">
                   {tBill('invoices.amount')}
                 </span>

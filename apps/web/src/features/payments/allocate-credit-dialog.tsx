@@ -114,7 +114,7 @@ export function AllocateCreditDialog({
         </DialogHeader>
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-          <div className="flex items-center justify-between rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm">
             <span className="text-muted-foreground">
               {tPay('availableCredit')}
             </span>
@@ -147,10 +147,10 @@ export function AllocateCreditDialog({
               {unpaidSchedules.map((sched) => (
                 <div
                   key={sched.id}
-                  className="flex items-center justify-between gap-2 rounded-md border border-border bg-card p-2.5 text-xs"
+                  className="flex flex-col gap-2 rounded-md border border-border bg-card p-2.5 text-xs sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div>
-                    <div className="flex items-center gap-1.5">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span className="font-semibold tabular-nums">
                         {formatCairoDate(sched.dueDate, locale)}
                       </span>
@@ -179,7 +179,7 @@ export function AllocateCreditDialog({
                       }))
                     }
                     placeholder="0.00"
-                    className="h-8 w-28 text-xs tabular-nums"
+                    className="h-8 w-full text-xs tabular-nums sm:w-28"
                   />
                 </div>
               ))}

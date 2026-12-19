@@ -712,7 +712,7 @@ export function EditLeaseDialog({
               {/* EXTEND_ONLY: End Date Renewal Section */}
               {isExtendOnly ? (
                 <section className="space-y-3 rounded-xl border border-border/70 bg-muted/20 p-3.5">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
                       <CalendarPlus className="h-4 w-4 text-brand" />
                       <span>{tLeases('edit.extendSectionTitle')}</span>

@@ -712,7 +712,7 @@ export function RecordPaymentDialog({
                                     }))
                                   }
                                   placeholder="0.00"
-                                  className="h-8 w-28 text-xs font-medium tabular-nums"
+                                  className="h-8 flex-1 text-xs font-medium tabular-nums sm:w-28 sm:flex-none"
                                 />
                                 <Button
                                   type="button"
@@ -902,7 +902,7 @@ export function RecordPaymentDialog({
 
           {/* Sticky Footer */}
           <div className="flex shrink-0 flex-col-reverse gap-3 border-t border-border/70 bg-white/40 px-4 py-3.5 backdrop-blur-md dark:bg-white/[0.03] sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
-            <div className="text-xs text-muted-foreground">
+            <div className="text-xs text-muted-foreground empty:hidden sm:block">
               {enteredPiastres > 0 ? (
                 <span className="inline-flex items-center gap-1.5 rounded-md bg-brand-subtle px-2.5 py-1 font-semibold text-brand tabular-nums">
                   <Banknote className="h-3.5 w-3.5" />
