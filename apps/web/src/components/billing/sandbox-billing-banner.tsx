@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { BillingMode } from '@pms/shared';
+import type { BillingMode, SupportedLocale } from '@pms/shared';
 import {
   Check,
   Copy,
@@ -10,10 +10,12 @@ import {
   MessageCircle,
   ShieldAlert,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useCurrentUser } from '@/features/auth/hooks';
+import { useEntitlements } from '@/features/billing/hooks';
 import {
   getPilotSupportLink,
   PAYMOB_SANDBOX_TEST_CARD,
@@ -123,8 +125,16 @@ export function SandboxBillingBanner({
   compact = false,
   className,
 }: SandboxBillingBannerProps) {
+  const locale = useLocale() as SupportedLocale;
   const tBill = useTranslations('billing');
-  const supportLink = getPilotSupportLink();
+  const { data: user } = useCurrentUser();
+  const { data: ent } = useEntitlements(billingMode === 'sandbox');
+  const supportLink = getPilotSupportLink({
+    locale,
+    email: user?.email,
+    fullName: user?.fullName,
+    currentPlan: ent?.effectivePlan ? tBill(`plans.${ent.effectivePlan}`) : null,
+  });
 
   if (billingMode !== 'sandbox') {
     return null;
