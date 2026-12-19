@@ -12,6 +12,7 @@ import type {
 } from '@pms/shared';
 import { Prisma } from '@prisma/client';
 import type { Request, Response } from 'express';
+import { captureApiException } from '../../observability/sentry';
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -86,6 +87,22 @@ export class AllExceptionsFilter implements ExceptionFilter {
       message = 'An active lease already overlaps this date range for the unit';
     } else if (exception instanceof Error) {
       this.logger.error(exception.message, exception.stack);
+    }
+
+    if (statusCode >= HttpStatus.INTERNAL_SERVER_ERROR) {
+      const requestIdHeader =
+        response.getHeader('X-Request-Id') ?? request.headers['x-request-id'];
+      const requestId =
+        typeof requestIdHeader === 'string'
+          ? requestIdHeader
+          : Array.isArray(requestIdHeader)
+            ? requestIdHeader[0]
+            : undefined;
+      captureApiException(exception, {
+        requestId,
+        path: request.url,
+        method: request.method,
+      });
     }
 
     const payload: ApiErrorResponse = {

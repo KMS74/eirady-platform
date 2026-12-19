@@ -17,6 +17,9 @@ export const envSchema = z
     JWT_REFRESH_TTL_SECONDS: z.coerce.number().int().positive().default(604800),
     REDIS_HOST: z.string().default('localhost'),
     REDIS_PORT: z.coerce.number().int().positive().default(6379),
+    REDIS_URL: z.string().url().optional(),
+    COOKIE_DOMAIN: z.string().optional(),
+    SENTRY_DSN: z.string().url().optional(),
     ENABLE_NOTIFICATIONS_WORKER: z
       .enum(['true', 'false'])
       .optional()
@@ -131,6 +134,53 @@ export const envSchema = z
           path: ['PAYMOB_INTEGRATION_IDS'],
           message:
             'PAYMOB_INTEGRATION_IDS must contain at least one numeric integration ID when BILLING_PROVIDER=paymob',
+        });
+      }
+    }
+
+    if (data.NODE_ENV === 'production') {
+      if (data.BILLING_PROVIDER === 'mock') {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['BILLING_PROVIDER'],
+          message: 'BILLING_PROVIDER cannot be "mock" in production',
+        });
+      }
+      if (data.MAIL_PROVIDER === 'mock') {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['MAIL_PROVIDER'],
+          message: 'MAIL_PROVIDER cannot be "mock" in production',
+        });
+      }
+      if (
+        data.S3_ENDPOINT.includes('localhost') ||
+        data.S3_ACCESS_KEY === 'pms_minio_admin' ||
+        data.S3_SECRET_KEY === 'pms_minio_secret_key'
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['S3_ENDPOINT'],
+          message:
+            'Production S3/R2 endpoint and credentials must be configured (local MinIO defaults are forbidden)',
+        });
+      }
+      if (
+        data.APP_PUBLIC_URL.includes('localhost') ||
+        data.CORS_ORIGIN.includes('localhost')
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['APP_PUBLIC_URL'],
+          message:
+            'APP_PUBLIC_URL and CORS_ORIGIN must not point to localhost in production',
+        });
+      }
+      if (!data.COOKIE_DOMAIN || data.COOKIE_DOMAIN.trim().length === 0) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['COOKIE_DOMAIN'],
+          message: 'COOKIE_DOMAIN is required in production (e.g. .eirady.com)',
         });
       }
     }
