@@ -32,7 +32,7 @@ export async function CachedLegalArticle({
         {/* Legal Document Switcher Pills */}
         <nav
           aria-label="Legal documents"
-          className="glass-subtle flex flex-wrap gap-1.5 rounded-xl p-1.5 sm:inline-flex"
+          className="glass-subtle grid grid-cols-1 gap-1.5 rounded-xl p-1.5 sm:inline-flex"
         >
           {tabs.map((tab) => {
             const active = tab.id === slug;
@@ -41,7 +41,7 @@ export async function CachedLegalArticle({
                 key={tab.id}
                 href={tab.href}
                 className={cn(
-                  'flex-1 rounded-lg px-3.5 py-2 text-center text-xs font-semibold transition-colors sm:flex-none',
+                  'rounded-lg px-3.5 py-2 text-center text-xs font-semibold transition-colors',
                   active
                     ? 'bg-brand text-brand-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground',

@@ -46,7 +46,7 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-1 rounded-xl border border-border/70 bg-muted/45 p-1 dark:bg-white/[0.03] md:flex"
+          className="hidden items-center gap-1 rounded-xl border border-border/70 bg-muted/45 p-1 dark:bg-white/[0.03] lg:flex"
         >
           {navLinks.map((item) => {
             const isActive =
@@ -75,7 +75,11 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
           </div>
 
           {isAuthenticated ? (
-            <Button asChild size="sm" className="h-9 px-3.5 sm:px-4">
+            <Button
+              asChild
+              size="sm"
+              className="h-8 px-2.5 text-xs sm:h-9 sm:px-4 sm:text-sm"
+            >
               <Link href="/dashboard">{copy.openDashboard}</Link>
             </Button>
           ) : (
@@ -104,7 +108,7 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
             type="button"
             variant="outline"
             size="icon"
-            className="h-9 w-9 md:hidden"
+            className="h-9 w-9 lg:hidden"
             aria-label={copy.menuLabel}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}

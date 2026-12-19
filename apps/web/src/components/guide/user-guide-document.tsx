@@ -63,7 +63,7 @@ export function UserGuideDocument({
       }}
     >
       {/* Screen-Only Action Toolbar */}
-      <header className="glass-bar sticky top-0 z-30 print:hidden">
+      <header className="glass-bar z-30 sm:sticky sm:top-0 print:hidden">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost" size="sm" className="gap-1.5">
@@ -201,7 +201,7 @@ export function UserGuideDocument({
             </h2>
           </div>
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-5 print:grid-cols-5 print:gap-2">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 print:grid-cols-5 print:gap-2">
             {content.workflowDiagramSteps.map((node, idx) => (
               <div
                 key={node.step}
@@ -221,7 +221,7 @@ export function UserGuideDocument({
                 {idx < content.workflowDiagramSteps.length - 1 ? (
                   <FlowIcon
                     aria-hidden
-                    className="pointer-events-none absolute top-4 -end-2.5 hidden h-4 w-4 text-brand sm:block print:block"
+                    className="pointer-events-none absolute top-4 -end-2.5 hidden h-4 w-4 text-brand lg:block print:block"
                   />
                 ) : null}
               </div>

@@ -99,7 +99,7 @@ export function FinancialEngineDiagrams() {
         </div>
 
         {/* Clean Visual Diagram Panel */}
-        <div className="mt-5 rounded-2xl border border-border bg-card p-6 sm:p-7">
+        <div className="mt-5 rounded-2xl border border-border bg-card p-4 sm:p-7">
           {activeTab === 'split' ? (
             <div className="space-y-6">
               <div className="max-w-2xl space-y-1">
@@ -168,7 +168,7 @@ export function FinancialEngineDiagrams() {
               </div>
 
               <div className="grid gap-5 md:grid-cols-2">
-                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.04] p-5">
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.04] p-4 sm:p-5">
                   <h4 className="font-display text-sm font-bold text-foreground">
                     {copy.tabs.deposits.rentalLedgerTitle}
                   </h4>
@@ -176,14 +176,14 @@ export function FinancialEngineDiagrams() {
                     {copy.tabs.deposits.rentalLedgerItems.map((item, idx) => (
                       <div
                         key={item.label}
-                        className="flex items-center justify-between py-2.5 text-sm"
+                        className="flex items-center justify-between gap-3 py-2.5 text-sm"
                       >
-                        <span className="text-muted-foreground">
+                        <span className="min-w-0 text-muted-foreground">
                           {item.label}
                         </span>
                         <span
                           className={cn(
-                            'font-display font-bold tabular-nums',
+                            'shrink-0 whitespace-nowrap font-display font-bold tabular-nums',
                             idx ===
                               copy.tabs.deposits.rentalLedgerItems.length - 1
                               ? 'text-emerald-700 dark:text-emerald-400'
@@ -197,7 +197,7 @@ export function FinancialEngineDiagrams() {
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.04] p-5">
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.04] p-4 sm:p-5">
                   <h4 className="font-display text-sm font-bold text-foreground">
                     {copy.tabs.deposits.depositVaultTitle}
                   </h4>
@@ -205,14 +205,14 @@ export function FinancialEngineDiagrams() {
                     {copy.tabs.deposits.depositVaultItems.map((item, idx) => (
                       <div
                         key={item.label}
-                        className="flex items-center justify-between py-2.5 text-sm"
+                        className="flex items-center justify-between gap-3 py-2.5 text-sm"
                       >
-                        <span className="text-muted-foreground">
+                        <span className="min-w-0 text-muted-foreground">
                           {item.label}
                         </span>
                         <span
                           className={cn(
-                            'font-display font-bold tabular-nums',
+                            'shrink-0 whitespace-nowrap font-display font-bold tabular-nums',
                             idx ===
                               copy.tabs.deposits.depositVaultItems.length - 1
                               ? 'text-amber-700 dark:text-amber-400'

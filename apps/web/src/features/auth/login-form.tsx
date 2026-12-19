@@ -174,7 +174,7 @@ export function LoginForm() {
           </div>
 
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
               <Label htmlFor="password">{t('password')}</Label>
               <Link
                 href="/forgot-password"

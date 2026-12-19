@@ -152,7 +152,7 @@ export default function AuthLayout({
           aria-hidden
           className="pointer-events-none absolute inset-0 -z-10"
         >
-          <div className="absolute top-1/4 start-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-emerald-400/14 blur-3xl dark:bg-emerald-500/15" />
+          <div className="absolute top-1/4 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-emerald-400/14 blur-3xl dark:bg-emerald-500/15" />
         </div>
         <header className="flex h-14 items-center justify-between px-4 sm:h-16 sm:px-6">
           <Link

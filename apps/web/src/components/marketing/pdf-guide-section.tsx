@@ -57,14 +57,14 @@ export function PdfGuideSection() {
                 ))}
               </ul>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-col gap-2.5 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                 <Button
                   asChild
                   size="lg"
-                  className="h-11 gap-2 bg-brand px-5 text-sm font-semibold text-brand-foreground hover:bg-brand/90"
+                  className="h-auto min-h-11 w-full gap-2 whitespace-normal bg-brand px-5 py-2.5 text-center text-sm font-semibold text-brand-foreground hover:bg-brand/90 sm:w-auto"
                 >
                   <a href={copy.primaryPdfHref} download>
-                    <Download className="h-4 w-4" />
+                    <Download className="h-4 w-4 shrink-0" />
                     <span>{copy.downloadPrimaryPdf}</span>
                   </a>
                 </Button>
@@ -73,10 +73,10 @@ export function PdfGuideSection() {
                   asChild
                   variant="outline"
                   size="lg"
-                  className="h-11 gap-2 px-4 text-sm font-medium"
+                  className="h-auto min-h-11 w-full gap-2 whitespace-normal px-4 py-2.5 text-center text-sm font-medium sm:w-auto"
                 >
                   <a href={copy.altPdfHref} download>
-                    <Download className="h-4 w-4 text-muted-foreground" />
+                    <Download className="h-4 w-4 shrink-0 text-muted-foreground" />
                     <span>{copy.downloadAltPdf}</span>
                   </a>
                 </Button>
@@ -85,10 +85,10 @@ export function PdfGuideSection() {
                   asChild
                   variant="ghost"
                   size="lg"
-                  className="h-11 gap-2 px-4 text-sm font-medium text-muted-foreground hover:text-foreground"
+                  className="h-auto min-h-11 w-full gap-2 whitespace-normal px-4 py-2.5 text-center text-sm font-medium text-muted-foreground hover:text-foreground sm:w-auto"
                 >
                   <Link href="/guide">
-                    <BookOpen className="h-4 w-4 text-brand" />
+                    <BookOpen className="h-4 w-4 shrink-0 text-brand" />
                     <span>{copy.openInteractiveGuide}</span>
                   </Link>
                 </Button>

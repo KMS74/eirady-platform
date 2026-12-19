@@ -164,6 +164,7 @@ export function PrivacySettings() {
                 type="button"
                 variant="outline"
                 size="sm"
+                className="w-full sm:w-auto"
                 disabled={cancelDeletionMutation.isPending}
                 onClick={() => void handleCancelDeletion()}
               >
@@ -234,6 +235,7 @@ export function PrivacySettings() {
               <Button
                 type="button"
                 variant="outline"
+                className="w-full sm:w-auto"
                 onClick={() => setDeleteDialogOpen(false)}
               >
                 {t('cancelAction')}
@@ -241,6 +243,7 @@ export function PrivacySettings() {
               <Button
                 type="submit"
                 variant="destructive"
+                className="w-full sm:w-auto"
                 disabled={
                   requestDeletionMutation.isPending ||
                   !currentPassword ||

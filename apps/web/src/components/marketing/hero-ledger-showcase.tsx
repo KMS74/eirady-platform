@@ -93,7 +93,7 @@ export function HeroLedgerShowcase({
 
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-18 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-22">
         {/* Left: Clear, Confident Value Proposition */}
-        <div className="space-y-7 lg:col-span-6">
+        <div className="min-w-0 space-y-7 lg:col-span-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-subtle/70 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-sm dark:bg-brand/15 dark:text-emerald-200">
             <span className="h-2 w-2 shrink-0 rounded-full bg-brand" />
             <span>{hero.badge}</span>
@@ -147,7 +147,7 @@ export function HeroLedgerShowcase({
         </div>
 
         {/* Right: Interactive 3-Step Product Preview Window */}
-        <div className="relative lg:col-span-6">
+        <div className="relative min-w-0 lg:col-span-6">
           {/* Soft ambient halo behind showcase window */}
           <div
             aria-hidden
@@ -170,12 +170,12 @@ export function HeroLedgerShowcase({
               </span>
             </div>
 
-            <div className="p-5 sm:p-6">
+            <div className="p-3.5 sm:p-6">
               {/* Interactive 3-Step Tabs with Icons */}
               <div
                 role="tablist"
                 aria-label={hero.demoTitle}
-                className="grid grid-cols-3 gap-2"
+                className="grid grid-cols-3 gap-1.5 sm:gap-2"
               >
                 {hero.demoSteps.map((step, idx) => {
                   const Icon = STEP_ICONS[step.id];
@@ -189,7 +189,7 @@ export function HeroLedgerShowcase({
                       aria-selected={isActive}
                       onClick={() => setActiveIndex(idx)}
                       className={cn(
-                        'group rounded-xl border px-3 py-2.5 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400',
+                        'group rounded-xl border px-2 py-2 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:px-3 sm:py-2.5',
                         isActive
                           ? 'border-emerald-400/50 bg-emerald-500/12 text-white shadow-sm'
                           : 'border-white/[0.08] bg-white/[0.025] text-slate-300/80 hover:border-white/15 hover:bg-white/[0.05] hover:text-white',
@@ -219,7 +219,7 @@ export function HeroLedgerShowcase({
                           )}
                         />
                       </div>
-                      <span className="mt-2 block truncate text-xs font-semibold">
+                      <span className="mt-2 block truncate text-[11px] font-semibold sm:text-xs">
                         {step.tabLabel}
                       </span>
                     </button>
@@ -228,13 +228,13 @@ export function HeroLedgerShowcase({
               </div>
 
               {/* Active Step Card */}
-              <div className="mt-4 rounded-xl border border-white/[0.08] bg-[#141D28] p-4 sm:p-5">
-                <div className="flex items-center justify-between gap-2 text-xs text-slate-300">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-white">
-                    <Building2 className="h-3.5 w-3.5 text-emerald-400" />
-                    {currentStep.propertyLabel}
+              <div className="mt-4 rounded-xl border border-white/[0.08] bg-[#141D28] p-3.5 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                  <span className="inline-flex min-w-0 items-center gap-1.5 font-semibold text-white">
+                    <Building2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                    <span className="truncate">{currentStep.propertyLabel}</span>
                   </span>
-                  <span className="rounded-md bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-400/20">
+                  <span className="shrink-0 rounded-md bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-400/20">
                     {currentStep.unitCode}
                   </span>
                 </div>
@@ -247,9 +247,9 @@ export function HeroLedgerShowcase({
                   {currentStep.rows.map((row) => (
                     <div
                       key={row.label}
-                      className="flex items-center justify-between gap-3 px-3.5 py-3"
+                      className="flex flex-col items-start gap-1.5 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-3.5 sm:py-3"
                     >
-                      <span className="flex min-w-0 items-center gap-2.5 text-xs font-medium text-slate-200 sm:text-sm">
+                      <span className="flex min-w-0 items-center gap-2 text-xs font-medium text-slate-200 sm:gap-2.5 sm:text-sm">
                         <span
                           aria-hidden
                           className={cn(
@@ -257,9 +257,9 @@ export function HeroLedgerShowcase({
                             TONE_DOT_CLASSES[row.tone],
                           )}
                         />
-                        <span className="truncate">{row.label}</span>
+                        <span className="break-words sm:truncate">{row.label}</span>
                       </span>
-                      <div className="flex shrink-0 items-center gap-2.5">
+                      <div className="flex w-full shrink-0 items-center justify-between gap-2.5 ps-4 sm:w-auto sm:justify-end sm:ps-0">
                         <span
                           className={cn(
                             'font-display text-sm font-bold tabular-nums',
