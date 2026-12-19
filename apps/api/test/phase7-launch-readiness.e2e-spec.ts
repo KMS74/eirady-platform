@@ -281,7 +281,7 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
     const ownerB = await registerAndVerifyUser(emailB, 'Password#2026');
 
     // Owner A creates a property & checks onboarding progress
-    await request(app.getHttpServer())
+    const ownerAPropertyRes = await request(app.getHttpServer())
       .post('/api/v1/properties')
       .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
       .send({
@@ -291,6 +291,7 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
         city: 'Cairo',
       })
       .expect(201);
+    const ownerAPropertyId = ownerAPropertyRes.body.id as string;
 
     await request(app.getHttpServer())
       .post('/api/v1/properties')
@@ -309,6 +310,29 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
       .expect(200);
     expect(onboardingRes.body.completedCount).toBe(2); // verify_email + add_property
     expect(onboardingRes.body.dismissed).toBe(false);
+
+    // Archiving the only property removes add_property completion; restoring re-enables it
+    await request(app.getHttpServer())
+      .post(`/api/v1/properties/${ownerAPropertyId}/archive`)
+      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .expect(200);
+
+    const onboardingAfterArchiveRes = await request(app.getHttpServer())
+      .get('/api/v1/users/me/onboarding')
+      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .expect(200);
+    expect(onboardingAfterArchiveRes.body.completedCount).toBe(1); // verify_email only
+
+    await request(app.getHttpServer())
+      .post(`/api/v1/properties/${ownerAPropertyId}/restore`)
+      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .expect(200);
+
+    const onboardingAfterRestoreRes = await request(app.getHttpServer())
+      .get('/api/v1/users/me/onboarding')
+      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .expect(200);
+    expect(onboardingAfterRestoreRes.body.completedCount).toBe(2); // verify_email + add_property
 
     const dismissRes = await request(app.getHttpServer())
       .post('/api/v1/users/me/onboarding/dismiss')

@@ -12,7 +12,14 @@ import {
   type SupportedLocale,
   type UserProfileDto,
 } from '@pms/shared';
-import { AuditAction, LeaseStatus, TransactionStatus, type User } from '@prisma/client';
+import {
+  AuditAction,
+  LeaseStatus,
+  PropertyStatus,
+  TransactionStatus,
+  UnitAdministrativeStatus,
+  type User,
+} from '@prisma/client';
 import * as argon2 from 'argon2';
 import { createHash } from 'crypto';
 import { PrismaService } from '../../database/prisma.service';
@@ -215,8 +222,19 @@ export class UsersService {
           onboardingDismissedAt: true,
         },
       }),
-      this.prisma.property.count({ where: { ownerId: userId } }),
-      this.prisma.unit.count({ where: { ownerId: userId } }),
+      this.prisma.property.count({
+        where: {
+          ownerId: userId,
+          status: { not: PropertyStatus.ARCHIVED },
+        },
+      }),
+      this.prisma.unit.count({
+        where: {
+          ownerId: userId,
+          administrativeStatus: { not: UnitAdministrativeStatus.ARCHIVED },
+          property: { status: { not: PropertyStatus.ARCHIVED } },
+        },
+      }),
       this.prisma.tenant.count({ where: { ownerId: userId } }),
       this.prisma.lease.count({
         where: { ownerId: userId, status: LeaseStatus.ACTIVE },

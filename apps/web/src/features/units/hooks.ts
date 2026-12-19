@@ -17,6 +17,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { apiFetch, buildQueryString } from '@/lib/api/client';
+import { ONBOARDING_QUERY_KEY } from '@/features/auth/hooks';
 import { BILLING_KEYS } from '@/features/billing/hooks';
 
 export interface ListUnitsParams {
@@ -83,6 +84,8 @@ export function useCreateUnit() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['units'] });
       void queryClient.invalidateQueries({ queryKey: ['properties'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+      void queryClient.invalidateQueries({ queryKey: ONBOARDING_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: BILLING_KEYS.entitlements });
     },
   });
@@ -105,6 +108,8 @@ export function useUpdateUnit() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['units'] });
       void queryClient.invalidateQueries({ queryKey: ['properties'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+      void queryClient.invalidateQueries({ queryKey: ONBOARDING_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: BILLING_KEYS.entitlements });
     },
   });
@@ -127,6 +132,8 @@ export function useDuplicateUnit() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['units'] });
       void queryClient.invalidateQueries({ queryKey: ['properties'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+      void queryClient.invalidateQueries({ queryKey: ONBOARDING_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: BILLING_KEYS.entitlements });
     },
   });
@@ -142,6 +149,8 @@ export function useDeleteUnit() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['units'] });
       void queryClient.invalidateQueries({ queryKey: ['properties'] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+      void queryClient.invalidateQueries({ queryKey: ONBOARDING_QUERY_KEY });
       void queryClient.invalidateQueries({ queryKey: BILLING_KEYS.entitlements });
     },
   });

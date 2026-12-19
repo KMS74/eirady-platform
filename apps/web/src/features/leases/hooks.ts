@@ -16,6 +16,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { apiFetch, buildQueryString } from '@/lib/api/client';
+import { ONBOARDING_QUERY_KEY } from '@/features/auth/hooks';
 
 export interface ListLeasesParams {
   propertyId?: string;
@@ -70,6 +71,7 @@ function useInvalidateRentalDomain() {
     void queryClient.invalidateQueries({ queryKey: ['tenants'] });
     void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
     void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    void queryClient.invalidateQueries({ queryKey: ONBOARDING_QUERY_KEY });
     void queryClient.invalidateQueries({ queryKey: ['report'] });
     void queryClient.invalidateQueries({ queryKey: ['reports'] });
   };
