@@ -112,6 +112,15 @@ export interface ResendVerificationResponseDto {
   resendCooldownSeconds: number;
 }
 
+export interface ForgotPasswordResponseDto {
+  accepted: true;
+  cooldownSeconds: number;
+}
+
+export interface ResetPasswordResponseDto {
+  reset: true;
+}
+
 export interface PropertyFinancialSummaryDto {
   currency: SupportedCurrency;
   expectedRentCurrentMonth: string;
