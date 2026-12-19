@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
-    branches: [main]
+    branches: [main, dev]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -52,12 +52,14 @@ jobs:
     env:
       NODE_ENV: test
       DATABASE_URL: postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public
+      DIRECT_URL: postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public
       TEST_DATABASE_URL: postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public
       JWT_ACCESS_SECRET: ci_test_jwt_access_secret_at_least_32_chars_long
       JWT_REFRESH_SECRET: ci_test_jwt_refresh_secret_at_least_32_chars_long
       REDIS_HOST: localhost
       REDIS_PORT: 6379
       ENABLE_NOTIFICATIONS_WORKER: "false"
+      MAIL_PROVIDER: mock
       S3_ENDPOINT: http://localhost:9000
       S3_REGION: us-east-1
       S3_ACCESS_KEY: pms_minio_admin
@@ -86,6 +88,11 @@ jobs:
           pnpm --filter @pms/api prisma:generate
           pnpm --filter @pms/api prisma:deploy
 
+      - name: Verify Prisma schema & migration status
+        run: |
+          pnpm --filter @pms/api exec prisma validate
+          pnpm --filter @pms/api exec prisma migrate status
+
       - name: Typecheck all packages
         run: pnpm typecheck
 
@@ -100,3 +107,22 @@ jobs:
 
       - name: Build production bundles
         run: pnpm build
+
+  docker-api:
+    name: Build API Docker Image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

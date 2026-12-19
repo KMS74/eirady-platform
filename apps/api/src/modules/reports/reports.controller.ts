@@ -22,6 +22,7 @@ import {
   type AuthenticatedUser,
   CurrentUser,
 } from '../../common/decorators/current-user.decorator';
+import { RequiresFeature } from '../../common/decorators/requires-feature.decorator';
 import {
   ExportReportQueryDto,
   ReportFilterQueryDto,
@@ -63,6 +64,7 @@ export class ReportsController {
     return this.reportsService.getOverdueRentReport(user.userId, query);
   }
 
+  @RequiresFeature('reportsAll')
   @Get('expenses')
   @ApiOperation({ summary: 'Expenses Report with category breakdown' })
   async expenses(
@@ -72,6 +74,7 @@ export class ReportsController {
     return this.reportsService.getExpensesReport(user.userId, query);
   }
 
+  @RequiresFeature('reportsAll')
   @Get('property-profitability')
   @ApiOperation({
     summary: 'Property Profitability Report (expected, collected, expenses, net cash flow)',
@@ -86,6 +89,7 @@ export class ReportsController {
     );
   }
 
+  @RequiresFeature('reportsAll')
   @Get('monthly-cash-flow')
   @ApiOperation({ summary: 'Monthly Cash Flow Report across selected date range' })
   async monthlyCashFlow(
@@ -95,6 +99,7 @@ export class ReportsController {
     return this.reportsService.getMonthlyCashFlowReport(user.userId, query);
   }
 
+  @RequiresFeature('reportsExport')
   @Get(':reportType/export')
   @ApiOperation({
     summary: 'Export any financial report as UTF-8 BOM CSV or Excel (.xlsx)',

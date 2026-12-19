@@ -4,7 +4,9 @@ import * as React from 'react';
 import {
   ExpenseCategory,
   FinancialReportType,
+  isBasicFreeReport,
   PaymentMethod,
+  PlanCode,
   RentScheduleStatus,
   ReportExportFormat,
   type SupportedLocale,
@@ -18,6 +20,7 @@ import {
   Download,
   FileSpreadsheet,
   Loader2,
+  Lock,
   Receipt,
   RotateCcw,
   Wallet,
@@ -57,6 +60,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { UpgradeGate } from '@/components/billing/upgrade-gate';
+import { useEntitlements } from '@/features/billing/hooks';
 import { useProperties } from '@/features/properties/hooks';
 import {
   downloadReportExport,
@@ -73,6 +78,7 @@ import {
 import { useTenants } from '@/features/tenants/hooks';
 import { useUnits } from '@/features/units/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
+import { openUpgradeDialog } from '@/lib/billing/upgrade-events';
 import { cn, formatCairoDate, formatEgp } from '@/lib/utils';
 
 const REPORT_TABS: ReadonlyArray<{
@@ -141,6 +147,7 @@ export function ReportsWorkspace() {
   const tExp = useTranslations('expenses');
   const tLeases = useTranslations('leases');
   const tSched = useTranslations('rentSchedules');
+  const tBill = useTranslations('billing');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
@@ -277,7 +284,14 @@ export function ReportsWorkspace() {
     unitId,
   ]);
 
-  // Execute only the active report query
+  const entitlementsQuery = useEntitlements();
+  const effectivePlan = entitlementsQuery.data?.effectivePlan ?? PlanCode.PRO;
+  const canViewAllReports = entitlementsQuery.data?.features.reportsAll ?? true;
+  const canExportReports =
+    entitlementsQuery.data?.features.reportsExport ?? true;
+  const isActiveTabLocked = !canViewAllReports && !isBasicFreeReport(activeTab);
+
+  // Execute only the active report query (and skip gated advanced reports on Free)
   const rentCollectionQuery = useRentCollectionReport(
     activeFilters,
     activeTab === FinancialReportType.RENT_COLLECTION,
@@ -292,18 +306,39 @@ export function ReportsWorkspace() {
   );
   const expensesQuery = useExpensesReport(
     activeFilters,
-    activeTab === FinancialReportType.EXPENSES,
+    canViewAllReports && activeTab === FinancialReportType.EXPENSES,
   );
   const profitabilityQuery = usePropertyProfitabilityReport(
     activeFilters,
-    activeTab === FinancialReportType.PROPERTY_PROFITABILITY,
+    canViewAllReports &&
+      activeTab === FinancialReportType.PROPERTY_PROFITABILITY,
   );
   const cashFlowQuery = useMonthlyCashFlowReport(
     activeFilters,
-    activeTab === FinancialReportType.MONTHLY_CASH_FLOW,
+    canViewAllReports && activeTab === FinancialReportType.MONTHLY_CASH_FLOW,
   );
 
   const handleExport = async (format: ReportExportFormat) => {
+    if (!canExportReports) {
+      openUpgradeDialog({
+        entitlement: {
+          feature: 'reportsExport',
+          currentPlan: effectivePlan,
+          requiredPlan: PlanCode.STARTER,
+        },
+      });
+      return;
+    }
+    if (isActiveTabLocked) {
+      openUpgradeDialog({
+        entitlement: {
+          feature: 'reportsAll',
+          currentPlan: effectivePlan,
+          requiredPlan: PlanCode.STARTER,
+        },
+      });
+      return;
+    }
     setExportingFormat(format);
     try {
       await downloadReportExport({
@@ -367,6 +402,8 @@ export function ReportsWorkspace() {
           >
             {exportingFormat === ReportExportFormat.CSV ? (
               <Loader2 className="h-4 w-4 animate-spin" />
+            ) : !canExportReports ? (
+              <Lock className="h-3.5 w-3.5 opacity-80" />
             ) : (
               <Download className="h-4 w-4" />
             )}
@@ -385,6 +422,8 @@ export function ReportsWorkspace() {
           >
             {exportingFormat === ReportExportFormat.XLSX ? (
               <Loader2 className="h-4 w-4 animate-spin" />
+            ) : !canExportReports ? (
+              <Lock className="h-3.5 w-3.5 opacity-80" />
             ) : (
               <FileSpreadsheet className="h-4 w-4" />
             )}
@@ -402,6 +441,7 @@ export function ReportsWorkspace() {
         {REPORT_TABS.map((tab) => {
           const Icon = tab.icon;
           const isSelected = activeTab === tab.id;
+          const isLocked = !canViewAllReports && !isBasicFreeReport(tab.id);
           return (
             <button
               key={tab.id}
@@ -416,12 +456,24 @@ export function ReportsWorkspace() {
             >
               <Icon className="h-4 w-4" />
               <span>{tRep(`tabs.${tab.labelKey}`)}</span>
+              {isLocked ? <Lock className="h-3 w-3 opacity-75" /> : null}
             </button>
           );
         })}
       </div>
 
+      {isActiveTabLocked ? (
+        <UpgradeGate
+          feature="reportsAll"
+          currentPlan={effectivePlan}
+          requiredPlan={PlanCode.STARTER}
+          title={tRep(`tabs.${activeTabMeta.labelKey}`)}
+          description={tBill('upgradeDialog.featureReportsAll')}
+        />
+      ) : null}
+
       {/* Report Description & Contextual Filters */}
+      {!isActiveTabLocked ? (
       <Card>
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -660,6 +712,7 @@ export function ReportsWorkspace() {
           </div>
         </CardContent>
       </Card>
+      ) : null}
 
       {/* ================================================================= */}
       {/* TAB 1: Rent Collection Report                                     */}

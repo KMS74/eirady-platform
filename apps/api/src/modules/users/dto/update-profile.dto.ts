@@ -45,6 +45,15 @@ export class UpdateProfileDto {
   @MaxLength(150)
   fullName?: string;
 
+  @ApiPropertyOptional({
+    example: 'مكتب محمود لإدارة الأملاك',
+    nullable: true,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(180)
+  businessName?: string | null;
+
   @ApiPropertyOptional({ example: '+201001234567', nullable: true })
   @IsOptional()
   @IsString()

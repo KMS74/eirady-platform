@@ -127,6 +127,9 @@ export default function PaymentReceiptPage() {
   const unallocatedNum = Number(payment.unallocatedAmount);
 
   const buildWhatsAppSummary = () => {
+    const issuerLabel = payment.landlordBusinessName
+      ? `${payment.landlordBusinessName} (${payment.landlordName})`
+      : payment.landlordName;
     const lines = [
       `*${tPay('receiptTitle')}* (${receiptShortNo})`,
       `${tPay('receivedFrom')}: ${payment.tenantName}`,
@@ -137,7 +140,10 @@ export default function PaymentReceiptPage() {
       ...(payment.referenceNumber
         ? [`${tPay('referenceNumber')}: ${payment.referenceNumber}`]
         : []),
-      `${tPay('receivedBy')}: ${payment.landlordName}`,
+      `${tPay('receivedBy')}: ${issuerLabel}`,
+      ...(payment.showPoweredByBranding
+        ? [`— ${tPay('receipt.poweredByEirady')}`]
+        : []),
     ];
     return lines.join('\n');
   };
@@ -241,10 +247,16 @@ export default function PaymentReceiptPage() {
         <header className="relative bg-sidebar px-6 py-6 text-white sm:px-9 sm:py-7 print:bg-slate-900 print:px-6 print:py-4 print:text-white">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center print:flex-row print:items-center print:gap-3">
             <div className="flex items-center gap-3.5 print:gap-3">
-              <BrandLogoMark size="lg" className="print:h-9 print:w-9" />
+              {payment.showPoweredByBranding ? (
+                <BrandLogoMark size="lg" className="print:h-9 print:w-9" />
+              ) : null}
               <div>
                 <p className="text-xs font-medium text-emerald-300/90 print:text-[11px]">
-                  {tApp('brand')} — {tPay('receipt.officialSubtitle')}
+                  {payment.landlordBusinessName
+                    ? `${payment.landlordBusinessName} — ${tPay('receipt.officialSubtitle')}`
+                    : payment.showPoweredByBranding
+                      ? `${tApp('brand')} — ${tPay('receipt.officialSubtitle')}`
+                      : `${payment.landlordName} — ${tPay('receipt.officialSubtitle')}`}
                 </p>
                 <h1 className="mt-0.5 font-display text-xl font-bold tracking-tight text-white sm:text-2xl print:text-lg">
                   {tPay('receiptTitle')}
@@ -406,6 +418,11 @@ export default function PaymentReceiptPage() {
                 <UserCheck className="h-3.5 w-3.5 text-brand" />
                 <span>{tPay('receivedBy')}</span>
               </p>
+              {payment.landlordBusinessName ? (
+                <p className="text-sm font-bold text-foreground print:text-xs print:text-slate-900">
+                  {payment.landlordBusinessName}
+                </p>
+              ) : null}
               <p className="text-sm font-semibold text-foreground print:text-xs print:text-slate-900">
                 {payment.landlordName}
               </p>
@@ -572,7 +589,11 @@ export default function PaymentReceiptPage() {
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/25 px-6 py-4 text-[11px] text-muted-foreground sm:px-9 print:border-slate-200 print:bg-slate-50 print:px-6 print:py-2.5 print:text-[10px] print:text-slate-500">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 shrink-0 text-brand" />
-            <span>{tPay('receipt.footerVerification')}</span>
+            <span>
+              {payment.showPoweredByBranding
+                ? `${tPay('receipt.footerVerification')} • ${tPay('receipt.poweredByEirady')}`
+                : tPay('receipt.footerVerificationBranded')}
+            </span>
           </div>
           <div className="flex items-center gap-3 tabular-nums">
             <span className="font-mono" dir="ltr">

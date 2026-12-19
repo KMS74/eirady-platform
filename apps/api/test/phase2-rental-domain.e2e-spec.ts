@@ -5,6 +5,7 @@ import type { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { configureNestApp } from '../src/app.setup';
 import { PrismaService } from '../src/database/prisma.service';
+import { MockMailTransport } from '../src/modules/mail/transports/mock-mail.transport';
 
 function extractAccessToken(
   setCookieHeader: string[] | string | undefined,
@@ -22,12 +23,22 @@ function extractAccessToken(
   throw new Error('pms_access_token cookie not found');
 }
 
+function extractVerificationToken(text: string): string {
+  const match = text.match(/\/verify-email\?token=([^\s"'<>]+)/);
+  if (!match?.[1]) {
+    throw new Error('Verification token URL not found in mock email');
+  }
+  return decodeURIComponent(match[1]);
+}
+
 describe('Phase 2 Rental Domain — Leases, Attachments, Schedules, Amendments & Deposits (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
+  let mockMail: MockMailTransport;
 
   beforeAll(async () => {
     process.env.NODE_ENV = 'test';
+    process.env.MAIL_PROVIDER = 'mock';
     process.env.DATABASE_URL =
       process.env.TEST_DATABASE_URL ??
       'postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public';
@@ -41,6 +52,8 @@ describe('Phase 2 Rental Domain — Leases, Attachments, Schedules, Amendments &
     await app.init();
 
     prisma = app.get(PrismaService);
+    mockMail = app.get(MockMailTransport);
+    mockMail.clearOutbox();
     await cleanDatabase(prisma);
   });
 
@@ -67,33 +80,45 @@ describe('Phase 2 Rental Domain — Leases, Attachments, Schedules, Amendments &
     await db.unit.deleteMany();
     await db.tenant.deleteMany();
     await db.property.deleteMany();
+    await db.emailVerificationToken.deleteMany();
     await db.refreshToken.deleteMany();
     await db.user.deleteMany();
+  }
+
+  async function registerAndVerifyOwner(
+    server: App,
+    payload: { fullName: string; email: string; password: string },
+  ): Promise<string> {
+    await request(server)
+      .post('/api/v1/auth/register')
+      .send(payload)
+      .expect(201);
+    const mail = mockMail.findLatestByRecipient(payload.email);
+    if (!mail) {
+      throw new Error(`Verification email not found for ${payload.email}`);
+    }
+    const verifyRes = await request(server)
+      .post('/api/v1/auth/verify-email')
+      .send({ token: extractVerificationToken(mail.text) })
+      .expect(200);
+    return `Bearer ${extractAccessToken(verifyRes.headers['set-cookie'])}`;
   }
 
   it('manages contract S3 uploads, idempotent month-end schedule generation, overlap blocking, rent amendments, deposit ledger isolation, early termination voiding, and cross-owner protection', async () => {
     const server = app.getHttpServer();
 
-    // 1. Register Owner A & Owner B
-    const regA = await request(server)
-      .post('/api/v1/auth/register')
-      .send({
-        fullName: 'أحمد منصور',
-        email: 'owner.phase2.a@example.com',
-        password: 'StrongPassword#2026',
-      })
-      .expect(201);
-    const authA = `Bearer ${extractAccessToken(regA.headers['set-cookie'])}`;
+    // 1. Register & verify Owner A & Owner B
+    const authA = await registerAndVerifyOwner(server, {
+      fullName: 'أحمد منصور',
+      email: 'owner.phase2.a@example.com',
+      password: 'StrongPassword#2026',
+    });
 
-    const regB = await request(server)
-      .post('/api/v1/auth/register')
-      .send({
-        fullName: 'سارة الشافعي',
-        email: 'owner.phase2.b@example.com',
-        password: 'StrongPassword#2026',
-      })
-      .expect(201);
-    const authB = `Bearer ${extractAccessToken(regB.headers['set-cookie'])}`;
+    const authB = await registerAndVerifyOwner(server, {
+      fullName: 'سارة الشافعي',
+      email: 'owner.phase2.b@example.com',
+      password: 'StrongPassword#2026',
+    });
 
     // 2. Upload real PDF contract to S3 & reject spoofed PDF
     await request(server)
@@ -242,12 +267,13 @@ describe('Phase 2 Rental Domain — Leases, Attachments, Schedules, Amendments &
     expect(activatedDraft.body.status).toBe('ACTIVE');
     expect(activatedDraft.body.rentSchedules).toHaveLength(6);
 
-    // 7. Block direct rent overwrite on ACTIVE lease (409), then apply explicit RentAmendment
+    // 7. Block unreasoned direct rent edit on clean ACTIVE lease (400), apply explicit RentAmendment,
+    //    then verify contractual terms are locked against direct overwrite (409)
     await request(server)
       .patch(`/api/v1/leases/${leaseId}`)
       .set('Authorization', authA)
       .send({ monthlyRent: 21000 })
-      .expect(409);
+      .expect(400);
 
     const amendedRes = await request(server)
       .post(`/api/v1/leases/${leaseId}/amend-rent`)
@@ -258,6 +284,12 @@ describe('Phase 2 Rental Domain — Leases, Attachments, Schedules, Amendments &
         reason: 'زيادة نصف سنوية متفق عليها بملحق عقد',
       })
       .expect(200);
+
+    await request(server)
+      .patch(`/api/v1/leases/${leaseId}`)
+      .set('Authorization', authA)
+      .send({ monthlyRent: 22000, reason: 'محاولة تعديل مباشر بعد الملحق' })
+      .expect(409);
 
     expect(amendedRes.body.monthlyRent).toBe('21000.00');
     expect(amendedRes.body.rentAmendments).toHaveLength(1);

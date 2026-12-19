@@ -1,11 +1,13 @@
 'use client';
 
 import * as React from 'react';
+import { PlanCode, SubscriptionStatus } from '@pms/shared';
 import {
   BarChart3,
   BookOpen,
   Building2,
   CalendarClock,
+  CreditCard,
   DoorOpen,
   FileSignature,
   LayoutDashboard,
@@ -35,6 +37,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
+import { useEntitlements } from '@/features/billing/hooks';
 
 interface NavItem {
   href: string;
@@ -73,7 +76,9 @@ export function AppSidebar() {
   const pathname = usePathname();
   const tApp = useTranslations('app');
   const tNav = useTranslations('nav');
+  const tBill = useTranslations('billing');
   const { setOpenMobile } = useSidebar();
+  const { data: ent } = useEntitlements();
 
   const closeMobile = () => setOpenMobile(false);
 
@@ -150,8 +155,48 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      {/* User Guide & Settings Footer */}
+      {/* Plan Usage Card, User Guide & Settings Footer */}
       <SidebarFooter>
+        {ent ? (
+          <Link
+            href="/settings?tab=billing"
+            onClick={closeMobile}
+            className="mx-1 mb-1.5 flex flex-col gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-xs text-sidebar-foreground transition-colors hover:bg-white/[0.08] group-data-[collapsible=icon]:hidden"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                <CreditCard className="h-3.5 w-3.5 text-emerald-400" />
+                <span>{tBill(`plans.${ent.effectivePlan}`)}</span>
+              </span>
+              {ent.status === SubscriptionStatus.TRIALING &&
+              ent.daysRemainingInTrial !== null ? (
+                <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 tabular-nums">
+                  {tBill('sidebar.trialDays', {
+                    days: ent.daysRemainingInTrial,
+                  })}
+                </span>
+              ) : null}
+            </div>
+
+            <div className="flex items-center justify-between text-[11px] text-sidebar-foreground/70 tabular-nums">
+              <span>
+                {ent.limits.units !== null
+                  ? tBill('sidebar.unitsUsage', {
+                      used: ent.usage.units,
+                      limit: ent.limits.units,
+                    })
+                  : tBill('sidebar.unitsUnlimited', { used: ent.usage.units })}
+              </span>
+              {ent.effectivePlan === PlanCode.FREE ||
+              ent.status === SubscriptionStatus.TRIALING ? (
+                <span className="font-semibold text-emerald-300">
+                  {tBill('sidebar.managePlan')}
+                </span>
+              ) : null}
+            </div>
+          </Link>
+        ) : null}
+
         <SidebarMenu>
           {renderNavItem({
             href: '/guide',

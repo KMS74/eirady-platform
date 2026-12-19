@@ -132,3 +132,44 @@ This document captures significant architectural and domain modeling decisions f
   3. Enable NestJS `enableShutdownHooks()` and structured `X-Request-Id` HTTP logging for clean Docker/container orchestration.
 - **Consequences**:
   - Reliable daily Egyptian-timezone rent alerts with zero duplicate spam, zero test flakiness, and graceful container restarts.
+
+---
+
+## ADR-012: Prepaid Period Billing via Paymob Unified Checkout Intention API + SHA-512 HMAC Webhooks
+
+- **Status**: Accepted
+- **Context**: In Egypt, a large share of Micro-SaaS subscribers pay via mobile wallets (Vodafone/Orange/Etisalat Cash) or Fawry/Aman kiosks in addition to Visa/Mastercard/Meeza cards. Card-only MOTO auto-recurring subscriptions exclude wallet and kiosk payers.
+- **Decision**:
+  1. Model subscriptions around prepaid `MONTHLY` and `ANNUAL` (2 months free) billing periods initialized through Paymob's Unified Checkout **Intention API** (`POST /v1/intention/`) behind a `BillingProvider` interface (`PaymobBillingProvider` for production/sandbox, `MockBillingProvider` for local dev & CI).
+  2. Stack early renewals onto `currentPeriodEnd` so renewing early never forfeits remaining days, and credit unused current-period value automatically via `Decimal` proration when upgrading mid-cycle.
+  3. Verify Paymob callbacks against the official 20-field lexicographical concatenation using SHA-512 HMAC and `crypto.timingSafeEqual`, verify settled amount/currency against the `BillingInvoice`, and enforce idempotency via `BillingWebhookEvent.eventKey`.
+- **Consequences**:
+  - Supports every major Egyptian payment method in `EGP` from day one, eliminates double-extension bugs on webhook retries, and keeps the provider interface clean for adding optional card auto-renew later.
+
+---
+
+## ADR-013: Trust-Preserving Soft Downgrade Policy on Subscription Expiry
+
+- **Status**: Accepted
+- **Context**: Locking landlords out of their financial ledger or blocking rent payment recording when a trial or paid plan expires undermines trust in an accounting system of record.
+- **Decision**:
+  1. Compute `effectivePlan` deterministically in real time (`TRIALING`, `ACTIVE`, `PAST_DUE` within 3-day grace, or `CANCELED` before `currentPeriodEnd` → subscribed tier; otherwise `FREE`).
+  2. On downgrade/expiry to `FREE`: preserve 100% read access to all properties, units, leases, schedules, and basic reports, and allow recording payments, logging expenses, and extending `endDate` on **existing** active leases so tenants and financial ledgers remain undisturbed.
+  3. Enforce **both** `properties` and `units` tier caps (`HTTP 402 Payment Required` with structured `PLAN_LIMIT_REACHED` / `FEATURE_NOT_IN_PLAN` metadata) on creating/restoring properties (validating restored property + its non-archived units), creating/duplicating/activating units, creating new leases, and activating `DRAFT` leases, plus storage caps on attachment uploads and feature gates on Excel/CSV exports, advanced reports, and white-label receipt branding.
+  4. Count active units only within non-archived properties (`property.status !== 'ARCHIVED'`) so landlords who choose to archive surplus buildings immediately reclaim Free quota without losing unit metadata, and provide safe `DELETE /attachments/:id` for unlinked or `DRAFT`-lease attachments while keeping posted financial proof immutable.
+- **Consequences**:
+  - Landlords can adopt Eirady risk-free knowing their accounting history is never held hostage, while natural portfolio growth and accountant exports drive clean upgrades.
+
+---
+
+## ADR-014: Strict Email Verification via POST-Consumed SHA-256 Single-Use Tokens
+
+- **Status**: Accepted
+- **Context**: Requiring email verification at registration prevents disposable/typo signups and confirms contactability before granting trial access or accepting billing webhooks/invoices. However, naive `GET /verify-email?token=...` links are prematurely consumed by email security link-prefetchers, and unverified-account responses can leak account existence.
+- **Decision**:
+  1. Store only SHA-256 hashes of 32-byte opaque verification tokens in `email_verification_tokens` (`expiresAt`, `usedAt`, `revokedAt`), linked to `User.emailVerifiedAt`.
+  2. Enforce a strict gate on `register` (no session cookies issued), `login` (verify Argon2id password before returning `403 EMAIL_NOT_VERIFIED`), and `refresh`, while resetting the 14-day Pro trial window upon first verification.
+  3. Consume tokens strictly via `POST /api/v1/auth/verify-email` from the Next.js `/verify-email` page (deduplicated client-side against React StrictMode double-mounts), and keep `POST /api/v1/auth/resend-verification` cooldown-throttled and anti-enumerating.
+  4. Abstract email delivery behind `MAIL_TRANSPORT_TOKEN` (`SmtpMailTransport` with Nodemailer + Mailpit locally, `MockMailTransport` in-memory outbox in unit/E2E tests).
+- **Consequences**:
+  - Link scanners cannot burn tokens before the user clicks, database leaks cannot expose active verification tokens, and automated tests verify full email flows deterministically with zero external SMTP dependency.

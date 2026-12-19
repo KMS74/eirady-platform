@@ -6,6 +6,7 @@ import { AppModule } from '../src/app.module';
 import { configureNestApp } from '../src/app.setup';
 import { getTodayIsoInTimezone } from '../src/common/utils/date.utils';
 import { PrismaService } from '../src/database/prisma.service';
+import { MockMailTransport } from '../src/modules/mail/transports/mock-mail.transport';
 import { getMonthDateBounds } from '../src/modules/reports/domain/financial-reporting-engine';
 
 function extractAccessToken(
@@ -36,12 +37,22 @@ function shiftMonth(
   };
 }
 
+function extractVerificationToken(text: string): string {
+  const match = text.match(/\/verify-email\?token=([^\s"'<>]+)/);
+  if (!match?.[1]) {
+    throw new Error('Verification token URL not found in mock email');
+  }
+  return decodeURIComponent(match[1]);
+}
+
 describe('Phase 5 Production Readiness — Notifications, Idempotency & Security Headers (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
+  let mockMail: MockMailTransport;
 
   beforeAll(async () => {
     process.env.NODE_ENV = 'test';
+    process.env.MAIL_PROVIDER = 'mock';
     process.env.DATABASE_URL =
       process.env.TEST_DATABASE_URL ??
       'postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public';
@@ -55,6 +66,8 @@ describe('Phase 5 Production Readiness — Notifications, Idempotency & Security
     await app.init();
 
     prisma = app.get(PrismaService);
+    mockMail = app.get(MockMailTransport);
+    mockMail.clearOutbox();
     await cleanDatabase(prisma);
   });
 
@@ -81,8 +94,33 @@ describe('Phase 5 Production Readiness — Notifications, Idempotency & Security
     await db.unit.deleteMany();
     await db.tenant.deleteMany();
     await db.property.deleteMany();
+    await db.emailVerificationToken.deleteMany();
     await db.refreshToken.deleteMany();
     await db.user.deleteMany();
+  }
+
+  async function registerAndVerifyToken(
+    server: App,
+    payload: {
+      fullName: string;
+      email: string;
+      phone?: string;
+      password: string;
+    },
+  ): Promise<string> {
+    await request(server)
+      .post('/api/v1/auth/register')
+      .send(payload)
+      .expect(201);
+    const mail = mockMail.findLatestByRecipient(payload.email);
+    if (!mail) {
+      throw new Error(`Verification email not found for ${payload.email}`);
+    }
+    const verifyRes = await request(server)
+      .post('/api/v1/auth/verify-email')
+      .send({ token: extractVerificationToken(mail.text) })
+      .expect(200);
+    return extractAccessToken(verifyRes.headers['set-cookie']);
   }
 
   it('exposes hardened security headers, X-Request-Id, idempotent overdue notification scanning, and strict owner isolation', async () => {
@@ -96,28 +134,20 @@ describe('Phase 5 Production Readiness — Notifications, Idempotency & Security
     expect(healthRes.headers['x-request-id']).toBeDefined();
     expect(healthRes.headers['x-content-type-options']).toBe('nosniff');
 
-    // 2. Register Owner A & Owner B
-    const regA = await request(server)
-      .post('/api/v1/auth/register')
-      .send({
-        fullName: 'مالك التنبيهات',
-        email: 'alerts.owner.a@example.eg',
-        phone: '+201022223333',
-        password: 'Password#2026',
-      })
-      .expect(201);
-    const tokenA = extractAccessToken(regA.headers['set-cookie']);
+    // 2. Register & verify Owner A & Owner B
+    const tokenA = await registerAndVerifyToken(server, {
+      fullName: 'مالك التنبيهات',
+      email: 'alerts.owner.a@example.eg',
+      phone: '+201022223333',
+      password: 'Password#2026',
+    });
 
-    const regB = await request(server)
-      .post('/api/v1/auth/register')
-      .send({
-        fullName: 'مالك آخر',
-        email: 'alerts.owner.b@example.eg',
-        phone: '+201044445555',
-        password: 'Password#2026',
-      })
-      .expect(201);
-    const tokenB = extractAccessToken(regB.headers['set-cookie']);
+    const tokenB = await registerAndVerifyToken(server, {
+      fullName: 'مالك آخر',
+      email: 'alerts.owner.b@example.eg',
+      phone: '+201044445555',
+      password: 'Password#2026',
+    });
 
     // 3. Owner A creates an active lease starting last month so at least 1 schedule is strictly overdue
     const todayIso = getTodayIsoInTimezone('Africa/Cairo');
@@ -230,5 +260,62 @@ describe('Phase 5 Production Readiness — Notifications, Idempotency & Security
       .set('Authorization', `Bearer ${tokenA}`)
       .expect(200);
     expect(listAfter.body.unreadCount).toBe(0);
+    expect(listAfter.body.totalCount).toBeGreaterThanOrEqual(1);
+
+    // 9. Mark unread + category/search filtering + cross-owner IDOR checks
+    await request(server)
+      .patch(`/api/v1/notifications/${firstAlertId}/unread`)
+      .set('Authorization', `Bearer ${tokenB}`)
+      .expect(404);
+
+    const unreadOne = await request(server)
+      .patch(`/api/v1/notifications/${firstAlertId}/unread`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(200);
+    expect(unreadOne.body.readAt).toBeNull();
+
+    const rentOnly = await request(server)
+      .get('/api/v1/notifications?category=RENT&search=U-10')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(200);
+    expect(rentOnly.body.totalCount).toBeGreaterThanOrEqual(1);
+
+    const billingOnly = await request(server)
+      .get('/api/v1/notifications?category=BILLING')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(200);
+    expect(billingOnly.body.totalCount).toBe(0);
+
+    // 10. Cross-owner delete MUST be rejected with 404
+    await request(server)
+      .delete(`/api/v1/notifications/${firstAlertId}`)
+      .set('Authorization', `Bearer ${tokenB}`)
+      .expect(404);
+
+    // 11. Clear read only deletes read notifications (leaving the unread one intact)
+    await request(server)
+      .delete('/api/v1/notifications/read')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(200);
+
+    const remainingAfterClear = await request(server)
+      .get('/api/v1/notifications')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(200);
+    expect(remainingAfterClear.body.unreadCount).toBe(1);
+    expect(remainingAfterClear.body.totalCount).toBe(1);
+
+    // 12. Delete single notification
+    await request(server)
+      .delete(`/api/v1/notifications/${firstAlertId}`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(200);
+
+    const emptyAfterDelete = await request(server)
+      .get('/api/v1/notifications')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(200);
+    expect(emptyAfterDelete.body.totalCount).toBe(0);
+    expect(emptyAfterDelete.body.items).toHaveLength(0);
   });
 });

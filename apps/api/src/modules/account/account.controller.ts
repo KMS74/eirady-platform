@@ -1,0 +1,76 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  Res,
+} from '@nestjs/common';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
+import {
+  type AccountDeletionStatusDto,
+  AUTH_COOKIE_NAMES,
+} from '@pms/shared';
+import type { Request, Response } from 'express';
+import {
+  type AuthenticatedUser,
+  CurrentUser,
+} from '../../common/decorators/current-user.decorator';
+import { AccountService } from './account.service';
+import { RequestAccountDeletionDto } from './dto/request-deletion.dto';
+
+@ApiTags('Account')
+@Controller('account')
+export class AccountController {
+  constructor(private readonly accountService: AccountService) {}
+
+  @Throttle({ default: { limit: 3, ttl: 3600000 } })
+  @Get('export')
+  @ApiOperation({
+    summary:
+      'Stream a full ZIP archive of all owner records as UTF-8 BOM CSVs plus 24h signed attachment links (all plans including Free)',
+  })
+  async exportData(
+    @CurrentUser() user: AuthenticatedUser,
+    @Res() res: Response,
+  ): Promise<void> {
+    await this.accountService.streamFullExportZip(user.userId, res);
+  }
+
+  @Post('deletion')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Schedule permanent account deletion after a 14-day grace window (requires password + typed confirmation)',
+  })
+  async requestDeletion(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: RequestAccountDeletionDto,
+    @Req() req: Request,
+  ): Promise<AccountDeletionStatusDto> {
+    const rawRefresh: unknown =
+      req.cookies?.[AUTH_COOKIE_NAMES.REFRESH_TOKEN];
+    return this.accountService.scheduleDeletion(user.userId, dto, {
+      currentRefreshToken:
+        typeof rawRefresh === 'string' ? rawRefresh : undefined,
+      ipAddress: req.ip,
+    });
+  }
+
+  @Post('deletion/cancel')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Cancel a scheduled account deletion within the 14-day grace window',
+  })
+  async cancelDeletion(
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+  ): Promise<AccountDeletionStatusDto> {
+    return this.accountService.cancelDeletion(user.userId, {
+      ipAddress: req.ip,
+    });
+  }
+}

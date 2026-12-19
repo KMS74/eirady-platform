@@ -1,0 +1,265 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { PlanCode, TRIAL_DAYS, type SupportedLocale } from '@pms/shared';
+import type { EnvConfig } from '../../config/env.config';
+import { buildAccountDeletionEmail } from './templates/account-deletion.template';
+import {
+  buildBillingLifecycleEmail,
+  type LifecycleEmailKind,
+} from './templates/billing-lifecycle.template';
+import { buildPasswordChangedEmail } from './templates/password-changed.template';
+import { buildPasswordResetEmail } from './templates/password-reset.template';
+import { buildVerificationEmail } from './templates/verification-email.template';
+import { buildWelcomeEmail } from './templates/welcome-email.template';
+import {
+  MAIL_TRANSPORT_TOKEN,
+  type MailTransport,
+} from './transports/mail-transport.interface';
+
+export interface SendEmailVerificationParams {
+  to: string;
+  fullName: string;
+  locale: SupportedLocale;
+  rawToken: string;
+  expiresInSeconds: number;
+}
+
+export interface SendWelcomeEmailParams {
+  to: string;
+  fullName: string;
+  locale: SupportedLocale;
+}
+
+export interface SendPasswordResetEmailParams {
+  to: string;
+  fullName: string;
+  locale: SupportedLocale;
+  rawToken: string;
+  expiresInSeconds: number;
+}
+
+export interface SendPasswordChangedEmailParams {
+  to: string;
+  fullName: string;
+  locale: SupportedLocale;
+  viaReset: boolean;
+}
+
+export interface SendBillingLifecycleEmailParams {
+  to: string;
+  fullName: string;
+  locale: SupportedLocale;
+  kind: LifecycleEmailKind;
+  plan?: PlanCode;
+  invoiceId?: string;
+  invoiceNumber?: string;
+  amountEgp?: string;
+  periodEndDate?: string;
+  graceDays?: number;
+}
+
+export interface SendAccountDeletionEmailParams {
+  to: string;
+  fullName: string;
+  locale: SupportedLocale;
+  scheduledForDate?: string;
+  canceled: boolean;
+}
+
+@Injectable()
+export class MailService {
+  constructor(
+    @Inject(MAIL_TRANSPORT_TOKEN)
+    private readonly transport: MailTransport,
+    private readonly configService: ConfigService<EnvConfig, true>,
+  ) {}
+
+  private getAppPublicUrl(): string {
+    return this.configService
+      .get('APP_PUBLIC_URL', { infer: true })
+      .replace(/\/+$/, '');
+  }
+
+  buildVerificationUrl(rawToken: string): string {
+    return `${this.getAppPublicUrl()}/verify-email?token=${encodeURIComponent(rawToken)}`;
+  }
+
+  buildDashboardUrl(): string {
+    return `${this.getAppPublicUrl()}/dashboard`;
+  }
+
+  buildLoginUrl(): string {
+    return `${this.getAppPublicUrl()}/login`;
+  }
+
+  buildPasswordResetUrl(rawToken: string): string {
+    return `${this.getAppPublicUrl()}/reset-password?token=${encodeURIComponent(rawToken)}`;
+  }
+
+  buildBillingSettingsUrl(): string {
+    return `${this.getAppPublicUrl()}/settings?tab=billing`;
+  }
+
+  buildInvoiceUrl(invoiceId: string): string {
+    return `${this.getAppPublicUrl()}/billing/invoices/${encodeURIComponent(invoiceId)}`;
+  }
+
+  buildPrivacySettingsUrl(): string {
+    return `${this.getAppPublicUrl()}/settings?tab=privacy`;
+  }
+
+  async sendEmailVerification(
+    params: SendEmailVerificationParams,
+  ): Promise<{ messageId: string; verificationUrl: string }> {
+    const verificationUrl = this.buildVerificationUrl(params.rawToken);
+    const expiresInHours = Math.max(1, Math.round(params.expiresInSeconds / 3600));
+    const rendered = buildVerificationEmail({
+      fullName: params.fullName,
+      verificationUrl,
+      locale: params.locale,
+      expiresInHours,
+    });
+
+    const result = await this.transport.sendMail({
+      to: params.to,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+
+    return {
+      messageId: result.messageId,
+      verificationUrl,
+    };
+  }
+
+  async sendWelcomeEmail(
+    params: SendWelcomeEmailParams,
+  ): Promise<{ messageId: string; dashboardUrl: string }> {
+    const dashboardUrl = this.buildDashboardUrl();
+    const rendered = buildWelcomeEmail({
+      fullName: params.fullName,
+      dashboardUrl,
+      locale: params.locale,
+      trialDays: TRIAL_DAYS,
+    });
+
+    const result = await this.transport.sendMail({
+      to: params.to,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+
+    return {
+      messageId: result.messageId,
+      dashboardUrl,
+    };
+  }
+
+  async sendPasswordResetEmail(
+    params: SendPasswordResetEmailParams,
+  ): Promise<{ messageId: string; resetUrl: string }> {
+    const resetUrl = this.buildPasswordResetUrl(params.rawToken);
+    const expiresInMinutes = Math.max(
+      1,
+      Math.round(params.expiresInSeconds / 60),
+    );
+    const rendered = buildPasswordResetEmail({
+      fullName: params.fullName,
+      resetUrl,
+      locale: params.locale,
+      expiresInMinutes,
+    });
+
+    const result = await this.transport.sendMail({
+      to: params.to,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+
+    return {
+      messageId: result.messageId,
+      resetUrl,
+    };
+  }
+
+  async sendPasswordChangedEmail(
+    params: SendPasswordChangedEmailParams,
+  ): Promise<{ messageId: string }> {
+    const loginUrl = this.buildLoginUrl();
+    const rendered = buildPasswordChangedEmail({
+      fullName: params.fullName,
+      loginUrl,
+      locale: params.locale,
+      viaReset: params.viaReset,
+    });
+
+    const result = await this.transport.sendMail({
+      to: params.to,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+
+    return {
+      messageId: result.messageId,
+    };
+  }
+
+  async sendBillingLifecycleEmail(
+    params: SendBillingLifecycleEmailParams,
+  ): Promise<{ messageId: string }> {
+    const billingUrl = this.buildBillingSettingsUrl();
+    const invoiceUrl = params.invoiceId
+      ? this.buildInvoiceUrl(params.invoiceId)
+      : undefined;
+    const rendered = buildBillingLifecycleEmail({
+      kind: params.kind,
+      fullName: params.fullName,
+      locale: params.locale,
+      billingUrl,
+      invoiceUrl,
+      plan: params.plan,
+      invoiceNumber: params.invoiceNumber,
+      amountEgp: params.amountEgp,
+      periodEndDate: params.periodEndDate,
+      graceDays: params.graceDays,
+    });
+
+    const result = await this.transport.sendMail({
+      to: params.to,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+
+    return {
+      messageId: result.messageId,
+    };
+  }
+
+  async sendAccountDeletionEmail(
+    params: SendAccountDeletionEmailParams,
+  ): Promise<{ messageId: string }> {
+    const rendered = buildAccountDeletionEmail({
+      fullName: params.fullName,
+      locale: params.locale,
+      privacySettingsUrl: this.buildPrivacySettingsUrl(),
+      scheduledForDate: params.scheduledForDate,
+      canceled: params.canceled,
+    });
+
+    const result = await this.transport.sendMail({
+      to: params.to,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+
+    return {
+      messageId: result.messageId,
+    };
+  }
+}

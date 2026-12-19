@@ -49,6 +49,8 @@ function resolveNavKey(
   | 'payments'
   | 'expenses'
   | 'reports'
+  | 'billing'
+  | 'notifications'
   | 'settings' {
   if (pathname.startsWith('/properties')) return 'properties';
   if (pathname.startsWith('/units')) return 'units';
@@ -58,6 +60,8 @@ function resolveNavKey(
   if (pathname.startsWith('/payments')) return 'payments';
   if (pathname.startsWith('/expenses')) return 'expenses';
   if (pathname.startsWith('/reports')) return 'reports';
+  if (pathname.startsWith('/billing')) return 'billing';
+  if (pathname.startsWith('/notifications')) return 'notifications';
   if (pathname.startsWith('/settings')) return 'settings';
   return 'dashboard';
 }

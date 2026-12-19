@@ -6,9 +6,13 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
-import type { ApiErrorResponse } from '@pms/shared';
+import type {
+  ApiErrorEntitlementMeta,
+  ApiErrorResponse,
+} from '@pms/shared';
 import { Prisma } from '@prisma/client';
 import type { Request, Response } from 'express';
+import { captureApiException } from '../../observability/sentry';
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
@@ -21,8 +25,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
     let error = 'Internal Server Error';
+    let code: string | undefined;
     let message = 'An unexpected error occurred';
     let details: Record<string, string[]> | undefined;
+    let entitlement: ApiErrorEntitlementMeta | undefined;
 
     if (exception instanceof HttpException) {
       statusCode = exception.getStatus();
@@ -36,6 +42,15 @@ export class AllExceptionsFilter implements ExceptionFilter {
           typeof record['error'] === 'string'
             ? record['error']
             : (HttpStatus[statusCode] ?? 'Error');
+        if (typeof record['code'] === 'string') {
+          code = record['code'];
+        }
+        if (
+          record['entitlement'] &&
+          typeof record['entitlement'] === 'object'
+        ) {
+          entitlement = record['entitlement'] as ApiErrorEntitlementMeta;
+        }
         if (Array.isArray(record['message'])) {
           message = 'Validation failed';
           details = {
@@ -74,11 +89,29 @@ export class AllExceptionsFilter implements ExceptionFilter {
       this.logger.error(exception.message, exception.stack);
     }
 
+    if (statusCode >= HttpStatus.INTERNAL_SERVER_ERROR) {
+      const requestIdHeader =
+        response.getHeader('X-Request-Id') ?? request.headers['x-request-id'];
+      const requestId =
+        typeof requestIdHeader === 'string'
+          ? requestIdHeader
+          : Array.isArray(requestIdHeader)
+            ? requestIdHeader[0]
+            : undefined;
+      captureApiException(exception, {
+        requestId,
+        path: request.url,
+        method: request.method,
+      });
+    }
+
     const payload: ApiErrorResponse = {
       statusCode,
       error,
+      ...(code ? { code } : {}),
       message,
       ...(details ? { details } : {}),
+      ...(entitlement ? { entitlement } : {}),
       timestamp: new Date().toISOString(),
       path: request.url,
     };

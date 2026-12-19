@@ -49,6 +49,68 @@ export function formatCairoDate(
   ).format(date);
 }
 
+export function formatCairoDateTime(
+  dateInput: string,
+  locale: SupportedLocale = 'ar',
+): string {
+  if (!dateInput) {
+    return '—';
+  }
+  const date = new Date(dateInput);
+  if (Number.isNaN(date.getTime())) {
+    return dateInput;
+  }
+
+  return new Intl.DateTimeFormat(
+    locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB',
+    {
+      timeZone: 'Africa/Cairo',
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    },
+  ).format(date);
+}
+
+export function formatRelativeTime(
+  isoTimestamp: string,
+  locale: SupportedLocale = 'ar',
+): string {
+  if (!isoTimestamp) {
+    return '—';
+  }
+  const date = new Date(isoTimestamp);
+  if (Number.isNaN(date.getTime())) {
+    return isoTimestamp;
+  }
+
+  const diffSeconds = Math.round((date.getTime() - Date.now()) / 1000);
+  const absSeconds = Math.abs(diffSeconds);
+
+  if (absSeconds < 60) {
+    return locale === 'ar' ? 'الآن' : 'Just now';
+  }
+
+  const rtf = new Intl.RelativeTimeFormat(
+    locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en',
+    { numeric: 'auto' },
+  );
+
+  if (absSeconds < 3600) {
+    return rtf.format(Math.round(diffSeconds / 60), 'minute');
+  }
+  if (absSeconds < 86_400) {
+    return rtf.format(Math.round(diffSeconds / 3600), 'hour');
+  }
+  if (absSeconds < 7 * 86_400) {
+    return rtf.format(Math.round(diffSeconds / 86_400), 'day');
+  }
+
+  return formatCairoDate(isoTimestamp, locale);
+}
+
 export function formatDateRange(
   startDate: string,
   endDate: string,

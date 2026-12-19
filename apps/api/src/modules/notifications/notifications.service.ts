@@ -1,11 +1,13 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
   DEFAULT_TIMEZONE,
+  NotificationCategory,
+  NotificationType,
   type NotificationDto,
   type NotificationScanResultDto,
   type NotificationsListResponseDto,
-  type NotificationType,
 } from '@pms/shared';
+import type { Prisma } from '@prisma/client';
 import Decimal from 'decimal.js';
 import {
   getTodayIsoInTimezone,
@@ -15,6 +17,21 @@ import { ZERO_DECIMAL } from '../../common/utils/decimal.utils';
 import { PrismaService } from '../../database/prisma.service';
 import { buildScheduleNotificationDrafts } from './domain/notification-generator';
 
+const RENT_NOTIFICATION_TYPES: string[] = [
+  NotificationType.RENT_DUE_SOON,
+  NotificationType.RENT_DUE_TODAY,
+  NotificationType.RENT_OVERDUE,
+];
+
+const BILLING_NOTIFICATION_TYPES: string[] = [
+  NotificationType.SUBSCRIPTION_TRIAL_ENDING,
+  NotificationType.SUBSCRIPTION_TRIAL_EXPIRED,
+  NotificationType.SUBSCRIPTION_RENEWAL_DUE,
+  NotificationType.SUBSCRIPTION_PAST_DUE,
+  NotificationType.SUBSCRIPTION_EXPIRED,
+  NotificationType.SUBSCRIPTION_PAYMENT_SUCCEEDED,
+];
+
 @Injectable()
 export class NotificationsService {
   private readonly logger = new Logger(NotificationsService.name);
@@ -23,26 +40,54 @@ export class NotificationsService {
 
   async listForOwner(
     ownerId: string,
-    options: { unreadOnly?: boolean; limit?: number } = {},
+    options: {
+      unreadOnly?: boolean;
+      category?: NotificationCategory;
+      search?: string;
+      limit?: number;
+      offset?: number;
+    } = {},
   ): Promise<NotificationsListResponseDto> {
     const take = Math.min(Math.max(options.limit ?? 30, 1), 100);
+    const skip = Math.max(options.offset ?? 0, 0);
+    const trimmedSearch = options.search?.trim();
 
-    const [unreadCount, rows] = await Promise.all([
+    const where: Prisma.NotificationWhereInput = {
+      ownerId,
+      ...(options.unreadOnly ? { readAt: null } : {}),
+      ...(options.category === NotificationCategory.RENT
+        ? { type: { in: RENT_NOTIFICATION_TYPES } }
+        : options.category === NotificationCategory.BILLING
+          ? { type: { in: BILLING_NOTIFICATION_TYPES } }
+          : {}),
+      ...(trimmedSearch
+        ? {
+            OR: [
+              { titleAr: { contains: trimmedSearch, mode: 'insensitive' } },
+              { titleEn: { contains: trimmedSearch, mode: 'insensitive' } },
+              { bodyAr: { contains: trimmedSearch, mode: 'insensitive' } },
+              { bodyEn: { contains: trimmedSearch, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
+
+    const [unreadCount, totalCount, rows] = await Promise.all([
       this.prisma.notification.count({
         where: { ownerId, readAt: null },
       }),
+      this.prisma.notification.count({ where }),
       this.prisma.notification.findMany({
-        where: {
-          ownerId,
-          ...(options.unreadOnly ? { readAt: null } : {}),
-        },
+        where,
         orderBy: { createdAt: 'desc' },
+        skip,
         take,
       }),
     ]);
 
     return {
       unreadCount,
+      totalCount,
       items: rows.map((row) => this.toDto(row)),
     };
   }
@@ -71,12 +116,63 @@ export class NotificationsService {
     return this.toDto(updated);
   }
 
+  async markAsUnread(
+    ownerId: string,
+    notificationId: string,
+  ): Promise<NotificationDto> {
+    const existing = await this.prisma.notification.findFirst({
+      where: { id: notificationId, ownerId },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('Notification not found');
+    }
+
+    if (existing.readAt === null) {
+      return this.toDto(existing);
+    }
+
+    const updated = await this.prisma.notification.update({
+      where: { id: existing.id },
+      data: { readAt: null },
+    });
+
+    return this.toDto(updated);
+  }
+
   async markAllAsRead(ownerId: string): Promise<{ updatedCount: number }> {
     const result = await this.prisma.notification.updateMany({
       where: { ownerId, readAt: null },
       data: { readAt: new Date() },
     });
     return { updatedCount: result.count };
+  }
+
+  async remove(
+    ownerId: string,
+    notificationId: string,
+  ): Promise<{ deleted: true }> {
+    const existing = await this.prisma.notification.findFirst({
+      where: { id: notificationId, ownerId },
+      select: { id: true },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('Notification not found');
+    }
+
+    await this.prisma.notification.delete({
+      where: { id: existing.id },
+    });
+
+    return { deleted: true };
+  }
+
+  async clearRead(ownerId: string): Promise<{ deletedCount: number }> {
+    const result = await this.prisma.notification.deleteMany({
+      where: { ownerId, readAt: { not: null } },
+    });
+    return { deletedCount: result.count };
   }
 
   /**

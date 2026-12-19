@@ -6,12 +6,17 @@ import {
   HttpStatus,
   Patch,
   Post,
+  Req,
   Res,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AUTH_COOKIE_NAMES, type UserProfileDto } from '@pms/shared';
-import type { Response } from 'express';
+import {
+  AUTH_COOKIE_NAMES,
+  type OnboardingStatusDto,
+  type UserProfileDto,
+} from '@pms/shared';
+import type { Request, Response } from 'express';
 import {
   type AuthenticatedUser,
   CurrentUser,
@@ -35,6 +40,25 @@ export class UsersController {
     return this.usersService.findByIdOrThrow(user.userId);
   }
 
+  @Get('me/onboarding')
+  @ApiOperation({
+    summary: 'Get computed onboarding checklist progress for the current landlord',
+  })
+  async getOnboarding(
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<OnboardingStatusDto> {
+    return this.usersService.getOnboardingStatus(user.userId);
+  }
+
+  @Post('me/onboarding/dismiss')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Dismiss the dashboard onboarding checklist card' })
+  async dismissOnboarding(
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<OnboardingStatusDto> {
+    return this.usersService.dismissOnboarding(user.userId);
+  }
+
   @Patch('me')
   @ApiOperation({
     summary: 'Update landlord profile, language, and timezone settings',
@@ -48,24 +72,57 @@ export class UsersController {
 
     const isProd =
       this.configService.get('NODE_ENV', { infer: true }) === 'production';
+    const cookieDomain = this.configService
+      .get('COOKIE_DOMAIN', { infer: true })
+      ?.trim();
     res.cookie(AUTH_COOKIE_NAMES.LOCALE, updated.preferredLanguage, {
       httpOnly: false,
       secure: isProd,
       sameSite: 'lax',
       path: '/',
+      ...(cookieDomain ? { domain: cookieDomain } : {}),
       maxAge: 365 * 24 * 60 * 60 * 1000,
     });
 
     return updated;
   }
 
+  @Patch('me/password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Change password and revoke all other active refresh sessions',
+  })
+  async updatePassword(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: ChangePasswordDto,
+    @Req() req: Request,
+  ): Promise<void> {
+    const rawRefresh: unknown =
+      req.cookies?.[AUTH_COOKIE_NAMES.REFRESH_TOKEN];
+    await this.usersService.changePassword(user.userId, dto, {
+      currentRefreshToken:
+        typeof rawRefresh === 'string' ? rawRefresh : undefined,
+      ipAddress: req.ip,
+    });
+  }
+
   @Post('me/change-password')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Change password and revoke existing refresh sessions' })
+  @ApiOperation({
+    summary:
+      'Change password (legacy alias) and revoke other active refresh sessions',
+  })
   async changePassword(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: ChangePasswordDto,
+    @Req() req: Request,
   ): Promise<void> {
-    await this.usersService.changePassword(user.userId, dto);
+    const rawRefresh: unknown =
+      req.cookies?.[AUTH_COOKIE_NAMES.REFRESH_TOKEN];
+    await this.usersService.changePassword(user.userId, dto, {
+      currentRefreshToken:
+        typeof rawRefresh === 'string' ? rawRefresh : undefined,
+      ipAddress: req.ip,
+    });
   }
 }

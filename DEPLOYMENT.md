@@ -1,0 +1,159 @@
+# Eirady — Production Deployment Runbook (No Custom Domain)
+
+This runbook covers deploying Eirady on the free/low-cost stack **without owning a custom domain**, using Vercel's default `*.vercel.app` URL and Render's default `*.onrender.com` URL:
+
+| Layer | Provider | Endpoint |
+|---|---|---|
+| **Web (Next.js 15)** | Vercel | `https://<project>.vercel.app` (e.g. `https://eirady.vercel.app`) |
+| **API (NestJS + BullMQ)** | Render (Docker via `render.yaml`) | `https://<service>.onrender.com` (e.g. `https://eirady-api.onrender.com`) |
+| **PostgreSQL** | Neon (eu-central-1) | `DATABASE_URL` (pooled) for runtime, `DIRECT_URL` (direct) for migrations |
+| **Redis (BullMQ)** | Upstash Redis (eu-central-1, TLS `rediss://`) | Eviction policy set to `noeviction` |
+| **Object Storage (S3)** | Cloudflare R2 | Private bucket `eirady-attachments` |
+| **Transactional Email** | Brevo SMTP (300/day free) | Single verified sender address (until a domain is purchased) |
+| **Billing** | Paymob | Sandbox first, live after domain/KYC |
+| **Monitoring** | Sentry (opt-in) + UptimeRobot | `/api/v1/health/live` (5-min keep-alive) & `/api/v1/health/ready` (60-min check) |
+
+> **Why there is a Vercel rewrite proxy:** `vercel.app` and `onrender.com` are both on the Public Suffix List, so browsers treat them as unrelated sites and block cross-site `SameSite=Lax` auth cookies. `apps/web/next.config.mjs` rewrites `/api/v1/:path*` to `API_PROXY_TARGET` so the browser only talks to `https://<project>.vercel.app`. Render's `Set-Cookie` headers pass through as **first-party, host-only cookies** (`Secure; HttpOnly; SameSite=Lax`, no `Domain` attribute).
+
+---
+
+## 0. First-Time Provisioning Checklist
+
+Run these steps in order:
+
+1. **GitHub repository**: Push the deployment-ready branch to `main` (Render deploys from `main` after GitHub CI passes).
+2. **Neon (PostgreSQL)** — region **AWS `eu-central-1` (Frankfurt)** to match Render `frankfurt`:
+   - `DATABASE_URL`: **Pooled** connection string (`-pooler` host) + `?sslmode=require&connect_timeout=15` (timeout allows auto-suspended compute to wake).
+   - `DIRECT_URL`: **Direct (non-pooler)** connection string + `?sslmode=require`.
+   - **Never run `prisma db seed` against production** — it inserts demo data. SaaS plans are defined in code, so production needs no seed.
+3. **Upstash Redis** — region **AWS `eu-central-1`**, TLS enabled:
+   - Set eviction policy to **`noeviction`** (BullMQ loses jobs if keys are evicted).
+   - Copy the `rediss://default:<password>@<host>:6379` URI as `REDIS_URL`.
+4. **Cloudflare R2**:
+   - Create the private bucket `eirady-attachments` manually (scoped tokens cannot auto-create buckets).
+   - Create an API token with **Object Read & Write** scoped to `eirady-attachments` only.
+   - Note `S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com`.
+5. **Brevo SMTP**:
+   - Verify a single sender email address (e.g. your Gmail) under **Senders & IP**.
+   - Generate an SMTP key. Set `MAIL_FROM="Eirady <your-verified-sender>"`.
+   - Optional local verification: `pnpm --filter @pms/api mail:test`.
+6. **Paymob (start with Sandbox/Test keys)**:
+   - Collect `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, and comma-separated `PAYMOB_INTEGRATION_IDS`.
+7. **Vercel (create project first so you know your final `*.vercel.app` URL)**:
+   - Import the repo, set **Root Directory** to `apps/web`, and choose your project name (e.g. `eirady`).
+   - Disable Preview Deployments (or enable Deployment Protection) so previews don't hit production data.
+   - Note your URL (e.g. `https://eirady.vercel.app`). The first build may wait until env vars are added in step 9.
+8. **Render (Blueprints)**:
+   - Dashboard → **New → Blueprint** → select the GitHub repo (reads `render.yaml`).
+   - Fill every `sync: false` variable using the matrix below (including the Vercel URL from step 7).
+   - `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` are auto-generated.
+   - Confirm first deploy logs show `[entrypoint] Running Prisma migrations...` and both BullMQ workers starting cleanly.
+9. **Finish Vercel env vars & redeploy**:
+   - Set `API_PROXY_TARGET=https://<service>.onrender.com` and `NEXT_PUBLIC_API_URL=/api/v1`.
+   - Trigger a production redeploy so the rewrite rule compiles.
+10. **Paymob callback URLs** (Sandbox first, repeat for each integration ID):
+    - **Transaction Processed Callback (Webhook)**: `https://<service>.onrender.com/api/v1/billing/webhooks/paymob`
+    - **Transaction Response Callback (Redirect)**: `https://<project>.vercel.app/billing/return`
+11. **UptimeRobot & Sentry**:
+    - Monitor A (required keep-alive on Free): `https://<service>.onrender.com/api/v1/health/live` every **5 minutes**.
+    - Monitor B (dependency alerts): `https://<service>.onrender.com/api/v1/health/ready` every **60 minutes**.
+    - Optional: set `SENTRY_DSN` on Render and `NEXT_PUBLIC_SENTRY_DSN` on Vercel.
+12. **Run the post-deploy smoke test**:
+    ```bash
+    pnpm --filter @pms/api smoke -- --api https://<service>.onrender.com --web https://<project>.vercel.app
+    ```
+    Optionally pass `SMOKE_EMAIL` and `SMOKE_PASSWORD` to verify cookie attributes (`HttpOnly; Secure; SameSite=Lax`, no `Domain`).
+
+---
+
+## 1. Environment Variable Matrix
+
+### Backend (`apps/api` on Render)
+
+| Variable | Example / Requirement |
+|---|---|
+| `NODE_ENV` | `production` (enables strict startup fail-fast validation) |
+| `PORT` / `API_PORT` | `4000` |
+| `NODE_OPTIONS` | `--max-old-space-size=384` (fits Render Free 512 MB RAM) |
+| `RUN_MIGRATIONS_ON_BOOT` | `true` on Free; set `false` on Starter+ with `preDeployCommand` |
+| `TRUST_PROXY_HOPS` | `2` (Vercel edge + Render edge; verify `audit_log.ipAddress` after deploy) |
+| `DATABASE_URL` | Neon pooled URL (`-pooler` host, `?sslmode=require&connect_timeout=15`) |
+| `DIRECT_URL` | Neon direct URL (non-pooler host, `?sslmode=require`) — required in production |
+| `REDIS_URL` | Upstash TLS URI (`rediss://default:...@...upstash.io:6379`) |
+| `ENABLE_NOTIFICATIONS_WORKER` | `true` |
+| `CORS_ORIGIN` | `https://<project>.vercel.app` |
+| `APP_PUBLIC_URL` | `https://<project>.vercel.app` (used in email links & Paymob redirect) |
+| `API_PUBLIC_URL` | `https://<service>.onrender.com` (used in Paymob webhook URL) |
+| `COOKIE_DOMAIN` | **Omit / leave empty** (public suffixes `vercel.app` and `onrender.com` are rejected by validation) |
+| `JWT_ACCESS_SECRET` | Auto-generated by Render (64+ char secret) |
+| `JWT_REFRESH_SECRET` | Auto-generated by Render (different 64+ char secret) |
+| `S3_ENDPOINT` | `https://<account-id>.r2.cloudflarestorage.com` |
+| `S3_REGION` | `auto` |
+| `S3_ACCESS_KEY` / `S3_SECRET_KEY` | Cloudflare R2 API token (Object Read & Write on bucket) |
+| `S3_BUCKET` | `eirady-attachments` |
+| `S3_FORCE_PATH_STYLE` | `true` |
+| `BILLING_PROVIDER` | `paymob` (`mock` is blocked in production) |
+| `PAYMOB_BASE_URL` | `https://accept.paymob.com` |
+| `PAYMOB_SECRET_KEY` | Paymob Intention API key (sandbox first) |
+| `PAYMOB_PUBLIC_KEY` | Paymob public key |
+| `PAYMOB_HMAC_SECRET` | Paymob transaction callback HMAC secret |
+| `PAYMOB_INTEGRATION_IDS` | Comma-separated numeric IDs (Card, Wallet, Fawry) |
+| `MAIL_PROVIDER` | `smtp` (`mock` is blocked in production) |
+| `MAIL_FROM` | `Eirady <your-verified-sender@gmail.com>` |
+| `SMTP_HOST` / `SMTP_PORT` | `smtp-relay.brevo.com` / `587` (`SMTP_SECURE=false`) |
+| `SMTP_USER` / `SMTP_PASS` | Brevo SMTP login & SMTP key |
+| `SENTRY_DSN` | *(Optional)* Sentry NestJS project DSN |
+
+### Frontend (`apps/web` on Vercel)
+
+| Variable | Example |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | `/api/v1` (relative URL hits the Vercel rewrite proxy) |
+| `API_PROXY_TARGET` | `https://<service>.onrender.com` |
+| `NEXT_PUBLIC_SENTRY_DSN` | *(Optional)* Sentry Next.js project DSN |
+
+---
+
+## 2. Health Checks & Free-Tier Constraints
+
+- **Render Health Check Path**: `/api/v1/health/live` (fast liveness check, no DB/Redis queries).
+- **UptimeRobot Monitor A (5 min)**: `/api/v1/health/live` — keeps Render Free awake so BullMQ daily cron jobs (`06:30` Africa/Cairo subscription lifecycle + alerts) actually execute, without burning Neon compute hours or Upstash commands.
+- **UptimeRobot Monitor B (60 min)**: `/api/v1/health/ready` — verifies PostgreSQL, Redis, and R2 connectivity with email alerts.
+- **Free-tier limits to monitor after week 1** (check providers' current quotas):
+  - **Render Free**: sleeps after 15 min idle; 750 free instance-hours/month; 512 MB RAM; cold start ~30–60 s.
+  - **Neon Free**: compute hours/month — keep-alive must hit `/health/live`, not `/health/ready`.
+  - **Upstash Free**: daily/monthly command limit — watch BullMQ polling (`drainDelay: 30`, `stalledInterval: 300s`).
+  - **Vercel Rewrite Proxy**: 120 s initial response timeout. Test a 9 MB attachment upload after deploy; if the proxy caps uploads below 10 MB, reduce `MAX_ATTACHMENT_SIZE_BYTES` to 4 MB.
+  - **Brevo single sender (no domain)**: emails may land in spam until a custom domain with SPF/DKIM/DMARC is authenticated.
+
+---
+
+## 3. Upgrading to Render Starter ($7/mo)
+
+When serving paying landlords:
+1. Change `plan: free` to `plan: starter` in `render.yaml`.
+2. Set `RUN_MIGRATIONS_ON_BOOT` to `"false"`.
+3. Uncomment `preDeployCommand: ./node_modules/.bin/prisma migrate deploy`.
+4. Commit and push — migrations now run once before the new container swaps in, and UptimeRobot is no longer needed for keep-alive.
+
+---
+
+## 4. Adding a Custom Domain Later
+
+When you buy `eirady.com`:
+1. Add `app.eirady.com` on Vercel and `api.eirady.com` on Render (CNAME records, DNS-only while issuing TLS).
+2. **Option A (simplest):** Keep the Vercel rewrite proxy (`NEXT_PUBLIC_API_URL=/api/v1`, no `COOKIE_DOMAIN`). Update `CORS_ORIGIN` and `APP_PUBLIC_URL` to `https://app.eirady.com`.
+3. **Option B (direct API):** Point `NEXT_PUBLIC_API_URL` to `https://api.eirady.com/api/v1`, remove `API_PROXY_TARGET`, set `COOKIE_DOMAIN=.eirady.com`, and lower `TRUST_PROXY_HOPS` to `1`.
+4. Authenticate `eirady.com` in Brevo (SPF, DKIM, DMARC) and switch `MAIL_FROM` to `Eirady <no-reply@eirady.com>`.
+5. Update Paymob webhook/redirect URLs and complete live KYC activation.
+
+---
+
+## 5. Rollback Procedure
+
+1. **Application Rollback**:
+   - **Vercel**: Deployments → select previous green deployment → **Promote to Production**.
+   - **Render**: Deploys → select previous release → **Rollback to this deploy**.
+2. **Database Migrations**:
+   - All Prisma migrations are additive where possible. Never run `prisma migrate reset` in production.
+   - Before major schema changes, take a Neon branch snapshot so you can point-in-time recover in seconds.

@@ -13,8 +13,10 @@ import {
   RefreshCw,
   Trash2,
 } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { BILLING_KEYS } from '@/features/billing/hooks';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -99,6 +101,7 @@ export function FileAttachmentField({
 }: FileAttachmentFieldProps) {
   const tAtt = useTranslations('attachments');
   const locale = useLocale() as SupportedLocale;
+  const queryClient = useQueryClient();
 
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   const previewUrlRef = React.useRef<string | undefined>(value?.previewUrl);
@@ -166,6 +169,7 @@ export function FileAttachmentField({
           sizeBytes: uploaded.sizeBytes || file.size,
           previewUrl: localPreviewUrl,
         });
+        void queryClient.invalidateQueries({ queryKey: BILLING_KEYS.entitlements });
       } catch (error) {
         const localized = localizeApiError(error, locale);
         setInlineError(localized);
@@ -178,7 +182,7 @@ export function FileAttachmentField({
         }
       }
     },
-    [entityType, locale, onChange, setUploadingState, tAtt],
+    [entityType, locale, onChange, queryClient, setUploadingState, tAtt],
   );
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {

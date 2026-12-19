@@ -11,6 +11,53 @@ const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
     message: 'يوجد حساب مسجل بهذا البريد الإلكتروني بالفعل',
   },
   {
+    pattern: /verify your email address before signing in/i,
+    message: 'يرجى تأكيد بريدك الإلكتروني أولاً قبل تسجيل الدخول',
+  },
+  {
+    pattern: /verification link has expired/i,
+    message: 'انتهت صلاحية رابط التحقق. يرجى طلب رابط جديد',
+  },
+  {
+    pattern: /verification link has already been used/i,
+    message: 'تم استخدام رابط التحقق هذا مسبقاً. يمكنك تسجيل الدخول مباشرة',
+  },
+  {
+    pattern: /verification link is invalid/i,
+    message: 'رابط التحقق غير صالح أو تم استبداله برابط أحدث',
+  },
+  {
+    pattern: /unable to send verification email/i,
+    message:
+      'تعذر إرسال رسالة التحقق عبر البريد الإلكتروني حالياً. يرجى المحاولة مرة أخرى بعد قليل.',
+  },
+  {
+    pattern: /password reset link has expired/i,
+    message: 'انتهت صلاحية رابط إعادة تعيين كلمة المرور. يرجى طلب رابط جديد',
+  },
+  {
+    pattern: /password reset link has already been used/i,
+    message: 'تم استخدام رابط إعادة تعيين كلمة المرور مسبقاً',
+  },
+  {
+    pattern: /password reset link is invalid/i,
+    message: 'رابط إعادة تعيين كلمة المرور غير صالح أو تم استبداله برابط أحدث',
+  },
+  {
+    pattern: /unable to send password reset email/i,
+    message:
+      'تعذر إرسال رسالة إعادة تعيين كلمة المرور حالياً. يرجى المحاولة مرة أخرى بعد قليل.',
+  },
+  {
+    pattern: /your account is scheduled for deletion/i,
+    message:
+      'حسابك مجدول للحذف النهائي حالياً. ألغِ طلب الحذف من إعدادات البيانات والخصوصية لاستئناف التعديل.',
+  },
+  {
+    pattern: /please type delete/i,
+    message: 'يرجى كتابة كلمة DELETE أو حذف لتأكيد طلب حذف الحساب',
+  },
+  {
     pattern: /current password is incorrect/i,
     message: 'كلمة المرور الحالية غير صحيحة',
   },
@@ -287,6 +334,51 @@ const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
   {
     pattern: /validation failed/i,
     message: 'يرجى مراجعة البيانات المدخلة والتأكد من صحتها',
+  },
+  {
+    pattern: /cannot (create|activate|duplicate) an active unit (inside|into) an archived property/i,
+    message: 'لا يمكن إنشاء أو تفعيل وحدة نشطة داخل عقار مؤرشف. استعد العقار أولاً.',
+  },
+  {
+    pattern: /cannot delete an attachment linked to a posted financial record/i,
+    message: 'لا يمكن حذف مرفق مرتبط بقيد مالي معتمد أو عقد غير مسودة حفاظاً على سجل المراجعة.',
+  },
+  {
+    pattern: /plan limit reached for units/i,
+    message:
+      'وصلت إلى الحد الأقصى لعدد الوحدات في باقتك الحالية. قم بترقية الباقة لإضافة المزيد.',
+  },
+  {
+    pattern: /plan limit reached for properties/i,
+    message:
+      'وصلت إلى الحد الأقصى لعدد العقارات في باقتك الحالية. قم بترقية الباقة لإضافة المزيد.',
+  },
+  {
+    pattern: /plan limit reached for storage/i,
+    message:
+      'وصلت إلى الحد الأقصى لمساحة تخزين المرفقات في باقتك الحالية. قم بترقية الباقة لرفع المزيد.',
+  },
+  {
+    pattern: /is not included in your current .* plan/i,
+    message: 'هذه الميزة متاحة في الباقات الأعلى. قم بالترقية لتفعيلها.',
+  },
+  {
+    pattern: /cannot purchase a lower tier while your current paid period is still active/i,
+    message:
+      'لا يمكن الانتقال إلى باقة أقل أثناء سريان فترتك المدفوعة الحالية. يمكنك الإلغاء بنهاية الفترة ثم اختيار الباقة الأقل.',
+  },
+  {
+    pattern: /only an active paid subscription can be scheduled for cancellation/i,
+    message: 'يمكن إلغاء الاشتراكات المدفوعة النشطة فقط.',
+  },
+  {
+    pattern: /only a canceled subscription within its paid period can be resumed/i,
+    message: 'يمكن استعادة الاشتراك الملغى أثناء سريان فترته المدفوعة فقط.',
+  },
+  {
+    pattern: /unable to reach payment gateway|payment gateway rejected/i,
+    message:
+      'تعذر الاتصال ببوابة الدفع حالياً. يرجى المحاولة مرة أخرى بعد قليل.',
   },
   {
     pattern: /failed to fetch|networkerror|load failed/i,

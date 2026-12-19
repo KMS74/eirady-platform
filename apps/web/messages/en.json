@@ -66,6 +66,8 @@
     "payments": "Payments",
     "expenses": "Expenses",
     "reports": "Financial Reports",
+    "billing": "Subscription & Billing",
+    "notifications": "Notifications",
     "userGuide": "User Guide (PDF)",
     "settings": "Settings",
     "logout": "Sign out",
@@ -88,7 +90,64 @@
     "noAccount": "Don't have an account?",
     "createAccountLink": "Create one",
     "haveAccount": "Already have an account?",
-    "signInLink": "Sign in"
+    "signInLink": "Sign in",
+    "forgotPasswordLink": "Forgot password?",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "forgotPassword": {
+      "title": "Reset your password",
+      "subtitle": "Enter your account email address and we will send you a single-use reset link.",
+      "submitButton": "Send reset link",
+      "sentToast": "If an account exists for this email, a reset link has been sent.",
+      "sentTitle": "Check your email inbox",
+      "sentDescription": "If an account matches {email}, we sent a password reset link valid for 30 minutes.",
+      "resendButton": "Send another reset link",
+      "resendCooldown": "Resend available in {seconds}s",
+      "backToLogin": "Back to sign in"
+    },
+    "resetPassword": {
+      "title": "Choose a new password",
+      "subtitle": "Enter a strong new password for your Eirady account. All active sessions will be signed out.",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "passwordsMismatch": "Passwords do not match",
+      "submitButton": "Reset password",
+      "successToast": "Password updated successfully",
+      "successTitle": "Password reset complete",
+      "successSubtitle": "Your password has been updated and all previous sessions were signed out. You can now sign in.",
+      "signInNow": "Sign in to your account",
+      "missingTokenTitle": "Reset link is incomplete",
+      "missingTokenSubtitle": "This link is missing its reset token. Request a new password reset email below.",
+      "requestNewLink": "Request a new reset link"
+    },
+    "verifyEmail": {
+      "pendingTitle": "Verify your email address",
+      "pendingSubtitle": "We sent a one-time verification link to activate your landlord account.",
+      "sentToLabel": "Verification link sent to",
+      "expiresHint": "The link is valid for 24 hours and can only be used once.",
+      "spamHint": "Can't find it? Check your spam or promotions folder, or resend below.",
+      "resendButton": "Resend verification email",
+      "resendCooldown": "Resend available in {seconds}s",
+      "resendSuccess": "If an unverified account exists for this email, a new verification link has been sent.",
+      "emailLabel": "Account email address",
+      "backToSignIn": "Back to sign in",
+      "verifyingTitle": "Verifying your email...",
+      "verifyingSubtitle": "Confirming your verification token and preparing your workspace.",
+      "successTitle": "Email verified successfully",
+      "successSubtitle": "Your account is active and your 14-day Pro trial has started. Redirecting to your dashboard...",
+      "goToDashboard": "Go to Financial Dashboard",
+      "alreadyUsedTitle": "Email already verified",
+      "alreadyUsedSubtitle": "This verification link has already been used. Sign in to access your dashboard.",
+      "goToLogin": "Sign in to your account",
+      "expiredTitle": "Verification link expired",
+      "expiredSubtitle": "This verification link has expired. Enter your email below to receive a fresh link.",
+      "invalidTitle": "Verification link invalid",
+      "invalidSubtitle": "This verification link is invalid or was replaced by a newer request. Request a fresh link below.",
+      "unverifiedBannerTitle": "Email verification required",
+      "unverifiedBannerDesc": "Your account must be verified via the link sent to your email before signing in.",
+      "resendFromLogin": "Resend verification link",
+      "openVerificationPage": "Open verification page"
+    }
   },
   "dashboard": {
     "title": "Financial Dashboard",
@@ -107,6 +166,22 @@
     "collectionRate": "Collection Rate",
     "occupancyRate": "Occupancy Rate",
     "quickActions": "Quick Actions",
+    "onboarding": {
+      "title": "Get started with Eirady",
+      "subtitle": "Complete these quick steps to issue your first official rent receipt.",
+      "progress": "{completed} of {total} done",
+      "trialDaysLeft": "{days}d left in Pro trial",
+      "dismiss": "Dismiss checklist",
+      "steps": {
+        "verify_email": "Verify email",
+        "add_property": "Add first property",
+        "add_unit": "Add first unit",
+        "add_tenant": "Add first tenant",
+        "activate_lease": "Activate a lease",
+        "record_payment": "Record first payment",
+        "set_business_name": "Set business name"
+      }
+    },
     "addProperty": "Add Property",
     "addUnit": "Add Unit",
     "addTenant": "Add Tenant",
@@ -188,7 +263,7 @@
       "expenses": "Expenses",
       "netCashFlow": "Net Cash Flow"
     },
-    "archiveConfirm": "Archive this property? Its historical financial ledger will remain intact."
+    "archiveConfirm": "Archive this property? Its historical financial ledger remains intact, and its units are excluded from your active plan quota."
   },
   "units": {
     "title": "Rental Units",
@@ -487,10 +562,23 @@
     }
   },
   "settings": {
-    "title": "Account Settings",
-    "subtitle": "Manage your personal profile, language, and account security",
+    "title": "Account & Subscription Settings",
+    "subtitle": "Manage your personal profile, receipt business branding, active plan, and billing invoices",
+    "tabs": {
+      "account": "Account & Preferences",
+      "security": "Security",
+      "privacy": "Data & Privacy",
+      "billing": "Subscription & Billing"
+    },
     "profileSection": "Profile & Preferences",
+    "email": "Email Address",
+    "emailVerified": "Verified",
+    "emailPending": "Pending verification",
+    "businessName": "Business / Office Name (shown on tenant receipts)",
+    "businessNamePlaceholder": "e.g., Mansour Property Management",
+    "businessNameHint": "Displayed on official rent receipts on Starter, Pro, and Business plans.",
     "securitySection": "Change Password",
+    "securityHint": "Updating your password signs out all other active devices while keeping your current session signed in.",
     "language": "Interface Language",
     "languageAr": "العربية (RTL - Default)",
     "languageEn": "English (LTR)",
@@ -498,7 +586,33 @@
     "newPassword": "New password",
     "updatePassword": "Update password",
     "profileSaved": "Account preferences saved",
-    "passwordSaved": "Password updated successfully"
+    "passwordSaved": "Password updated successfully",
+    "privacy": {
+      "exportTitle": "Export All Account Data (ZIP)",
+      "exportDescription": "Download a complete copy of your properties, units, tenants, leases, schedules, payments, expenses, invoices, and attachment links. Available on all plans including Free.",
+      "exportIncludes": "Includes Excel-compatible UTF-8 CSV files for every table plus 24-hour signed download links for uploaded receipts and contracts.",
+      "exportButton": "Download Full Export (.zip)",
+      "exporting": "Preparing ZIP archive...",
+      "exportSuccess": "Your data export ZIP has been downloaded.",
+      "exportFailed": "Failed to generate data export. Please try again.",
+      "dangerTitle": "Danger Zone — Delete Account",
+      "dangerDescription": "Schedule permanent deletion of your Eirady account and all property, tenant, lease, payment, and attachment records.",
+      "deletionNotice": "Account deletion includes a 14-day grace period during which you can sign in, export your data, or cancel the request. Issued billing invoices are anonymized for statutory tax retention.",
+      "scheduleDeletionButton": "Schedule Account Deletion",
+      "pendingTitle": "Account scheduled for permanent deletion on {date}",
+      "pendingDescription": "Your workspace is currently read-only while deletion is pending. You can cancel anytime before the scheduled date to restore full access.",
+      "cancelDeletionButton": "Cancel Deletion Request",
+      "deletionScheduledToast": "Account deletion scheduled with a 14-day grace period.",
+      "deletionCanceledToast": "Account deletion canceled — full access restored.",
+      "dialogTitle": "Confirm Account Deletion",
+      "dialogDescription": "Enter your current password and type DELETE to schedule permanent account deletion after 14 days.",
+      "passwordLabel": "Current password",
+      "confirmationLabel": "Type DELETE (or حذف) to confirm",
+      "cancelAction": "Cancel",
+      "confirmDeletionButton": "Schedule Deletion",
+      "bannerMessage": "Your account is scheduled for permanent deletion on {date}. Editing is temporarily locked.",
+      "bannerCta": "Manage or cancel deletion"
+    }
   },
   "validation": {
     "positiveArea": "Area must be a positive number greater than zero",
@@ -591,6 +705,8 @@
       "attachedProofTitle": "Attached Transfer Receipt",
       "openProof": "Open Attachment",
       "footerVerification": "Electronically issued via Eirady — recorded in the landlord's financial ledger.",
+      "footerVerificationBranded": "Official electronic rent collection voucher recorded in the landlord's financial ledger.",
+      "poweredByEirady": "Powered by Eirady — Rental Financial Management",
       "reversedStamp": "REVERSED",
       "reversedAtLabel": "Reversed on"
     }
@@ -694,12 +810,199 @@
     "emptyState": "No matching financial records found for the selected filters."
   },
   "notifications": {
-    "title": "Rent Alerts & Notifications",
+    "title": "Notifications & Alerts",
+    "shortTitle": "Notifications",
+    "pageTitle": "Notification Center",
+    "pageSubtitle": "Track rent due alerts, overdue installments, and subscription billing updates in one place.",
+    "unreadBadge": "{count} unread",
+    "unreadIndicator": "Unread",
     "markAllRead": "Mark all read",
+    "markRead": "Mark as read",
+    "markUnread": "Mark as unread",
+    "dismiss": "Delete notification",
+    "clearRead": "Clear read",
+    "clearReadConfirmTitle": "Clear all read notifications?",
+    "clearReadConfirmDescription": "All read notifications will be permanently deleted. Unread notifications will remain untouched.",
+    "clearedRead": "{count, plural, one {Cleared # read notification} other {Cleared # read notifications}}",
+    "clearReadNone": "There are no read notifications to clear.",
     "refresh": "Check alerts",
-    "empty": "You're all caught up — no rent alerts right now.",
-    "viewSchedules": "Open Rent Schedules",
+    "filterLabel": "Filter notifications",
+    "unreadOnlyToggle": "Unread only",
+    "searchPlaceholder": "Search notifications...",
+    "clearSearch": "Clear search",
+    "resetFilters": "Reset filters",
+    "loadError": "Could not load notifications. Please try again.",
+    "retry": "Retry",
+    "empty": "You're all caught up — no notifications right now.",
+    "emptyUnread": "All caught up! You have no unread notifications.",
+    "emptyRent": "No rent alerts right now — all schedules are up to date.",
+    "emptyBilling": "No billing or subscription notifications right now.",
+    "emptyFiltered": "No notifications match your current filters.",
+    "viewAll": "View all notifications",
+    "viewSchedules": "Rent Schedules",
     "scanCreated": "{count, plural, one {# new rent alert added} other {# new rent alerts added}}",
-    "scanNone": "Alerts are up to date — no new overdue or upcoming items."
+    "scanNone": "Alerts are up to date — no new overdue or upcoming items.",
+    "tabs": {
+      "all": "All",
+      "unread": "Unread",
+      "rent": "Rent",
+      "billing": "Billing"
+    },
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "earlier": "Earlier"
+    },
+    "actions": {
+      "openOverdue": "View overdue",
+      "openDueToday": "View due today",
+      "openUpcoming": "View upcoming",
+      "viewInvoice": "View invoice",
+      "manageBilling": "Manage billing"
+    }
+  },
+  "billing": {
+    "title": "Subscription & Billing",
+    "currentPlanLabel": "Effective Active Plan",
+    "subscribedPlanLabel": "Subscribed Tier",
+    "unlimited": "Unlimited",
+    "plans": {
+      "FREE": "Free",
+      "STARTER": "Starter",
+      "PRO": "Pro",
+      "BUSINESS": "Business"
+    },
+    "intervals": {
+      "MONTHLY": "Monthly",
+      "ANNUAL": "Annual"
+    },
+    "statuses": {
+      "TRIALING": "Free Trial",
+      "ACTIVE": "Active",
+      "PAST_DUE": "Grace Period",
+      "CANCELED": "Cancels at Period End",
+      "EXPIRED": "Expired (Free Tier)"
+    },
+    "invoiceStatuses": {
+      "PENDING": "Pending Payment",
+      "PAID": "Paid",
+      "FAILED": "Failed",
+      "EXPIRED": "Expired"
+    },
+    "banners": {
+      "trialMessage": "You are on your free Pro trial — {days} days remaining.",
+      "trialLastDay": "Your free Pro trial ends in less than 24 hours.",
+      "trialCta": "Choose a plan",
+      "pastDueMessage": "Your billing period ended — {days} days left in your renewal grace window before Free limits apply.",
+      "pastDueCta": "Renew now"
+    },
+    "sidebar": {
+      "unitsUsage": "{used} of {limit} units",
+      "unitsUnlimited": "{used} active units",
+      "trialDays": "Trial • {days}d",
+      "managePlan": "Manage plan & upgrade"
+    },
+    "usage": {
+      "title": "Portfolio Usage & Plan Limits",
+      "subtitle": "Only active properties and units count toward your plan cap (archived items do not count).",
+      "units": "Active Units",
+      "properties": "Active Properties",
+      "storage": "Attachment Storage (Contracts & Receipts)",
+      "overLimitBadge": "Over limit"
+    },
+    "dates": {
+      "trialEndsOn": "Trial ends on {date}",
+      "renewsOrEndsOn": "Current paid period ends on {date}",
+      "canceledEndsOn": "Full access continues until {date}, then moves to Free",
+      "graceEndsOn": "Grace window ends on {date}",
+      "onFreeBaseline": "Running on the Free plan baseline — all historical records remain preserved."
+    },
+    "actions": {
+      "upgradeOrRenew": "Upgrade or Renew Plan",
+      "payViaPaymob": "Proceed to Checkout ({amount})",
+      "renewCurrent": "Renew Current Plan",
+      "switchToPlan": "Select Plan",
+      "currentActiveTier": "Current Plan",
+      "cancelAtPeriodEnd": "Cancel at Period End",
+      "cancelConfirmTitle": "Cancel subscription at period end?",
+      "cancelConfirmDesc": "Your paid features remain active until your current billing period ends. Afterwards, your account moves to the Free plan with all financial data preserved.",
+      "cancelConfirmOverFreeWarning": "Portfolio notice: You currently manage {properties} properties and {units} active units ({storage} MB), while the Free tier allows 1 property, 3 units, and 200 MB. After expiry, collecting rent and logging expenses on existing leases keeps working, while adding new properties/units, creating/activating new leases, and Excel exports pause until you upgrade or archive extra items.",
+      "cancelSuccess": "Subscription scheduled to end after current period",
+      "resumeSubscription": "Resume Subscription",
+      "resumeSuccess": "Subscription resumed successfully",
+      "monthly": "Monthly",
+      "annual": "Annual",
+      "saveTwoMonths": "2 months free",
+      "perMonth": "EGP / mo",
+      "perYear": "EGP / yr",
+      "viewPublicPricing": "Compare all plan features",
+      "devSimulateExpiry": "Simulate Plan Expiry (Test Free Limits)",
+      "devSimulatedToast": "Subscription switched to Expired (Free tier) for testing"
+    },
+    "invoices": {
+      "title": "Billing Invoices",
+      "empty": "No subscription invoices yet.",
+      "number": "Invoice #",
+      "plan": "Plan & Cycle",
+      "amount": "Amount",
+      "method": "Payment Method",
+      "status": "Status",
+      "date": "Date",
+      "viewInvoice": "View / Print",
+      "printInvoice": "Print Invoice",
+      "officialTitle": "Eirady Subscription Invoice",
+      "issuedTo": "Billed To",
+      "billingPeriod": "Service Period",
+      "listPrice": "Plan List Price",
+      "proratedCredit": "Unused Period Prorated Credit",
+      "totalPaid": "Total Amount Due",
+      "txnRef": "Transaction Ref"
+    },
+    "returnPage": {
+      "verifyingTitle": "Confirming your payment...",
+      "verifyingDesc": "Checking payment confirmation from the gateway to activate your subscription.",
+      "paidTitle": "Subscription activated",
+      "paidDesc": "Your payment was confirmed and your portfolio limits and features are now active.",
+      "failedTitle": "Payment was not completed",
+      "failedDesc": "No charge was settled or the payment was declined. You can retry anytime from Billing Settings.",
+      "mockTitle": "Local Mock Payment Gateway (Development Mode)",
+      "mockDesc": "Running with BILLING_PROVIDER=mock. Choose an outcome below to exercise the full signed HMAC webhook pipeline:",
+      "mockPayCard": "Simulate Success — Visa Card",
+      "mockPayWallet": "Simulate Success — Vodafone Cash Wallet",
+      "mockPayKiosk": "Simulate Success — Fawry / Aman Kiosk",
+      "mockPayFail": "Simulate Declined Payment",
+      "goToBilling": "Go to Billing Settings",
+      "openInvoice": "Open Printable Invoice"
+    },
+    "upgradeDialog": {
+      "title": "Upgrade your plan to unlock more capacity",
+      "limitUnits": "You have reached the active unit limit ({current} of {limit}) on the {plan} plan.",
+      "limitProperties": "You have reached the active property limit ({current} of {limit}) on the {plan} plan.",
+      "limitStorage": "You have reached the {limit} MB attachment storage cap on the {plan} plan.",
+      "limitStorageTip": "Tip: You can still record rent payments and expenses without uploading an attachment, or upgrade for 2–50 GB storage.",
+      "overLimitDownsizeHint": "Your existing leases and rent collection continue working normally. To expand again, upgrade your plan or archive unused properties/units.",
+      "featureReportsExport": "Exporting reports to Excel (.xlsx) and CSV unlocks on Starter and higher plans.",
+      "featureReportsAll": "Expenses, Property Profitability, and Monthly Cash Flow reports unlock on Starter and higher plans.",
+      "featureReceiptBranding": "Custom business branding on tenant receipts unlocks on paid plans.",
+      "featureGeneric": "This feature is not included in your current {plan} plan.",
+      "recommendedBadge": "Recommended",
+      "upToUnits": "Up to {count} active units",
+      "unlimitedProps": "Unlimited properties",
+      "upToProps": "Up to {count} properties",
+      "exportsIncluded": "All 6 reports + Excel exports",
+      "continueCheckout": "Continue to Checkout",
+      "manageInSettings": "View full billing settings"
+    },
+    "overLimitBanner": {
+      "title": "Your portfolio exceeds the {plan} plan limits",
+      "summary": "Current usage: {details}. All historical records and active leases stay safe and accessible.",
+      "working": "Still working: viewing all properties & units, recording rent payments, logging expenses, deposits, and extending active leases.",
+      "paused": "Paused until upgrade or downsizing: adding properties/units, creating or activating new leases, and Excel exports.",
+      "propertiesCount": "{used} of {limit} property",
+      "unitsCount": "{used} of {limit} units",
+      "storageCount": "{used} of {limit} MB",
+      "upgradeCta": "Upgrade Plan",
+      "manageCta": "Manage Billing & Limits"
+    }
   }
 }

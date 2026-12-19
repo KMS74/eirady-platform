@@ -9,10 +9,13 @@ import { DEFAULT_TIMEZONE } from '@pms/shared';
 import { Queue, Worker } from 'bullmq';
 import IORedis from 'ioredis';
 import type { EnvConfig } from '../../config/env.config';
+import { AccountService } from '../account/account.service';
+import { BillingService } from '../billing/billing.service';
 import { NotificationsService } from './notifications.service';
 
 const NOTIFICATIONS_QUEUE_NAME = 'pms-daily-notifications';
 const DAILY_SCAN_JOB_NAME = 'daily-rent-schedule-alerts';
+const DAILY_SUBSCRIPTION_LIFECYCLE_JOB_NAME = 'daily-subscription-lifecycle';
 
 @Injectable()
 export class NotificationsWorkerService
@@ -27,6 +30,8 @@ export class NotificationsWorkerService
   constructor(
     private readonly configService: ConfigService<EnvConfig, true>,
     private readonly notificationsService: NotificationsService,
+    private readonly billingService: BillingService,
+    private readonly accountService: AccountService,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -43,22 +48,21 @@ export class NotificationsWorkerService
       return;
     }
 
+    const redisUrl = this.configService.get('REDIS_URL', { infer: true });
     const host = this.configService.get('REDIS_HOST', { infer: true });
     const port = this.configService.get('REDIS_PORT', { infer: true });
 
     try {
-      this.queueConnection = new IORedis({
-        host,
-        port,
+      const redisOpts = {
         maxRetriesPerRequest: null,
         enableReadyCheck: false,
-      });
-      this.workerConnection = new IORedis({
-        host,
-        port,
-        maxRetriesPerRequest: null,
-        enableReadyCheck: false,
-      });
+      };
+      this.queueConnection = redisUrl
+        ? new IORedis(redisUrl, redisOpts)
+        : new IORedis({ host, port, ...redisOpts });
+      this.workerConnection = redisUrl
+        ? new IORedis(redisUrl, redisOpts)
+        : new IORedis({ host, port, ...redisOpts });
 
       this.queueConnection.on('error', (err) => {
         this.logger.warn(`Redis queue connection warning: ${err.message}`);
@@ -79,7 +83,17 @@ export class NotificationsWorkerService
 
       this.worker = new Worker(
         NOTIFICATIONS_QUEUE_NAME,
-        async () => {
+        async (job) => {
+          if (job.name === DAILY_SUBSCRIPTION_LIFECYCLE_JOB_NAME) {
+            const subResult = await this.billingService.runDailyLifecycle();
+            const deletionResult =
+              await this.accountService.processScheduledDeletions();
+            this.logger.log(
+              `Daily subscription lifecycle finished: processed=${subResult.processedCount}, expiredTrials=${subResult.expiredTrialsCount}, pastDue=${subResult.movedToPastDueCount}, expiredGrace=${subResult.expiredGraceCount}, notifications=${subResult.notificationsCreated}, hardDeletedAccounts=${deletionResult.deletedUsersCount}, anonymizedInvoices=${deletionResult.anonymizedInvoicesCount}`,
+            );
+            return { subResult, deletionResult };
+          }
+
           const result =
             await this.notificationsService.scanAndGenerateForAllOwners();
           this.logger.log(
@@ -90,6 +104,8 @@ export class NotificationsWorkerService
         {
           connection: this.workerConnection,
           concurrency: 1,
+          drainDelay: 30,
+          stalledInterval: 300_000,
         },
       );
 
@@ -98,6 +114,19 @@ export class NotificationsWorkerService
           `Notification job ${job?.id ?? 'unknown'} failed: ${err.message}`,
         );
       });
+
+      // Schedule daily 06:30 Africa/Cairo subscription trial & renewal lifecycle
+      await this.queue.upsertJobScheduler(
+        DAILY_SUBSCRIPTION_LIFECYCLE_JOB_NAME,
+        {
+          pattern: '30 6 * * *',
+          tz: DEFAULT_TIMEZONE,
+        },
+        {
+          name: DAILY_SUBSCRIPTION_LIFECYCLE_JOB_NAME,
+          data: {},
+        },
+      );
 
       // Schedule daily 07:00 Africa/Cairo repeatable alert scan
       await this.queue.upsertJobScheduler(

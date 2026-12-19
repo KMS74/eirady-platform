@@ -31,11 +31,11 @@ export function MarketingFooter({ isAuthenticated }: MarketingFooterProps) {
             <p className="text-sm text-emerald-100/75">{cta.subtitle}</p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
             <Button
               asChild
               size="lg"
-              className="h-11 bg-emerald-500 px-6 text-sm font-semibold text-[#061814] hover:bg-emerald-400"
+              className="h-11 w-full bg-emerald-400 bg-none px-6 text-sm font-semibold text-[#062019] shadow-md hover:bg-emerald-300 hover:brightness-100 sm:w-auto"
             >
               <Link href={isAuthenticated ? '/dashboard' : '/register'}>
                 {isAuthenticated ? cta.primaryAuth : cta.primaryGuest}
@@ -46,10 +46,10 @@ export function MarketingFooter({ isAuthenticated }: MarketingFooterProps) {
               asChild
               variant="outline"
               size="lg"
-              className="h-11 gap-2 border-emerald-400/35 bg-white/[0.04] px-5 text-sm font-medium text-white hover:bg-white/10 hover:text-white"
+              className="h-11 w-full gap-2 border-emerald-400/35 bg-white/[0.05] px-5 text-sm font-medium text-white hover:bg-white/10 hover:text-white sm:w-auto"
             >
               <a href={content.guideSection.primaryPdfHref} download>
-                <Download className="h-4 w-4 text-emerald-300" />
+                <Download className="h-4 w-4 shrink-0 text-emerald-300" />
                 <span>{cta.secondaryPdf}</span>
               </a>
             </Button>
@@ -73,24 +73,40 @@ export function MarketingFooter({ isAuthenticated }: MarketingFooterProps) {
             <p className="text-xs text-muted-foreground">{footer.copyright}</p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground">
-            <Link href="/guide" className="hover:text-foreground">
-              {footer.webGuideLabel}
-            </Link>
-            <a
-              href="/docs/eirady-user-guide-ar.pdf"
-              download
-              className="hover:text-foreground"
-            >
-              {footer.arabicPdfLabel}
-            </a>
-            <a
-              href="/docs/eirady-user-guide-en.pdf"
-              download
-              className="hover:text-foreground"
-            >
-              {footer.englishPdfLabel}
-            </a>
+          <div className="flex flex-col items-start gap-3 md:items-end">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground">
+              <Link href="/pricing" className="hover:text-foreground">
+                {footer.pricingLabel}
+              </Link>
+              <Link href="/guide" className="hover:text-foreground">
+                {footer.webGuideLabel}
+              </Link>
+              <a
+                href="/docs/eirady-user-guide-ar.pdf"
+                download
+                className="hover:text-foreground"
+              >
+                {footer.arabicPdfLabel}
+              </a>
+              <a
+                href="/docs/eirady-user-guide-en.pdf"
+                download
+                className="hover:text-foreground"
+              >
+                {footer.englishPdfLabel}
+              </a>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+              <Link href="/terms" className="hover:text-foreground">
+                {footer.termsLabel}
+              </Link>
+              <Link href="/privacy" className="hover:text-foreground">
+                {footer.privacyLabel}
+              </Link>
+              <Link href="/refund-policy" className="hover:text-foreground">
+                {footer.refundLabel}
+              </Link>
+            </div>
           </div>
         </div>
       </footer>

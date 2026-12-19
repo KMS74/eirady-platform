@@ -1,0 +1,99 @@
+services:
+  - type: web
+    name: eirady-api
+    runtime: docker
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    region: frankfurt
+    plan: free
+    branch: main
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - apps/api/**
+        - packages/shared/**
+        - pnpm-lock.yaml
+        - package.json
+        - render.yaml
+    healthCheckPath: /api/v1/health/live
+    # Free plan: Render does not support preDeployCommand on free instances,
+    # so migrations run in apps/api/docker-entrypoint.sh before Node starts.
+    # When upgrading to Starter+: set RUN_MIGRATIONS_ON_BOOT=false and uncomment:
+    # preDeployCommand: ./node_modules/.bin/prisma migrate deploy
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4000"
+      - key: API_PORT
+        value: "4000"
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=384
+      - key: RUN_MIGRATIONS_ON_BOOT
+        value: "true"
+      - key: TRUST_PROXY_HOPS
+        value: "2"
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: ENABLE_NOTIFICATIONS_WORKER
+        value: "true"
+      # Set to your Vercel deployment URL, e.g. https://eirady.vercel.app
+      - key: CORS_ORIGIN
+        sync: false
+      - key: APP_PUBLIC_URL
+        sync: false
+      # Set to your Render service URL, e.g. https://eirady-api.onrender.com
+      - key: API_PUBLIC_URL
+        sync: false
+      # Intentionally omit COOKIE_DOMAIN when running on *.vercel.app / *.onrender.com
+      # (the Vercel rewrite proxy keeps auth cookies first-party & host-only).
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      - key: S3_BUCKET
+        value: eirady-attachments
+      - key: S3_FORCE_PATH_STYLE
+        value: "true"
+      - key: BILLING_PROVIDER
+        value: paymob
+      - key: PAYMOB_BASE_URL
+        value: https://accept.paymob.com
+      - key: PAYMOB_SECRET_KEY
+        sync: false
+      - key: PAYMOB_PUBLIC_KEY
+        sync: false
+      - key: PAYMOB_HMAC_SECRET
+        sync: false
+      - key: PAYMOB_INTEGRATION_IDS
+        sync: false
+      - key: MAIL_PROVIDER
+        value: smtp
+      # Without a custom domain, set to your Brevo single verified sender,
+      # e.g. "Eirady <you@gmail.com>"
+      - key: MAIL_FROM
+        sync: false
+      - key: SMTP_HOST
+        value: smtp-relay.brevo.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SENTRY_DSN
+        sync: false

@@ -6,6 +6,7 @@ import { AppModule } from '../src/app.module';
 import { configureNestApp } from '../src/app.setup';
 import { getTodayIsoInTimezone } from '../src/common/utils/date.utils';
 import { PrismaService } from '../src/database/prisma.service';
+import { MockMailTransport } from '../src/modules/mail/transports/mock-mail.transport';
 import { getMonthDateBounds } from '../src/modules/reports/domain/financial-reporting-engine';
 
 function extractAccessToken(
@@ -36,12 +37,22 @@ function shiftMonth(
   };
 }
 
+function extractVerificationToken(text: string): string {
+  const match = text.match(/\/verify-email\?token=([^\s"'<>]+)/);
+  if (!match?.[1]) {
+    throw new Error('Verification token URL not found in mock email');
+  }
+  return decodeURIComponent(match[1]);
+}
+
 describe('Phase 4 Financial Dashboard & Reports — Reconciliation, Isolation & Exports (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
+  let mockMail: MockMailTransport;
 
   beforeAll(async () => {
     process.env.NODE_ENV = 'test';
+    process.env.MAIL_PROVIDER = 'mock';
     process.env.DATABASE_URL =
       process.env.TEST_DATABASE_URL ??
       'postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public';
@@ -55,6 +66,8 @@ describe('Phase 4 Financial Dashboard & Reports — Reconciliation, Isolation & 
     await app.init();
 
     prisma = app.get(PrismaService);
+    mockMail = app.get(MockMailTransport);
+    mockMail.clearOutbox();
     await cleanDatabase(prisma);
   });
 
@@ -81,8 +94,34 @@ describe('Phase 4 Financial Dashboard & Reports — Reconciliation, Isolation & 
     await db.unit.deleteMany();
     await db.tenant.deleteMany();
     await db.property.deleteMany();
+    await db.emailVerificationToken.deleteMany();
     await db.refreshToken.deleteMany();
     await db.user.deleteMany();
+  }
+
+  async function registerAndVerifyToken(
+    server: App,
+    payload: {
+      fullName: string;
+      email: string;
+      phone?: string;
+      password: string;
+      preferredLanguage?: string;
+    },
+  ): Promise<string> {
+    await request(server)
+      .post('/api/v1/auth/register')
+      .send(payload)
+      .expect(201);
+    const mail = mockMail.findLatestByRecipient(payload.email);
+    if (!mail) {
+      throw new Error(`Verification email not found for ${payload.email}`);
+    }
+    const verifyRes = await request(server)
+      .post('/api/v1/auth/verify-email')
+      .send({ token: extractVerificationToken(mail.text) })
+      .expect(200);
+    return extractAccessToken(verifyRes.headers['set-cookie']);
   }
 
   it('reconciles all 11 dashboard KPIs, all 6 reports, deposit/reversal/void exclusions, cross-owner isolation, and CSV/XLSX exports', async () => {
@@ -102,30 +141,22 @@ describe('Phase 4 Financial Dashboard & Reports — Reconciliation, Isolation & 
     const prevDueDate = `${prev.year}-${String(prev.month).padStart(2, '0')}-05`;
     const currMidDate = `${todayYear}-${String(todayMonth).padStart(2, '0')}-01`;
 
-    // 1. Register Landlord A and Landlord B
-    const regA = await request(server)
-      .post('/api/v1/auth/register')
-      .send({
-        fullName: 'أحمد مالك التقارير',
-        email: 'reports.owner.a@example.eg',
-        phone: '+201011112222',
-        password: 'Password#2026',
-        preferredLanguage: 'ar',
-      })
-      .expect(201);
-    const tokenA = extractAccessToken(regA.headers['set-cookie']);
+    // 1. Register & verify Landlord A and Landlord B
+    const tokenA = await registerAndVerifyToken(server, {
+      fullName: 'أحمد مالك التقارير',
+      email: 'reports.owner.a@example.eg',
+      phone: '+201011112222',
+      password: 'Password#2026',
+      preferredLanguage: 'ar',
+    });
 
-    const regB = await request(server)
-      .post('/api/v1/auth/register')
-      .send({
-        fullName: 'سارة مالكة معزولة',
-        email: 'reports.owner.b@example.eg',
-        phone: '+201033334444',
-        password: 'Password#2026',
-        preferredLanguage: 'en',
-      })
-      .expect(201);
-    const tokenB = extractAccessToken(regB.headers['set-cookie']);
+    const tokenB = await registerAndVerifyToken(server, {
+      fullName: 'سارة مالكة معزولة',
+      email: 'reports.owner.b@example.eg',
+      phone: '+201033334444',
+      password: 'Password#2026',
+      preferredLanguage: 'en',
+    });
 
     // 2. Owner A creates 2 properties (Prop 1 with 2 units: 1 occupied, 1 vacant; Prop 2 with 1 occupied unit)
     const prop1Res = await request(server)
