@@ -7,6 +7,7 @@ import {
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale } from 'next-intl/server';
+import { Analytics } from '@vercel/analytics/next';
 import { AppProviders } from '@/components/providers/app-providers';
 import { getCachedMessages } from '@/i18n/cached-messages';
 import { jetbrainsMono, notoSansArabic, plusJakartaSans } from './fonts';
@@ -132,6 +133,7 @@ export default function RootLayout({
         <React.Suspense fallback={<div className="min-h-dvh bg-background" />}>
           <LocaleProviderShell>{children}</LocaleProviderShell>
         </React.Suspense>
+        <Analytics />
       </body>
     </html>
   );
