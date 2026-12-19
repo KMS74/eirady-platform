@@ -95,15 +95,15 @@ export function AppSidebar() {
             {isActive ? (
               <span
                 aria-hidden
-                className="absolute inset-y-2 start-0 w-1 rounded-e-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)] group-data-[collapsible=icon]:inset-y-2.5"
+                className="absolute inset-y-2 start-0 w-[3px] rounded-e-full bg-emerald-400 group-data-[collapsible=icon]:inset-y-2"
               />
             ) : null}
             <Icon
               className={cn(
-                'h-[18px] w-[18px] shrink-0 transition-colors',
+                'h-[17px] w-[17px] shrink-0 transition-colors',
                 isActive
                   ? 'text-emerald-400'
-                  : 'text-sidebar-foreground/55 group-hover/btn:text-sidebar-foreground/90',
+                  : 'text-sidebar-foreground/50 group-hover/btn:text-sidebar-foreground/90',
               )}
             />
             <span className="truncate group-data-[collapsible=icon]:hidden">
@@ -161,7 +161,7 @@ export function AppSidebar() {
           <Link
             href="/settings?tab=billing"
             onClick={closeMobile}
-            className="mx-1 mb-1.5 flex flex-col gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-xs text-sidebar-foreground transition-colors hover:bg-white/[0.08] group-data-[collapsible=icon]:hidden"
+            className="mb-2 flex flex-col gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 text-xs text-sidebar-foreground transition-colors hover:border-white/[0.14] hover:bg-white/[0.06] group-data-[collapsible=icon]:hidden"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 font-semibold text-white">
@@ -170,7 +170,7 @@ export function AppSidebar() {
               </span>
               {ent.status === SubscriptionStatus.TRIALING &&
               ent.daysRemainingInTrial !== null ? (
-                <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 tabular-nums">
+                <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 tabular-nums">
                   {tBill('sidebar.trialDays', {
                     days: ent.daysRemainingInTrial,
                   })}
@@ -178,7 +178,18 @@ export function AppSidebar() {
               ) : null}
             </div>
 
-            <div className="flex items-center justify-between text-[11px] text-sidebar-foreground/70 tabular-nums">
+            {ent.limits.units !== null && ent.limits.units > 0 ? (
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                <div
+                  className="h-full rounded-full bg-emerald-400 transition-all"
+                  style={{
+                    width: `${Math.min(100, Math.round((ent.usage.units / ent.limits.units) * 100))}%`,
+                  }}
+                />
+              </div>
+            ) : null}
+
+            <div className="flex items-center justify-between text-[11px] text-sidebar-foreground/65 tabular-nums">
               <span>
                 {ent.limits.units !== null
                   ? tBill('sidebar.unitsUsage', {

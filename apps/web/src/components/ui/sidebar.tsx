@@ -313,7 +313,7 @@ export const SidebarHeader = React.forwardRef<
     ref={ref}
     data-sidebar="header"
     className={cn(
-      'flex h-16 shrink-0 items-center border-b border-white/[0.08] px-4 transition-[padding] duration-200',
+      'flex h-14 shrink-0 items-center border-b border-white/[0.07] px-4 transition-[padding] duration-200 sm:h-16',
       'group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2',
       className,
     )}
@@ -330,7 +330,7 @@ export const SidebarFooter = React.forwardRef<
     ref={ref}
     data-sidebar="footer"
     className={cn(
-      'shrink-0 border-t border-white/[0.08] p-3 transition-[padding] duration-200',
+      'shrink-0 border-t border-white/[0.07] p-3 transition-[padding] duration-200',
       'group-data-[collapsible=icon]:px-2',
       className,
     )}
@@ -391,7 +391,7 @@ export const SidebarGroupLabel = React.forwardRef<
     ref={ref}
     data-sidebar="group-label"
     className={cn(
-      'flex h-7 shrink-0 items-center px-2.5 text-[11px] font-medium text-sidebar-foreground/50 transition-[margin,opacity,height] duration-200 ease-linear',
+      'flex h-7 shrink-0 items-center px-2.5 text-[11px] font-semibold text-sidebar-foreground/45 transition-[margin,opacity,height] duration-200 ease-linear',
       'group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:h-0 group-data-[collapsible=icon]:overflow-hidden group-data-[collapsible=icon]:opacity-0',
       className,
     )}
@@ -465,12 +465,12 @@ export const SidebarMenuButton = React.forwardRef<
         data-sidebar="menu-button"
         data-active={isActive}
         className={cn(
-          'group/btn relative flex h-10 w-full items-center gap-3 overflow-hidden rounded-xl px-3 text-sm font-medium outline-none transition-all duration-150',
+          'group/btn relative flex h-9 w-full items-center gap-2.5 overflow-hidden rounded-lg px-3 text-[13.5px] font-medium outline-none transition-colors duration-150',
           'focus-visible:ring-2 focus-visible:ring-ring',
           isActive
-            ? 'bg-gradient-to-r rtl:bg-gradient-to-l from-emerald-400/20 via-emerald-400/10 to-white/[0.03] text-white ring-1 ring-inset ring-emerald-400/30 shadow-[0_4px_16px_-4px_rgba(16,185,129,0.28),inset_0_1px_0_0_rgba(255,255,255,0.12)]'
-            : 'text-sidebar-foreground/75 hover:bg-white/[0.06] hover:text-white',
-          'group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:w-10 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0',
+            ? 'bg-white/[0.09] font-semibold text-white ring-1 ring-inset ring-white/[0.08]'
+            : 'text-sidebar-foreground/70 hover:bg-white/[0.05] hover:text-white',
+          'group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:h-9 group-data-[collapsible=icon]:w-9 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0',
           className,
         )}
         {...props}

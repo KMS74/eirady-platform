@@ -90,73 +90,78 @@ export function TopHeader() {
 
   return (
     <header className="glass-bar relative z-30 flex h-14 shrink-0 items-center justify-between gap-2 px-3 sm:h-16 sm:px-6 lg:px-8 print:hidden">
-      <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
+      <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
         <SidebarTrigger className="-ms-1 shrink-0" />
         <Separator orientation="vertical" className="h-5 shrink-0 opacity-60" />
-        <span className="inline-flex min-w-0 items-center gap-2">
-          <span
-            aria-hidden
-            className="hidden h-2 w-2 shrink-0 rounded-full bg-brand shadow-[0_0_8px_hsl(var(--brand)/0.65)] sm:inline-block"
-          />
-          <span className="truncate font-display text-sm font-semibold text-foreground">
-            {currentSection}
-          </span>
-        </span>
+        <h1 className="truncate font-display text-[15px] font-semibold tracking-tight text-foreground">
+          {currentSection}
+        </h1>
       </div>
 
-      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-        <NotificationCenter />
-        <ThemeToggle />
-        <LocaleSwitcher onLocaleSelected={handlePersistLocale} />
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1 rounded-xl border border-border/70 bg-muted/40 p-0.5 dark:bg-white/[0.03]">
+          <NotificationCenter />
+          <ThemeToggle />
+          <LocaleSwitcher onLocaleSelected={handlePersistLocale} />
+        </div>
 
         {user ? (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="outline"
-                className="h-9 gap-2 rounded-xl px-2 sm:px-2.5"
-              >
-                <Avatar className="h-6 w-6 ring-1 ring-brand/25">
-                  <AvatarFallback className="bg-brand/15 text-[11px] font-semibold text-brand">
-                    {getInitials(user.fullName)}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="hidden max-w-[130px] truncate text-xs font-medium sm:inline">
-                  {user.fullName}
-                </span>
-                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel className="font-normal">
-                <div className="flex flex-col space-y-0.5">
-                  <p className="text-sm font-semibold text-foreground">
+          <>
+            <Separator
+              orientation="vertical"
+              className="mx-0.5 hidden h-5 opacity-60 sm:block"
+            />
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="h-9 gap-2 rounded-xl border border-border/70 bg-card/70 px-2 hover:border-border hover:bg-muted/60 sm:px-2.5 dark:bg-white/[0.03] dark:hover:bg-white/[0.07]"
+                >
+                  <Avatar className="h-6 w-6 ring-1 ring-brand/25">
+                    <AvatarFallback className="bg-brand/15 text-[11px] font-semibold text-brand">
+                      {getInitials(user.fullName)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="hidden max-w-[130px] truncate text-xs font-medium text-foreground sm:inline">
                     {user.fullName}
-                  </p>
-                  <p className="truncate text-xs text-muted-foreground" dir="ltr">
-                    {user.email}
-                  </p>
-                </div>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link href="/settings">
-                  <Settings className="h-4 w-4 text-muted-foreground" />
-                  <span>{tNav('settings')}</span>
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => void handleLogout()}
-                disabled={logoutMutation.isPending}
-                className="text-destructive focus:text-destructive"
-              >
-                <LogOut className="h-4 w-4" />
-                <span>{tNav('logout')}</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                  </span>
+                  <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex flex-col space-y-0.5">
+                    <p className="text-sm font-semibold text-foreground">
+                      {user.fullName}
+                    </p>
+                    <p
+                      className="truncate text-xs text-muted-foreground"
+                      dir="ltr"
+                    >
+                      {user.email}
+                    </p>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/settings">
+                    <Settings className="h-4 w-4 text-muted-foreground" />
+                    <span>{tNav('settings')}</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => void handleLogout()}
+                  disabled={logoutMutation.isPending}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span>{tNav('logout')}</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
         ) : null}
       </div>
     </header>
