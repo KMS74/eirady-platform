@@ -13,8 +13,10 @@ import {
   AuthErrorCode,
   DEFAULT_LOCALE,
   DEFAULT_TIMEZONE,
+  type ForgotPasswordResponseDto,
   type RegisterResponseDto,
   type ResendVerificationResponseDto,
+  type ResetPasswordResponseDto,
   SubscriptionStatus,
   SUPPORTED_LOCALES,
   type SupportedLocale,
@@ -22,16 +24,19 @@ import {
   TRIAL_PLAN,
   type UserProfileDto,
 } from "@pms/shared";
-import type { User } from "@prisma/client";
+import { AuditAction, type User } from "@prisma/client";
 import * as argon2 from "argon2";
 import { createHash, randomBytes } from "crypto";
 import type { EnvConfig } from "../../config/env.config";
 import { PrismaService } from "../../database/prisma.service";
+import { AuditLogsService } from "../audit-logs/audit-logs.service";
 import { MailService } from "../mail/mail.service";
 import { UsersService } from "../users/users.service";
+import type { ForgotPasswordDto } from "./dto/forgot-password.dto";
 import type { LoginDto } from "./dto/login.dto";
 import type { RegisterDto } from "./dto/register.dto";
 import type { ResendVerificationDto } from "./dto/resend-verification.dto";
+import type { ResetPasswordDto } from "./dto/reset-password.dto";
 import type { VerifyEmailDto } from "./dto/verify-email.dto";
 import type { JwtAccessPayload } from "./guards/jwt-auth.guard";
 
@@ -58,6 +63,7 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService<EnvConfig, true>,
     private readonly mailService: MailService,
+    private readonly auditLogsService: AuditLogsService,
   ) {}
 
   hashRefreshToken(rawToken: string): string {
@@ -65,6 +71,10 @@ export class AuthService {
   }
 
   hashVerificationToken(rawToken: string): string {
+    return createHash("sha256").update(rawToken).digest("hex");
+  }
+
+  hashPasswordResetToken(rawToken: string): string {
     return createHash("sha256").update(rawToken).digest("hex");
   }
 
@@ -645,5 +655,218 @@ export class AuthService {
 
   private generateOpaqueVerificationToken(): string {
     return randomBytes(32).toString("base64url");
+  }
+
+  async forgotPassword(
+    dto: ForgotPasswordDto,
+  ): Promise<ForgotPasswordResponseDto> {
+    const normalizedEmail = dto.email.trim().toLowerCase();
+    const cooldownSeconds = this.configService.get(
+      "PASSWORD_RESET_COOLDOWN_SECONDS",
+      { infer: true },
+    );
+    const ttlSeconds = this.configService.get("PASSWORD_RESET_TTL_SECONDS", {
+      infer: true,
+    });
+
+    const user = await this.prisma.user.findUnique({
+      where: { email: normalizedEmail },
+    });
+
+    if (!user) {
+      return {
+        accepted: true,
+        cooldownSeconds,
+      };
+    }
+
+    const now = new Date();
+    const latestToken = await this.prisma.passwordResetToken.findFirst({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+    });
+
+    if (
+      latestToken &&
+      now.getTime() - latestToken.createdAt.getTime() < cooldownSeconds * 1000
+    ) {
+      return {
+        accepted: true,
+        cooldownSeconds,
+      };
+    }
+
+    const rawToken = this.generateOpaqueVerificationToken();
+    const tokenHash = this.hashPasswordResetToken(rawToken);
+    const expiresAt = new Date(now.getTime() + ttlSeconds * 1000);
+
+    await this.prisma.$transaction([
+      this.prisma.passwordResetToken.updateMany({
+        where: {
+          userId: user.id,
+          usedAt: null,
+          revokedAt: null,
+        },
+        data: { revokedAt: now },
+      }),
+      this.prisma.passwordResetToken.create({
+        data: {
+          userId: user.id,
+          tokenHash,
+          expiresAt,
+        },
+      }),
+    ]);
+
+    try {
+      await this.mailService.sendPasswordResetEmail({
+        to: user.email,
+        fullName: user.fullName,
+        locale: this.resolveLocale(user.preferredLanguage),
+        rawToken,
+        expiresInSeconds: ttlSeconds,
+      });
+    } catch (error) {
+      await this.prisma.passwordResetToken
+        .deleteMany({ where: { tokenHash } })
+        .catch(() => undefined);
+      this.logger.error(
+        `Failed to send password reset email to ${user.email}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+      throw new ServiceUnavailableException(
+        "Unable to send password reset email right now. Please try again shortly.",
+      );
+    }
+
+    return {
+      accepted: true,
+      cooldownSeconds,
+    };
+  }
+
+  async resetPassword(
+    dto: ResetPasswordDto,
+    meta: SessionMeta = {},
+  ): Promise<ResetPasswordResponseDto> {
+    const rawToken = dto.token.trim();
+    if (rawToken.length === 0) {
+      throw new BadRequestException({
+        error: "Bad Request",
+        code: AuthErrorCode.PASSWORD_RESET_TOKEN_INVALID,
+        message: "Password reset link is invalid or has been replaced",
+      });
+    }
+
+    const tokenHash = this.hashPasswordResetToken(rawToken);
+    const record = await this.prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+      include: { user: true },
+    });
+
+    if (!record || record.revokedAt !== null) {
+      throw new BadRequestException({
+        error: "Bad Request",
+        code: AuthErrorCode.PASSWORD_RESET_TOKEN_INVALID,
+        message: "Password reset link is invalid or has been replaced",
+      });
+    }
+
+    if (record.usedAt !== null) {
+      throw new BadRequestException({
+        error: "Bad Request",
+        code: AuthErrorCode.PASSWORD_RESET_TOKEN_ALREADY_USED,
+        message: "This password reset link has already been used",
+      });
+    }
+
+    const now = new Date();
+    if (record.expiresAt.getTime() <= now.getTime()) {
+      throw new BadRequestException({
+        error: "Bad Request",
+        code: AuthErrorCode.PASSWORD_RESET_TOKEN_EXPIRED,
+        message: "Password reset link has expired. Please request a new one",
+      });
+    }
+
+    const newHash = await argon2.hash(dto.newPassword, {
+      type: argon2.argon2id,
+    });
+
+    const updatedUser = await this.prisma.$transaction(async (tx) => {
+      const claimed = await tx.passwordResetToken.updateMany({
+        where: {
+          id: record.id,
+          usedAt: null,
+          revokedAt: null,
+          expiresAt: { gt: now },
+        },
+        data: { usedAt: now },
+      });
+
+      if (claimed.count !== 1) {
+        throw new BadRequestException({
+          error: "Bad Request",
+          code: AuthErrorCode.PASSWORD_RESET_TOKEN_ALREADY_USED,
+          message: "This password reset link has already been used",
+        });
+      }
+
+      await tx.passwordResetToken.updateMany({
+        where: {
+          userId: record.userId,
+          id: { not: record.id },
+          usedAt: null,
+          revokedAt: null,
+        },
+        data: { revokedAt: now },
+      });
+
+      const user = await tx.user.update({
+        where: { id: record.userId },
+        data: {
+          passwordHash: newHash,
+          emailVerifiedAt: record.user.emailVerifiedAt ?? now,
+        },
+      });
+
+      await tx.refreshToken.updateMany({
+        where: { userId: record.userId, revokedAt: null },
+        data: { revokedAt: now },
+      });
+
+      await this.auditLogsService.record(
+        {
+          ownerId: record.userId,
+          actorUserId: record.userId,
+          entityType: "USER",
+          entityId: record.userId,
+          action: AuditAction.UPDATE,
+          reason: "PASSWORD_RESET",
+          ipAddress: meta.ipAddress?.slice(0, 64) ?? null,
+        },
+        tx,
+      );
+
+      return user;
+    });
+
+    try {
+      await this.mailService.sendPasswordChangedEmail({
+        to: updatedUser.email,
+        fullName: updatedUser.fullName,
+        locale: this.resolveLocale(updatedUser.preferredLanguage),
+        viaReset: true,
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Password changed notice failed for ${updatedUser.email}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+
+    return { reset: true };
   }
 }

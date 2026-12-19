@@ -2,6 +2,8 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TRIAL_DAYS, type SupportedLocale } from '@pms/shared';
 import type { EnvConfig } from '../../config/env.config';
+import { buildPasswordChangedEmail } from './templates/password-changed.template';
+import { buildPasswordResetEmail } from './templates/password-reset.template';
 import { buildVerificationEmail } from './templates/verification-email.template';
 import { buildWelcomeEmail } from './templates/welcome-email.template';
 import {
@@ -21,6 +23,21 @@ export interface SendWelcomeEmailParams {
   to: string;
   fullName: string;
   locale: SupportedLocale;
+}
+
+export interface SendPasswordResetEmailParams {
+  to: string;
+  fullName: string;
+  locale: SupportedLocale;
+  rawToken: string;
+  expiresInSeconds: number;
+}
+
+export interface SendPasswordChangedEmailParams {
+  to: string;
+  fullName: string;
+  locale: SupportedLocale;
+  viaReset: boolean;
 }
 
 @Injectable()
@@ -43,6 +60,14 @@ export class MailService {
 
   buildDashboardUrl(): string {
     return `${this.getAppPublicUrl()}/dashboard`;
+  }
+
+  buildLoginUrl(): string {
+    return `${this.getAppPublicUrl()}/login`;
+  }
+
+  buildPasswordResetUrl(rawToken: string): string {
+    return `${this.getAppPublicUrl()}/reset-password?token=${encodeURIComponent(rawToken)}`;
   }
 
   async sendEmailVerification(
@@ -91,6 +116,57 @@ export class MailService {
     return {
       messageId: result.messageId,
       dashboardUrl,
+    };
+  }
+
+  async sendPasswordResetEmail(
+    params: SendPasswordResetEmailParams,
+  ): Promise<{ messageId: string; resetUrl: string }> {
+    const resetUrl = this.buildPasswordResetUrl(params.rawToken);
+    const expiresInMinutes = Math.max(
+      1,
+      Math.round(params.expiresInSeconds / 60),
+    );
+    const rendered = buildPasswordResetEmail({
+      fullName: params.fullName,
+      resetUrl,
+      locale: params.locale,
+      expiresInMinutes,
+    });
+
+    const result = await this.transport.sendMail({
+      to: params.to,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+
+    return {
+      messageId: result.messageId,
+      resetUrl,
+    };
+  }
+
+  async sendPasswordChangedEmail(
+    params: SendPasswordChangedEmailParams,
+  ): Promise<{ messageId: string }> {
+    const loginUrl = this.buildLoginUrl();
+    const rendered = buildPasswordChangedEmail({
+      fullName: params.fullName,
+      loginUrl,
+      locale: params.locale,
+      viaReset: params.viaReset,
+    });
+
+    const result = await this.transport.sendMail({
+      to: params.to,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+
+    return {
+      messageId: result.messageId,
     };
   }
 }

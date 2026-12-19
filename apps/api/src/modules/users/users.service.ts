@@ -1,23 +1,39 @@
 import {
   BadRequestException,
   Injectable,
+  Logger,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import {
+  DEFAULT_LOCALE,
   SUPPORTED_LOCALES,
   type SupportedLocale,
   type UserProfileDto,
 } from '@pms/shared';
-import type { User } from '@prisma/client';
+import { AuditAction, type User } from '@prisma/client';
 import * as argon2 from 'argon2';
+import { createHash } from 'crypto';
 import { PrismaService } from '../../database/prisma.service';
+import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import { MailService } from '../mail/mail.service';
 import type { ChangePasswordDto } from './dto/change-password.dto';
 import type { UpdateProfileDto } from './dto/update-profile.dto';
 
+export interface ChangePasswordOptions {
+  currentRefreshToken?: string;
+  ipAddress?: string;
+}
+
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(UsersService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditLogsService: AuditLogsService,
+    private readonly mailService: MailService,
+  ) {}
 
   toProfileDto(user: User): UserProfileDto {
     const locale: SupportedLocale = SUPPORTED_LOCALES.includes(
@@ -98,6 +114,7 @@ export class UsersService {
   async changePassword(
     userId: string,
     dto: ChangePasswordDto,
+    options: ChangePasswordOptions = {},
   ): Promise<void> {
     if (dto.currentPassword === dto.newPassword) {
       throw new BadRequestException(
@@ -121,15 +138,58 @@ export class UsersService {
       type: argon2.argon2id,
     });
 
-    await this.prisma.$transaction([
-      this.prisma.user.update({
+    const currentTokenHash = options.currentRefreshToken
+      ? createHash('sha256').update(options.currentRefreshToken).digest('hex')
+      : null;
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({
         where: { id: userId },
         data: { passwordHash: newHash },
-      }),
-      this.prisma.refreshToken.updateMany({
-        where: { userId, revokedAt: null },
+      });
+
+      await tx.refreshToken.updateMany({
+        where: {
+          userId,
+          revokedAt: null,
+          ...(currentTokenHash ? { tokenHash: { not: currentTokenHash } } : {}),
+        },
         data: { revokedAt: new Date() },
-      }),
-    ]);
+      });
+
+      await this.auditLogsService.record(
+        {
+          ownerId: userId,
+          actorUserId: userId,
+          entityType: 'USER',
+          entityId: userId,
+          action: AuditAction.UPDATE,
+          reason: 'PASSWORD_CHANGE',
+          ipAddress: options.ipAddress?.slice(0, 64) ?? null,
+        },
+        tx,
+      );
+    });
+
+    const locale: SupportedLocale = SUPPORTED_LOCALES.includes(
+      user.preferredLanguage as SupportedLocale,
+    )
+      ? (user.preferredLanguage as SupportedLocale)
+      : DEFAULT_LOCALE;
+
+    try {
+      await this.mailService.sendPasswordChangedEmail({
+        to: user.email,
+        fullName: user.fullName,
+        locale,
+        viaReset: false,
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Password changed notice failed for ${user.email}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
   }
 }

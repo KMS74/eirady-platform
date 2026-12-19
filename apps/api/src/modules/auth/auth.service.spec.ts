@@ -10,6 +10,7 @@ import { JwtService } from '@nestjs/jwt';
 import { AuthErrorCode } from '@pms/shared';
 import * as argon2 from 'argon2';
 import { PrismaService } from '../../database/prisma.service';
+import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import { MailService } from '../mail/mail.service';
 import { UsersService } from '../users/users.service';
 import { AuthService } from './auth.service';
@@ -37,6 +38,13 @@ describe('AuthService', () => {
       updateMany: jest.fn(),
       deleteMany: jest.fn(),
     },
+    passwordResetToken: {
+      findFirst: jest.fn(),
+      findUnique: jest.fn(),
+      create: jest.fn(),
+      updateMany: jest.fn(),
+      deleteMany: jest.fn(),
+    },
     $transaction: jest.fn(),
   };
 
@@ -57,6 +65,12 @@ describe('AuthService', () => {
       if (key === 'EMAIL_VERIFICATION_RESEND_COOLDOWN_SECONDS') {
         return 60;
       }
+      if (key === 'PASSWORD_RESET_TTL_SECONDS') {
+        return 1800;
+      }
+      if (key === 'PASSWORD_RESET_COOLDOWN_SECONDS') {
+        return 60;
+      }
       return undefined;
     }),
   };
@@ -70,6 +84,17 @@ describe('AuthService', () => {
       messageId: 'mock-welcome-1',
       dashboardUrl: 'http://localhost:3000/dashboard',
     }),
+    sendPasswordResetEmail: jest.fn().mockResolvedValue({
+      messageId: 'mock-reset-1',
+      resetUrl: 'http://localhost:3000/reset-password?token=mock',
+    }),
+    sendPasswordChangedEmail: jest.fn().mockResolvedValue({
+      messageId: 'mock-changed-1',
+    }),
+  };
+
+  const mockAuditLogsService = {
+    record: jest.fn().mockResolvedValue(undefined),
   };
 
   let authService: AuthService;
@@ -77,10 +102,13 @@ describe('AuthService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockPrisma.$transaction.mockImplementation(
-      async (cb: (tx: unknown) => unknown) => cb(mockPrisma),
+      async (cbOrOps: ((tx: unknown) => unknown) | Promise<unknown>[]) =>
+        Array.isArray(cbOrOps) ? Promise.all(cbOrOps) : cbOrOps(mockPrisma),
     );
     const usersService = new UsersService(
       mockPrisma as unknown as PrismaService,
+      mockAuditLogsService as unknown as AuditLogsService,
+      mockMailService as unknown as MailService,
     );
     const jwtService = new JwtService();
     authService = new AuthService(
@@ -89,6 +117,7 @@ describe('AuthService', () => {
       jwtService,
       mockConfig as unknown as ConfigService<never, true>,
       mockMailService as unknown as MailService,
+      mockAuditLogsService as unknown as AuditLogsService,
     );
   });
 
@@ -518,6 +547,105 @@ describe('AuthService', () => {
 
     expect(mockPrisma.emailVerificationToken.deleteMany).toHaveBeenCalledWith({
       where: { tokenHash: expect.stringMatching(/^[a-f0-9]{64}$/) },
+    });
+  });
+
+  it('handles forgotPassword with anti-enumeration and cooldown protection', async () => {
+    mockPrisma.user.findUnique.mockResolvedValueOnce(null);
+    const missingRes = await authService.forgotPassword({
+      email: 'nobody@example.eg',
+    });
+    expect(missingRes).toEqual({ accepted: true, cooldownSeconds: 60 });
+    expect(mockMailService.sendPasswordResetEmail).not.toHaveBeenCalled();
+
+    mockPrisma.user.findUnique.mockResolvedValueOnce({
+      id: 'u-reset',
+      email: 'landlord@example.eg',
+      fullName: 'Landlord',
+      preferredLanguage: 'ar',
+    });
+    mockPrisma.passwordResetToken.findFirst.mockResolvedValueOnce({
+      id: 'prt-recent',
+      createdAt: new Date(Date.now() - 10_000),
+    });
+
+    const cooldownRes = await authService.forgotPassword({
+      email: 'landlord@example.eg',
+    });
+    expect(cooldownRes).toEqual({ accepted: true, cooldownSeconds: 60 });
+    expect(mockMailService.sendPasswordResetEmail).not.toHaveBeenCalled();
+
+    mockPrisma.user.findUnique.mockResolvedValueOnce({
+      id: 'u-reset',
+      email: 'landlord@example.eg',
+      fullName: 'Landlord',
+      preferredLanguage: 'ar',
+    });
+    mockPrisma.passwordResetToken.findFirst.mockResolvedValueOnce(null);
+    mockPrisma.passwordResetToken.updateMany.mockResolvedValueOnce({ count: 0 });
+    mockPrisma.passwordResetToken.create.mockResolvedValueOnce({ id: 'prt-1' });
+
+    const okRes = await authService.forgotPassword({
+      email: 'landlord@example.eg',
+    });
+    expect(okRes).toEqual({ accepted: true, cooldownSeconds: 60 });
+    expect(mockMailService.sendPasswordResetEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it('resets password, revokes all refresh tokens, and enforces single-use atomic claim race', async () => {
+    const rawToken = 'reset_token_value_1234567890';
+    const now = new Date();
+    const record = {
+      id: 'prt-ok',
+      userId: 'u-reset',
+      tokenHash: authService.hashPasswordResetToken(rawToken),
+      expiresAt: new Date(now.getTime() + 600_000),
+      usedAt: null,
+      revokedAt: null,
+      user: {
+        id: 'u-reset',
+        email: 'landlord@example.eg',
+        fullName: 'Landlord',
+        emailVerifiedAt: null,
+        preferredLanguage: 'en',
+      },
+    };
+
+    mockPrisma.passwordResetToken.findUnique.mockResolvedValueOnce(record);
+    mockPrisma.passwordResetToken.updateMany
+      .mockResolvedValueOnce({ count: 1 })
+      .mockResolvedValueOnce({ count: 0 });
+    mockPrisma.user.update.mockResolvedValueOnce({
+      ...record.user,
+      emailVerifiedAt: now,
+    });
+    mockPrisma.refreshToken.updateMany.mockResolvedValueOnce({ count: 2 });
+
+    const res = await authService.resetPassword({
+      token: rawToken,
+      newPassword: 'NewPassword#2026',
+    });
+    expect(res).toEqual({ reset: true });
+    expect(mockPrisma.refreshToken.updateMany).toHaveBeenCalledWith({
+      where: { userId: 'u-reset', revokedAt: null },
+      data: { revokedAt: expect.any(Date) },
+    });
+    expect(mockAuditLogsService.record).toHaveBeenCalledTimes(1);
+    expect(mockMailService.sendPasswordChangedEmail).toHaveBeenCalledWith(
+      expect.objectContaining({ viaReset: true }),
+    );
+
+    // Simulate concurrent claim race (updateMany returns count: 0)
+    mockPrisma.passwordResetToken.findUnique.mockResolvedValueOnce(record);
+    mockPrisma.passwordResetToken.updateMany.mockResolvedValueOnce({ count: 0 });
+
+    await expect(
+      authService.resetPassword({
+        token: rawToken,
+        newPassword: 'NewPassword#2026',
+      }),
+    ).rejects.toMatchObject({
+      response: { code: AuthErrorCode.PASSWORD_RESET_TOKEN_ALREADY_USED },
     });
   });
 });

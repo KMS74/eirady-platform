@@ -6,12 +6,13 @@ import {
   HttpStatus,
   Patch,
   Post,
+  Req,
   Res,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AUTH_COOKIE_NAMES, type UserProfileDto } from '@pms/shared';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import {
   type AuthenticatedUser,
   CurrentUser,
@@ -59,13 +60,42 @@ export class UsersController {
     return updated;
   }
 
+  @Patch('me/password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Change password and revoke all other active refresh sessions',
+  })
+  async updatePassword(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: ChangePasswordDto,
+    @Req() req: Request,
+  ): Promise<void> {
+    const rawRefresh: unknown =
+      req.cookies?.[AUTH_COOKIE_NAMES.REFRESH_TOKEN];
+    await this.usersService.changePassword(user.userId, dto, {
+      currentRefreshToken:
+        typeof rawRefresh === 'string' ? rawRefresh : undefined,
+      ipAddress: req.ip,
+    });
+  }
+
   @Post('me/change-password')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Change password and revoke existing refresh sessions' })
+  @ApiOperation({
+    summary:
+      'Change password (legacy alias) and revoke other active refresh sessions',
+  })
   async changePassword(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: ChangePasswordDto,
+    @Req() req: Request,
   ): Promise<void> {
-    await this.usersService.changePassword(user.userId, dto);
+    const rawRefresh: unknown =
+      req.cookies?.[AUTH_COOKIE_NAMES.REFRESH_TOKEN];
+    await this.usersService.changePassword(user.userId, dto, {
+      currentRefreshToken:
+        typeof rawRefresh === 'string' ? rawRefresh : undefined,
+      ipAddress: req.ip,
+    });
   }
 }
