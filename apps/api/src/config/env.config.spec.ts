@@ -2,25 +2,28 @@ import { validateEnv } from './env.config';
 
 const BASE_PROD_ENV: Record<string, string> = {
   NODE_ENV: 'production',
-  DATABASE_URL: 'postgresql://user:pass@db.neon.tech/eirady?sslmode=require',
+  DATABASE_URL:
+    'postgresql://user:pass@ep-demo-pooler.eu-central-1.aws.neon.tech/eirady?sslmode=require',
+  DIRECT_URL:
+    'postgresql://user:pass@ep-demo.eu-central-1.aws.neon.tech/eirady?sslmode=require',
+  TRUST_PROXY_HOPS: '2',
   JWT_ACCESS_SECRET: 'a'.repeat(40),
   JWT_REFRESH_SECRET: 'b'.repeat(40),
-  CORS_ORIGIN: 'https://app.eirady.com',
-  APP_PUBLIC_URL: 'https://app.eirady.com',
-  API_PUBLIC_URL: 'https://api.eirady.com',
-  COOKIE_DOMAIN: '.eirady.com',
+  CORS_ORIGIN: 'https://eirady.vercel.app',
+  APP_PUBLIC_URL: 'https://eirady.vercel.app',
+  API_PUBLIC_URL: 'https://eirady-api.onrender.com',
   S3_ENDPOINT: 'https://account.r2.cloudflarestorage.com',
   S3_REGION: 'auto',
   S3_ACCESS_KEY: 'r2_prod_access_key',
   S3_SECRET_KEY: 'r2_prod_secret_key',
-  S3_BUCKET: 'eirady-prod-attachments',
+  S3_BUCKET: 'eirady-attachments',
   BILLING_PROVIDER: 'paymob',
   PAYMOB_SECRET_KEY: 'egy_sk_live_xxx',
   PAYMOB_PUBLIC_KEY: 'egy_pk_live_xxx',
   PAYMOB_HMAC_SECRET: 'hmac_live_xxx',
   PAYMOB_INTEGRATION_IDS: '123456,789012',
   MAIL_PROVIDER: 'smtp',
-  MAIL_FROM: 'Eirady <no-reply@eirady.com>',
+  MAIL_FROM: 'Eirady <sender@gmail.com>',
   SMTP_HOST: 'smtp-relay.brevo.com',
   SMTP_PORT: '587',
   SMTP_USER: 'brevo-user',
@@ -28,13 +31,30 @@ const BASE_PROD_ENV: Record<string, string> = {
 };
 
 describe('validateEnv production fail-fast checks', () => {
-  it('accepts a complete production configuration', () => {
+  it('accepts a complete production configuration without COOKIE_DOMAIN (host-only cookies via proxy)', () => {
     const parsed = validateEnv(BASE_PROD_ENV);
     expect(parsed.NODE_ENV).toBe('production');
+    expect(parsed.COOKIE_DOMAIN).toBeUndefined();
+    expect(parsed.TRUST_PROXY_HOPS).toBe(2);
+    expect(parsed.DIRECT_URL).toBe(BASE_PROD_ENV.DIRECT_URL);
+  });
+
+  it('defaults TRUST_PROXY_HOPS to 0 when omitted and coerces string numbers', () => {
+    const withoutHops = { ...BASE_PROD_ENV };
+    delete withoutHops.TRUST_PROXY_HOPS;
+    expect(validateEnv(withoutHops).TRUST_PROXY_HOPS).toBe(0);
+    expect(validateEnv({ ...BASE_PROD_ENV, TRUST_PROXY_HOPS: '1' }).TRUST_PROXY_HOPS).toBe(1);
+  });
+
+  it('accepts a custom COOKIE_DOMAIN when owning a custom domain', () => {
+    const parsed = validateEnv({
+      ...BASE_PROD_ENV,
+      COOKIE_DOMAIN: '.eirady.com',
+    });
     expect(parsed.COOKIE_DOMAIN).toBe('.eirady.com');
   });
 
-  it('rejects mock billing, mock mail, localhost origins, default S3, and missing COOKIE_DOMAIN in production', () => {
+  it('rejects mock billing, mock mail, localhost origins, default S3, missing DIRECT_URL, and public-suffix COOKIE_DOMAIN in production', () => {
     expect(() =>
       validateEnv({ ...BASE_PROD_ENV, BILLING_PROVIDER: 'mock' }),
     ).toThrow(/BILLING_PROVIDER/);
@@ -51,8 +71,16 @@ describe('validateEnv production fail-fast checks', () => {
       validateEnv({ ...BASE_PROD_ENV, S3_ACCESS_KEY: 'pms_minio_admin' }),
     ).toThrow(/S3_ENDPOINT/);
 
-    const withoutCookieDomain = { ...BASE_PROD_ENV };
-    delete withoutCookieDomain.COOKIE_DOMAIN;
-    expect(() => validateEnv(withoutCookieDomain)).toThrow(/COOKIE_DOMAIN/);
+    const withoutDirectUrl = { ...BASE_PROD_ENV };
+    delete withoutDirectUrl.DIRECT_URL;
+    expect(() => validateEnv(withoutDirectUrl)).toThrow(/DIRECT_URL/);
+
+    expect(() =>
+      validateEnv({ ...BASE_PROD_ENV, COOKIE_DOMAIN: '.vercel.app' }),
+    ).toThrow(/COOKIE_DOMAIN/);
+
+    expect(() =>
+      validateEnv({ ...BASE_PROD_ENV, COOKIE_DOMAIN: 'eirady.onrender.com' }),
+    ).toThrow(/COOKIE_DOMAIN/);
   });
 });
