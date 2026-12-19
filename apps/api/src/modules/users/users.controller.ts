@@ -11,7 +11,11 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AUTH_COOKIE_NAMES, type UserProfileDto } from '@pms/shared';
+import {
+  AUTH_COOKIE_NAMES,
+  type OnboardingStatusDto,
+  type UserProfileDto,
+} from '@pms/shared';
 import type { Request, Response } from 'express';
 import {
   type AuthenticatedUser,
@@ -34,6 +38,25 @@ export class UsersController {
   @ApiOperation({ summary: 'Get authenticated landlord profile and settings' })
   async getMe(@CurrentUser() user: AuthenticatedUser): Promise<UserProfileDto> {
     return this.usersService.findByIdOrThrow(user.userId);
+  }
+
+  @Get('me/onboarding')
+  @ApiOperation({
+    summary: 'Get computed onboarding checklist progress for the current landlord',
+  })
+  async getOnboarding(
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<OnboardingStatusDto> {
+    return this.usersService.getOnboardingStatus(user.userId);
+  }
+
+  @Post('me/onboarding/dismiss')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Dismiss the dashboard onboarding checklist card' })
+  async dismissOnboarding(
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<OnboardingStatusDto> {
+    return this.usersService.dismissOnboarding(user.userId);
   }
 
   @Patch('me')

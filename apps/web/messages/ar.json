@@ -163,6 +163,22 @@
     "collectionRate": "نسبة التحصيل",
     "occupancyRate": "نسبة الإشغال",
     "quickActions": "إجراءات سريعة",
+    "onboarding": {
+      "title": "ابدأ رحلتك على منصة إيرادي",
+      "subtitle": "أكمل هذه الخطوات السريعة لإصدار أول إيصال إيجار رسمي لمحفظتك.",
+      "progress": "اكتمل {completed} من {total}",
+      "trialDaysLeft": "متبقي {days} يوم في التجربة",
+      "dismiss": "إخفاء القائمة",
+      "steps": {
+        "verify_email": "تأكيد البريد الإلكتروني",
+        "add_property": "إضافة أول عقار",
+        "add_unit": "إضافة أول وحدة",
+        "add_tenant": "إضافة أول مستأجر",
+        "activate_lease": "تفعيل عقد إيجار",
+        "record_payment": "تسجيل أول دفعة",
+        "set_business_name": "تعيين الاسم التجاري"
+      }
+    },
     "addProperty": "إضافة عقار جديد",
     "addUnit": "إضافة وحدة إيجارية",
     "addTenant": "إضافة مستأجر",

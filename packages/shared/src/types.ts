@@ -128,6 +128,31 @@ export interface AccountDeletionStatusDto {
   graceDays: number;
 }
 
+export type OnboardingStepKey =
+  | 'verify_email'
+  | 'add_property'
+  | 'add_unit'
+  | 'add_tenant'
+  | 'activate_lease'
+  | 'record_payment'
+  | 'set_business_name';
+
+export interface OnboardingStepDto {
+  key: OnboardingStepKey;
+  completed: boolean;
+  href: string;
+}
+
+export interface OnboardingStatusDto {
+  dismissed: boolean;
+  dismissedAt: string | null;
+  completedCount: number;
+  totalCount: number;
+  percentComplete: number;
+  allCompleted: boolean;
+  steps: OnboardingStepDto[];
+}
+
 export interface PropertyFinancialSummaryDto {
   currency: SupportedCurrency;
   expectedRentCurrentMonth: string;

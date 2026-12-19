@@ -25,6 +25,7 @@ import {
   MonthlyIncomeExpensesChart,
   NetCashFlowTrendChart,
 } from '@/components/dashboard/financial-charts';
+import { OnboardingChecklistCard } from '@/components/dashboard/onboarding-checklist-card';
 import { RentScheduleStatusBadge } from '@/components/leases/status-badges';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -199,6 +200,8 @@ export default function FinancialDashboardPage() {
           </Button>
         </div>
       </div>
+
+      <OnboardingChecklistCard />
 
       {/* Period Preset & Property Filter Toolbar */}
       <Card>
