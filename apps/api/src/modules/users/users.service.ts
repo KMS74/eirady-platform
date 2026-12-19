@@ -7,11 +7,12 @@ import {
 } from '@nestjs/common';
 import {
   DEFAULT_LOCALE,
+  type OnboardingStatusDto,
   SUPPORTED_LOCALES,
   type SupportedLocale,
   type UserProfileDto,
 } from '@pms/shared';
-import { AuditAction, type User } from '@prisma/client';
+import { AuditAction, LeaseStatus, TransactionStatus, type User } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { createHash } from 'crypto';
 import { PrismaService } from '../../database/prisma.service';
@@ -19,6 +20,7 @@ import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import { MailService } from '../mail/mail.service';
 import type { ChangePasswordDto } from './dto/change-password.dto';
 import type { UpdateProfileDto } from './dto/update-profile.dto';
+import { deriveOnboardingStatus } from './onboarding.helper';
 
 export interface ChangePasswordOptions {
   currentRefreshToken?: string;
@@ -194,5 +196,69 @@ export class UsersService {
         }`,
       );
     }
+  }
+
+  async getOnboardingStatus(userId: string): Promise<OnboardingStatusDto> {
+    const [
+      user,
+      propertyCount,
+      unitCount,
+      tenantCount,
+      activeLeaseCount,
+      postedPaymentCount,
+    ] = await Promise.all([
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+          emailVerifiedAt: true,
+          businessName: true,
+          onboardingDismissedAt: true,
+        },
+      }),
+      this.prisma.property.count({ where: { ownerId: userId } }),
+      this.prisma.unit.count({ where: { ownerId: userId } }),
+      this.prisma.tenant.count({ where: { ownerId: userId } }),
+      this.prisma.lease.count({
+        where: { ownerId: userId, status: LeaseStatus.ACTIVE },
+      }),
+      this.prisma.payment.count({
+        where: { ownerId: userId, status: TransactionStatus.POSTED },
+      }),
+    ]);
+
+    if (!user) {
+      throw new NotFoundException('User account not found');
+    }
+
+    return deriveOnboardingStatus({
+      emailVerified: user.emailVerifiedAt !== null,
+      propertyCount,
+      unitCount,
+      tenantCount,
+      activeLeaseCount,
+      postedPaymentCount,
+      hasBusinessName:
+        Boolean(user.businessName && user.businessName.trim().length > 0),
+      onboardingDismissedAt: user.onboardingDismissedAt,
+    });
+  }
+
+  async dismissOnboarding(userId: string): Promise<OnboardingStatusDto> {
+    const existing = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, onboardingDismissedAt: true },
+    });
+    if (!existing) {
+      throw new NotFoundException('User account not found');
+    }
+
+    if (!existing.onboardingDismissedAt) {
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { onboardingDismissedAt: new Date() },
+      });
+    }
+
+    return this.getOnboardingStatus(userId);
   }
 }
