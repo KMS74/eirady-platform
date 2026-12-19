@@ -41,6 +41,9 @@ jobs:
   checks:
     name: Typecheck, Lint, Unit Tests & API Build
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public
+      DIRECT_URL: postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
