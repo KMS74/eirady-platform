@@ -176,7 +176,7 @@ export function NotificationCenter() {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                  className="h-9 w-9 text-muted-foreground hover:text-foreground sm:h-7 sm:w-7"
                   disabled={scanMutation.isPending}
                   onClick={() => void handleScan()}
                   aria-label={t('refresh')}
@@ -197,7 +197,7 @@ export function NotificationCenter() {
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 gap-1 px-2 text-[11px] whitespace-nowrap text-brand hover:text-brand"
+                className="h-9 gap-1 px-2.5 text-[11px] whitespace-nowrap text-brand hover:text-brand sm:h-7 sm:px-2"
                 disabled={markAllMutation.isPending}
                 onClick={() => markAllMutation.mutate()}
               >
@@ -212,7 +212,7 @@ export function NotificationCenter() {
         <div
           role="tablist"
           aria-label={t('filterLabel')}
-          className="flex items-center gap-1 border-b border-border/70 bg-muted/15 px-3 py-2"
+          className="flex items-center gap-1 overflow-x-auto border-b border-border/70 bg-muted/15 px-3 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {tabs.map((tab) => {
             const isActive = activeTab === tab.key;
@@ -224,7 +224,7 @@ export function NotificationCenter() {
                 aria-selected={isActive}
                 onClick={() => setActiveTab(tab.key)}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors',
+                  'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[11px] font-medium transition-colors sm:py-1',
                   isActive
                     ? 'bg-background text-foreground shadow-xs ring-1 ring-border/70'
                     : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground',
@@ -311,11 +311,11 @@ export function NotificationCenter() {
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between gap-2 border-t border-border bg-muted/25 px-4 py-2.5">
+        <div className="flex items-center justify-between gap-2 border-t border-border bg-muted/25 px-4 py-2">
           <Link
             href="/notifications"
             onClick={() => setOpen(false)}
-            className="text-xs font-medium text-brand hover:underline"
+            className="inline-flex min-h-8 items-center text-xs font-medium text-brand hover:underline"
           >
             {t('viewAll')}
           </Link>
@@ -325,7 +325,7 @@ export function NotificationCenter() {
               type="button"
               disabled={clearReadMutation.isPending}
               onClick={() => void handleClearRead()}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-destructive disabled:opacity-50"
+              className="inline-flex min-h-8 items-center gap-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-destructive disabled:opacity-50"
             >
               <Trash2 className="h-3 w-3" />
               <span>{t('clearRead')}</span>
@@ -334,7 +334,7 @@ export function NotificationCenter() {
             <Link
               href="/rent-schedules"
               onClick={() => setOpen(false)}
-              className="text-[11px] font-medium text-muted-foreground hover:text-foreground hover:underline"
+              className="inline-flex min-h-8 items-center text-[11px] font-medium text-muted-foreground hover:text-foreground hover:underline"
             >
               {t('viewSchedules')}
             </Link>

@@ -141,7 +141,7 @@ export function DatePicker({
             <span
               className={cn(
                 'min-w-0 flex-1 truncate tabular-nums',
-                clearable && value && !disabled && 'pe-6',
+                clearable && value && !disabled && 'pe-7',
                 value ? 'font-medium text-foreground' : 'text-muted-foreground',
               )}
             >
@@ -158,7 +158,7 @@ export function DatePicker({
                 type="button"
                 onClick={handleClear}
                 aria-label={tCommon('clear')}
-                className="absolute end-8 flex h-5 w-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="absolute end-7 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -168,7 +168,10 @@ export function DatePicker({
         ) : null}
       </div>
 
-      <PopoverContent align="start" className="w-auto overflow-hidden">
+      <PopoverContent
+        align="start"
+        className="max-h-[85dvh] w-auto overflow-y-auto overflow-x-hidden"
+      >
         <Calendar
           mode="single"
           dir={dir}

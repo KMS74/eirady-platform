@@ -100,7 +100,7 @@ export function DataTablePagination({
   return (
     <div
       className={cn(
-        'flex flex-col gap-3 border-t border-border/60 bg-muted/20 px-4 py-3 sm:flex-row sm:items-center sm:justify-between',
+        'flex flex-col gap-3 border-t border-border/60 bg-muted/20 px-4 py-3 md:flex-row md:flex-wrap md:items-center md:justify-between',
         isFetching && 'opacity-75 transition-opacity',
         className,
       )}
@@ -121,7 +121,7 @@ export function DataTablePagination({
             onValueChange={(value) => onLimitChange(Number(value))}
           >
             <SelectTrigger
-              className="h-8 w-[74px] text-xs tabular-nums"
+              className="h-9 w-[74px] text-xs tabular-nums sm:h-8"
               aria-label={t('rowsPerPage')}
             >
               <SelectValue />
@@ -142,13 +142,13 @@ export function DataTablePagination({
       </div>
 
       {/* Right / End: page navigation buttons */}
-      <div className="flex items-center justify-between gap-1 sm:justify-end">
+      <div className="flex items-center justify-between gap-1 md:justify-end">
         <div className="flex items-center gap-1">
           <Button
             type="button"
             variant="outline"
             size="icon"
-            className="hidden h-8 w-8 sm:inline-flex"
+            className="hidden h-8 w-8 md:inline-flex"
             disabled={!canPrevious}
             onClick={() => onPageChange(1)}
             aria-label={t('firstPage')}
@@ -159,7 +159,7 @@ export function DataTablePagination({
             type="button"
             variant="outline"
             size="icon"
-            className="h-8 w-8"
+            className="h-9 w-9 sm:h-8 sm:w-8"
             disabled={!canPrevious}
             onClick={() => onPageChange(currentPage - 1)}
             aria-label={t('previousPage')}
@@ -168,13 +168,13 @@ export function DataTablePagination({
           </Button>
         </div>
 
-        {/* Mobile compact indicator */}
-        <span className="px-2 text-xs font-medium text-muted-foreground tabular-nums sm:hidden">
+        {/* Mobile / small tablet compact indicator */}
+        <span className="px-2 text-xs font-medium text-muted-foreground tabular-nums md:hidden">
           {t('pageOf', { page: currentPage, totalPages })}
         </span>
 
         {/* Desktop numbered page buttons */}
-        <div className="hidden items-center gap-1 sm:flex">
+        <div className="hidden items-center gap-1 md:flex">
           {pageTokens.map((token) =>
             typeof token === 'number' ? (
               <Button
@@ -205,7 +205,7 @@ export function DataTablePagination({
             type="button"
             variant="outline"
             size="icon"
-            className="h-8 w-8"
+            className="h-9 w-9 sm:h-8 sm:w-8"
             disabled={!canNext}
             onClick={() => onPageChange(currentPage + 1)}
             aria-label={t('nextPage')}
@@ -216,7 +216,7 @@ export function DataTablePagination({
             type="button"
             variant="outline"
             size="icon"
-            className="hidden h-8 w-8 sm:inline-flex"
+            className="hidden h-8 w-8 md:inline-flex"
             disabled={!canNext}
             onClick={() => onPageChange(totalPages)}
             aria-label={t('lastPage')}

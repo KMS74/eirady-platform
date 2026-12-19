@@ -180,7 +180,7 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
               </DialogPrimitive.Title>
               <DialogPrimitive.Close
                 aria-label={tNav('toggleSidebar')}
-                className="absolute end-3 top-4 z-10 rounded-md p-1.5 text-sidebar-foreground/65 transition-colors hover:bg-sidebar-accent hover:text-white focus:outline-none focus:ring-2 focus:ring-ring"
+                className="absolute end-2 top-2.5 z-10 flex h-10 w-10 items-center justify-center rounded-lg text-sidebar-foreground/65 transition-colors hover:bg-sidebar-accent hover:text-white focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 <X className="h-4 w-4" />
               </DialogPrimitive.Close>
@@ -330,7 +330,7 @@ export const SidebarFooter = React.forwardRef<
     ref={ref}
     data-sidebar="footer"
     className={cn(
-      'shrink-0 border-t border-white/[0.07] p-3 transition-[padding] duration-200',
+      'shrink-0 border-t border-white/[0.07] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-[padding] duration-200',
       'group-data-[collapsible=icon]:px-2',
       className,
     )}
@@ -465,7 +465,7 @@ export const SidebarMenuButton = React.forwardRef<
         data-sidebar="menu-button"
         data-active={isActive}
         className={cn(
-          'group/btn relative flex h-9 w-full items-center gap-2.5 overflow-hidden rounded-lg px-3 text-[13.5px] font-medium outline-none transition-colors duration-150',
+          'group/btn relative flex h-10 w-full items-center gap-2.5 overflow-hidden rounded-lg px-3 text-[13.5px] font-medium outline-none transition-colors duration-150 lg:h-9',
           'focus-visible:ring-2 focus-visible:ring-ring',
           isActive
             ? 'bg-white/[0.09] font-semibold text-white ring-1 ring-inset ring-white/[0.08]'

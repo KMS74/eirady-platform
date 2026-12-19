@@ -35,16 +35,16 @@ function Calendar({
           'relative inline-flex items-center rounded-md border border-input bg-card text-xs font-medium text-foreground shadow-sm transition-colors hover:border-brand/50 focus-within:ring-2 focus-within:ring-ring',
         dropdown:
           'cursor-pointer appearance-none bg-transparent py-1.5 ps-2.5 pe-6 text-xs font-medium text-foreground outline-none [&>option]:bg-popover [&>option]:text-popover-foreground',
-        months_dropdown: 'min-w-[92px]',
-        years_dropdown: 'min-w-[70px] tabular-nums',
+        months_dropdown: 'min-w-[88px] max-w-[115px]',
+        years_dropdown: 'min-w-[68px] tabular-nums',
         nav: 'pointer-events-none absolute inset-x-0 top-0 z-10 flex h-9 items-center justify-between',
         button_previous: cn(
           buttonVariants({ variant: 'outline', size: 'icon' }),
-          'pointer-events-auto h-7 w-7 rounded-md bg-card p-0 text-muted-foreground hover:border-brand/50 hover:text-foreground',
+          'pointer-events-auto h-8 w-8 rounded-md bg-card p-0 text-muted-foreground hover:border-brand/50 hover:text-foreground',
         ),
         button_next: cn(
           buttonVariants({ variant: 'outline', size: 'icon' }),
-          'pointer-events-auto h-7 w-7 rounded-md bg-card p-0 text-muted-foreground hover:border-brand/50 hover:text-foreground',
+          'pointer-events-auto h-8 w-8 rounded-md bg-card p-0 text-muted-foreground hover:border-brand/50 hover:text-foreground',
         ),
         month_grid: 'w-full border-collapse',
         weekdays: 'flex',

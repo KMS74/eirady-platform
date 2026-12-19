@@ -361,13 +361,13 @@ export function FileAttachmentField({
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1.5 self-end sm:self-center">
+            <div className="flex flex-wrap items-center justify-end gap-1.5 sm:shrink-0 sm:flex-nowrap">
               {value.previewUrl ? (
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="h-8 gap-1.5 px-2.5 text-xs"
+                  className="h-9 gap-1.5 px-2.5 text-xs sm:h-8"
                   onClick={() =>
                     window.open(value.previewUrl, '_blank', 'noopener,noreferrer')
                   }
@@ -380,7 +380,7 @@ export function FileAttachmentField({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-8 gap-1.5 px-2.5 text-xs"
+                className="h-9 gap-1.5 px-2.5 text-xs sm:h-8"
                 disabled={disabled}
                 onClick={openFilePicker}
               >
@@ -394,7 +394,7 @@ export function FileAttachmentField({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      className="h-9 w-9 text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:h-8 sm:w-8"
                       disabled={disabled}
                       onClick={handleRemove}
                       aria-label={tAtt('remove')}

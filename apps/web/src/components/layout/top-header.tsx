@@ -92,7 +92,10 @@ export function TopHeader() {
     <header className="glass-bar relative z-30 flex h-14 shrink-0 items-center justify-between gap-2 px-3 sm:h-16 sm:px-6 lg:px-8 print:hidden">
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
         <SidebarTrigger className="-ms-1 shrink-0" />
-        <Separator orientation="vertical" className="h-5 shrink-0 opacity-60" />
+        <Separator
+          orientation="vertical"
+          className="hidden h-5 shrink-0 opacity-60 sm:block"
+        />
         <h1 className="truncate font-display text-[15px] font-semibold tracking-tight text-foreground">
           {currentSection}
         </h1>

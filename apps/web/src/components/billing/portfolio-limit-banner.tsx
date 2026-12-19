@@ -85,7 +85,7 @@ export function PortfolioLimitBanner({
         <div className="min-w-0 space-y-2.5">
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-            <div className="space-y-1">
+            <div className="min-w-0 flex-1 space-y-1">
               <h2 className="font-display text-sm font-bold text-foreground">
                 {tBill('overLimitBanner.title', { plan: planName })}
               </h2>
@@ -95,7 +95,7 @@ export function PortfolioLimitBanner({
             </div>
           </div>
 
-          <div className="grid gap-1.5 ps-6 text-[11px] leading-relaxed sm:text-xs">
+          <div className="grid gap-1.5 text-[11px] leading-relaxed sm:ps-6 sm:text-xs">
             <p className="flex items-start gap-1.5 text-emerald-800 dark:text-emerald-300">
               <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>{tBill('overLimitBanner.working')}</span>
@@ -107,7 +107,7 @@ export function PortfolioLimitBanner({
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2 ps-6 lg:ps-0">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:ps-6 lg:ps-0">
           <Button
             type="button"
             size="sm"

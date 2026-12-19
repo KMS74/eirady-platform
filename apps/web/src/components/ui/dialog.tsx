@@ -35,13 +35,13 @@ const DialogContent = React.forwardRef<
       ref={ref}
       data-dialog-content=""
       className={cn(
-        'glass-floating dialog-scrollbar fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-1.5rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 rounded-2xl p-4 duration-200 max-h-[90dvh] overflow-y-auto sm:w-[calc(100%-2rem)] sm:p-6',
+        'glass-floating dialog-scrollbar fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-1.5rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 rounded-2xl p-4 duration-200 max-h-[90dvh] overflow-y-auto [&>*]:min-w-0 sm:w-[calc(100%-2rem)] sm:p-6',
         className,
       )}
       {...props}
     >
       {children}
-      <DialogPrimitive.Close className="absolute end-3.5 top-3.5 rounded-md p-1 opacity-70 ring-offset-background transition-all hover:bg-muted hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring sm:end-4 sm:top-4">
+      <DialogPrimitive.Close className="absolute end-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-lg opacity-70 ring-offset-background transition-all hover:bg-muted hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring sm:end-3 sm:top-3 sm:h-8 sm:w-8">
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>

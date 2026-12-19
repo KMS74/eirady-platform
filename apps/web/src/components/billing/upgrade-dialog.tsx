@@ -168,7 +168,7 @@ export function UpgradeDialog() {
               aria-pressed={!isAnnual}
               onClick={() => setInterval(BillingInterval.MONTHLY)}
               className={cn(
-                'min-h-8 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                'min-h-10 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors sm:min-h-8 sm:px-3.5',
                 !isAnnual
                   ? 'bg-card text-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground',
@@ -181,14 +181,14 @@ export function UpgradeDialog() {
               aria-pressed={isAnnual}
               onClick={() => setInterval(BillingInterval.ANNUAL)}
               className={cn(
-                'inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors',
+                'inline-flex min-h-10 flex-wrap items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors sm:min-h-8 sm:gap-1.5 sm:px-3',
                 isAnnual
                   ? 'bg-card text-foreground shadow-sm'
                   : 'text-muted-foreground hover:text-foreground',
               )}
             >
               <span>{tBill('actions.annual')}</span>
-              <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+              <span className="whitespace-nowrap rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                 {tBill('actions.saveTwoMonths')}
               </span>
             </button>
@@ -275,7 +275,7 @@ export function UpgradeDialog() {
             <Link
               href="/settings?tab=billing"
               onClick={() => setOpen(false)}
-              className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              className="py-2 text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
             >
               {tBill('upgradeDialog.manageInSettings')}
             </Link>
