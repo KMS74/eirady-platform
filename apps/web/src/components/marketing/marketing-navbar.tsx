@@ -119,7 +119,7 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
       </div>
 
       {mobileOpen ? (
-        <div className="glass-floating border-t border-border/80 px-4 pb-5 pt-3 md:hidden">
+        <div className="border-t border-border bg-card px-4 pb-5 pt-3 shadow-lg md:hidden">
           <nav className="flex flex-col gap-1">
             {navLinks.map((item) => {
               const isActive =
