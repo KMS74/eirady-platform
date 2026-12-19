@@ -1,12 +1,20 @@
-import type { SupportedLocale } from '@pms/shared';
+import * as React from 'react';
+import {
+  AUTH_COOKIE_NAMES,
+  DEFAULT_LOCALE,
+  type SupportedLocale,
+} from '@pms/shared';
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getMessages } from 'next-intl/server';
+import { getLocale } from 'next-intl/server';
 import { AppProviders } from '@/components/providers/app-providers';
+import { getCachedMessages } from '@/i18n/cached-messages';
 import './globals.css';
 
 const APP_BASE_URL =
   process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
+
+const LOCALE_INIT_SCRIPT = `(function(){try{var m=document.cookie.match(/(?:^|; )${AUTH_COOKIE_NAMES.LOCALE}=([^;]+)/);var l=m?decodeURIComponent(m[1]):'${DEFAULT_LOCALE}';if(l==='en'||l==='ar'){document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';}}catch(e){}})();`;
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -87,25 +95,37 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function RootLayout({
+async function LocaleProviderShell({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const locale = (await getLocale()) as SupportedLocale;
-  const messages = await getMessages();
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
+  const messages = await getCachedMessages(locale);
 
   return (
-    <html
-      lang={locale}
-      dir={dir}
-      suppressHydrationWarning
-    >
+    <NextIntlClientProvider locale={locale} messages={messages}>
+      <AppProviders locale={locale}>{children}</AppProviders>
+    </NextIntlClientProvider>
+  );
+}
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const defaultDir = DEFAULT_LOCALE === 'ar' ? 'rtl' : 'ltr';
+
+  return (
+    <html lang={DEFAULT_LOCALE} dir={defaultDir} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
+      </head>
       <body className="min-h-dvh overflow-x-hidden font-sans">
-        <NextIntlClientProvider locale={locale} messages={messages}>
-          <AppProviders locale={locale}>{children}</AppProviders>
-        </NextIntlClientProvider>
+        <React.Suspense fallback={<div className="min-h-dvh bg-background" />}>
+          <LocaleProviderShell>{children}</LocaleProviderShell>
+        </React.Suspense>
       </body>
     </html>
   );
