@@ -53,6 +53,9 @@ export class UsersService {
       phone: user.phone,
       preferredLanguage: locale,
       timezone: user.timezone,
+      deletionScheduledAt: user.deletionScheduledAt
+        ? user.deletionScheduledAt.toISOString()
+        : null,
       createdAt: user.createdAt.toISOString(),
       updatedAt: user.updatedAt.toISOString(),
     };

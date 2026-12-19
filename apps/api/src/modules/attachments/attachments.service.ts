@@ -1,8 +1,10 @@
 import {
   CreateBucketCommand,
   DeleteObjectCommand,
+  DeleteObjectsCommand,
   GetObjectCommand,
   HeadBucketCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
@@ -280,6 +282,76 @@ export class AttachmentsService {
     return getSignedUrl(this.s3, command, {
       expiresIn: PRESIGNED_TTL_SECONDS,
     });
+  }
+
+  async getPresignedUrlForKey(
+    storageKey: string,
+    originalName: string,
+    mimeType: string,
+    ttlSeconds = 86400,
+    bucket?: string,
+  ): Promise<string> {
+    const command = new GetObjectCommand({
+      Bucket: bucket || this.bucket,
+      Key: storageKey,
+      ResponseContentDisposition: `inline; filename="${encodeURIComponent(originalName)}"`,
+      ResponseContentType: mimeType,
+    });
+    return getSignedUrl(this.s3, command, { expiresIn: ttlSeconds });
+  }
+
+  async deleteOwnerPrefix(ownerId: string): Promise<number> {
+    const prefix = `owners/${ownerId}/`;
+    let deletedCount = 0;
+    let continuationToken: string | undefined;
+
+    try {
+      do {
+        const listRes = await this.s3.send(
+          new ListObjectsV2Command({
+            Bucket: this.bucket,
+            Prefix: prefix,
+            ContinuationToken: continuationToken,
+          }),
+        );
+        const keys = (listRes.Contents ?? [])
+          .map((item) => item.Key)
+          .filter((k): k is string => Boolean(k));
+
+        if (keys.length > 0) {
+          await this.s3.send(
+            new DeleteObjectsCommand({
+              Bucket: this.bucket,
+              Delete: {
+                Objects: keys.map((Key) => ({ Key })),
+                Quiet: true,
+              },
+            }),
+          );
+          deletedCount += keys.length;
+        }
+        continuationToken = listRes.IsTruncated
+          ? listRes.NextContinuationToken
+          : undefined;
+      } while (continuationToken);
+    } catch (error) {
+      this.logger.warn(
+        `S3 prefix cleanup for owner ${ownerId} warned: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+
+    return deletedCount;
+  }
+
+  async checkHealth(): Promise<boolean> {
+    try {
+      await this.s3.send(new HeadBucketCommand({ Bucket: this.bucket }));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   private async ensureBucketExists(): Promise<void> {

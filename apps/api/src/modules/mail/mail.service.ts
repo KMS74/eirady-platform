@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PlanCode, TRIAL_DAYS, type SupportedLocale } from '@pms/shared';
 import type { EnvConfig } from '../../config/env.config';
+import { buildAccountDeletionEmail } from './templates/account-deletion.template';
 import {
   buildBillingLifecycleEmail,
   type LifecycleEmailKind,
@@ -57,6 +58,14 @@ export interface SendBillingLifecycleEmailParams {
   graceDays?: number;
 }
 
+export interface SendAccountDeletionEmailParams {
+  to: string;
+  fullName: string;
+  locale: SupportedLocale;
+  scheduledForDate?: string;
+  canceled: boolean;
+}
+
 @Injectable()
 export class MailService {
   constructor(
@@ -93,6 +102,10 @@ export class MailService {
 
   buildInvoiceUrl(invoiceId: string): string {
     return `${this.getAppPublicUrl()}/billing/invoices/${encodeURIComponent(invoiceId)}`;
+  }
+
+  buildPrivacySettingsUrl(): string {
+    return `${this.getAppPublicUrl()}/settings?tab=privacy`;
   }
 
   async sendEmailVerification(
@@ -213,6 +226,29 @@ export class MailService {
       amountEgp: params.amountEgp,
       periodEndDate: params.periodEndDate,
       graceDays: params.graceDays,
+    });
+
+    const result = await this.transport.sendMail({
+      to: params.to,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+
+    return {
+      messageId: result.messageId,
+    };
+  }
+
+  async sendAccountDeletionEmail(
+    params: SendAccountDeletionEmailParams,
+  ): Promise<{ messageId: string }> {
+    const rendered = buildAccountDeletionEmail({
+      fullName: params.fullName,
+      locale: params.locale,
+      privacySettingsUrl: this.buildPrivacySettingsUrl(),
+      scheduledForDate: params.scheduledForDate,
+      canceled: params.canceled,
     });
 
     const result = await this.transport.sendMail({
