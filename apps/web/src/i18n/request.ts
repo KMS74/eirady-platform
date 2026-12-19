@@ -6,6 +6,7 @@ import {
 } from '@pms/shared';
 import { getRequestConfig } from 'next-intl/server';
 import { cookies } from 'next/headers';
+import { getCachedMessages } from './cached-messages';
 
 export default getRequestConfig(async () => {
   const cookieStore = await cookies();
@@ -16,7 +17,7 @@ export default getRequestConfig(async () => {
       ? (rawLocale as SupportedLocale)
       : DEFAULT_LOCALE;
 
-  const messages = (await import(`../../messages/${locale}.json`)).default;
+  const messages = await getCachedMessages(locale);
 
   return {
     locale,

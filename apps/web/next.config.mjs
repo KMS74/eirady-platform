@@ -7,6 +7,8 @@ const apiProxyTarget = process.env.API_PROXY_TARGET?.replace(/\/$/, '');
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  cacheComponents: true,
+  partialPrefetching: true,
   transpilePackages: ['@pms/shared'],
   ...(process.env.NEXT_OUTPUT_STANDALONE === 'true'
     ? { output: 'standalone' }

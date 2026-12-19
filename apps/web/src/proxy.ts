@@ -17,7 +17,7 @@ const PROTECTED_PREFIXES = [
 
 const AUTH_ROUTES = ['/login', '/register'];
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const hasAccess = Boolean(
     request.cookies.get(AUTH_COOKIE_NAMES.ACCESS_TOKEN)?.value,
