@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
-    branches: [main]
+    branches: [main, dev]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -86,6 +86,10 @@ jobs:
         run: |
           pnpm --filter @pms/api prisma:generate
           pnpm --filter @pms/api prisma:deploy
+
+      - name: Verify Prisma schema has no unmigrated drift
+        run: |
+          pnpm --filter @pms/api exec prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
 
       - name: Typecheck all packages
         run: pnpm typecheck

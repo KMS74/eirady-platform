@@ -1,0 +1,73 @@
+services:
+  - type: web
+    name: eirady-api
+    runtime: docker
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    region: frankfurt
+    plan: free
+    healthCheckPath: /api/v1/health/live
+    preDeployCommand: pnpm --filter @pms/api prisma:deploy
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_PORT
+        value: "4000"
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: ENABLE_NOTIFICATIONS_WORKER
+        value: "true"
+      - key: CORS_ORIGIN
+        value: https://app.eirady.com
+      - key: APP_PUBLIC_URL
+        value: https://app.eirady.com
+      - key: API_PUBLIC_URL
+        value: https://api.eirady.com
+      - key: COOKIE_DOMAIN
+        value: .eirady.com
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: S3_ACCESS_KEY
+        sync: false
+      - key: S3_SECRET_KEY
+        sync: false
+      - key: S3_BUCKET
+        value: eirady-attachments
+      - key: S3_FORCE_PATH_STYLE
+        value: "true"
+      - key: BILLING_PROVIDER
+        value: paymob
+      - key: PAYMOB_BASE_URL
+        value: https://accept.paymob.com
+      - key: PAYMOB_SECRET_KEY
+        sync: false
+      - key: PAYMOB_PUBLIC_KEY
+        sync: false
+      - key: PAYMOB_HMAC_SECRET
+        sync: false
+      - key: PAYMOB_INTEGRATION_IDS
+        sync: false
+      - key: MAIL_PROVIDER
+        value: smtp
+      - key: MAIL_FROM
+        value: "Eirady <no-reply@eirady.com>"
+      - key: SMTP_HOST
+        value: smtp-relay.brevo.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
