@@ -159,7 +159,9 @@ export function SandboxBillingBanner({
             </div>
             <p className="leading-relaxed text-amber-900/90 dark:text-amber-200/90">
               {checkoutEnabled
-                ? tBill('sandbox.descEnabled')
+                ? showTestCard
+                  ? tBill('sandbox.descEnabled')
+                  : tBill('sandbox.descEnabledNoCard')
                 : tBill('sandbox.descPaused')}
             </p>
           </div>

@@ -1007,6 +1007,9 @@
     "returnPage": {
       "verifyingTitle": "Confirming your payment...",
       "verifyingDesc": "Checking payment confirmation from the gateway to activate your subscription.",
+      "pendingTimeoutTitle": "Still waiting for payment confirmation",
+      "pendingTimeoutDesc": "We haven't received final confirmation from Paymob yet. If you just completed payment (or used Fawry/Kiosk), click Check Status Again. If you closed checkout without paying, you can return to Billing Settings.",
+      "checkStatusAgain": "Check Status Again",
       "paidTitle": "Subscription activated",
       "paidDesc": "Your payment was confirmed and your portfolio limits and features are now active.",
       "failedTitle": "Payment was not completed",
@@ -1054,6 +1057,7 @@
       "badge": "Sandbox / Test Mode",
       "title": "Early-Access Beta — Paymob is in Test Mode (No Real Charges)",
       "descEnabled": "You can test the full upgrade checkout using Paymob's official test card below. Do NOT enter a real bank card — no real money will be charged.",
+      "descEnabledNoCard": "Paymob is running in sandbox/test mode for this beta. No real money is charged — never enter a real bank card.",
       "descPaused": "Online subscription payments are paused while we finalize live Paymob activation. All real property, lease, and manual rent tracking (Cash, InstaPay, Bank Transfer) works in full during your free pilot.",
       "testCardTitle": "Paymob Official Test Card (Demo Only)",
       "cardNumber": "Card Number",

@@ -113,7 +113,8 @@ export function parsePaymobWebhookPayload(
       : null) ??
     (typeof claimsExtra?.['invoice_id'] === 'string'
       ? (claimsExtra['invoice_id'] as string)
-      : null);
+      : null) ??
+    (typeof tx['invoiceId'] === 'string' ? (tx['invoiceId'] as string) : null);
 
   const success = tx['success'] === true || tx['success'] === 'true';
   const pending = tx['pending'] === true || tx['pending'] === 'true';
