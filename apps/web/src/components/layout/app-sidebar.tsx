@@ -7,12 +7,15 @@ import {
   BookOpen,
   Building2,
   CalendarClock,
+  ChevronRight,
   CreditCard,
+  Crown,
   DoorOpen,
   FileSignature,
   LayoutDashboard,
   Receipt,
   Settings,
+  Sparkles,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -157,56 +160,113 @@ export function AppSidebar() {
 
       {/* Plan Usage Card, User Guide & Settings Footer */}
       <SidebarFooter>
-        {ent ? (
-          <Link
-            href="/settings?tab=billing"
-            onClick={closeMobile}
-            className="mb-2 flex flex-col gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 text-xs text-sidebar-foreground transition-colors hover:border-white/[0.14] hover:bg-white/[0.06] group-data-[collapsible=icon]:hidden"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-white">
-                <CreditCard className="h-3.5 w-3.5 text-emerald-400" />
-                <span>{tBill(`plans.${ent.effectivePlan}`)}</span>
-              </span>
-              {ent.status === SubscriptionStatus.TRIALING &&
-              ent.daysRemainingInTrial !== null ? (
-                <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 tabular-nums">
-                  {tBill('sidebar.trialDays', {
-                    days: ent.daysRemainingInTrial,
-                  })}
-                </span>
-              ) : null}
-            </div>
+        {ent ? (() => {
+          const isTrialing =
+            ent.status === SubscriptionStatus.TRIALING &&
+            ent.daysRemainingInTrial !== null;
+          const showUpgradeCta =
+            ent.effectivePlan === PlanCode.FREE || isTrialing;
+          const hasUnitLimit =
+            ent.limits.units !== null && ent.limits.units > 0;
+          const usagePercent = hasUnitLimit
+            ? Math.min(
+                100,
+                Math.round((ent.usage.units / ent.limits.units!) * 100),
+              )
+            : 0;
+          const barColor =
+            usagePercent >= 100
+              ? 'bg-rose-400'
+              : usagePercent >= 80
+                ? 'bg-amber-400'
+                : 'bg-emerald-400';
+          const PlanIcon =
+            ent.effectivePlan === PlanCode.PRO
+              ? Crown
+              : isTrialing
+                ? Sparkles
+                : CreditCard;
 
-            {ent.limits.units !== null && ent.limits.units > 0 ? (
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
-                <div
-                  className="h-full rounded-full bg-emerald-400 transition-all"
-                  style={{
-                    width: `${Math.min(100, Math.round((ent.usage.units / ent.limits.units) * 100))}%`,
-                  }}
-                />
+          return (
+            <Link
+              href="/settings?tab=billing"
+              onClick={closeMobile}
+              className="group/plan mb-2.5 flex flex-col gap-2.5 rounded-xl border border-white/[0.09] bg-gradient-to-b from-white/[0.055] to-white/[0.02] p-3 text-xs text-sidebar-foreground transition-all hover:border-emerald-400/30 hover:from-white/[0.075] hover:to-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-data-[collapsible=icon]:hidden"
+            >
+              {/* Plan Header */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-400/20">
+                    <PlanIcon className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="truncate font-display text-[13px] font-semibold text-white">
+                    {tBill(`plans.${ent.effectivePlan}`)}
+                  </span>
+                </div>
+
+                {isTrialing ? (
+                  <span className="shrink-0 rounded-full border border-emerald-400/25 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 tabular-nums">
+                    {tBill('sidebar.trialDays', {
+                      days: ent.daysRemainingInTrial!,
+                    })}
+                  </span>
+                ) : (
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-sidebar-foreground/40 transition-transform group-hover/plan:translate-x-0.5 group-hover/plan:text-white rtl:rotate-180 rtl:group-hover/plan:-translate-x-0.5" />
+                )}
               </div>
-            ) : null}
 
-            <div className="flex items-center justify-between text-[11px] text-sidebar-foreground/65 tabular-nums">
-              <span>
-                {ent.limits.units !== null
-                  ? tBill('sidebar.unitsUsage', {
-                      used: ent.usage.units,
-                      limit: ent.limits.units,
-                    })
-                  : tBill('sidebar.unitsUnlimited', { used: ent.usage.units })}
-              </span>
-              {ent.effectivePlan === PlanCode.FREE ||
-              ent.status === SubscriptionStatus.TRIALING ? (
-                <span className="font-semibold text-emerald-300">
-                  {tBill('sidebar.managePlan')}
-                </span>
+              {/* Usage Section */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2 text-[11px] tabular-nums">
+                  <span className="text-sidebar-foreground/70">
+                    {ent.limits.units !== null
+                      ? tBill('sidebar.unitsUsage', {
+                          used: ent.usage.units,
+                          limit: ent.limits.units,
+                        })
+                      : tBill('sidebar.unitsUnlimited', {
+                          used: ent.usage.units,
+                        })}
+                  </span>
+                  {hasUnitLimit ? (
+                    <span
+                      className={cn(
+                        'font-semibold',
+                        usagePercent >= 100
+                          ? 'text-rose-300'
+                          : usagePercent >= 80
+                            ? 'text-amber-300'
+                            : 'text-sidebar-foreground/85',
+                      )}
+                    >
+                      {usagePercent}%
+                    </span>
+                  ) : null}
+                </div>
+
+                {hasUnitLimit ? (
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.08]">
+                    <div
+                      className={cn(
+                        'h-full rounded-full transition-all duration-300',
+                        barColor,
+                      )}
+                      style={{ width: `${usagePercent}%` }}
+                    />
+                  </div>
+                ) : null}
+              </div>
+
+              {/* Dedicated Upgrade / Manage Action Strip */}
+              {showUpgradeCta ? (
+                <div className="flex items-center justify-between gap-2 rounded-lg border border-emerald-400/20 bg-emerald-500/12 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-300 transition-colors group-hover/plan:border-emerald-400/35 group-hover/plan:bg-emerald-500/20">
+                  <span className="truncate">{tBill('sidebar.managePlan')}</span>
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover/plan:translate-x-0.5 rtl:rotate-180 rtl:group-hover/plan:-translate-x-0.5" />
+                </div>
               ) : null}
-            </div>
-          </Link>
-        ) : null}
+            </Link>
+          );
+        })() : null}
 
         <SidebarMenu>
           {renderNavItem({
