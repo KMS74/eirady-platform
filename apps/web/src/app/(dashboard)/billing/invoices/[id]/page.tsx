@@ -6,6 +6,7 @@ import {
   ArrowRight,
   CheckCircle2,
   Clock,
+  FlaskConical,
   Printer,
   ShieldCheck,
   XCircle,
@@ -25,7 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useBillingInvoice } from '@/features/billing/hooks';
+import { useBillingInvoice, useEntitlements } from '@/features/billing/hooks';
 import { cn, formatCairoDate, formatEgp } from '@/lib/utils';
 
 export default function BillingInvoicePrintPage() {
@@ -41,6 +42,8 @@ export default function BillingInvoicePrintPage() {
     isError,
     refetch,
   } = useBillingInvoice(params.id);
+  const { data: ent } = useEntitlements();
+  const isSandbox = ent?.billingMode === 'sandbox';
 
   if (isLoading) {
     return (
@@ -95,6 +98,12 @@ export default function BillingInvoicePrintPage() {
 
       {/* Printable Invoice Voucher */}
       <article className="glass-panel overflow-hidden rounded-2xl print:rounded-xl print:border print:border-slate-300 print:bg-white print:text-slate-900 print:shadow-none">
+        {isSandbox ? (
+          <div className="flex items-center justify-center gap-2 border-b border-amber-500/40 bg-amber-500/15 px-4 py-2 text-center text-xs font-bold tracking-wide text-amber-950 dark:text-amber-100 print:border-amber-400 print:bg-amber-50 print:text-amber-900">
+            <FlaskConical className="h-3.5 w-3.5 shrink-0" />
+            <span>{tBill('sandbox.invoiceWatermark')}</span>
+          </div>
+        ) : null}
         <header className="bg-sidebar px-4 py-5 text-white sm:px-9 sm:py-7 print:bg-slate-900 print:px-6 print:py-4">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3.5">

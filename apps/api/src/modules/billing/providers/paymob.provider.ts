@@ -113,7 +113,8 @@ export function parsePaymobWebhookPayload(
       : null) ??
     (typeof claimsExtra?.['invoice_id'] === 'string'
       ? (claimsExtra['invoice_id'] as string)
-      : null);
+      : null) ??
+    (typeof tx['invoiceId'] === 'string' ? (tx['invoiceId'] as string) : null);
 
   const success = tx['success'] === true || tx['success'] === 'true';
   const pending = tx['pending'] === true || tx['pending'] === 'true';
@@ -173,6 +174,7 @@ export class PaymobBillingProvider implements BillingProvider {
     const requestBody = {
       amount: input.amountCents,
       currency: input.currency,
+      expiration: input.expirationSeconds,
       payment_methods: integrationIds,
       items: [
         {

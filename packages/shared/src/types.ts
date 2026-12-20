@@ -807,11 +807,15 @@ export interface NotificationScanResultDto {
 // Phase 6 — SaaS Subscriptions, Billing & Entitlements Contracts
 // =========================================================================
 
+export type BillingMode = 'sandbox' | 'live';
+
 export interface PlansCatalogResponseDto {
   currency: SupportedCurrency;
   trialDays: number;
   graceDays: number;
   trialPlan: PlanCode;
+  billingMode: BillingMode;
+  checkoutEnabled: boolean;
   plans: readonly PlanDefinition[];
 }
 
@@ -835,6 +839,8 @@ export interface EntitlementsDto {
   daysRemainingInTrial: number | null;
   daysRemainingInPeriod: number | null;
   daysRemainingInGrace: number | null;
+  billingMode: BillingMode;
+  checkoutEnabled: boolean;
   limits: PlanLimits;
   usage: UsageSnapshotDto;
   features: Record<FeatureKey, boolean>;
@@ -873,6 +879,8 @@ export interface BillingInvoiceDto {
   paymentMethodLabel: string | null;
   providerOrderId: string | null;
   providerTxnId: string | null;
+  checkoutUrl: string | null;
+  expiresAt: string | null;
   periodStart: string | null;
   periodEnd: string | null;
   paidAt: string | null;
@@ -887,6 +895,7 @@ export interface CheckoutSessionResponseDto {
   invoice: BillingInvoiceDto;
   checkoutUrl: string;
   provider: 'paymob' | 'mock';
+  resumed: boolean;
 }
 
 export interface SubscriptionLifecycleRunResultDto {

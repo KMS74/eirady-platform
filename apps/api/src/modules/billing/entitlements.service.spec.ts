@@ -173,4 +173,58 @@ describe('EntitlementsService', () => {
       });
     }
   });
+
+  it('uses TRIAL_DAYS_OVERRIDE when provisioning new subscriptions and exposes sandbox billing mode', async () => {
+    const mockConfig = {
+      get: jest.fn((key: string) => {
+        const values: Record<string, unknown> = {
+          BILLING_PROVIDER: 'paymob',
+          PAYMOB_SECRET_KEY: 'egy_sk_test_pilot_key',
+          BILLING_SANDBOX_ALLOW_CHECKOUT: true,
+          TRIAL_DAYS_OVERRIDE: 60,
+        };
+        return values[key];
+      }),
+    };
+
+    const pilotService = new EntitlementsService(
+      mockPrisma as unknown as PrismaService,
+      mockConfig as never,
+    );
+
+    const now = new Date('2026-12-19T00:00:00.000Z');
+    const expectedTrialEnd = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000);
+
+    mockPrisma.subscription.findUnique.mockResolvedValue(null);
+    mockPrisma.subscription.create.mockResolvedValue({
+      id: 'sub-pilot',
+      ownerId: 'owner-pilot',
+      plan: PlanCode.PRO,
+      interval: null,
+      status: SubscriptionStatus.TRIALING,
+      trialEndsAt: expectedTrialEnd,
+      currentPeriodStart: null,
+      currentPeriodEnd: null,
+      cancelAtPeriodEnd: false,
+    });
+    mockPrisma.unit.count.mockResolvedValue(0);
+    mockPrisma.property.count.mockResolvedValue(0);
+    mockPrisma.attachment.aggregate.mockResolvedValue({
+      _sum: { sizeBytes: 0 },
+    });
+
+    const ent = await pilotService.getEntitlements('owner-pilot', now);
+
+    expect(mockPrisma.subscription.create).toHaveBeenCalledWith({
+      data: {
+        ownerId: 'owner-pilot',
+        plan: PlanCode.PRO,
+        status: SubscriptionStatus.TRIALING,
+        trialEndsAt: expectedTrialEnd,
+      },
+    });
+    expect(ent.billingMode).toBe('sandbox');
+    expect(ent.checkoutEnabled).toBe(true);
+    expect(ent.daysRemainingInTrial).toBe(60);
+  });
 });

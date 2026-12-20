@@ -49,6 +49,7 @@ export type BillingInvoiceStatus = (typeof BILLING_INVOICE_STATUSES)[number];
 export const BillingErrorCode = {
   PLAN_LIMIT_REACHED: 'PLAN_LIMIT_REACHED',
   FEATURE_NOT_IN_PLAN: 'FEATURE_NOT_IN_PLAN',
+  PENDING_CHECKOUT_EXISTS: 'PENDING_CHECKOUT_EXISTS',
 } as const;
 export type BillingErrorCode =
   (typeof BillingErrorCode)[keyof typeof BillingErrorCode];
@@ -94,6 +95,7 @@ export interface PlanDefinition {
 export const TRIAL_DAYS = 14;
 export const GRACE_DAYS = 3;
 export const TRIAL_PLAN: PlanCode = PlanCode.PRO;
+export const CHECKOUT_SESSION_TTL_MINUTES = 30;
 
 export const PLAN_RANK: Record<PlanCode, number> = {
   FREE: 0,

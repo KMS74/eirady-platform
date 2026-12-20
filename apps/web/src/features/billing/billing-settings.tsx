@@ -4,6 +4,7 @@ import * as React from 'react';
 import {
   BillingInterval,
   BillingInvoiceStatus,
+  type BillingInvoiceDto,
   PLANS,
   PLAN_RANK,
   PlanCode,
@@ -12,6 +13,7 @@ import {
 } from '@pms/shared';
 import {
   Check,
+  Clock,
   CreditCard,
   ExternalLink,
   FileText,
@@ -19,6 +21,7 @@ import {
   Loader2,
   RefreshCw,
   ShieldCheck,
+  XCircle,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -34,7 +37,11 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { ConfirmActionDialog } from '@/components/ui/confirm-action-dialog';
+import { PendingCheckoutBanner } from '@/components/billing/pending-checkout-banner';
+import { PendingCheckoutConflictDialog } from '@/components/billing/pending-checkout-conflict-dialog';
 import { PortfolioLimitBanner } from '@/components/billing/portfolio-limit-banner';
+import { SandboxBillingBanner } from '@/components/billing/sandbox-billing-banner';
+import { SandboxCheckoutConfirmDialog } from '@/components/billing/sandbox-checkout-confirm-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -46,6 +53,7 @@ import {
 } from '@/components/ui/table';
 import {
   useBillingInvoices,
+  useCancelPendingInvoice,
   useCancelSubscription,
   useEntitlements,
   useResumeSubscription,
@@ -54,6 +62,12 @@ import {
   useSubscription,
 } from '@/features/billing/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
+import {
+  extractPendingCheckoutConflict,
+  findActivePendingInvoice,
+  getRemainingMinutes,
+  isActivePendingInvoice,
+} from '@/lib/billing/pending-checkout';
 import { cn, formatCairoDate, formatEgp } from '@/lib/utils';
 
 const PAID_PLANS = [PlanCode.STARTER, PlanCode.PRO, PlanCode.BUSINESS] as const;
@@ -93,12 +107,24 @@ export function BillingSettings() {
       : PlanCode.PRO,
   );
   const [cancelDialogOpen, setCancelDialogOpen] = React.useState(false);
+  const [showExpiredInvoices, setShowExpiredInvoices] = React.useState(false);
+  const [pendingSandboxAction, setPendingSandboxAction] = React.useState<
+    | { kind: 'checkout'; plan: PaidPlanCode; replacePending?: boolean }
+    | { kind: 'resume'; invoice: BillingInvoiceDto }
+    | null
+  >(null);
+  const [conflictState, setConflictState] = React.useState<{
+    pendingInvoice: BillingInvoiceDto;
+    nextPlan: PaidPlanCode;
+    nextInterval: BillingInterval;
+  } | null>(null);
 
   const entQuery = useEntitlements();
   const subQuery = useSubscription();
   const invoicesQuery = useBillingInvoices();
 
   const checkoutMutation = useStartCheckout();
+  const cancelPendingMutation = useCancelPendingInvoice();
   const cancelMutation = useCancelSubscription();
   const resumeMutation = useResumeSubscription();
   const simulateExpiryMutation = useSimulateExpiry();
@@ -144,16 +170,103 @@ export function BillingSettings() {
     Boolean(sub.currentPeriodEnd) &&
     new Date(sub.currentPeriodEnd!).getTime() > Date.now();
 
-  const handleCheckout = async (planCode: PaidPlanCode) => {
+  const isSandbox = ent.billingMode === 'sandbox';
+  const isCheckoutPaused = isSandbox && !ent.checkoutEnabled;
+  const allInvoices = invoicesQuery.data ?? [];
+  const activePendingInvoice = findActivePendingInvoice(allInvoices);
+  const expiredInvoicesCount = allInvoices.filter(
+    (inv) => inv.status === BillingInvoiceStatus.EXPIRED,
+  ).length;
+  const visibleInvoices = showExpiredInvoices
+    ? allInvoices
+    : allInvoices.filter((inv) => inv.status !== BillingInvoiceStatus.EXPIRED);
+
+  const redirectToCheckoutUrl = (url: string) => {
+    window.location.assign(url);
+  };
+
+  const executeCheckout = async (
+    planCode: PaidPlanCode,
+    replacePending = false,
+  ) => {
     try {
       const session = await checkoutMutation.mutateAsync({
         plan: planCode,
         interval,
+        ...(replacePending ? { replacePending: true } : {}),
       });
-      window.location.assign(session.checkoutUrl);
+      setPendingSandboxAction(null);
+      setConflictState(null);
+      if (session.resumed) {
+        toast.info(tBill('pendingCheckout.resumedToast'));
+      }
+      redirectToCheckoutUrl(session.checkoutUrl);
+    } catch (error) {
+      const conflictingPending = extractPendingCheckoutConflict(error);
+      if (conflictingPending) {
+        setPendingSandboxAction(null);
+        setConflictState({
+          pendingInvoice: conflictingPending,
+          nextPlan: planCode,
+          nextInterval: interval,
+        });
+        void invoicesQuery.refetch();
+        return;
+      }
+      toast.error(localizeApiError(error, locale));
+    }
+  };
+
+  const handleContinuePending = (invoice: BillingInvoiceDto) => {
+    if (!invoice.checkoutUrl || isCheckoutPaused) {
+      return;
+    }
+    if (isSandbox) {
+      setPendingSandboxAction({ kind: 'resume', invoice });
+      return;
+    }
+    toast.info(tBill('pendingCheckout.resumedToast'));
+    redirectToCheckoutUrl(invoice.checkoutUrl);
+  };
+
+  const handleCancelPending = async (invoice: BillingInvoiceDto) => {
+    try {
+      await cancelPendingMutation.mutateAsync(invoice.id);
+      toast.success(tBill('pendingCheckout.cancelSuccess'));
     } catch (error) {
       toast.error(localizeApiError(error, locale));
     }
+  };
+
+  const handleCheckout = async (planCode: PaidPlanCode) => {
+    if (isCheckoutPaused) {
+      return;
+    }
+    setSelectedPlan(planCode);
+
+    if (activePendingInvoice) {
+      const sameSelection =
+        activePendingInvoice.plan === planCode &&
+        activePendingInvoice.interval === interval;
+
+      if (sameSelection && activePendingInvoice.checkoutUrl) {
+        handleContinuePending(activePendingInvoice);
+        return;
+      }
+
+      setConflictState({
+        pendingInvoice: activePendingInvoice,
+        nextPlan: planCode,
+        nextInterval: interval,
+      });
+      return;
+    }
+
+    if (isSandbox) {
+      setPendingSandboxAction({ kind: 'checkout', plan: planCode });
+      return;
+    }
+    await executeCheckout(planCode);
   };
 
   const handleCancel = async () => {
@@ -250,6 +363,18 @@ export function BillingSettings() {
 
   return (
     <div className="space-y-6">
+      <SandboxBillingBanner
+        billingMode={ent.billingMode}
+        checkoutEnabled={ent.checkoutEnabled}
+      />
+      <PendingCheckoutBanner
+        invoice={activePendingInvoice}
+        onContinue={handleContinuePending}
+        onCancel={(inv) => void handleCancelPending(inv)}
+        onExpired={() => void invoicesQuery.refetch()}
+        continuing={checkoutMutation.isPending}
+        canceling={cancelPendingMutation.isPending}
+      />
       <PortfolioLimitBanner hideManageLink />
 
       {/* 1. Current Subscription Status Summary */}
@@ -608,7 +733,9 @@ export function BillingSettings() {
                       type="button"
                       size="sm"
                       disabled={
-                        checkoutMutation.isPending || isLowerThanActivePaid
+                        checkoutMutation.isPending ||
+                        isLowerThanActivePaid ||
+                        isCheckoutPaused
                       }
                       variant={isSelected ? 'default' : 'outline'}
                       className="h-auto min-h-9 w-full whitespace-normal px-3 py-2 text-center leading-snug"
@@ -623,11 +750,13 @@ export function BillingSettings() {
                         <CreditCard className="h-3.5 w-3.5 shrink-0" />
                       )}
                       <span>
-                        {isSamePaidPlan
-                          ? tBill('actions.renewCurrent')
-                          : tBill('actions.payViaPaymob', {
-                              amount: `${formatWholeEgp(price, locale)} ${locale === 'ar' ? 'ج.م' : 'EGP'}`,
-                            })}
+                        {isCheckoutPaused
+                          ? tBill('sandbox.checkoutPausedCta')
+                          : isSamePaidPlan
+                            ? tBill('actions.renewCurrent')
+                            : tBill('actions.payViaPaymob', {
+                                amount: `${formatWholeEgp(price, locale)} ${locale === 'ar' ? 'ج.م' : 'EGP'}`,
+                              })}
                       </span>
                     </Button>
                   </div>
@@ -648,14 +777,33 @@ export function BillingSettings() {
       {/* 4. Billing Invoices History (Mobile Cards + Desktop Table) */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="font-display text-lg">
-            {tBill('invoices.title')}
-          </CardTitle>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="font-display text-lg">
+              {tBill('invoices.title')}
+            </CardTitle>
+            {expiredInvoicesCount > 0 ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-8 text-xs text-muted-foreground hover:text-foreground"
+                onClick={() => setShowExpiredInvoices((prev) => !prev)}
+              >
+                {showExpiredInvoices
+                  ? tBill('pendingCheckout.hideExpiredToggle', {
+                      count: expiredInvoicesCount,
+                    })
+                  : tBill('pendingCheckout.showExpiredToggle', {
+                      count: expiredInvoicesCount,
+                    })}
+              </Button>
+            ) : null}
+          </div>
         </CardHeader>
         <CardContent>
           {invoicesQuery.isLoading ? (
             <Skeleton className="h-28 w-full rounded-xl" />
-          ) : !invoicesQuery.data || invoicesQuery.data.length === 0 ? (
+          ) : visibleInvoices.length === 0 ? (
             <p className="py-6 text-center text-xs text-muted-foreground sm:text-sm">
               {tBill('invoices.empty')}
             </p>
@@ -663,60 +811,116 @@ export function BillingSettings() {
             <>
               {/* Mobile Card Stack (< md) */}
               <div className="space-y-3 md:hidden">
-                {invoicesQuery.data.map((inv) => (
-                  <div
-                    key={inv.id}
-                    className="space-y-3 rounded-xl border border-border/80 bg-muted/20 p-4 text-xs"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono font-bold" dir="ltr">
-                        {inv.number}
-                      </span>
-                      <Badge
-                        variant={
-                          inv.status === BillingInvoiceStatus.PAID
-                            ? 'positive'
-                            : inv.status === BillingInvoiceStatus.FAILED
-                              ? 'destructive'
-                              : 'warning'
-                        }
-                        className="text-[11px]"
-                      >
-                        {tBill(`invoiceStatuses.${inv.status}`)}
-                      </Badge>
-                    </div>
+                {visibleInvoices.map((inv) => {
+                  const isActivePending = isActivePendingInvoice(inv);
+                  const remainingMin = isActivePending
+                    ? getRemainingMinutes(inv.expiresAt)
+                    : null;
 
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-muted-foreground">
-                        {tBill(`plans.${inv.plan}`)} —{' '}
-                        {tBill(`intervals.${inv.interval}`)}
-                      </span>
-                      <span className="font-display text-sm font-bold text-foreground tabular-nums">
-                        {formatEgp(inv.amount, locale)}
-                      </span>
-                    </div>
+                  return (
+                    <div
+                      key={inv.id}
+                      className={cn(
+                        'space-y-3 rounded-xl border p-4 text-xs',
+                        isActivePending
+                          ? 'border-brand/40 bg-brand-subtle/25'
+                          : 'border-border/80 bg-muted/20',
+                      )}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono font-bold" dir="ltr">
+                          {inv.number}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <Badge
+                            variant={
+                              inv.status === BillingInvoiceStatus.PAID
+                                ? 'positive'
+                                : inv.status === BillingInvoiceStatus.FAILED
+                                  ? 'destructive'
+                                  : inv.status === BillingInvoiceStatus.EXPIRED
+                                    ? 'neutral'
+                                    : 'warning'
+                            }
+                            className="text-[11px]"
+                          >
+                            {tBill(`invoiceStatuses.${inv.status}`)}
+                          </Badge>
+                        </div>
+                      </div>
 
-                    <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-muted-foreground">
-                      <span className="tabular-nums">
-                        {formatCairoDate(
-                          (inv.paidAt ?? inv.createdAt).slice(0, 10),
-                          locale,
-                        )}
-                      </span>
-                      <Button
-                        asChild
-                        variant="outline"
-                        size="sm"
-                        className="h-8 gap-1.5 text-xs"
-                      >
-                        <Link href={`/billing/invoices/${inv.id}`}>
-                          <FileText className="h-3.5 w-3.5" />
-                          <span>{tBill('invoices.viewInvoice')}</span>
-                        </Link>
-                      </Button>
+                      {isActivePending && remainingMin !== null ? (
+                        <div className="inline-flex items-center gap-1 text-[11px] font-medium text-brand">
+                          <Clock className="h-3 w-3 shrink-0" />
+                          <span>
+                            {remainingMin <= 1
+                              ? tBill('pendingCheckout.expiresSoon')
+                              : tBill('pendingCheckout.expiresInMinutes', {
+                                  minutes: remainingMin,
+                                })}
+                          </span>
+                        </div>
+                      ) : null}
+
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-muted-foreground">
+                          {tBill(`plans.${inv.plan}`)} —{' '}
+                          {tBill(`intervals.${inv.interval}`)}
+                        </span>
+                        <span className="font-display text-sm font-bold text-foreground tabular-nums">
+                          {formatEgp(inv.amount, locale)}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-muted-foreground">
+                        <span className="tabular-nums">
+                          {formatCairoDate(
+                            (inv.paidAt ?? inv.createdAt).slice(0, 10),
+                            locale,
+                          )}
+                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {isActivePending && inv.checkoutUrl && !isCheckoutPaused ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              className="h-8 gap-1 text-xs"
+                              onClick={() => handleContinuePending(inv)}
+                            >
+                              <CreditCard className="h-3.5 w-3.5" />
+                              <span>{tBill('pendingCheckout.continueCta')}</span>
+                            </Button>
+                          ) : null}
+                          {isActivePending ? (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={cancelPendingMutation.isPending}
+                              className="h-8 gap-1 text-xs"
+                              onClick={() => void handleCancelPending(inv)}
+                            >
+                              <XCircle className="h-3.5 w-3.5" />
+                              <span>{tBill('pendingCheckout.cancelShort')}</span>
+                            </Button>
+                          ) : (
+                            <Button
+                              asChild
+                              variant="outline"
+                              size="sm"
+                              className="h-8 gap-1.5 text-xs"
+                            >
+                              <Link href={`/billing/invoices/${inv.id}`}>
+                                <FileText className="h-3.5 w-3.5" />
+                                <span>{tBill('invoices.viewInvoice')}</span>
+                              </Link>
+                            </Button>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               {/* Desktop Table (md+) */}
@@ -748,59 +952,120 @@ export function BillingSettings() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {invoicesQuery.data.map((inv) => (
-                      <TableRow key={inv.id}>
-                        <TableCell
-                          className="font-mono text-xs font-semibold"
-                          dir="ltr"
-                        >
-                          {inv.number}
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          {tBill(`plans.${inv.plan}`)} —{' '}
-                          {tBill(`intervals.${inv.interval}`)}
-                        </TableCell>
-                        <TableCell className="text-xs font-semibold tabular-nums">
-                          {formatEgp(inv.amount, locale)}
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
-                          {inv.paymentMethodLabel ?? '—'}
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          <Badge
-                            variant={
-                              inv.status === BillingInvoiceStatus.PAID
-                                ? 'positive'
-                                : inv.status === BillingInvoiceStatus.FAILED
-                                  ? 'destructive'
-                                  : 'warning'
-                            }
-                            className="text-[11px]"
-                          >
-                            {tBill(`invoiceStatuses.${inv.status}`)}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground tabular-nums">
-                          {formatCairoDate(
-                            (inv.paidAt ?? inv.createdAt).slice(0, 10),
-                            locale,
+                    {visibleInvoices.map((inv) => {
+                      const isActivePending = isActivePendingInvoice(inv);
+                      const remainingMin = isActivePending
+                        ? getRemainingMinutes(inv.expiresAt)
+                        : null;
+
+                      return (
+                        <TableRow
+                          key={inv.id}
+                          className={cn(
+                            isActivePending && 'bg-brand-subtle/20',
                           )}
-                        </TableCell>
-                        <TableCell className="text-end">
-                          <Button
-                            asChild
-                            variant="ghost"
-                            size="sm"
-                            className="h-8 gap-1.5 text-xs"
+                        >
+                          <TableCell
+                            className="font-mono text-xs font-semibold"
+                            dir="ltr"
                           >
-                            <Link href={`/billing/invoices/${inv.id}`}>
-                              <FileText className="h-3.5 w-3.5" />
-                              <span>{tBill('invoices.viewInvoice')}</span>
-                            </Link>
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                            {inv.number}
+                          </TableCell>
+                          <TableCell className="text-xs">
+                            {tBill(`plans.${inv.plan}`)} —{' '}
+                            {tBill(`intervals.${inv.interval}`)}
+                          </TableCell>
+                          <TableCell className="text-xs font-semibold tabular-nums">
+                            {formatEgp(inv.amount, locale)}
+                          </TableCell>
+                          <TableCell className="text-xs text-muted-foreground">
+                            {inv.paymentMethodLabel ?? '—'}
+                          </TableCell>
+                          <TableCell className="text-xs">
+                            <div className="flex flex-col items-start gap-1">
+                              <Badge
+                                variant={
+                                  inv.status === BillingInvoiceStatus.PAID
+                                    ? 'positive'
+                                    : inv.status === BillingInvoiceStatus.FAILED
+                                      ? 'destructive'
+                                      : inv.status ===
+                                          BillingInvoiceStatus.EXPIRED
+                                        ? 'neutral'
+                                        : 'warning'
+                                }
+                                className="text-[11px]"
+                              >
+                                {tBill(`invoiceStatuses.${inv.status}`)}
+                              </Badge>
+                              {isActivePending && remainingMin !== null ? (
+                                <span className="inline-flex items-center gap-1 text-[10px] font-medium text-brand">
+                                  <Clock className="h-3 w-3 shrink-0" />
+                                  <span>
+                                    {remainingMin <= 1
+                                      ? tBill('pendingCheckout.expiresSoon')
+                                      : tBill(
+                                          'pendingCheckout.expiresInMinutes',
+                                          { minutes: remainingMin },
+                                        )}
+                                  </span>
+                                </span>
+                              ) : null}
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-xs text-muted-foreground tabular-nums">
+                            {formatCairoDate(
+                              (inv.paidAt ?? inv.createdAt).slice(0, 10),
+                              locale,
+                            )}
+                          </TableCell>
+                          <TableCell className="text-end">
+                            {isActivePending ? (
+                              <div className="inline-flex items-center justify-end gap-1.5">
+                                {inv.checkoutUrl && !isCheckoutPaused ? (
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    className="h-8 gap-1 text-xs"
+                                    onClick={() => handleContinuePending(inv)}
+                                  >
+                                    <CreditCard className="h-3.5 w-3.5" />
+                                    <span>
+                                      {tBill('pendingCheckout.continueCta')}
+                                    </span>
+                                  </Button>
+                                ) : null}
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  disabled={cancelPendingMutation.isPending}
+                                  className="h-8 gap-1 text-xs text-muted-foreground hover:text-destructive"
+                                  onClick={() => void handleCancelPending(inv)}
+                                >
+                                  <XCircle className="h-3.5 w-3.5" />
+                                  <span>
+                                    {tBill('pendingCheckout.cancelShort')}
+                                  </span>
+                                </Button>
+                              </div>
+                            ) : (
+                              <Button
+                                asChild
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 gap-1.5 text-xs"
+                              >
+                                <Link href={`/billing/invoices/${inv.id}`}>
+                                  <FileText className="h-3.5 w-3.5" />
+                                  <span>{tBill('invoices.viewInvoice')}</span>
+                                </Link>
+                              </Button>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </div>
@@ -831,6 +1096,59 @@ export function BillingSettings() {
           </Button>
         </div>
       ) : null}
+
+      <PendingCheckoutConflictDialog
+        open={conflictState !== null}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setConflictState(null);
+        }}
+        pendingInvoice={conflictState?.pendingInvoice ?? null}
+        requestedPlan={conflictState?.nextPlan ?? null}
+        requestedInterval={conflictState?.nextInterval ?? null}
+        loading={checkoutMutation.isPending}
+        onContinuePending={(inv) => {
+          setConflictState(null);
+          handleContinuePending(inv);
+        }}
+        onReplaceAndSwitch={async () => {
+          if (!conflictState) return;
+          const targetPlan = conflictState.nextPlan;
+          setConflictState(null);
+          if (isSandbox) {
+            setPendingSandboxAction({
+              kind: 'checkout',
+              plan: targetPlan,
+              replacePending: true,
+            });
+            return;
+          }
+          await executeCheckout(targetPlan, true);
+        }}
+      />
+
+      <SandboxCheckoutConfirmDialog
+        open={pendingSandboxAction !== null}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setPendingSandboxAction(null);
+        }}
+        loading={checkoutMutation.isPending}
+        onConfirm={async () => {
+          if (!pendingSandboxAction) return;
+          if (pendingSandboxAction.kind === 'resume') {
+            const url = pendingSandboxAction.invoice.checkoutUrl;
+            setPendingSandboxAction(null);
+            if (url) {
+              toast.info(tBill('pendingCheckout.resumedToast'));
+              redirectToCheckoutUrl(url);
+            }
+            return;
+          }
+          await executeCheckout(
+            pendingSandboxAction.plan,
+            Boolean(pendingSandboxAction.replacePending),
+          );
+        }}
+      />
 
       <ConfirmActionDialog
         open={cancelDialogOpen}

@@ -7,10 +7,18 @@ import {
   PlanCode,
   type SupportedLocale,
 } from '@pms/shared';
-import { Check, CreditCard, ShieldCheck, Smartphone, Store } from 'lucide-react';
-import { useLocale } from 'next-intl';
+import {
+  Check,
+  CreditCard,
+  FlaskConical,
+  ShieldCheck,
+  Smartphone,
+  Store,
+} from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { usePlansCatalog } from '@/features/billing/hooks';
 import { PRICING_CONTENT } from '@/lib/content/pricing-content';
 import { cn } from '@/lib/utils';
 
@@ -28,15 +36,32 @@ export function PricingPlansInteractive({
   isAuthenticated,
 }: PricingPlansInteractiveProps) {
   const locale = useLocale() as SupportedLocale;
+  const tBill = useTranslations('billing');
   const copy = PRICING_CONTENT[locale];
   const [interval, setInterval] = React.useState<BillingInterval>(
     BillingInterval.MONTHLY,
   );
+  const { data: catalog } = usePlansCatalog();
 
   const isAnnual = interval === BillingInterval.ANNUAL;
+  const isSandbox = catalog?.billingMode === 'sandbox';
 
   return (
     <div className="space-y-6 sm:space-y-8">
+      {isSandbox ? (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-3.5 text-xs leading-relaxed text-amber-950 dark:text-amber-100 sm:items-center"
+        >
+          <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300 sm:mt-0" />
+          <p>
+            <span className="font-bold">
+              {tBill('sandbox.pricingNoticeTitle')}:
+            </span>{' '}
+            {tBill('sandbox.pricingNoticeBody')}
+          </p>
+        </div>
+      ) : null}
       {/* Billing Cadence & Egyptian Payment Rails Bar */}
       <div className="glass-panel flex flex-col justify-between gap-4 rounded-2xl p-4 sm:p-5 lg:flex-row lg:items-center lg:px-6">
         <div

@@ -112,6 +112,19 @@ export class BillingController {
     return this.billingService.getInvoice(user.userId, id);
   }
 
+  @HttpCode(HttpStatus.OK)
+  @Post('invoices/:id/cancel')
+  @ApiOperation({
+    summary:
+      'Cancel an active PENDING checkout invoice so the owner can start a fresh payment session',
+  })
+  async cancelPendingInvoice(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<BillingInvoiceDto> {
+    return this.billingService.cancelPendingInvoice(user.userId, id);
+  }
+
   @Public()
   @HttpCode(HttpStatus.OK)
   @Post('webhooks/paymob')

@@ -607,6 +607,8 @@ model BillingInvoice {
   providerOrderId    String?              @unique @map("provider_order_id") @db.VarChar(120)
   providerTxnId      String?              @unique @map("provider_txn_id") @db.VarChar(120)
   paymentMethodLabel String?              @map("payment_method_label") @db.VarChar(60)
+  checkoutUrl        String?              @map("checkout_url") @db.Text
+  expiresAt          DateTime?            @map("expires_at") @db.Timestamptz(3)
   periodStart        DateTime?            @map("period_start") @db.Timestamptz(3)
   periodEnd          DateTime?            @map("period_end") @db.Timestamptz(3)
   paidAt             DateTime?            @map("paid_at") @db.Timestamptz(3)
@@ -619,6 +621,7 @@ model BillingInvoice {
   @@unique([id, ownerId])
   @@index([ownerId, createdAt])
   @@index([ownerId, status])
+  @@index([status, expiresAt])
   @@map("billing_invoices")
 }
 
