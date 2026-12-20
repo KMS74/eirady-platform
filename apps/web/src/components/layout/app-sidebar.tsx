@@ -93,29 +93,31 @@ export function AppSidebar() {
 
     return (
       <SidebarMenuItem key={item.href}>
-        <SidebarMenuButton asChild isActive={isActive} tooltip={label}>
-          <Link href={item.href} onClick={closeMobile}>
-            {isActive ? (
-              <span
-                aria-hidden
-                className="absolute inset-y-2 start-0 w-[3px] rounded-e-full bg-emerald-400 group-data-[collapsible=icon]:inset-y-2"
-              />
-            ) : null}
-            <Icon
-              className={cn(
-                'h-[17px] w-[17px] shrink-0 transition-colors',
-                isActive
-                  ? 'text-emerald-400'
-                  : 'text-sidebar-foreground/50 group-hover/btn:text-sidebar-foreground/90',
-              )}
+        <SidebarMenuButton
+          render={<Link href={item.href} onClick={closeMobile} />}
+          isActive={isActive}
+          tooltip={label}
+        >
+          {isActive ? (
+            <span
+              aria-hidden
+              className="absolute inset-y-2 start-0 w-[3px] rounded-e-full bg-emerald-400 group-data-[collapsible=icon]:inset-y-2"
             />
-            <span className="truncate group-data-[collapsible=icon]:hidden">
-              {label}
-            </span>
-            {item.badge ? (
-              <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
-            ) : null}
-          </Link>
+          ) : null}
+          <Icon
+            className={cn(
+              'h-[17px] w-[17px] shrink-0 transition-colors',
+              isActive
+                ? 'text-emerald-400'
+                : 'text-sidebar-foreground/50 group-hover/btn:text-sidebar-foreground/90',
+            )}
+          />
+          <span className="truncate group-data-[collapsible=icon]:hidden">
+            {label}
+          </span>
+          {item.badge ? (
+            <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
+          ) : null}
         </SidebarMenuButton>
       </SidebarMenuItem>
     );

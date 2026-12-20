@@ -1,8 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { Slot } from '@radix-ui/react-slot';
+import { Dialog as DialogPrimitive } from '@base-ui/react/dialog';
+import { mergeProps } from '@base-ui/react/merge-props';
+import { useRender } from '@base-ui/react/use-render';
 import { PanelLeft, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
@@ -165,13 +166,13 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
       return (
         <DialogPrimitive.Root open={openMobile} onOpenChange={setOpenMobile}>
           <DialogPrimitive.Portal>
-            <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 print:hidden" />
-            <DialogPrimitive.Content
+            <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm transition-opacity duration-200 data-starting-style:opacity-0 data-ending-style:opacity-0 print:hidden" />
+            <DialogPrimitive.Popup
               aria-describedby={undefined}
               className={cn(
-                'glass-sidebar fixed inset-y-0 start-0 z-50 flex h-dvh w-[17.5rem] max-w-[85vw] flex-col border-e border-white/10 text-sidebar-foreground shadow-2xl outline-none duration-200',
-                'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0',
-                'ltr:data-[state=open]:slide-in-from-left ltr:data-[state=closed]:slide-out-to-left rtl:data-[state=open]:slide-in-from-right rtl:data-[state=closed]:slide-out-to-right',
+                'glass-sidebar fixed inset-y-0 start-0 z-50 flex h-dvh w-[17.5rem] max-w-[85vw] flex-col border-e border-white/10 text-sidebar-foreground shadow-2xl outline-none transition-[opacity,transform] duration-200',
+                'data-starting-style:opacity-0 data-ending-style:opacity-0',
+                'ltr:data-starting-style:-translate-x-full ltr:data-ending-style:-translate-x-full rtl:data-starting-style:translate-x-full rtl:data-ending-style:translate-x-full',
                 'print:hidden',
               )}
             >
@@ -187,7 +188,7 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
               <div className="flex h-full w-full flex-col [&_[data-sidebar=header]]:pe-12">
                 {children}
               </div>
-            </DialogPrimitive.Content>
+            </DialogPrimitive.Popup>
           </DialogPrimitive.Portal>
         </DialogPrimitive.Root>
       );
@@ -442,31 +443,30 @@ export const SidebarMenuItem = React.forwardRef<
 SidebarMenuItem.displayName = 'SidebarMenuItem';
 
 export interface SidebarMenuButtonProps
-  extends React.ComponentPropsWithoutRef<'button'> {
-  asChild?: boolean;
+  extends useRender.ComponentProps<'button'> {
   isActive?: boolean;
   tooltip?: string;
 }
 
-export const SidebarMenuButton = React.forwardRef<
-  HTMLButtonElement,
-  SidebarMenuButtonProps
->(
-  (
-    { asChild = false, isActive = false, tooltip, className, ...props },
-    ref,
-  ) => {
-    const Comp = asChild ? Slot : 'button';
-    const { isMobile, state } = useSidebar();
-    const locale = useLocale();
-    const tooltipSide = locale === 'ar' ? 'left' : 'right';
+export function SidebarMenuButton({
+  render,
+  isActive = false,
+  tooltip,
+  className,
+  ...props
+}: SidebarMenuButtonProps) {
+  const { isMobile, state } = useSidebar();
+  const locale = useLocale();
+  const tooltipSide = locale === 'ar' ? 'left' : 'right';
 
-    const button = (
-      <Comp
-        ref={ref}
-        data-sidebar="menu-button"
-        data-active={isActive}
-        className={cn(
+  const button = useRender({
+    defaultTagName: 'button',
+    render,
+    props: mergeProps<'button'>(
+      {
+        'data-sidebar': 'menu-button',
+        'data-active': isActive,
+        className: cn(
           'group/btn relative flex h-10 w-full items-center gap-2.5 overflow-hidden rounded-lg px-3 text-[13.5px] font-medium outline-none transition-colors duration-150 lg:h-9',
           'focus-visible:ring-2 focus-visible:ring-ring',
           isActive
@@ -474,32 +474,31 @@ export const SidebarMenuButton = React.forwardRef<
             : 'text-sidebar-foreground/70 hover:bg-white/[0.05] hover:text-white',
           'group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:h-9 group-data-[collapsible=icon]:w-9 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0',
           className,
-        )}
-        {...props}
-      />
-    );
+        ),
+      } as React.ComponentProps<'button'>,
+      props,
+    ),
+  });
 
-    if (!tooltip) {
-      return button;
-    }
+  if (!tooltip) {
+    return button;
+  }
 
-    return (
-      <Tooltip>
-        <TooltipTrigger render={button} />
-        <TooltipContent
-          side={tooltipSide}
-          align="center"
-          sideOffset={10}
-          hidden={state !== 'collapsed' || isMobile}
-          className="font-medium"
-        >
-          {tooltip}
-        </TooltipContent>
-      </Tooltip>
-    );
-  },
-);
-SidebarMenuButton.displayName = 'SidebarMenuButton';
+  return (
+    <Tooltip>
+      <TooltipTrigger render={button} />
+      <TooltipContent
+        side={tooltipSide}
+        align="center"
+        sideOffset={10}
+        hidden={state !== 'collapsed' || isMobile}
+        className="font-medium"
+      >
+        {tooltip}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
 
 export const SidebarMenuBadge = React.forwardRef<
   HTMLSpanElement,
