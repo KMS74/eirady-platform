@@ -150,7 +150,6 @@ export function ReportsWorkspace() {
   const tBill = useTranslations('billing');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const todayIso = React.useMemo(() => getCairoTodayIso(), []);
   const currentMonth = React.useMemo(
@@ -549,9 +548,14 @@ export function ReportsWorkspace() {
                 {tLeases('property')}
               </span>
               <Select
-                dir={dir}
+                items={{
+                  __all__: tRep('allProperties'),
+                  ...Object.fromEntries(properties.map((p) => [p.id, p.name])),
+                }}
                 value={propertyId || '__all__'}
-                onValueChange={(v) => setPropertyId(v === '__all__' ? '' : v)}
+                onValueChange={(v) =>
+                  setPropertyId(!v || v === '__all__' ? '' : v)
+                }
               >
                 <SelectTrigger className="h-9 text-xs">
                   <SelectValue />
@@ -575,9 +579,16 @@ export function ReportsWorkspace() {
                   {tLeases('unit')}
                 </span>
                 <Select
-                  dir={dir}
+                  items={{
+                    __all__: tRep('allUnits'),
+                    ...Object.fromEntries(
+                      units.map((u) => [u.id, u.unitNumber]),
+                    ),
+                  }}
                   value={unitId || '__all__'}
-                  onValueChange={(v) => setUnitId(v === '__all__' ? '' : v)}
+                  onValueChange={(v) =>
+                    setUnitId(!v || v === '__all__' ? '' : v)
+                  }
                 >
                   <SelectTrigger className="h-9 text-xs">
                     <SelectValue />
@@ -600,9 +611,16 @@ export function ReportsWorkspace() {
                   {tLeases('tenant')}
                 </span>
                 <Select
-                  dir={dir}
+                  items={{
+                    __all__: tRep('allTenants'),
+                    ...Object.fromEntries(
+                      tenants.map((tn) => [tn.id, tn.fullName]),
+                    ),
+                  }}
                   value={tenantId || '__all__'}
-                  onValueChange={(v) => setTenantId(v === '__all__' ? '' : v)}
+                  onValueChange={(v) =>
+                    setTenantId(!v || v === '__all__' ? '' : v)
+                  }
                 >
                   <SelectTrigger className="h-9 text-xs">
                     <SelectValue />
@@ -627,11 +645,19 @@ export function ReportsWorkspace() {
                   {tPay('paymentMethod')}
                 </span>
                 <Select
-                  dir={dir}
+                  items={{
+                    __all__: tRep('allMethods'),
+                    ...Object.fromEntries(
+                      PAYMENT_METHODS.map((pm) => [
+                        pm,
+                        tLeases(`paymentMethods.${pm}`),
+                      ]),
+                    ),
+                  }}
                   value={paymentMethod || '__all__'}
                   onValueChange={(v) =>
                     setPaymentMethod(
-                      v === '__all__' ? '' : (v as PaymentMethod),
+                      !v || v === '__all__' ? '' : (v as PaymentMethod),
                     )
                   }
                 >
@@ -658,10 +684,20 @@ export function ReportsWorkspace() {
                   {tExp('category')}
                 </span>
                 <Select
-                  dir={dir}
+                  items={{
+                    __all__: tRep('allCategories'),
+                    ...Object.fromEntries(
+                      EXPENSE_CATEGORIES.map((cat) => [
+                        cat,
+                        tExp(`categories.${cat}`),
+                      ]),
+                    ),
+                  }}
                   value={category || '__all__'}
                   onValueChange={(v) =>
-                    setCategory(v === '__all__' ? '' : (v as ExpenseCategory))
+                    setCategory(
+                      !v || v === '__all__' ? '' : (v as ExpenseCategory),
+                    )
                   }
                 >
                   <SelectTrigger className="h-9 text-xs">
@@ -687,10 +723,20 @@ export function ReportsWorkspace() {
                   {tSched('status')}
                 </span>
                 <Select
-                  dir={dir}
+                  items={{
+                    __all__: tRep('allStatuses'),
+                    ...Object.fromEntries(
+                      UNPAID_STATUSES.map((st) => [
+                        st,
+                        tSched(`statuses.${st}`),
+                      ]),
+                    ),
+                  }}
                   value={status || '__all__'}
                   onValueChange={(v) =>
-                    setStatus(v === '__all__' ? '' : (v as RentScheduleStatus))
+                    setStatus(
+                      !v || v === '__all__' ? '' : (v as RentScheduleStatus),
+                    )
                   }
                 >
                   <SelectTrigger className="h-9 text-xs">

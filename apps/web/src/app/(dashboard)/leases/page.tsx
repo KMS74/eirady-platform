@@ -54,7 +54,6 @@ export default function LeasesPage() {
   const tLeases = useTranslations('leases');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const router = useRouter();
 
   const { page, limit, setPage, setLimit, resetPage } = usePagination();
@@ -117,10 +116,13 @@ export default function LeasesPage() {
         </div>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: `${tLeases('property')}: ${tCommon('all')}`,
+            ...Object.fromEntries(properties.map((p) => [p.id, p.name])),
+          }}
           value={propertyId || '__all__'}
           onValueChange={(v) => {
-            setPropertyId(v === '__all__' ? '' : v);
+            setPropertyId(!v || v === '__all__' ? '' : v);
             resetPage();
           }}
         >
@@ -140,10 +142,16 @@ export default function LeasesPage() {
         </Select>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: tCommon('all'),
+            ACTIVE: tLeases('statuses.ACTIVE'),
+            DRAFT: tLeases('statuses.DRAFT'),
+            EXPIRED: tLeases('statuses.EXPIRED'),
+            TERMINATED: tLeases('statuses.TERMINATED'),
+          }}
           value={statusFilter || '__all__'}
           onValueChange={(v) => {
-            setStatusFilter(v === '__all__' ? '' : (v as LeaseStatus));
+            setStatusFilter(!v || v === '__all__' ? '' : (v as LeaseStatus));
             resetPage();
           }}
         >

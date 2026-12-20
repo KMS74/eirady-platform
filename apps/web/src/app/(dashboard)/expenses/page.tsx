@@ -68,7 +68,6 @@ export default function ExpensesPage() {
   const tLeases = useTranslations('leases');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const { page, limit, setPage, setLimit, resetPage } = usePagination();
   const [search, setSearch] = React.useState('');
@@ -155,10 +154,13 @@ export default function ExpensesPage() {
         </div>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: `${tExp('property')}: ${tCommon('all')}`,
+            ...Object.fromEntries(properties.map((p) => [p.id, p.name])),
+          }}
           value={propertyId || '__all__'}
           onValueChange={(v) => {
-            setPropertyId(v === '__all__' ? '' : v);
+            setPropertyId(!v || v === '__all__' ? '' : v);
             resetPage();
           }}
         >
@@ -178,10 +180,17 @@ export default function ExpensesPage() {
         </Select>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: `${tExp('category')}: ${tCommon('all')}`,
+            ...Object.fromEntries(
+              CATEGORIES.map((cat) => [cat, tExp(`categories.${cat}`)]),
+            ),
+          }}
           value={category || '__all__'}
           onValueChange={(v) => {
-            setCategory(v === '__all__' ? '' : (v as ExpenseCategory));
+            setCategory(
+              !v || v === '__all__' ? '' : (v as ExpenseCategory),
+            );
             resetPage();
           }}
         >
@@ -201,10 +210,16 @@ export default function ExpensesPage() {
         </Select>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: tCommon('all'),
+            POSTED: tExp('statuses.POSTED'),
+            REVERSED: tExp('statuses.REVERSED'),
+          }}
           value={statusFilter || '__all__'}
           onValueChange={(v) => {
-            setStatusFilter(v === '__all__' ? '' : (v as TransactionStatus));
+            setStatusFilter(
+              !v || v === '__all__' ? '' : (v as TransactionStatus),
+            );
             resetPage();
           }}
         >

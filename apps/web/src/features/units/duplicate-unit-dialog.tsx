@@ -76,7 +76,6 @@ export function DuplicateUnitDialog({
   const tUnits = useTranslations('units');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const duplicateMutation = useDuplicateUnit();
 
@@ -440,10 +439,12 @@ export function DuplicateUnitDialog({
                     {tUnits('duplicate.targetProperty')}
                   </Label>
                   <Select
-                    dir={dir}
+                    items={Object.fromEntries(
+                      properties.map((p) => [p.id, p.name]),
+                    )}
                     disabled={lockProperty || properties.length <= 1}
-                    value={targetPropertyId || undefined}
-                    onValueChange={setTargetPropertyId}
+                    value={targetPropertyId || null}
+                    onValueChange={(v) => setTargetPropertyId(v ?? '')}
                   >
                     <SelectTrigger id="dup-property" className="h-9">
                       <SelectValue placeholder={tUnits('selectProperty')} />

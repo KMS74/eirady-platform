@@ -59,7 +59,6 @@ export default function UnitsPage() {
   const tUnits = useTranslations('units');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const { page, limit, setPage, setLimit, resetPage } = usePagination();
   const [search, setSearch] = React.useState('');
@@ -133,10 +132,13 @@ export default function UnitsPage() {
         </div>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: `${tUnits('property')}: ${tCommon('all')}`,
+            ...Object.fromEntries(activeProperties.map((p) => [p.id, p.name])),
+          }}
           value={propertyIdFilter || '__all__'}
           onValueChange={(v) => {
-            setPropertyIdFilter(v === '__all__' ? '' : v);
+            setPropertyIdFilter(!v || v === '__all__' ? '' : v);
             resetPage();
           }}
         >
@@ -156,11 +158,15 @@ export default function UnitsPage() {
         </Select>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: `${tUnits('occupancy')}: ${tCommon('all')}`,
+            OCCUPIED: tUnits('occupancyStatuses.OCCUPIED'),
+            VACANT: tUnits('occupancyStatuses.VACANT'),
+          }}
           value={occupancyFilter || '__all__'}
           onValueChange={(v) => {
             setOccupancyFilter(
-              v === '__all__' ? '' : (v as UnitOccupancyStatus),
+              !v || v === '__all__' ? '' : (v as UnitOccupancyStatus),
             );
             resetPage();
           }}

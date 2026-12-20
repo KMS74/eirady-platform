@@ -111,7 +111,6 @@ export function UnitFormDialog({
   const tUnits = useTranslations('units');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const createMutation = useCreateUnit();
   const updateMutation = useUpdateUnit();
@@ -253,10 +252,12 @@ export function UnitFormDialog({
                     name="propertyId"
                     render={({ field }) => (
                       <Select
-                        dir={dir}
+                        items={Object.fromEntries(
+                          properties.map((p) => [p.id, p.name]),
+                        )}
                         disabled={Boolean(defaultPropertyId)}
-                        value={field.value || undefined}
-                        onValueChange={field.onChange}
+                        value={field.value || null}
+                        onValueChange={(v) => field.onChange(v ?? '')}
                       >
                         <SelectTrigger
                           id="unit-property"
@@ -366,9 +367,16 @@ export function UnitFormDialog({
                     name="unitType"
                     render={({ field }) => (
                       <Select
-                        dir={dir}
+                        items={Object.fromEntries(
+                          UNIT_TYPE_VALUES.map((ut) => [
+                            ut,
+                            tUnits(`types.${ut}`),
+                          ]),
+                        )}
                         value={field.value}
-                        onValueChange={field.onChange}
+                        onValueChange={(v) => {
+                          if (v) field.onChange(v);
+                        }}
                       >
                         <SelectTrigger id="unit-type">
                           <SelectValue />

@@ -126,7 +126,6 @@ export function RecordPaymentDialog({
   const tApp = useTranslations('app');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const leasesQuery = useLeases({ limit: 100 });
   const createPaymentMutation = useCreatePayment();
@@ -334,10 +333,15 @@ export function RecordPaymentDialog({
                   name="leaseId"
                   render={({ field }) => (
                     <Select
-                      dir={dir}
+                      items={Object.fromEntries(
+                        leases.map((lease) => [
+                          lease.id,
+                          `${lease.tenantName} — ${lease.unitNumber} (${lease.propertyName})`,
+                        ]),
+                      )}
                       disabled={Boolean(defaultLeaseId)}
-                      value={field.value || undefined}
-                      onValueChange={field.onChange}
+                      value={field.value || null}
+                      onValueChange={(v) => field.onChange(v ?? '')}
                     >
                       <SelectTrigger id="pay-lease">
                         <SelectValue placeholder={tPay('selectLease')} />

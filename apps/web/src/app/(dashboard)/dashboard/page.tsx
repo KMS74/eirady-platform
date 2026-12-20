@@ -108,7 +108,6 @@ export default function FinancialDashboardPage() {
   const tNav = useTranslations('nav');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const ArrowCorner = locale === 'ar' ? ArrowUpLeft : ArrowUpRight;
 
   const initialBounds = React.useMemo(
@@ -263,9 +262,16 @@ export default function FinancialDashboardPage() {
 
             <div className="w-full sm:w-52">
               <Select
-                dir={dir}
+                items={{
+                  __all__: t('allProperties'),
+                  ...Object.fromEntries(
+                    activeProperties.map((p) => [p.id, p.name]),
+                  ),
+                }}
                 value={propertyId || '__all__'}
-                onValueChange={(v) => setPropertyId(v === '__all__' ? '' : v)}
+                onValueChange={(v) =>
+                  setPropertyId(!v || v === '__all__' ? '' : v)
+                }
               >
                 <SelectTrigger className="h-9 text-xs">
                   <SelectValue />

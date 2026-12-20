@@ -140,7 +140,6 @@ export function RecordExpenseDialog({
   const tApp = useTranslations('app');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const propertiesQuery = useProperties({ status: 'ACTIVE', limit: 100 });
   const createExpenseMutation = useCreateExpense();
@@ -272,9 +271,11 @@ export function RecordExpenseDialog({
                     name="propertyId"
                     render={({ field }) => (
                       <Select
-                        dir={dir}
-                        value={field.value || undefined}
-                        onValueChange={field.onChange}
+                        items={Object.fromEntries(
+                          properties.map((p) => [p.id, p.name]),
+                        )}
+                        value={field.value || null}
+                        onValueChange={(v) => field.onChange(v ?? '')}
                       >
                         <SelectTrigger id="exp-property">
                           <SelectValue
@@ -305,10 +306,15 @@ export function RecordExpenseDialog({
                     name="unitId"
                     render={({ field }) => (
                       <Select
-                        dir={dir}
+                        items={{
+                          __whole__: tExp('wholeProperty'),
+                          ...Object.fromEntries(
+                            units.map((u) => [u.id, u.unitNumber]),
+                          ),
+                        }}
                         disabled={!selectedPropertyId}
                         value={field.value || '__whole__'}
-                        onValueChange={field.onChange}
+                        onValueChange={(v) => field.onChange(v ?? '__whole__')}
                       >
                         <SelectTrigger id="exp-unit">
                           <SelectValue />

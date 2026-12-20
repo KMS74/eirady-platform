@@ -48,7 +48,6 @@ export default function RentSchedulesPage() {
   const tLeases = useTranslations('leases');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const searchParams = useSearchParams();
   const initialStatusParam = searchParams.get('status');
@@ -130,10 +129,13 @@ export default function RentSchedulesPage() {
       {/* Filters */}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Select
-          dir={dir}
+          items={{
+            __all__: `${tLeases('property')}: ${tCommon('all')}`,
+            ...Object.fromEntries(properties.map((p) => [p.id, p.name])),
+          }}
           value={propertyId || '__all__'}
           onValueChange={(v) => {
-            setPropertyId(v === '__all__' ? '' : v);
+            setPropertyId(!v || v === '__all__' ? '' : v);
             resetPage();
           }}
         >
@@ -153,11 +155,19 @@ export default function RentSchedulesPage() {
         </Select>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: `${tSched('status')}: ${tCommon('all')}`,
+            OVERDUE: tSched('statuses.OVERDUE'),
+            PARTIALLY_PAID: tSched('statuses.PARTIALLY_PAID'),
+            DUE: tSched('statuses.DUE'),
+            UPCOMING: tSched('statuses.UPCOMING'),
+            PAID: tSched('statuses.PAID'),
+            VOIDED: tSched('statuses.VOIDED'),
+          }}
           value={statusFilter || '__all__'}
           onValueChange={(v) => {
             setStatusFilter(
-              v === '__all__' ? '' : (v as RentScheduleStatus),
+              !v || v === '__all__' ? '' : (v as RentScheduleStatus),
             );
             resetPage();
           }}

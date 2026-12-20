@@ -61,7 +61,6 @@ export default function PaymentsPage() {
   const tLeases = useTranslations('leases');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const { page, limit, setPage, setLimit, resetPage } = usePagination();
   const [search, setSearch] = React.useState('');
@@ -150,10 +149,13 @@ export default function PaymentsPage() {
         </div>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: `${tLeases('property')}: ${tCommon('all')}`,
+            ...Object.fromEntries(properties.map((p) => [p.id, p.name])),
+          }}
           value={propertyId || '__all__'}
           onValueChange={(v) => {
-            setPropertyId(v === '__all__' ? '' : v);
+            setPropertyId(!v || v === '__all__' ? '' : v);
             resetPage();
           }}
         >
@@ -173,10 +175,18 @@ export default function PaymentsPage() {
         </Select>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: `${tPay('paymentMethod')}: ${tCommon('all')}`,
+            INSTAPAY: tLeases('paymentMethods.INSTAPAY'),
+            CASH: tLeases('paymentMethods.CASH'),
+            BANK_TRANSFER: tLeases('paymentMethods.BANK_TRANSFER'),
+            OTHER: tLeases('paymentMethods.OTHER'),
+          }}
           value={paymentMethod || '__all__'}
           onValueChange={(v) => {
-            setPaymentMethod(v === '__all__' ? '' : (v as PaymentMethod));
+            setPaymentMethod(
+              !v || v === '__all__' ? '' : (v as PaymentMethod),
+            );
             resetPage();
           }}
         >
@@ -203,10 +213,16 @@ export default function PaymentsPage() {
         </Select>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: tCommon('all'),
+            POSTED: tPay('statuses.POSTED'),
+            REVERSED: tPay('statuses.REVERSED'),
+          }}
           value={statusFilter || '__all__'}
           onValueChange={(v) => {
-            setStatusFilter(v === '__all__' ? '' : (v as TransactionStatus));
+            setStatusFilter(
+              !v || v === '__all__' ? '' : (v as TransactionStatus),
+            );
             resetPage();
           }}
         >

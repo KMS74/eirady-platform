@@ -56,7 +56,6 @@ export default function PropertiesPage() {
   const tProp = useTranslations('properties');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const { page, limit, setPage, setLimit, resetPage } = usePagination();
   const [search, setSearch] = React.useState('');
@@ -146,9 +145,14 @@ export default function PropertiesPage() {
         </div>
         <div className="w-full sm:w-52">
           <Select
-            dir={dir}
+            items={{
+              ACTIVE: tProp('statuses.ACTIVE'),
+              ARCHIVED: tProp('statuses.ARCHIVED'),
+              ALL: tCommon('all'),
+            }}
             value={statusFilter}
             onValueChange={(val) => {
+              if (!val) return;
               setStatusFilter(val as 'ACTIVE' | 'ARCHIVED' | 'ALL');
               resetPage();
             }}
