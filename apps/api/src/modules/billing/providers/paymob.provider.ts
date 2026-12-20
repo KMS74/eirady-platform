@@ -174,6 +174,7 @@ export class PaymobBillingProvider implements BillingProvider {
     const requestBody = {
       amount: input.amountCents,
       currency: input.currency,
+      expiration: input.expirationSeconds,
       payment_methods: integrationIds,
       items: [
         {

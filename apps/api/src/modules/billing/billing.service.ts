@@ -10,9 +10,11 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
+  BillingErrorCode,
   type BillingInterval,
   type BillingInvoiceDto,
   type BillingInvoiceStatus,
+  CHECKOUT_SESSION_TTL_MINUTES,
   type CheckoutSessionResponseDto,
   DEFAULT_CURRENCY,
   DEFAULT_LOCALE,
@@ -168,6 +170,8 @@ export class BillingService {
       paymentMethodLabel: invoice.paymentMethodLabel,
       providerOrderId: invoice.providerOrderId,
       providerTxnId: invoice.providerTxnId,
+      checkoutUrl: invoice.status === 'PENDING' ? invoice.checkoutUrl : null,
+      expiresAt: invoice.expiresAt ? invoice.expiresAt.toISOString() : null,
       periodStart: invoice.periodStart
         ? invoice.periodStart.toISOString()
         : null,
@@ -185,12 +189,46 @@ export class BillingService {
     };
   }
 
+  private getCheckoutTtlMinutes(): number {
+    return (
+      this.configService.get('CHECKOUT_SESSION_TTL_MINUTES', { infer: true }) ??
+      CHECKOUT_SESSION_TTL_MINUTES
+    );
+  }
+
+  async expireStalePendingInvoices(
+    ownerId?: string,
+    now = new Date(),
+  ): Promise<number> {
+    const ttlMs = this.getCheckoutTtlMinutes() * 60 * 1000;
+    const legacyCutoff = new Date(now.getTime() - ttlMs);
+
+    const result = await this.prisma.billingInvoice.updateMany({
+      where: {
+        status: 'PENDING',
+        ...(ownerId ? { ownerId } : {}),
+        OR: [
+          { expiresAt: { lte: now } },
+          { expiresAt: null, createdAt: { lte: legacyCutoff } },
+        ],
+      },
+      data: {
+        status: 'EXPIRED',
+        checkoutUrl: null,
+      },
+    });
+
+    return result.count;
+  }
+
   async getSubscription(ownerId: string): Promise<SubscriptionDto> {
     const sub = await this.entitlementsService.ensureSubscriptionRecord(ownerId);
     return this.toSubscriptionDto(sub);
   }
 
   async listInvoices(ownerId: string): Promise<BillingInvoiceDto[]> {
+    await this.expireStalePendingInvoices(ownerId);
+
     const rows = await this.prisma.billingInvoice.findMany({
       where: { ownerId },
       orderBy: { createdAt: 'desc' },
@@ -203,6 +241,8 @@ export class BillingService {
     ownerId: string,
     invoiceId: string,
   ): Promise<BillingInvoiceDto> {
+    await this.expireStalePendingInvoices(ownerId);
+
     const row = await this.prisma.billingInvoice.findFirst({
       where: { id: invoiceId, ownerId },
       include: {
@@ -222,10 +262,98 @@ export class BillingService {
     return this.toInvoiceDto(row);
   }
 
+  async cancelPendingInvoice(
+    ownerId: string,
+    invoiceId: string,
+  ): Promise<BillingInvoiceDto> {
+    await this.expireStalePendingInvoices(ownerId);
+
+    const invoice = await this.prisma.billingInvoice.findFirst({
+      where: { id: invoiceId, ownerId },
+    });
+    if (!invoice) {
+      throw new NotFoundException('Billing invoice not found');
+    }
+    if (invoice.status === 'EXPIRED') {
+      return this.toInvoiceDto(invoice);
+    }
+    if (invoice.status !== 'PENDING') {
+      throw new ConflictException(
+        'Only an active pending checkout invoice can be canceled',
+      );
+    }
+
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const next = await tx.billingInvoice.update({
+        where: { id: invoice.id },
+        data: {
+          status: 'EXPIRED',
+          checkoutUrl: null,
+        },
+      });
+
+      await this.auditLogs.record(
+        {
+          ownerId,
+          actorUserId: ownerId,
+          entityType: 'BILLING_INVOICE',
+          entityId: invoice.id,
+          action: AuditAction.UPDATE,
+          beforeSnapshot: {
+            status: invoice.status,
+            number: invoice.number,
+          },
+          afterSnapshot: {
+            status: next.status,
+            number: next.number,
+          },
+          reason: 'User canceled pending checkout invoice',
+        },
+        tx,
+      );
+
+      return next;
+    });
+
+    return this.toInvoiceDto(updated);
+  }
+
   private generateInvoiceNumber(now: Date): string {
     const year = now.getUTCFullYear();
     const suffix = randomInt(100000, 999999);
     return `EIR-${year}-${suffix}`;
+  }
+
+  private isResumablePendingInvoice(
+    existing: BillingInvoice,
+    plan: PlanCode,
+    interval: BillingInterval,
+    quotedAmount: string,
+    now: Date,
+  ): boolean {
+    if (existing.status !== 'PENDING' || !existing.checkoutUrl) {
+      return false;
+    }
+    if (existing.provider !== this.provider.name) {
+      return false;
+    }
+    if (existing.expiresAt && existing.expiresAt.getTime() <= now.getTime()) {
+      return false;
+    }
+    return (
+      existing.plan === plan &&
+      existing.interval === interval &&
+      toMoneyString(existing.amount) === quotedAmount
+    );
+  }
+
+  private buildPendingCheckoutConflict(existing: BillingInvoice): ConflictException {
+    return new ConflictException({
+      code: BillingErrorCode.PENDING_CHECKOUT_EXISTS,
+      message:
+        'You already have an active pending payment. Continue the existing checkout or cancel it before starting a new one.',
+      pendingInvoice: this.toInvoiceDto(existing),
+    });
   }
 
   async startCheckout(
@@ -241,9 +369,15 @@ export class BillingService {
     }
 
     const now = new Date();
-    const [user, sub] = await Promise.all([
+    await this.expireStalePendingInvoices(ownerId, now);
+
+    const [user, sub, existingPending] = await Promise.all([
       this.prisma.user.findUnique({ where: { id: ownerId } }),
       this.entitlementsService.ensureSubscriptionRecord(ownerId, now),
+      this.prisma.billingInvoice.findFirst({
+        where: { ownerId, status: 'PENDING' },
+        orderBy: { createdAt: 'desc' },
+      }),
     ]);
 
     if (!user) {
@@ -260,52 +394,165 @@ export class BillingService {
       );
     }
 
+    const quotedAmountText = quote.amountDue.toFixed(2);
+
+    if (existingPending) {
+      if (
+        !dto.replacePending &&
+        this.isResumablePendingInvoice(
+          existingPending,
+          quote.plan,
+          quote.interval,
+          quotedAmountText,
+          now,
+        ) &&
+        existingPending.checkoutUrl
+      ) {
+        return {
+          invoice: this.toInvoiceDto(existingPending),
+          checkoutUrl: existingPending.checkoutUrl,
+          provider: this.provider.name,
+          resumed: true,
+        };
+      }
+
+      if (!dto.replacePending) {
+        throw this.buildPendingCheckoutConflict(existingPending);
+      }
+
+      await this.prisma.$transaction(async (tx) => {
+        await tx.billingInvoice.update({
+          where: { id: existingPending.id },
+          data: {
+            status: 'EXPIRED',
+            checkoutUrl: null,
+          },
+        });
+
+        await this.auditLogs.record(
+          {
+            ownerId,
+            actorUserId: ownerId,
+            entityType: 'BILLING_INVOICE',
+            entityId: existingPending.id,
+            action: AuditAction.UPDATE,
+            beforeSnapshot: {
+              status: existingPending.status,
+              number: existingPending.number,
+              plan: existingPending.plan,
+              interval: existingPending.interval,
+            },
+            afterSnapshot: {
+              status: 'EXPIRED',
+              number: existingPending.number,
+            },
+            reason: `Replaced by new checkout for ${quote.plan} (${quote.interval})`,
+          },
+          tx,
+        );
+      });
+    }
+
+    const ttlMinutes = this.getCheckoutTtlMinutes();
+    const expiresAt = new Date(now.getTime() + ttlMinutes * 60 * 1000);
     const invoiceNumber = this.generateInvoiceNumber(now);
-    const createdInvoice = await this.prisma.billingInvoice.create({
-      data: {
-        ownerId,
-        subscriptionId: sub.id,
-        customerName: user.businessName ?? user.fullName,
-        customerEmail: user.email,
-        number: invoiceNumber,
-        plan: quote.plan,
-        interval: quote.interval,
-        listPrice: new Prisma.Decimal(quote.listPrice.toFixed(2)),
-        creditApplied: new Prisma.Decimal(quote.creditApplied.toFixed(2)),
-        amount: new Prisma.Decimal(quote.amountDue.toFixed(2)),
-        currency: DEFAULT_CURRENCY,
-        status: 'PENDING',
-        provider: this.provider.name,
-        periodStart: quote.periodStart,
-        periodEnd: quote.periodEnd,
-      },
-    });
+
+    let createdInvoice: BillingInvoice;
+    try {
+      createdInvoice = await this.prisma.billingInvoice.create({
+        data: {
+          ownerId,
+          subscriptionId: sub.id,
+          customerName: user.businessName ?? user.fullName,
+          customerEmail: user.email,
+          number: invoiceNumber,
+          plan: quote.plan,
+          interval: quote.interval,
+          listPrice: new Prisma.Decimal(quote.listPrice.toFixed(2)),
+          creditApplied: new Prisma.Decimal(quote.creditApplied.toFixed(2)),
+          amount: new Prisma.Decimal(quotedAmountText),
+          currency: DEFAULT_CURRENCY,
+          status: 'PENDING',
+          provider: this.provider.name,
+          expiresAt,
+          periodStart: quote.periodStart,
+          periodEnd: quote.periodEnd,
+        },
+      });
+    } catch (error) {
+      // Handle concurrent double-click race hitting partial unique index
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        const concurrentPending = await this.prisma.billingInvoice.findFirst({
+          where: { ownerId, status: 'PENDING' },
+          orderBy: { createdAt: 'desc' },
+        });
+        if (concurrentPending) {
+          if (
+            this.isResumablePendingInvoice(
+              concurrentPending,
+              quote.plan,
+              quote.interval,
+              quotedAmountText,
+              now,
+            ) &&
+            concurrentPending.checkoutUrl
+          ) {
+            return {
+              invoice: this.toInvoiceDto(concurrentPending),
+              checkoutUrl: concurrentPending.checkoutUrl,
+              provider: this.provider.name,
+              resumed: true,
+            };
+          }
+          throw this.buildPendingCheckoutConflict(concurrentPending);
+        }
+      }
+      throw error;
+    }
 
     const nameParts = user.fullName.trim().split(/\s+/);
     const firstName = nameParts[0] ?? 'Landlord';
     const lastName =
       nameParts.length > 1 ? nameParts.slice(1).join(' ') : 'Account';
 
-    const amountCents = Math.round(Number(quote.amountDue.toFixed(2)) * 100);
-    const session = await this.provider.createCheckout({
-      invoiceId: createdInvoice.id,
-      invoiceNumber: createdInvoice.number,
-      plan: quote.plan,
-      interval: quote.interval,
-      amountCents,
-      currency: DEFAULT_CURRENCY,
-      customer: {
-        firstName,
-        lastName,
-        email: user.email,
-        phone: user.phone ?? '+201000000000',
-      },
-    });
+    const amountCents = Math.round(Number(quotedAmountText) * 100);
+    let session;
+    try {
+      session = await this.provider.createCheckout({
+        invoiceId: createdInvoice.id,
+        invoiceNumber: createdInvoice.number,
+        plan: quote.plan,
+        interval: quote.interval,
+        amountCents,
+        currency: DEFAULT_CURRENCY,
+        expirationSeconds: ttlMinutes * 60,
+        customer: {
+          firstName,
+          lastName,
+          email: user.email,
+          phone: user.phone ?? '+201000000000',
+        },
+      });
+    } catch (error) {
+      await this.prisma.billingInvoice
+        .update({
+          where: { id: createdInvoice.id },
+          data: { status: 'FAILED', checkoutUrl: null },
+        })
+        .catch(() => undefined);
+      throw error;
+    }
 
     const updatedInvoice = await this.prisma.$transaction(async (tx) => {
       const inv = await tx.billingInvoice.update({
         where: { id: createdInvoice.id },
-        data: { providerOrderId: session.providerOrderId },
+        data: {
+          providerOrderId: session.providerOrderId,
+          checkoutUrl: session.checkoutUrl,
+        },
       });
 
       await this.auditLogs.record(
@@ -322,6 +569,7 @@ export class BillingService {
             amount: inv.amount.toFixed(2),
             provider: inv.provider,
             providerOrderId: inv.providerOrderId,
+            expiresAt: inv.expiresAt?.toISOString() ?? null,
           },
         },
         tx,
@@ -334,6 +582,7 @@ export class BillingService {
       invoice: this.toInvoiceDto(updatedInvoice),
       checkoutUrl: session.checkoutUrl,
       provider: session.provider,
+      resumed: false,
     };
   }
 
@@ -532,11 +781,20 @@ export class BillingService {
     }
 
     if (!parsed.success) {
+      if (invoice.status === 'EXPIRED') {
+        await this.prisma.billingWebhookEvent.update({
+          where: { id: webhookEvent.id },
+          data: { processedAt: now },
+        });
+        return { received: true, status: 'EXPIRED' };
+      }
+
       await this.prisma.$transaction([
         this.prisma.billingInvoice.update({
           where: { id: invoice.id },
           data: {
             status: 'FAILED',
+            checkoutUrl: null,
             ...(parsed.providerTxnId
               ? { providerTxnId: parsed.providerTxnId }
               : {}),
@@ -553,7 +811,36 @@ export class BillingService {
       return { received: true, status: 'FAILED' };
     }
 
+    const wasLateSettlementAfterExpiry = invoice.status === 'EXPIRED';
+    let settledNow = false;
+
     await this.prisma.$transaction(async (tx) => {
+      // Guard against concurrent double-settlement of the same invoice
+      const claimed = await tx.billingInvoice.updateMany({
+        where: { id: invoice.id, status: { not: 'PAID' } },
+        data: {
+          status: 'PAID',
+          paidAt: now,
+          checkoutUrl: null,
+          ...(parsed.providerTxnId
+            ? { providerTxnId: parsed.providerTxnId }
+            : {}),
+          ...(parsed.paymentMethodLabel
+            ? { paymentMethodLabel: parsed.paymentMethodLabel }
+            : {}),
+        },
+      });
+
+      if (claimed.count === 0) {
+        await tx.billingWebhookEvent.update({
+          where: { id: webhookEvent.id },
+          data: { processedAt: now },
+        });
+        return;
+      }
+
+      settledNow = true;
+
       const sub = invoice.subscriptionId
         ? await tx.subscription.findUnique({
             where: { id: invoice.subscriptionId },
@@ -571,16 +858,8 @@ export class BillingService {
       await tx.billingInvoice.update({
         where: { id: invoice.id },
         data: {
-          status: 'PAID',
-          paidAt: now,
           periodStart,
           periodEnd,
-          ...(parsed.providerTxnId
-            ? { providerTxnId: parsed.providerTxnId }
-            : {}),
-          ...(parsed.paymentMethodLabel
-            ? { paymentMethodLabel: parsed.paymentMethodLabel }
-            : {}),
         },
       });
 
@@ -597,6 +876,19 @@ export class BillingService {
 
       const invoiceOwnerId = invoice.ownerId;
       const invoiceSubscriptionId = invoice.subscriptionId;
+
+      // Late-webhook safety: expire any newer PENDING checkout so the owner cannot pay twice
+      await tx.billingInvoice.updateMany({
+        where: {
+          ownerId: invoiceOwnerId,
+          status: 'PENDING',
+          id: { not: invoice.id },
+        },
+        data: {
+          status: 'EXPIRED',
+          checkoutUrl: null,
+        },
+      });
 
       await tx.subscription.update({
         where: { id: invoiceSubscriptionId },
@@ -650,8 +942,11 @@ export class BillingService {
             amount: amountText,
             periodStart: periodStart.toISOString(),
             periodEnd: periodEnd.toISOString(),
+            lateSettlementAfterExpiry: wasLateSettlementAfterExpiry,
           },
-          reason: `Settled invoice ${invoice.number} via ${parsed.provider}`,
+          reason: wasLateSettlementAfterExpiry
+            ? `Late payment settled expired invoice ${invoice.number} via ${parsed.provider}`
+            : `Settled invoice ${invoice.number} via ${parsed.provider}`,
         },
         tx,
       );
@@ -661,6 +956,10 @@ export class BillingService {
         data: { processedAt: now },
       });
     });
+
+    if (!settledNow) {
+      return { received: true, duplicate: true };
+    }
 
     const owner = invoice.ownerId
       ? await this.prisma.user.findUnique({
@@ -764,6 +1063,8 @@ export class BillingService {
   async runDailyLifecycle(
     now = new Date(),
   ): Promise<SubscriptionLifecycleRunResultDto> {
+    await this.expireStalePendingInvoices(undefined, now);
+
     const candidates = await this.prisma.subscription.findMany({
       where: {
         status: {

@@ -16,6 +16,7 @@ export interface CreateCheckoutInput {
   interval: BillingInterval;
   amountCents: number;
   currency: string;
+  expirationSeconds: number;
   customer: BillingCheckoutCustomer;
 }
 
