@@ -879,6 +879,8 @@ export interface BillingInvoiceDto {
   paymentMethodLabel: string | null;
   providerOrderId: string | null;
   providerTxnId: string | null;
+  checkoutUrl: string | null;
+  expiresAt: string | null;
   periodStart: string | null;
   periodEnd: string | null;
   paidAt: string | null;
@@ -893,6 +895,7 @@ export interface CheckoutSessionResponseDto {
   invoice: BillingInvoiceDto;
   checkoutUrl: string;
   provider: 'paymob' | 'mock';
+  resumed: boolean;
 }
 
 export interface SubscriptionLifecycleRunResultDto {
