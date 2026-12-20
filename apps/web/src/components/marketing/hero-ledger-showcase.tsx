@@ -173,7 +173,7 @@ export function HeroLedgerShowcase({
               <div
                 role="tablist"
                 aria-label={uiCopy.exploreLabel}
-                className="grid grid-cols-3 gap-1.5"
+                className="flex flex-wrap gap-1.5 sm:grid sm:grid-cols-3"
               >
                 {stages.map((stage) => {
                   const active = stage.id === activeStage;
@@ -185,7 +185,7 @@ export function HeroLedgerShowcase({
                       aria-selected={active}
                       onClick={() => setActiveStage(stage.id)}
                       className={cn(
-                        'flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:text-sm',
+                        'flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-center text-xs font-semibold leading-snug transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:text-sm',
                         active
                           ? 'bg-brand text-brand-foreground shadow-xs'
                           : 'text-muted-foreground hover:bg-muted hover:text-foreground',
@@ -194,7 +194,7 @@ export function HeroLedgerShowcase({
                       <span className="font-mono text-[11px] opacity-80 tabular-nums">
                         {stage.num}
                       </span>
-                      <span className="truncate">{stage.label}</span>
+                      <span className="whitespace-nowrap">{stage.label}</span>
                     </button>
                   );
                 })}

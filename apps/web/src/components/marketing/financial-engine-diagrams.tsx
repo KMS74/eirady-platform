@@ -151,7 +151,7 @@ export function FinancialEngineDiagrams() {
       className="scroll-mt-20 border-b border-border/80 bg-background py-16 sm:py-22"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div className="space-y-6">
           <div className="max-w-2xl space-y-2.5">
             <h2 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               {copy.title}
@@ -161,11 +161,11 @@ export function FinancialEngineDiagrams() {
             </p>
           </div>
 
-          {/* Clean Segmented Pillar Switcher */}
+          {/* Clean Segmented Pillar Switcher — Full Untrimmed Labels */}
           <div
             role="tablist"
             aria-label={copy.title}
-            className="inline-grid grid-cols-3 gap-1 rounded-xl border border-border bg-muted/45 p-1 sm:w-fit"
+            className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-muted/45 p-1.5 sm:inline-flex"
           >
             {tabMeta.map(({ key, icon: Icon }) => {
               const active = activeTab === key;
@@ -177,20 +177,22 @@ export function FinancialEngineDiagrams() {
                   aria-selected={active}
                   onClick={() => setActiveTab(key)}
                   className={cn(
-                    'flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:px-3.5 sm:text-sm',
+                    'flex min-h-10 flex-1 items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:flex-none sm:text-sm',
                     active
-                      ? 'bg-card text-foreground shadow-xs'
+                      ? 'bg-card text-foreground shadow-xs ring-1 ring-border/80 dark:bg-background'
                       : 'text-muted-foreground hover:text-foreground',
                   )}
                 >
                   <Icon
                     className={cn(
-                      'h-3.5 w-3.5 shrink-0',
+                      'h-4 w-4 shrink-0',
                       active ? 'text-brand' : 'text-muted-foreground',
                     )}
                     aria-hidden="true"
                   />
-                  <span className="truncate">{copy.tabs[key].label}</span>
+                  <span className="whitespace-nowrap">
+                    {copy.tabs[key].label}
+                  </span>
                 </button>
               );
             })}
