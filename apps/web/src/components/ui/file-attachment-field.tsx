@@ -6,7 +6,7 @@ import {
   AlertCircle,
   CheckCircle2,
   CloudUpload,
-  ExternalLink,
+  Eye,
   FileText,
   ImageIcon,
   Loader2,
@@ -17,6 +17,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { BILLING_KEYS } from '@/features/billing/hooks';
+import { AttachmentPreviewDialog } from '@/components/ui/attachment-preview-dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -45,6 +46,7 @@ export interface UploadedAttachmentValue {
   mimeType: string;
   sizeBytes: number;
   previewUrl?: string;
+  downloadUrl?: string;
 }
 
 export interface FileAttachmentFieldProps {
@@ -104,27 +106,36 @@ export function FileAttachmentField({
   const queryClient = useQueryClient();
 
   const inputRef = React.useRef<HTMLInputElement | null>(null);
-  const previewUrlRef = React.useRef<string | undefined>(value?.previewUrl);
+  const localObjectUrlRef = React.useRef<string | null>(null);
 
   const [isDragging, setIsDragging] = React.useState(false);
   const [isUploading, setIsUploading] = React.useState(false);
+  const [previewOpen, setPreviewOpen] = React.useState(false);
   const [pendingFileMeta, setPendingFileMeta] = React.useState<{
     name: string;
     sizeBytes: number;
   } | null>(null);
   const [inlineError, setInlineError] = React.useState<string | null>(null);
 
+  const revokeLocalObjectUrl = React.useCallback(() => {
+    if (localObjectUrlRef.current) {
+      URL.revokeObjectURL(localObjectUrlRef.current);
+      localObjectUrlRef.current = null;
+    }
+  }, []);
+
   React.useEffect(() => {
-    previewUrlRef.current = value?.previewUrl;
-  }, [value?.previewUrl]);
+    if (!value) {
+      setPreviewOpen(false);
+      revokeLocalObjectUrl();
+    }
+  }, [value, revokeLocalObjectUrl]);
 
   React.useEffect(() => {
     return () => {
-      if (previewUrlRef.current) {
-        URL.revokeObjectURL(previewUrlRef.current);
-      }
+      revokeLocalObjectUrl();
     };
-  }, []);
+  }, [revokeLocalObjectUrl]);
 
   const setUploadingState = React.useCallback(
     (next: boolean) => {
@@ -155,12 +166,10 @@ export function FileAttachmentField({
         const uploaded = await uploadAttachmentFile(entityType, file);
 
         // Revoke any previous local object URL before assigning the new one
-        if (previewUrlRef.current) {
-          URL.revokeObjectURL(previewUrlRef.current);
-        }
+        revokeLocalObjectUrl();
 
         const localPreviewUrl = URL.createObjectURL(file);
-        previewUrlRef.current = localPreviewUrl;
+        localObjectUrlRef.current = localPreviewUrl;
 
         onChange({
           id: uploaded.id,
@@ -168,6 +177,7 @@ export function FileAttachmentField({
           mimeType: uploaded.mimeType || file.type,
           sizeBytes: uploaded.sizeBytes || file.size,
           previewUrl: localPreviewUrl,
+          downloadUrl: uploaded.downloadUrl,
         });
         void queryClient.invalidateQueries({ queryKey: BILLING_KEYS.entitlements });
       } catch (error) {
@@ -182,7 +192,15 @@ export function FileAttachmentField({
         }
       }
     },
-    [entityType, locale, onChange, queryClient, setUploadingState, tAtt],
+    [
+      entityType,
+      locale,
+      onChange,
+      queryClient,
+      revokeLocalObjectUrl,
+      setUploadingState,
+      tAtt,
+    ],
   );
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -226,15 +244,16 @@ export function FileAttachmentField({
   };
 
   const handleRemove = () => {
-    if (previewUrlRef.current) {
-      URL.revokeObjectURL(previewUrlRef.current);
-      previewUrlRef.current = undefined;
-    }
+    setPreviewOpen(false);
+    revokeLocalObjectUrl();
     setInlineError(null);
     onChange(null);
   };
 
   const isImage = Boolean(value?.mimeType.startsWith('image/'));
+  const canPreview = Boolean(
+    value && (value.previewUrl || value.downloadUrl || value.id),
+  );
   const formatBadge = value
     ? getFileFormatBadge(value.mimeType, value.name)
     : null;
@@ -302,13 +321,7 @@ export function FileAttachmentField({
                   <TooltipTrigger asChild>
                     <button
                       type="button"
-                      onClick={() =>
-                        window.open(
-                          value.previewUrl,
-                          '_blank',
-                          'noopener,noreferrer',
-                        )
-                      }
+                      onClick={() => setPreviewOpen(true)}
                       aria-label={tAtt('preview')}
                       className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
@@ -318,6 +331,29 @@ export function FileAttachmentField({
                         alt={value.name}
                         className="h-full w-full object-cover"
                       />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>{tAtt('preview')}</TooltipContent>
+                </Tooltip>
+              ) : canPreview ? (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewOpen(true)}
+                      aria-label={tAtt('preview')}
+                      className={cn(
+                        'flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        formatBadge === 'PDF'
+                          ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-400'
+                          : 'border-brand/25 bg-brand-subtle text-brand',
+                      )}
+                    >
+                      {formatBadge === 'PDF' ? (
+                        <FileText className="h-5 w-5" />
+                      ) : (
+                        <ImageIcon className="h-5 w-5" />
+                      )}
                     </button>
                   </TooltipTrigger>
                   <TooltipContent>{tAtt('preview')}</TooltipContent>
@@ -362,17 +398,15 @@ export function FileAttachmentField({
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-1.5 sm:shrink-0 sm:flex-nowrap">
-              {value.previewUrl ? (
+              {canPreview ? (
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
                   className="h-9 gap-1.5 px-2.5 text-xs sm:h-8"
-                  onClick={() =>
-                    window.open(value.previewUrl, '_blank', 'noopener,noreferrer')
-                  }
+                  onClick={() => setPreviewOpen(true)}
                 >
-                  <ExternalLink className="h-3.5 w-3.5" />
+                  <Eye className="h-3.5 w-3.5" />
                   <span>{tAtt('preview')}</span>
                 </Button>
               ) : null}
@@ -462,6 +496,12 @@ export function FileAttachmentField({
           <span>{inlineError}</span>
         </p>
       ) : null}
+
+      <AttachmentPreviewDialog
+        open={previewOpen && Boolean(value)}
+        onOpenChange={setPreviewOpen}
+        attachment={value}
+      />
     </div>
   );
 }
