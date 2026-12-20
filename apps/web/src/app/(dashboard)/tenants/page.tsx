@@ -196,32 +196,38 @@ export default function TenantsPage() {
                     <TableCell className="text-end">
                       <div className="flex items-center justify-end gap-1">
                         <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              render={<Link href={`/tenants/${tenant.id}`} />}
-                              nativeButton={false}
-                              variant="ghost"
-                              size="sm"
-                              aria-label={tCommon('view')}
-                            >
-                              <Eye className="h-4 w-4" />
-                            </Button>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                render={
+                                  <Link href={`/tenants/${tenant.id}`} />
+                                }
+                                nativeButton={false}
+                                variant="ghost"
+                                size="sm"
+                                aria-label={tCommon('view')}
+                              />
+                            }
+                          >
+                            <Eye className="h-4 w-4" />
                           </TooltipTrigger>
                           <TooltipContent>{tCommon('view')}</TooltipContent>
                         </Tooltip>
                         <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              aria-label={tCommon('edit')}
-                              onClick={() => {
-                                setEditingTenant(tenant);
-                                setDialogOpen(true);
-                              }}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                aria-label={tCommon('edit')}
+                                onClick={() => {
+                                  setEditingTenant(tenant);
+                                  setDialogOpen(true);
+                                }}
+                              />
+                            }
+                          >
+                            <Pencil className="h-4 w-4" />
                           </TooltipTrigger>
                           <TooltipContent>{tCommon('edit')}</TooltipContent>
                         </Tooltip>

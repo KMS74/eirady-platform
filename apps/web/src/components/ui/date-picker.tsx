@@ -156,15 +156,17 @@ export function DatePicker({
 
         {clearable && value && !disabled ? (
           <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={handleClear}
-                aria-label={tCommon('clear')}
-                className="absolute end-7 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  aria-label={tCommon('clear')}
+                  className="absolute end-7 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                />
+              }
+            >
+              <X className="h-3.5 w-3.5" />
             </TooltipTrigger>
             <TooltipContent>{tCommon('clear')}</TooltipContent>
           </Tooltip>

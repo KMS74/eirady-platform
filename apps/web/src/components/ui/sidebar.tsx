@@ -128,7 +128,7 @@ export const SidebarProvider = React.forwardRef<
 
   return (
     <SidebarContext.Provider value={contextValue}>
-      <TooltipProvider delayDuration={0}>
+      <TooltipProvider delay={0}>
         <div
           ref={ref}
           style={
@@ -236,27 +236,29 @@ export const SidebarTrigger = React.forwardRef<
 
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          ref={ref}
-          type="button"
-          data-sidebar="trigger"
-          variant="ghost"
-          size="icon"
-          aria-label={tNav('toggleSidebar')}
-          className={cn(
-            'h-9 w-9 text-muted-foreground hover:text-foreground',
-            className,
-          )}
-          onClick={(event) => {
-            onClick?.(event);
-            toggleSidebar();
-          }}
-          {...props}
-        >
-          <PanelLeft className="h-5 w-5 rtl:scale-x-[-1]" />
-          <span className="sr-only">{tNav('toggleSidebar')}</span>
-        </Button>
+      <TooltipTrigger
+        render={
+          <Button
+            ref={ref}
+            type="button"
+            data-sidebar="trigger"
+            variant="ghost"
+            size="icon"
+            aria-label={tNav('toggleSidebar')}
+            className={cn(
+              'h-9 w-9 text-muted-foreground hover:text-foreground',
+              className,
+            )}
+            onClick={(event) => {
+              onClick?.(event);
+              toggleSidebar();
+            }}
+            {...props}
+          />
+        }
+      >
+        <PanelLeft className="h-5 w-5 rtl:scale-x-[-1]" />
+        <span className="sr-only">{tNav('toggleSidebar')}</span>
       </TooltipTrigger>
       <TooltipContent>{tNav('toggleSidebar')}</TooltipContent>
     </Tooltip>
@@ -483,7 +485,7 @@ export const SidebarMenuButton = React.forwardRef<
 
     return (
       <Tooltip>
-        <TooltipTrigger asChild>{button}</TooltipTrigger>
+        <TooltipTrigger render={button} />
         <TooltipContent
           side={tooltipSide}
           align="center"

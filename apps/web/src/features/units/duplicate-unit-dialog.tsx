@@ -650,15 +650,17 @@ export function DuplicateUnitDialog({
                         />
                         {copies.length > 1 ? (
                           <Tooltip>
-                            <TooltipTrigger asChild>
-                              <button
-                                type="button"
-                                aria-label={tUnits('duplicate.removeItem')}
-                                onClick={() => handleRemoveIndex(idx)}
-                                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive"
-                              >
-                                <X className="h-3.5 w-3.5" />
-                              </button>
+                            <TooltipTrigger
+                              render={
+                                <button
+                                  type="button"
+                                  aria-label={tUnits('duplicate.removeItem')}
+                                  onClick={() => handleRemoveIndex(idx)}
+                                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive"
+                                />
+                              }
+                            >
+                              <X className="h-3.5 w-3.5" />
                             </TooltipTrigger>
                             <TooltipContent>
                               {tUnits('duplicate.removeItem')}

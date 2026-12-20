@@ -131,13 +131,15 @@ export function NotificationItem({
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pt-0.5">
           <div className="flex min-w-0 items-center gap-2">
             <Tooltip>
-              <TooltipTrigger asChild>
-                <span
-                  onClick={(e) => e.stopPropagation()}
-                  className="shrink-0 text-[11px] text-muted-foreground/80 tabular-nums"
-                >
-                  {relativeTime}
-                </span>
+              <TooltipTrigger
+                render={
+                  <span
+                    onClick={(e) => e.stopPropagation()}
+                    className="shrink-0 text-[11px] text-muted-foreground/80 tabular-nums"
+                  />
+                }
+              >
+                {relativeTime}
               </TooltipTrigger>
               <TooltipContent side="bottom">{exactDateTime}</TooltipContent>
             </Tooltip>
@@ -163,23 +165,25 @@ export function NotificationItem({
             onClick={(e) => e.stopPropagation()}
           >
             <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-muted-foreground hover:text-foreground sm:h-7 sm:w-7"
-                  aria-label={isUnread ? t('markRead') : t('markUnread')}
-                  onClick={() =>
-                    isUnread ? onMarkRead(item.id) : onMarkUnread(item.id)
-                  }
-                >
-                  {isUnread ? (
-                    <Check className="h-3.5 w-3.5" />
-                  ) : (
-                    <Mail className="h-3.5 w-3.5" />
-                  )}
-                </Button>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-muted-foreground hover:text-foreground sm:h-7 sm:w-7"
+                    aria-label={isUnread ? t('markRead') : t('markUnread')}
+                    onClick={() =>
+                      isUnread ? onMarkRead(item.id) : onMarkUnread(item.id)
+                    }
+                  />
+                }
+              >
+                {isUnread ? (
+                  <Check className="h-3.5 w-3.5" />
+                ) : (
+                  <Mail className="h-3.5 w-3.5" />
+                )}
               </TooltipTrigger>
               <TooltipContent side="bottom">
                 {isUnread ? t('markRead') : t('markUnread')}
@@ -187,17 +191,19 @@ export function NotificationItem({
             </Tooltip>
 
             <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-muted-foreground hover:text-destructive sm:h-7 sm:w-7"
-                  aria-label={t('dismiss')}
-                  onClick={() => onDelete(item.id)}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-muted-foreground hover:text-destructive sm:h-7 sm:w-7"
+                    aria-label={t('dismiss')}
+                    onClick={() => onDelete(item.id)}
+                  />
+                }
+              >
+                <Trash2 className="h-3.5 w-3.5" />
               </TooltipTrigger>
               <TooltipContent side="bottom">{t('dismiss')}</TooltipContent>
             </Tooltip>

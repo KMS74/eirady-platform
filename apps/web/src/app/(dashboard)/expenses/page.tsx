@@ -356,17 +356,19 @@ export default function ExpensesPage() {
                       <div className="flex items-center justify-end gap-1">
                         {exp.attachmentId ? (
                           <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                aria-label={tExp('invoiceFile')}
-                                onClick={() =>
-                                  setPreviewAttachmentId(exp.attachmentId!)
-                                }
-                              >
-                                <Paperclip className="h-4 w-4" />
-                              </Button>
+                            <TooltipTrigger
+                              render={
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  aria-label={tExp('invoiceFile')}
+                                  onClick={() =>
+                                    setPreviewAttachmentId(exp.attachmentId!)
+                                  }
+                                />
+                              }
+                            >
+                              <Paperclip className="h-4 w-4" />
                             </TooltipTrigger>
                             <TooltipContent>
                               {tExp('invoiceFile')}
@@ -375,15 +377,17 @@ export default function ExpensesPage() {
                         ) : null}
                         {!isReversed ? (
                           <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                aria-label={tExp('reverseExpense')}
-                                onClick={() => setReversingExpense(exp)}
-                              >
-                                <RotateCcw className="h-4 w-4 text-destructive" />
-                              </Button>
+                            <TooltipTrigger
+                              render={
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  aria-label={tExp('reverseExpense')}
+                                  onClick={() => setReversingExpense(exp)}
+                                />
+                              }
+                            >
+                              <RotateCcw className="h-4 w-4 text-destructive" />
                             </TooltipTrigger>
                             <TooltipContent>
                               {tExp('reverseExpense')}

@@ -275,29 +275,33 @@ export default function LeasesPage() {
                     <TableCell className="text-end">
                       <div className="flex items-center justify-end gap-1">
                         <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              aria-label={tCommon('edit')}
-                              onClick={() => setEditingLeaseId(lease.id)}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                aria-label={tCommon('edit')}
+                                onClick={() => setEditingLeaseId(lease.id)}
+                              />
+                            }
+                          >
+                            <Pencil className="h-4 w-4" />
                           </TooltipTrigger>
                           <TooltipContent>{tCommon('edit')}</TooltipContent>
                         </Tooltip>
                         <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                              aria-label={tCommon('delete')}
-                              onClick={() => setDeletingLeaseId(lease.id)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                aria-label={tCommon('delete')}
+                                onClick={() => setDeletingLeaseId(lease.id)}
+                              />
+                            }
+                          >
+                            <Trash2 className="h-4 w-4" />
                           </TooltipTrigger>
                           <TooltipContent>{tCommon('delete')}</TooltipContent>
                         </Tooltip>

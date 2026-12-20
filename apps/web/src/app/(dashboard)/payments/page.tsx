@@ -410,18 +410,22 @@ export default function PaymentsPage() {
                     <TableCell className="text-end">
                       <div className="flex items-center justify-end gap-1">
                         <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              render={
-                                <Link href={`/payments/${payment.id}/receipt`} />
-                              }
-                              nativeButton={false}
-                              variant="ghost"
-                              size="sm"
-                              aria-label={tPay('viewReceipt')}
-                            >
-                              <Printer className="h-4 w-4" />
-                            </Button>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                render={
+                                  <Link
+                                    href={`/payments/${payment.id}/receipt`}
+                                  />
+                                }
+                                nativeButton={false}
+                                variant="ghost"
+                                size="sm"
+                                aria-label={tPay('viewReceipt')}
+                              />
+                            }
+                          >
+                            <Printer className="h-4 w-4" />
                           </TooltipTrigger>
                           <TooltipContent>{tPay('viewReceipt')}</TooltipContent>
                         </Tooltip>
@@ -436,15 +440,17 @@ export default function PaymentsPage() {
                         ) : null}
                         {!isReversed ? (
                           <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                aria-label={tPay('reversePayment')}
-                                onClick={() => setReversingPayment(payment)}
-                              >
-                                <RotateCcw className="h-4 w-4 text-destructive" />
-                              </Button>
+                            <TooltipTrigger
+                              render={
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  aria-label={tPay('reversePayment')}
+                                  onClick={() => setReversingPayment(payment)}
+                                />
+                              }
+                            >
+                              <RotateCcw className="h-4 w-4 text-destructive" />
                             </TooltipTrigger>
                             <TooltipContent>
                               {tPay('reversePayment')}

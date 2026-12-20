@@ -81,14 +81,16 @@ const PRESET_KEYS: readonly DatePresetKey[] = [
 function MetricInfoTooltip({ text }: { text: string }) {
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground/70 transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label={text}
-        >
-          <Info className="h-3.5 w-3.5" />
-        </button>
+      <TooltipTrigger
+        render={
+          <button
+            type="button"
+            className="inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground/70 transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={text}
+          />
+        }
+      >
+        <Info className="h-3.5 w-3.5" />
       </TooltipTrigger>
       <TooltipContent className="max-w-xs leading-relaxed">
         {text}
