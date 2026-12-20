@@ -160,3 +160,32 @@ When you buy `eirady.com`:
 2. **Database Migrations**:
    - All Prisma migrations are additive where possible. Never run `prisma migrate reset` in production.
    - Before major schema changes, take a Neon branch snapshot so you can point-in-time recover in seconds.
+
+---
+
+## 6. Alternative: Deploying `apps/api` on Vercel Serverless (Zero Credit Card)
+
+If you don't have an international credit/debit card for Render, you can host **both** `apps/web` and `apps/api` as two separate Vercel projects from the same pnpm monorepo (`$0/mo`, no card, never expires):
+
+1. **Create a second Vercel project (`eirady-api`)** from the same GitHub repository:
+   - **Framework Preset:** `Other`
+   - **Root Directory:** `apps/api`
+   - **Build Command (Override ON):**
+     ```bash
+     cd ../.. && pnpm --filter @pms/shared build && pnpm --filter @pms/api prisma:generate && pnpm --filter @pms/api prisma:deploy && pnpm --filter @pms/api build
+     ```
+2. **Environment variables on `eirady-api` (Production):**
+   - `NODE_ENV=production`
+   - `ENABLE_NOTIFICATIONS_WORKER=false` *(disables BullMQ/Redis cleanly; emails fall back to direct SMTP)*
+   - `TRUST_PROXY_HOPS=2`
+   - `DATABASE_URL` (Neon pooled + `&connect_timeout=15`) & `DIRECT_URL` (Neon direct)
+   - `CORS_ORIGIN=https://<web-project>.vercel.app`, `APP_PUBLIC_URL=https://<web-project>.vercel.app`, `API_PUBLIC_URL=https://<api-project>.vercel.app`
+   - `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`
+   - `CRON_SECRET` (random 32+ char hex — automatically sent by Vercel Cron to `/api/v1/internal/cron/daily` at `04:30 UTC` daily via `apps/api/vercel.json`)
+   - Backblaze B2 `S3_*`, SMTP (`smtp.gmail.com:465` or Resend/Brevo), and Paymob `PAYMOB_*` variables.
+   - Omit `COOKIE_DOMAIN`.
+3. **Update the web project (`eirady`)** on Vercel:
+   - Set `API_PROXY_TARGET=https://<api-project>.vercel.app` and `NEXT_PUBLIC_API_URL=/api/v1`, then redeploy.
+4. **Update Paymob Webhook URL** to `https://<api-project>.vercel.app/api/v1/billing/webhooks/paymob`.
+5. **Known Hobby limit:** Vercel Serverless Functions cap request bodies at **4.5 MB** (attachments ≤ 4 MB upload cleanly; larger files return `413` until moved to direct presigned uploads or a container host).
+

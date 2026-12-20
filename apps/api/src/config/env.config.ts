@@ -21,6 +21,7 @@ export const envSchema = z
     REDIS_PORT: z.coerce.number().int().positive().default(6379),
     REDIS_URL: z.string().url().optional(),
     COOKIE_DOMAIN: z.string().optional(),
+    CRON_SECRET: z.string().min(16).optional(),
     SENTRY_DSN: z.string().url().optional(),
     ENABLE_NOTIFICATIONS_WORKER: z
       .enum(['true', 'false'])

@@ -54,6 +54,19 @@ describe('validateEnv production fail-fast checks', () => {
     expect(parsed.COOKIE_DOMAIN).toBe('.eirady.com');
   });
 
+  it('validates optional CRON_SECRET minimum length', () => {
+    expect(
+      validateEnv({
+        ...BASE_PROD_ENV,
+        CRON_SECRET: '0123456789abcdef0123456789abcdef',
+      }).CRON_SECRET,
+    ).toBe('0123456789abcdef0123456789abcdef');
+
+    expect(() =>
+      validateEnv({ ...BASE_PROD_ENV, CRON_SECRET: 'too-short' }),
+    ).toThrow(/CRON_SECRET/);
+  });
+
   it('rejects mock billing, mock mail, localhost origins, default S3, missing DIRECT_URL, and public-suffix COOKIE_DOMAIN in production', () => {
     expect(() =>
       validateEnv({ ...BASE_PROD_ENV, BILLING_PROVIDER: 'mock' }),
