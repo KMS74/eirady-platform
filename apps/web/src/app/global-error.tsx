@@ -19,7 +19,7 @@ export default function GlobalError({
   return (
     <html>
       <body className="flex min-h-screen items-center justify-center bg-background p-6 text-foreground">
-        <div className="max-w-md space-y-4 rounded-xl border border-border bg-card p-6 text-center shadow-sm">
+        <div className="max-w-md space-y-4 rounded-xl border border-border bg-card p-6 text-center shadow-xs">
           <h2 className="text-lg font-bold">Something went wrong</h2>
           <p className="text-sm text-muted-foreground">
             An unexpected error occurred. Please try again.

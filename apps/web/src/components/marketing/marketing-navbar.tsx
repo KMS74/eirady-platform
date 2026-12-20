@@ -56,9 +56,9 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                   isActive
-                    ? 'bg-card font-semibold text-foreground shadow-sm dark:bg-white/[0.09]'
+                    ? 'bg-card font-semibold text-foreground shadow-xs dark:bg-white/[0.09]'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -76,29 +76,42 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
 
           {isAuthenticated ? (
             <Button
-              asChild
+              render={<Link href="/dashboard" />}
+              nativeButton={false}
               size="sm"
               className="h-8 px-2.5 text-xs sm:h-9 sm:px-4 sm:text-sm"
             >
-              <Link href="/dashboard">{copy.openDashboard}</Link>
+              {copy.openDashboard}
             </Button>
           ) : (
             <>
               {/* Compact primary CTA visible even on mobile header */}
               <Button
-                asChild
+                render={<Link href="/register" />}
+                nativeButton={false}
                 size="sm"
                 className="h-8 px-3 text-xs sm:hidden"
               >
-                <Link href="/register">{copy.createAccount}</Link>
+                {copy.createAccount}
               </Button>
 
               <div className="hidden items-center gap-2 sm:flex">
-                <Button asChild variant="ghost" size="sm" className="h-9 px-3.5">
-                  <Link href="/login">{copy.signIn}</Link>
+                <Button
+                  render={<Link href="/login" />}
+                  nativeButton={false}
+                  variant="ghost"
+                  size="sm"
+                  className="h-9 px-3.5"
+                >
+                  {copy.signIn}
                 </Button>
-                <Button asChild size="sm" className="h-9 px-4">
-                  <Link href="/register">{copy.createAccount}</Link>
+                <Button
+                  render={<Link href="/register" />}
+                  nativeButton={false}
+                  size="sm"
+                  className="h-9 px-4"
+                >
+                  {copy.createAccount}
                 </Button>
               </div>
             </>
@@ -155,22 +168,41 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
             </div>
 
             {isAuthenticated ? (
-              <Button asChild size="sm" className="h-10 w-full">
-                <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
-                  {copy.openDashboard}
-                </Link>
+              <Button
+                render={
+                  <Link href="/dashboard" onClick={() => setMobileOpen(false)} />
+                }
+                nativeButton={false}
+                size="sm"
+                className="h-10 w-full"
+              >
+                {copy.openDashboard}
               </Button>
             ) : (
               <div className="grid grid-cols-2 gap-2">
-                <Button asChild variant="outline" size="sm" className="h-10">
-                  <Link href="/login" onClick={() => setMobileOpen(false)}>
-                    {copy.signIn}
-                  </Link>
+                <Button
+                  render={
+                    <Link href="/login" onClick={() => setMobileOpen(false)} />
+                  }
+                  nativeButton={false}
+                  variant="outline"
+                  size="sm"
+                  className="h-10"
+                >
+                  {copy.signIn}
                 </Button>
-                <Button asChild size="sm" className="h-10">
-                  <Link href="/register" onClick={() => setMobileOpen(false)}>
-                    {copy.createAccount}
-                  </Link>
+                <Button
+                  render={
+                    <Link
+                      href="/register"
+                      onClick={() => setMobileOpen(false)}
+                    />
+                  }
+                  nativeButton={false}
+                  size="sm"
+                  className="h-10"
+                >
+                  {copy.createAccount}
                 </Button>
               </div>
             )}

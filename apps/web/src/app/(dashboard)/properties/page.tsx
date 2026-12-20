@@ -56,7 +56,6 @@ export default function PropertiesPage() {
   const tProp = useTranslations('properties');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const { page, limit, setPage, setLimit, resetPage } = usePagination();
   const [search, setSearch] = React.useState('');
@@ -146,9 +145,14 @@ export default function PropertiesPage() {
         </div>
         <div className="w-full sm:w-52">
           <Select
-            dir={dir}
+            items={{
+              ACTIVE: tProp('statuses.ACTIVE'),
+              ARCHIVED: tProp('statuses.ARCHIVED'),
+              ALL: tCommon('all'),
+            }}
             value={statusFilter}
             onValueChange={(val) => {
+              if (!val) return;
               setStatusFilter(val as 'ACTIVE' | 'ARCHIVED' | 'ALL');
               resetPage();
             }}
@@ -260,58 +264,67 @@ export default function PropertiesPage() {
                   <TableCell className="text-end">
                     <div className="flex items-center justify-end gap-1">
                       <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            asChild
-                            variant="ghost"
-                            size="sm"
-                            aria-label={tCommon('view')}
-                          >
-                            <Link href={`/properties/${property.id}`}>
-                              <Eye className="h-4 w-4" />
-                            </Link>
-                          </Button>
+                        <TooltipTrigger
+                          render={
+                            <Button
+                              render={
+                                <Link href={`/properties/${property.id}`} />
+                              }
+                              nativeButton={false}
+                              variant="ghost"
+                              size="sm"
+                              aria-label={tCommon('view')}
+                            />
+                          }
+                        >
+                          <Eye className="h-4 w-4" />
                         </TooltipTrigger>
                         <TooltipContent>{tCommon('view')}</TooltipContent>
                       </Tooltip>
                       <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            aria-label={tCommon('edit')}
-                            onClick={() => handleOpenEdit(property)}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
+                        <TooltipTrigger
+                          render={
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-label={tCommon('edit')}
+                              onClick={() => handleOpenEdit(property)}
+                            />
+                          }
+                        >
+                          <Pencil className="h-4 w-4" />
                         </TooltipTrigger>
                         <TooltipContent>{tCommon('edit')}</TooltipContent>
                       </Tooltip>
                       {property.status === 'ACTIVE' ? (
                         <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              aria-label={tCommon('archive')}
-                              onClick={() => setArchivingProperty(property)}
-                            >
-                              <Archive className="h-4 w-4 text-muted-foreground" />
-                            </Button>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                aria-label={tCommon('archive')}
+                                onClick={() => setArchivingProperty(property)}
+                              />
+                            }
+                          >
+                            <Archive className="h-4 w-4 text-muted-foreground" />
                           </TooltipTrigger>
                           <TooltipContent>{tCommon('archive')}</TooltipContent>
                         </Tooltip>
                       ) : (
                         <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              aria-label={tCommon('restore')}
-                              onClick={() => void handleRestore(property)}
-                            >
-                              <RotateCcw className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                            </Button>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                aria-label={tCommon('restore')}
+                                onClick={() => void handleRestore(property)}
+                              />
+                            }
+                          >
+                            <RotateCcw className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                           </TooltipTrigger>
                           <TooltipContent>{tCommon('restore')}</TooltipContent>
                         </Tooltip>

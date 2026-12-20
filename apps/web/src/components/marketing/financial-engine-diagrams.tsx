@@ -76,7 +76,7 @@ export function FinancialEngineDiagrams() {
                 aria-selected={isActive}
                 onClick={() => setActiveTab(tab.key)}
                 className={cn(
-                  'flex items-center gap-3 rounded-xl border px-4 py-3 text-start text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'flex items-center gap-3 rounded-xl border px-4 py-3 text-start text-sm font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                   isActive
                     ? 'border-brand bg-brand-subtle/70 text-foreground dark:bg-brand-subtle'
                     : 'border-border bg-card text-muted-foreground hover:border-brand/40 hover:text-foreground',
@@ -112,7 +112,7 @@ export function FinancialEngineDiagrams() {
               </div>
 
               <div className="grid items-center gap-5 lg:grid-cols-12">
-                <div className="rounded-xl border border-white/10 bg-[#0E151D] p-5 text-white shadow-sm lg:col-span-4">
+                <div className="rounded-xl border border-white/10 bg-[#0E151D] p-5 text-white shadow-xs lg:col-span-4">
                   <div className="flex items-center gap-2 text-xs text-emerald-400">
                     <Wallet className="h-4 w-4" />
                     <span>{copy.tabs.split.incomingLabel}</span>

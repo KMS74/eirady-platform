@@ -150,15 +150,15 @@ export function MonthlyIncomeExpensesChart({
       {/* Crisp Custom Legend */}
       <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />
+          <span className="h-2.5 w-2.5 rounded-xs bg-emerald-500" />
           <span>{t('collectedRent')}</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-rose-500" />
+          <span className="h-2.5 w-2.5 rounded-xs bg-rose-500" />
           <span>{t('totalExpenses')}</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-slate-400/60 dark:bg-slate-500/60" />
+          <span className="h-2.5 w-2.5 rounded-xs bg-slate-400/60 dark:bg-slate-500/60" />
           <span>{t('expectedRent')}</span>
         </span>
       </div>

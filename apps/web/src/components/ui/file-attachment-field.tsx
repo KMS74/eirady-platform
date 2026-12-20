@@ -317,43 +317,47 @@ export function FileAttachmentField({
             <div className="flex min-w-0 items-center gap-3">
               {isImage && value.previewUrl ? (
                 <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => setPreviewOpen(true)}
-                      aria-label={tAtt('preview')}
-                      className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={value.previewUrl}
-                        alt={value.name}
-                        className="h-full w-full object-cover"
+                  <TooltipTrigger
+                    render={
+                      <button
+                        type="button"
+                        onClick={() => setPreviewOpen(true)}
+                        aria-label={tAtt('preview')}
+                        className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-card shadow-xs transition-transform hover:scale-[1.03] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                       />
-                    </button>
+                    }
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={value.previewUrl}
+                      alt={value.name}
+                      className="h-full w-full object-cover"
+                    />
                   </TooltipTrigger>
                   <TooltipContent>{tAtt('preview')}</TooltipContent>
                 </Tooltip>
               ) : canPreview ? (
                 <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={() => setPreviewOpen(true)}
-                      aria-label={tAtt('preview')}
-                      className={cn(
-                        'flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                        formatBadge === 'PDF'
-                          ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-400'
-                          : 'border-brand/25 bg-brand-subtle text-brand',
-                      )}
-                    >
-                      {formatBadge === 'PDF' ? (
-                        <FileText className="h-5 w-5" />
-                      ) : (
-                        <ImageIcon className="h-5 w-5" />
-                      )}
-                    </button>
+                  <TooltipTrigger
+                    render={
+                      <button
+                        type="button"
+                        onClick={() => setPreviewOpen(true)}
+                        aria-label={tAtt('preview')}
+                        className={cn(
+                          'flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border transition-transform hover:scale-[1.03] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+                          formatBadge === 'PDF'
+                            ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-400'
+                            : 'border-brand/25 bg-brand-subtle text-brand',
+                        )}
+                      />
+                    }
+                  >
+                    {formatBadge === 'PDF' ? (
+                      <FileText className="h-5 w-5" />
+                    ) : (
+                      <ImageIcon className="h-5 w-5" />
+                    )}
                   </TooltipTrigger>
                   <TooltipContent>{tAtt('preview')}</TooltipContent>
                 </Tooltip>
@@ -421,20 +425,18 @@ export function FileAttachmentField({
                 <span>{tAtt('replace')}</span>
               </Button>
               <Tooltip>
-                <TooltipTrigger asChild>
-                  <span className="inline-flex">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="h-9 w-9 text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:h-8 sm:w-8"
-                      disabled={disabled}
-                      onClick={handleRemove}
-                      aria-label={tAtt('remove')}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </span>
+                <TooltipTrigger render={<span className="inline-flex" />}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-9 w-9 text-muted-foreground hover:bg-destructive/10 hover:text-destructive sm:h-8 sm:w-8"
+                    disabled={disabled}
+                    onClick={handleRemove}
+                    aria-label={tAtt('remove')}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </TooltipTrigger>
                 <TooltipContent>{tAtt('remove')}</TooltipContent>
               </Tooltip>
@@ -458,7 +460,7 @@ export function FileAttachmentField({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            'group relative flex cursor-pointer flex-col items-center justify-center gap-2.5 rounded-xl border-[1.5px] border-dashed px-5 py-6 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'group relative flex cursor-pointer flex-col items-center justify-center gap-2.5 rounded-xl border-[1.5px] border-dashed px-5 py-6 text-center transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
             isDragging
               ? 'border-brand bg-brand-subtle/40 ring-2 ring-brand/20'
               : inlineError
@@ -472,7 +474,7 @@ export function FileAttachmentField({
               'flex h-11 w-11 items-center justify-center rounded-xl border transition-colors',
               isDragging
                 ? 'border-brand/40 bg-brand text-brand-foreground'
-                : 'border-border/80 bg-card text-muted-foreground shadow-sm group-hover:border-brand/40 group-hover:text-brand',
+                : 'border-border/80 bg-card text-muted-foreground shadow-xs group-hover:border-brand/40 group-hover:text-brand',
             )}
           >
             <CloudUpload className="h-5 w-5" />

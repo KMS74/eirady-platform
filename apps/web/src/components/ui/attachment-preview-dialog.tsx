@@ -310,15 +310,19 @@ export function AttachmentPreviewDialog({
                   </Button>
                 ) : null}
                 {externalUrl ? (
-                  <Button asChild size="sm">
-                    <a
-                      href={externalUrl}
-                      target="_blank"
-                      rel={isExternalBlob ? undefined : 'noopener noreferrer'}
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      <span>{tAtt('openInNewTab')}</span>
-                    </a>
+                  <Button
+                    render={
+                      <a
+                        href={externalUrl}
+                        target="_blank"
+                        rel={isExternalBlob ? undefined : 'noopener noreferrer'}
+                      />
+                    }
+                    nativeButton={false}
+                    size="sm"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    <span>{tAtt('openInNewTab')}</span>
                   </Button>
                 ) : null}
               </div>
@@ -343,7 +347,7 @@ export function AttachmentPreviewDialog({
                 onError={handleImageError}
                 onClick={toggleZoom}
                 className={cn(
-                  'rounded-lg shadow-sm transition-all',
+                  'rounded-lg shadow-xs transition-all',
                   isZoomed
                     ? 'max-h-none max-w-none cursor-zoom-out'
                     : 'max-h-[65dvh] max-w-full cursor-zoom-in object-contain',
@@ -387,34 +391,44 @@ export function AttachmentPreviewDialog({
           <div className="flex flex-wrap items-center justify-end gap-2">
             {externalUrl ? (
               <>
-                <Button asChild variant="outline" size="sm">
-                  <a
-                    href={externalUrl}
-                    target="_blank"
-                    rel={isExternalBlob ? undefined : 'noopener noreferrer'}
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    <span>{tAtt('openInNewTab')}</span>
-                  </a>
+                <Button
+                  render={
+                    <a
+                      href={externalUrl}
+                      target="_blank"
+                      rel={isExternalBlob ? undefined : 'noopener noreferrer'}
+                    />
+                  }
+                  nativeButton={false}
+                  variant="outline"
+                  size="sm"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  <span>{tAtt('openInNewTab')}</span>
                 </Button>
-                <Button asChild variant="outline" size="sm">
-                  <a
-                    href={inlineUrl ?? externalUrl}
-                    download={displayName}
-                    target={
-                      (inlineUrl ?? externalUrl).startsWith('blob:')
-                        ? undefined
-                        : '_blank'
-                    }
-                    rel={
-                      (inlineUrl ?? externalUrl).startsWith('blob:')
-                        ? undefined
-                        : 'noopener noreferrer'
-                    }
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    <span>{tAtt('download')}</span>
-                  </a>
+                <Button
+                  render={
+                    <a
+                      href={inlineUrl ?? externalUrl}
+                      download={displayName}
+                      target={
+                        (inlineUrl ?? externalUrl).startsWith('blob:')
+                          ? undefined
+                          : '_blank'
+                      }
+                      rel={
+                        (inlineUrl ?? externalUrl).startsWith('blob:')
+                          ? undefined
+                          : 'noopener noreferrer'
+                      }
+                    />
+                  }
+                  nativeButton={false}
+                  variant="outline"
+                  size="sm"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>{tAtt('download')}</span>
                 </Button>
               </>
             ) : null}

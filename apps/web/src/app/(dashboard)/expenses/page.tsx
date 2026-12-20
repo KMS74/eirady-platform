@@ -68,7 +68,6 @@ export default function ExpensesPage() {
   const tLeases = useTranslations('leases');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const { page, limit, setPage, setLimit, resetPage } = usePagination();
   const [search, setSearch] = React.useState('');
@@ -155,10 +154,13 @@ export default function ExpensesPage() {
         </div>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: `${tExp('property')}: ${tCommon('all')}`,
+            ...Object.fromEntries(properties.map((p) => [p.id, p.name])),
+          }}
           value={propertyId || '__all__'}
           onValueChange={(v) => {
-            setPropertyId(v === '__all__' ? '' : v);
+            setPropertyId(!v || v === '__all__' ? '' : v);
             resetPage();
           }}
         >
@@ -178,10 +180,17 @@ export default function ExpensesPage() {
         </Select>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: `${tExp('category')}: ${tCommon('all')}`,
+            ...Object.fromEntries(
+              CATEGORIES.map((cat) => [cat, tExp(`categories.${cat}`)]),
+            ),
+          }}
           value={category || '__all__'}
           onValueChange={(v) => {
-            setCategory(v === '__all__' ? '' : (v as ExpenseCategory));
+            setCategory(
+              !v || v === '__all__' ? '' : (v as ExpenseCategory),
+            );
             resetPage();
           }}
         >
@@ -201,10 +210,16 @@ export default function ExpensesPage() {
         </Select>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: tCommon('all'),
+            POSTED: tExp('statuses.POSTED'),
+            REVERSED: tExp('statuses.REVERSED'),
+          }}
           value={statusFilter || '__all__'}
           onValueChange={(v) => {
-            setStatusFilter(v === '__all__' ? '' : (v as TransactionStatus));
+            setStatusFilter(
+              !v || v === '__all__' ? '' : (v as TransactionStatus),
+            );
             resetPage();
           }}
         >
@@ -356,17 +371,19 @@ export default function ExpensesPage() {
                       <div className="flex items-center justify-end gap-1">
                         {exp.attachmentId ? (
                           <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                aria-label={tExp('invoiceFile')}
-                                onClick={() =>
-                                  setPreviewAttachmentId(exp.attachmentId!)
-                                }
-                              >
-                                <Paperclip className="h-4 w-4" />
-                              </Button>
+                            <TooltipTrigger
+                              render={
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  aria-label={tExp('invoiceFile')}
+                                  onClick={() =>
+                                    setPreviewAttachmentId(exp.attachmentId!)
+                                  }
+                                />
+                              }
+                            >
+                              <Paperclip className="h-4 w-4" />
                             </TooltipTrigger>
                             <TooltipContent>
                               {tExp('invoiceFile')}
@@ -375,15 +392,17 @@ export default function ExpensesPage() {
                         ) : null}
                         {!isReversed ? (
                           <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                aria-label={tExp('reverseExpense')}
-                                onClick={() => setReversingExpense(exp)}
-                              >
-                                <RotateCcw className="h-4 w-4 text-destructive" />
-                              </Button>
+                            <TooltipTrigger
+                              render={
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  aria-label={tExp('reverseExpense')}
+                                  onClick={() => setReversingExpense(exp)}
+                                />
+                              }
+                            >
+                              <RotateCcw className="h-4 w-4 text-destructive" />
                             </TooltipTrigger>
                             <TooltipContent>
                               {tExp('reverseExpense')}

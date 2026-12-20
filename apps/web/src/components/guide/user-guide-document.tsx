@@ -66,37 +66,50 @@ export function UserGuideDocument({
       <header className="glass-bar z-30 sm:sticky sm:top-0 print:hidden">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2">
-            <Button asChild variant="ghost" size="sm" className="gap-1.5">
-              <Link href="/">
-                <BackIcon className="h-4 w-4" />
-                <span>{content.toolbar.backHome}</span>
-              </Link>
+            <Button
+              render={<Link href="/" />}
+              nativeButton={false}
+              variant="ghost"
+              size="sm"
+              className="gap-1.5"
+            >
+              <BackIcon className="h-4 w-4" />
+              <span>{content.toolbar.backHome}</span>
             </Button>
             {isAuthenticated ? (
               <Button
-                asChild
+                render={<Link href="/dashboard" />}
+                nativeButton={false}
                 variant="ghost"
                 size="sm"
                 className="text-muted-foreground hover:text-foreground"
               >
-                <Link href="/dashboard">{content.toolbar.openApp}</Link>
+                {content.toolbar.openApp}
               </Button>
             ) : null}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="outline" size="sm" className="gap-1.5">
-              <Link href={content.toolbar.switchLangHref}>
-                <Languages className="h-4 w-4 text-muted-foreground" />
-                <span>{content.toolbar.switchLangLabel}</span>
-              </Link>
+            <Button
+              render={<Link href={content.toolbar.switchLangHref} />}
+              nativeButton={false}
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+            >
+              <Languages className="h-4 w-4 text-muted-foreground" />
+              <span>{content.toolbar.switchLangLabel}</span>
             </Button>
 
-            <Button asChild variant="outline" size="sm" className="gap-1.5">
-              <a href={content.toolbar.downloadPdfHref} download>
-                <Download className="h-4 w-4 text-brand" />
-                <span>{content.toolbar.downloadPdf}</span>
-              </a>
+            <Button
+              render={<a href={content.toolbar.downloadPdfHref} download />}
+              nativeButton={false}
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+            >
+              <Download className="h-4 w-4 text-brand" />
+              <span>{content.toolbar.downloadPdf}</span>
             </Button>
 
             <Button
@@ -115,7 +128,7 @@ export function UserGuideDocument({
       {/* Printable A4 Handbook Container */}
       <main className="mx-auto max-w-4xl space-y-7 px-4 py-8 sm:px-6 sm:py-10 print:max-w-none print:space-y-6 print:px-0 print:py-0">
         {/* Cover Banner */}
-        <article className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm print:rounded-xl print:border-slate-300 print:bg-white print:shadow-none">
+        <article className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs print:rounded-xl print:border-slate-300 print:bg-white print:shadow-none">
           <div className="bg-[#0E161E] p-7 text-white sm:p-9 print:p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">

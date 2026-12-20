@@ -70,7 +70,6 @@ export default function LeaseDetailPage() {
   const router = useRouter();
   const leaseId = params.id;
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const tLeases = useTranslations('leases');
   const tPay = useTranslations('payments');
   const tExp = useTranslations('expenses');
@@ -247,19 +246,17 @@ export default function LeaseDetailPage() {
           ) : null}
 
           <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="inline-flex">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  disabled={!lease.policy.canDelete}
-                  aria-label={tCommon('delete')}
-                  onClick={() => setDeleteLeaseOpen(true)}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </span>
+            <TooltipTrigger render={<span className="inline-flex" />}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                disabled={!lease.policy.canDelete}
+                aria-label={tCommon('delete')}
+                onClick={() => setDeleteLeaseOpen(true)}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
             </TooltipTrigger>
             <TooltipContent className="max-w-xs">
               {lease.policy.canDelete
@@ -337,7 +334,7 @@ export default function LeaseDetailPage() {
       </div>
 
       {/* Tabbed Contract Financial Workspace */}
-      <Tabs defaultValue="schedules" dir={dir} className="w-full">
+      <Tabs defaultValue="schedules" className="w-full">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <TabsList className="w-full overflow-x-auto sm:w-auto">
             <TabsTrigger value="schedules">
@@ -439,19 +436,21 @@ export default function LeaseDetailPage() {
                             {!sched.isVoided &&
                             Number(sched.allocatedAmount) > 0 ? (
                               <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    aria-label={tSched(
-                                      'paymentRollback.action',
-                                    )}
-                                    onClick={() =>
-                                      setRollbackPaymentSchedule(sched)
-                                    }
-                                  >
-                                    <RotateCcw className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-                                  </Button>
+                                <TooltipTrigger
+                                  render={
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      aria-label={tSched(
+                                        'paymentRollback.action',
+                                      )}
+                                      onClick={() =>
+                                        setRollbackPaymentSchedule(sched)
+                                      }
+                                    />
+                                  }
+                                >
+                                  <RotateCcw className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                                 </TooltipTrigger>
                                 <TooltipContent>
                                   {tSched('paymentRollback.action')}
@@ -460,15 +459,17 @@ export default function LeaseDetailPage() {
                             ) : null}
                             {!sched.isVoided ? (
                               <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    aria-label={tCommon('edit')}
-                                    onClick={() => setEditingSchedule(sched)}
-                                  >
-                                    <Pencil className="h-4 w-4" />
-                                  </Button>
+                                <TooltipTrigger
+                                  render={
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      aria-label={tCommon('edit')}
+                                      onClick={() => setEditingSchedule(sched)}
+                                    />
+                                  }
+                                >
+                                  <Pencil className="h-4 w-4" />
                                 </TooltipTrigger>
                                 <TooltipContent>
                                   {tCommon('edit')}
@@ -476,15 +477,17 @@ export default function LeaseDetailPage() {
                               </Tooltip>
                             ) : null}
                             <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  aria-label={tSched('history.action')}
-                                  onClick={() => setHistorySchedule(sched)}
-                                >
-                                  <History className="h-4 w-4" />
-                                </Button>
+                              <TooltipTrigger
+                                render={
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    aria-label={tSched('history.action')}
+                                    onClick={() => setHistorySchedule(sched)}
+                                  />
+                                }
+                              >
+                                <History className="h-4 w-4" />
                               </TooltipTrigger>
                               <TooltipContent>
                                 {tSched('history.action')}
@@ -622,15 +625,17 @@ export default function LeaseDetailPage() {
                         <TableCell className="text-end">
                           {dt.status === 'POSTED' ? (
                             <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  aria-label={tLeases('reverseDeposit')}
-                                  onClick={() => setReversingDepositId(dt.id)}
-                                >
-                                  <RotateCcw className="h-4 w-4 text-destructive" />
-                                </Button>
+                              <TooltipTrigger
+                                render={
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    aria-label={tLeases('reverseDeposit')}
+                                    onClick={() => setReversingDepositId(dt.id)}
+                                  />
+                                }
+                              >
+                                <RotateCcw className="h-4 w-4 text-destructive" />
                               </TooltipTrigger>
                               <TooltipContent>
                                 {tLeases('reverseDeposit')}

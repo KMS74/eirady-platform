@@ -18,7 +18,7 @@ export function PdfGuideSection() {
       className="scroll-mt-20 border-b border-border/80 bg-background py-14 sm:py-18"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
           <div className="grid items-center lg:grid-cols-12">
             <div className="bg-[#0E151D] p-6 text-white sm:p-8 lg:col-span-5">
               <h2 className="font-display text-xl font-bold text-white">
@@ -59,38 +59,35 @@ export function PdfGuideSection() {
 
               <div className="flex flex-col gap-2.5 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                 <Button
-                  asChild
+                  render={<a href={copy.primaryPdfHref} download />}
+                  nativeButton={false}
                   size="lg"
                   className="h-auto min-h-11 w-full gap-2 whitespace-normal bg-brand px-5 py-2.5 text-center text-sm font-semibold text-brand-foreground hover:bg-brand/90 sm:w-auto"
                 >
-                  <a href={copy.primaryPdfHref} download>
-                    <Download className="h-4 w-4 shrink-0" />
-                    <span>{copy.downloadPrimaryPdf}</span>
-                  </a>
+                  <Download className="h-4 w-4 shrink-0" />
+                  <span>{copy.downloadPrimaryPdf}</span>
                 </Button>
 
                 <Button
-                  asChild
+                  render={<a href={copy.altPdfHref} download />}
+                  nativeButton={false}
                   variant="outline"
                   size="lg"
                   className="h-auto min-h-11 w-full gap-2 whitespace-normal px-4 py-2.5 text-center text-sm font-medium sm:w-auto"
                 >
-                  <a href={copy.altPdfHref} download>
-                    <Download className="h-4 w-4 shrink-0 text-muted-foreground" />
-                    <span>{copy.downloadAltPdf}</span>
-                  </a>
+                  <Download className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <span>{copy.downloadAltPdf}</span>
                 </Button>
 
                 <Button
-                  asChild
+                  render={<Link href="/guide" />}
+                  nativeButton={false}
                   variant="ghost"
                   size="lg"
                   className="h-auto min-h-11 w-full gap-2 whitespace-normal px-4 py-2.5 text-center text-sm font-medium text-muted-foreground hover:text-foreground sm:w-auto"
                 >
-                  <Link href="/guide">
-                    <BookOpen className="h-4 w-4 shrink-0 text-brand" />
-                    <span>{copy.openInteractiveGuide}</span>
-                  </Link>
+                  <BookOpen className="h-4 w-4 shrink-0 text-brand" />
+                  <span>{copy.openInteractiveGuide}</span>
                 </Button>
               </div>
             </div>

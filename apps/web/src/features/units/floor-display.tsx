@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import {
   Popover,
+  PopoverClose,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
@@ -162,29 +163,31 @@ export function FloorPickerPopover({
 
   return (
     <Popover modal open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label={ariaLabel ?? tUnits('duplicate.selectFloorTitle')}
-          title={formattedLabel || tUnits('duplicate.selectFloorTitle')}
-          className={cn(
-            'inline-flex h-6 max-w-[116px] shrink-0 items-center gap-1 rounded-md border px-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
-            hasFloor
-              ? isCustomOverride
-                ? 'border-brand/45 bg-brand-subtle/80 text-brand hover:bg-brand-subtle'
-                : 'border-border/70 bg-muted/50 text-foreground/85 hover:border-border hover:bg-muted'
-              : isCustomOverride
-                ? 'border-dashed border-brand/45 bg-brand-subtle/30 text-brand/80 hover:bg-brand-subtle/50'
-                : 'border-dashed border-border/80 bg-transparent text-muted-foreground hover:border-brand/40 hover:text-foreground',
-            className,
-          )}
-        >
-          <Layers className="h-3 w-3 shrink-0 opacity-75" />
-          <span className="truncate">
-            {hasFloor ? formattedLabel : tUnits('duplicate.noFloorShort')}
-          </span>
-          <ChevronDown className="h-2.5 w-2.5 shrink-0 opacity-60" />
-        </button>
+      <PopoverTrigger
+        render={
+          <button
+            type="button"
+            aria-label={ariaLabel ?? tUnits('duplicate.selectFloorTitle')}
+            title={formattedLabel || tUnits('duplicate.selectFloorTitle')}
+            className={cn(
+              'inline-flex h-6 max-w-[116px] shrink-0 items-center gap-1 rounded-md border px-1.5 text-[11px] font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/35',
+              hasFloor
+                ? isCustomOverride
+                  ? 'border-brand/45 bg-brand-subtle/80 text-brand hover:bg-brand-subtle'
+                  : 'border-border/70 bg-muted/50 text-foreground/85 hover:border-border hover:bg-muted'
+                : isCustomOverride
+                  ? 'border-dashed border-brand/45 bg-brand-subtle/30 text-brand/80 hover:bg-brand-subtle/50'
+                  : 'border-dashed border-border/80 bg-transparent text-muted-foreground hover:border-brand/40 hover:text-foreground',
+              className,
+            )}
+          />
+        }
+      >
+        <Layers className="h-3 w-3 shrink-0 opacity-75" />
+        <span className="truncate">
+          {hasFloor ? formattedLabel : tUnits('duplicate.noFloorShort')}
+        </span>
+        <ChevronDown className="h-2.5 w-2.5 shrink-0 opacity-60" />
       </PopoverTrigger>
 
       <PopoverContent
@@ -192,6 +195,7 @@ export function FloorPickerPopover({
         sideOffset={6}
         className="w-72 overflow-hidden p-0"
       >
+        <PopoverClose className="sr-only">Close</PopoverClose>
         <div dir={dir} className="space-y-2.5 p-3">
           {/* Header */}
           <div className="flex items-center justify-between gap-2">

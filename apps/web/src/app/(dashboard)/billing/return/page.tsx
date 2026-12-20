@@ -203,10 +203,12 @@ export default function BillingReturnPage() {
             <p className="text-sm text-muted-foreground">
               {tBill('returnPage.failedDesc')}
             </p>
-            <Button asChild size="sm">
-              <Link href="/settings?tab=billing">
-                {tBill('returnPage.goToBilling')}
-              </Link>
+            <Button
+              render={<Link href="/settings?tab=billing" />}
+              nativeButton={false}
+              size="sm"
+            >
+              {tBill('returnPage.goToBilling')}
             </Button>
           </CardContent>
         </Card>
@@ -426,27 +428,25 @@ export default function BillingReturnPage() {
               </>
             ) : invoice ? (
               <Button
-                asChild
+                render={<Link href={`/billing/invoices/${invoice.id}`} />}
+                nativeButton={false}
                 variant="outline"
                 size="sm"
                 className="w-full gap-1.5 sm:w-auto"
               >
-                <Link href={`/billing/invoices/${invoice.id}`}>
-                  <FileText className="h-3.5 w-3.5 shrink-0" />
-                  <span>{tBill('returnPage.openInvoice')}</span>
-                </Link>
+                <FileText className="h-3.5 w-3.5 shrink-0" />
+                <span>{tBill('returnPage.openInvoice')}</span>
               </Button>
             ) : null}
 
             <Button
-              asChild
+              render={<Link href="/settings?tab=billing" />}
+              nativeButton={false}
               size="sm"
               variant={isPendingTimedOut ? 'outline' : 'default'}
               className="w-full sm:w-auto"
             >
-              <Link href="/settings?tab=billing">
-                {tBill('returnPage.goToBilling')}
-              </Link>
+              {tBill('returnPage.goToBilling')}
             </Button>
           </div>
         </CardContent>

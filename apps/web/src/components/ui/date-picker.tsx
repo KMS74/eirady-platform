@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
   Popover,
+  PopoverClose,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
@@ -122,46 +123,50 @@ export function DatePicker({
   return (
     <Popover modal open={open} onOpenChange={setOpen}>
       <div className="relative flex w-full items-center">
-        <PopoverTrigger asChild>
-          <button
-            id={id}
-            type="button"
-            disabled={disabled}
-            aria-label={ariaLabel}
-            data-invalid={ariaInvalid ? 'true' : undefined}
+        <PopoverTrigger
+          render={
+            <button
+              id={id}
+              type="button"
+              disabled={disabled}
+              aria-label={ariaLabel}
+              data-invalid={ariaInvalid ? 'true' : undefined}
+              className={cn(
+                'glass-input flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm transition-all',
+                'hover:border-brand/45 focus-visible:border-brand focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/25',
+                'disabled:cursor-not-allowed disabled:opacity-50',
+                ariaInvalid &&
+                  'border-destructive focus-visible:ring-destructive/35',
+                className,
+              )}
+            />
+          }
+        >
+          <span
             className={cn(
-              'glass-input flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm transition-all',
-              'hover:border-brand/45 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25',
-              'disabled:cursor-not-allowed disabled:opacity-50',
-              ariaInvalid &&
-                'border-destructive focus-visible:ring-destructive/35',
-              className,
+              'min-w-0 flex-1 truncate tabular-nums',
+              clearable && value && !disabled && 'pe-7',
+              value ? 'font-medium text-foreground' : 'text-muted-foreground',
             )}
           >
-            <span
-              className={cn(
-                'min-w-0 flex-1 truncate tabular-nums',
-                clearable && value && !disabled && 'pe-7',
-                value ? 'font-medium text-foreground' : 'text-muted-foreground',
-              )}
-            >
-              {displayLabel}
-            </span>
-            <CalendarIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
-          </button>
+            {displayLabel}
+          </span>
+          <CalendarIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
         </PopoverTrigger>
 
         {clearable && value && !disabled ? (
           <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={handleClear}
-                aria-label={tCommon('clear')}
-                className="absolute end-7 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
+            <TooltipTrigger
+              render={
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  aria-label={tCommon('clear')}
+                  className="absolute end-7 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                />
+              }
+            >
+              <X className="h-3.5 w-3.5" />
             </TooltipTrigger>
             <TooltipContent>{tCommon('clear')}</TooltipContent>
           </Tooltip>
@@ -172,6 +177,7 @@ export function DatePicker({
         align="start"
         className="max-h-[85dvh] w-auto overflow-y-auto overflow-x-hidden"
       >
+        <PopoverClose className="sr-only">{tCommon('close')}</PopoverClose>
         <Calendar
           mode="single"
           dir={dir}

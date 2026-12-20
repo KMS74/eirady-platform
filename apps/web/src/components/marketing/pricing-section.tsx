@@ -40,12 +40,13 @@ export function PricingSection({ isAuthenticated }: PricingSectionProps) {
 
         <div className="flex justify-center pt-1">
           <Button
-            asChild
+            render={<Link href="/pricing" />}
+            nativeButton={false}
             variant="outline"
             size="lg"
             className="h-auto min-h-10 w-full whitespace-normal px-6 py-2.5 text-center text-sm sm:w-auto"
           >
-            <Link href="/pricing">{preview.viewFullComparison}</Link>
+            {preview.viewFullComparison}
           </Button>
         </div>
       </div>

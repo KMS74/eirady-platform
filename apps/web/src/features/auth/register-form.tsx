@@ -81,7 +81,7 @@ export function RegisterForm() {
     <Card className="relative overflow-hidden">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand to-transparent opacity-80"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-linear-to-r from-transparent via-brand to-transparent opacity-80"
       />
       <CardHeader className="space-y-1.5">
         <CardTitle className="font-display text-2xl font-bold tracking-tight">

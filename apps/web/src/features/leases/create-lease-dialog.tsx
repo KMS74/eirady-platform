@@ -150,7 +150,6 @@ export function CreateLeaseDialog({
   const tApp = useTranslations('app');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const propertiesQuery = useProperties({ status: 'ACTIVE', limit: 100 });
   const tenantsQuery = useTenants({ limit: 100 });
@@ -286,9 +285,11 @@ export function CreateLeaseDialog({
                     name="propertyId"
                     render={({ field }) => (
                       <Select
-                        dir={dir}
-                        value={field.value || undefined}
-                        onValueChange={field.onChange}
+                        items={Object.fromEntries(
+                          properties.map((p) => [p.id, p.name]),
+                        )}
+                        value={field.value || null}
+                        onValueChange={(v) => field.onChange(v ?? '')}
                       >
                         <SelectTrigger id="lease-property">
                           <SelectValue
@@ -319,10 +320,15 @@ export function CreateLeaseDialog({
                     name="unitId"
                     render={({ field }) => (
                       <Select
-                        dir={dir}
+                        items={Object.fromEntries(
+                          units.map((u) => [
+                            u.id,
+                            `${u.unitNumber} (${tUnits(`occupancyStatuses.${u.occupancyStatus}`)})`,
+                          ]),
+                        )}
                         disabled={!selectedPropertyId}
-                        value={field.value || undefined}
-                        onValueChange={field.onChange}
+                        value={field.value || null}
+                        onValueChange={(v) => field.onChange(v ?? '')}
                       >
                         <SelectTrigger id="lease-unit">
                           <SelectValue placeholder={tLeases('selectUnit')} />
@@ -382,9 +388,11 @@ export function CreateLeaseDialog({
                   name="tenantId"
                   render={({ field }) => (
                     <Select
-                      dir={dir}
-                      value={field.value || undefined}
-                      onValueChange={field.onChange}
+                      items={Object.fromEntries(
+                        tenants.map((tenant) => [tenant.id, tenant.fullName]),
+                      )}
+                      value={field.value || null}
+                      onValueChange={(v) => field.onChange(v ?? '')}
                     >
                       <SelectTrigger id="lease-tenant">
                         <SelectValue placeholder={tLeases('selectTenant')} />
@@ -641,9 +649,9 @@ export function CreateLeaseDialog({
                         aria-checked={field.value === 'ACTIVE'}
                         onClick={() => field.onChange('ACTIVE')}
                         className={cn(
-                          'flex items-start gap-3 rounded-xl border p-3.5 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                          'flex items-start gap-3 rounded-xl border p-3.5 text-start transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                           field.value === 'ACTIVE'
-                            ? 'border-brand bg-brand-subtle/35 shadow-sm'
+                            ? 'border-brand bg-brand-subtle/35 shadow-xs'
                             : 'border-border bg-card hover:border-brand/40',
                         )}
                       >
@@ -673,9 +681,9 @@ export function CreateLeaseDialog({
                         aria-checked={field.value === 'DRAFT'}
                         onClick={() => field.onChange('DRAFT')}
                         className={cn(
-                          'flex items-start gap-3 rounded-xl border p-3.5 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                          'flex items-start gap-3 rounded-xl border p-3.5 text-start transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                           field.value === 'DRAFT'
-                            ? 'border-brand bg-brand-subtle/35 shadow-sm'
+                            ? 'border-brand bg-brand-subtle/35 shadow-xs'
                             : 'border-border bg-card hover:border-brand/40',
                         )}
                       >

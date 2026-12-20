@@ -111,7 +111,6 @@ export function UnitFormDialog({
   const tUnits = useTranslations('units');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const createMutation = useCreateUnit();
   const updateMutation = useUpdateUnit();
@@ -253,10 +252,12 @@ export function UnitFormDialog({
                     name="propertyId"
                     render={({ field }) => (
                       <Select
-                        dir={dir}
+                        items={Object.fromEntries(
+                          properties.map((p) => [p.id, p.name]),
+                        )}
                         disabled={Boolean(defaultPropertyId)}
-                        value={field.value || undefined}
-                        onValueChange={field.onChange}
+                        value={field.value || null}
+                        onValueChange={(v) => field.onChange(v ?? '')}
                       >
                         <SelectTrigger
                           id="unit-property"
@@ -366,9 +367,16 @@ export function UnitFormDialog({
                     name="unitType"
                     render={({ field }) => (
                       <Select
-                        dir={dir}
+                        items={Object.fromEntries(
+                          UNIT_TYPE_VALUES.map((ut) => [
+                            ut,
+                            tUnits(`types.${ut}`),
+                          ]),
+                        )}
                         value={field.value}
-                        onValueChange={field.onChange}
+                        onValueChange={(v) => {
+                          if (v) field.onChange(v);
+                        }}
                       >
                         <SelectTrigger id="unit-type">
                           <SelectValue />
@@ -449,9 +457,9 @@ export function UnitFormDialog({
                             aria-checked={selected}
                             onClick={() => field.onChange(st)}
                             className={cn(
-                              'flex flex-col items-start gap-1 rounded-xl border px-3 py-2.5 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                              'flex flex-col items-start gap-1 rounded-xl border px-3 py-2.5 text-start transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                               selected
-                                ? 'border-brand bg-brand/10 text-foreground shadow-sm ring-1 ring-brand/25 dark:bg-brand/15'
+                                ? 'border-brand bg-brand/10 text-foreground shadow-xs ring-1 ring-brand/25 dark:bg-brand/15'
                                 : 'border-border/80 bg-muted/30 text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground dark:bg-white/[0.02] dark:hover:bg-white/[0.05]',
                             )}
                           >

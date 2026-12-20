@@ -74,7 +74,6 @@ export function DataTablePagination({
 }: DataTablePaginationProps) {
   const t = useTranslations('common.pagination');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const total = meta?.total ?? 0;
   const totalPages = Math.max(1, meta?.totalPages ?? 1);
@@ -116,9 +115,13 @@ export function DataTablePagination({
             {t('rowsPerPage')}
           </span>
           <Select
-            dir={dir}
+            items={Object.fromEntries(
+              pageSizeOptions.map((size) => [String(size), String(size)]),
+            )}
             value={String(limit)}
-            onValueChange={(value) => onLimitChange(Number(value))}
+            onValueChange={(value) => {
+              if (value) onLimitChange(Number(value));
+            }}
           >
             <SelectTrigger
               className="h-9 w-[74px] text-xs tabular-nums sm:h-8"

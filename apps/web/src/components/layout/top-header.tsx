@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -115,49 +116,51 @@ export function TopHeader() {
               className="mx-0.5 hidden h-5 opacity-60 sm:block"
             />
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="h-9 gap-2 rounded-xl border border-border/70 bg-card/70 px-2 hover:border-border hover:bg-muted/60 sm:px-2.5 dark:bg-white/[0.03] dark:hover:bg-white/[0.07]"
-                >
-                  <Avatar className="h-6 w-6 ring-1 ring-brand/25">
-                    <AvatarFallback className="bg-brand/15 text-[11px] font-semibold text-brand">
-                      {getInitials(user.fullName)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="hidden max-w-[130px] truncate text-xs font-medium text-foreground sm:inline">
-                    {user.fullName}
-                  </span>
-                  <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-                </Button>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="h-9 gap-2 rounded-xl border border-border/70 bg-card/70 px-2 hover:border-border hover:bg-muted/60 sm:px-2.5 dark:bg-white/[0.03] dark:hover:bg-white/[0.07]"
+                  />
+                }
+              >
+                <Avatar className="h-6 w-6 ring-1 ring-brand/25">
+                  <AvatarFallback className="bg-brand/15 text-[11px] font-semibold text-brand">
+                    {getInitials(user.fullName)}
+                  </AvatarFallback>
+                </Avatar>
+                <span className="hidden max-w-[130px] truncate text-xs font-medium text-foreground sm:inline">
+                  {user.fullName}
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel className="font-normal">
-                  <div className="flex flex-col space-y-0.5">
-                    <p className="text-sm font-semibold text-foreground">
-                      {user.fullName}
-                    </p>
-                    <p
-                      className="truncate text-xs text-muted-foreground"
-                      dir="ltr"
-                    >
-                      {user.email}
-                    </p>
-                  </div>
-                </DropdownMenuLabel>
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-0.5">
+                      <p className="text-sm font-semibold text-foreground">
+                        {user.fullName}
+                      </p>
+                      <p
+                        className="truncate text-xs text-muted-foreground"
+                        dir="ltr"
+                      >
+                        {user.email}
+                      </p>
+                    </div>
+                  </DropdownMenuLabel>
+                </DropdownMenuGroup>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/settings">
-                    <Settings className="h-4 w-4 text-muted-foreground" />
-                    <span>{tNav('settings')}</span>
-                  </Link>
+                <DropdownMenuItem render={<Link href="/settings" />}>
+                  <Settings className="h-4 w-4 text-muted-foreground" />
+                  <span>{tNav('settings')}</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={() => void handleLogout()}
                   disabled={logoutMutation.isPending}
-                  className="text-destructive focus:text-destructive"
+                  className="text-destructive focus:text-destructive data-highlighted:text-destructive"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>{tNav('logout')}</span>
