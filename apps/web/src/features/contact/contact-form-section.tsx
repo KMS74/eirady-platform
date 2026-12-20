@@ -29,7 +29,7 @@ import {
 import { useLocale } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -188,7 +188,6 @@ export function ContactFormSection({
     register,
     control,
     handleSubmit,
-    watch,
     reset,
     setValue,
     getValues,
@@ -219,7 +218,11 @@ export function ContactFormSection({
     }
   }, [currentUser, getValues, setValue]);
 
-  const messageValue = watch('message') ?? '';
+  const messageValue = useWatch({
+    control,
+    name: 'message',
+    defaultValue: '',
+  });
   const messageLength = messageValue.length;
 
   const supportEmail = normalizeSupportEmail();

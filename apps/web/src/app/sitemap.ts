@@ -21,7 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: '/refund-policy', changeFrequency: 'yearly', priority: 0.4 },
   ];
 
-  const lastModified = new Date();
+  const lastModified = '2026-12-20';
 
   return routes.map((route) => ({
     url: `${BASE_URL}${route.path}`,

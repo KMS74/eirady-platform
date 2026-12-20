@@ -31,7 +31,7 @@ export function PricingComparisonMatrix() {
                 aria-selected={active}
                 onClick={() => setMobilePlan(code)}
                 className={cn(
-                  'min-h-9 truncate rounded-lg px-1.5 py-1.5 text-center text-[11px] font-semibold transition-all sm:px-2 sm:text-xs',
+                  'min-h-9 truncate rounded-lg px-1.5 py-1.5 text-center text-[11px] font-semibold transition-colors sm:px-2 sm:text-xs',
                   active
                     ? 'bg-brand text-brand-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground',
