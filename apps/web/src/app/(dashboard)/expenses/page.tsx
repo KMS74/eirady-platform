@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { AttachmentPreviewDialog } from '@/components/ui/attachment-preview-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -45,7 +46,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { fetchAttachmentDownloadUrl } from '@/features/attachments/api';
 import { useExpenses, useReverseExpense } from '@/features/expenses/hooks';
 import { RecordExpenseDialog } from '@/features/expenses/record-expense-dialog';
 import { useProperties } from '@/features/properties/hooks';
@@ -68,7 +68,6 @@ export default function ExpensesPage() {
   const tLeases = useTranslations('leases');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const { page, limit, setPage, setLimit, resetPage } = usePagination();
   const [search, setSearch] = React.useState('');
@@ -80,6 +79,13 @@ export default function ExpensesPage() {
   const [recordOpen, setRecordOpen] = React.useState(false);
   const [reversingExpense, setReversingExpense] =
     React.useState<ExpenseDto | null>(null);
+  const [previewAttachmentId, setPreviewAttachmentId] = React.useState<
+    string | null
+  >(null);
+  const previewAttachment = React.useMemo(
+    () => (previewAttachmentId ? { id: previewAttachmentId } : null),
+    [previewAttachmentId],
+  );
 
   const propertiesQuery = useProperties({ status: 'ALL', limit: 100 });
   const expensesQuery = useExpenses({
@@ -99,15 +105,6 @@ export default function ExpensesPage() {
   const summary = {
     total: Number(expensesQuery.data?.summary?.totalAmount ?? 0),
     count: expensesQuery.data?.summary?.postedCount ?? 0,
-  };
-
-  const handleOpenInvoice = async (attachmentId: string) => {
-    try {
-      const signed = await fetchAttachmentDownloadUrl(attachmentId);
-      window.open(signed.downloadUrl, '_blank', 'noopener,noreferrer');
-    } catch (error) {
-      toast.error(localizeApiError(error, locale));
-    }
   };
 
   const handleConfirmReverse = async (reason: string) => {
@@ -157,10 +154,13 @@ export default function ExpensesPage() {
         </div>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: `${tExp('property')}: ${tCommon('all')}`,
+            ...Object.fromEntries(properties.map((p) => [p.id, p.name])),
+          }}
           value={propertyId || '__all__'}
           onValueChange={(v) => {
-            setPropertyId(v === '__all__' ? '' : v);
+            setPropertyId(!v || v === '__all__' ? '' : v);
             resetPage();
           }}
         >
@@ -180,10 +180,17 @@ export default function ExpensesPage() {
         </Select>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: `${tExp('category')}: ${tCommon('all')}`,
+            ...Object.fromEntries(
+              CATEGORIES.map((cat) => [cat, tExp(`categories.${cat}`)]),
+            ),
+          }}
           value={category || '__all__'}
           onValueChange={(v) => {
-            setCategory(v === '__all__' ? '' : (v as ExpenseCategory));
+            setCategory(
+              !v || v === '__all__' ? '' : (v as ExpenseCategory),
+            );
             resetPage();
           }}
         >
@@ -203,10 +210,16 @@ export default function ExpensesPage() {
         </Select>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: tCommon('all'),
+            POSTED: tExp('statuses.POSTED'),
+            REVERSED: tExp('statuses.REVERSED'),
+          }}
           value={statusFilter || '__all__'}
           onValueChange={(v) => {
-            setStatusFilter(v === '__all__' ? '' : (v as TransactionStatus));
+            setStatusFilter(
+              !v || v === '__all__' ? '' : (v as TransactionStatus),
+            );
             resetPage();
           }}
         >
@@ -358,17 +371,19 @@ export default function ExpensesPage() {
                       <div className="flex items-center justify-end gap-1">
                         {exp.attachmentId ? (
                           <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                aria-label={tExp('invoiceFile')}
-                                onClick={() =>
-                                  void handleOpenInvoice(exp.attachmentId!)
-                                }
-                              >
-                                <Paperclip className="h-4 w-4" />
-                              </Button>
+                            <TooltipTrigger
+                              render={
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  aria-label={tExp('invoiceFile')}
+                                  onClick={() =>
+                                    setPreviewAttachmentId(exp.attachmentId!)
+                                  }
+                                />
+                              }
+                            >
+                              <Paperclip className="h-4 w-4" />
                             </TooltipTrigger>
                             <TooltipContent>
                               {tExp('invoiceFile')}
@@ -377,15 +392,17 @@ export default function ExpensesPage() {
                         ) : null}
                         {!isReversed ? (
                           <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                aria-label={tExp('reverseExpense')}
-                                onClick={() => setReversingExpense(exp)}
-                              >
-                                <RotateCcw className="h-4 w-4 text-destructive" />
-                              </Button>
+                            <TooltipTrigger
+                              render={
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  aria-label={tExp('reverseExpense')}
+                                  onClick={() => setReversingExpense(exp)}
+                                />
+                              }
+                            >
+                              <RotateCcw className="h-4 w-4 text-destructive" />
                             </TooltipTrigger>
                             <TooltipContent>
                               {tExp('reverseExpense')}
@@ -424,6 +441,13 @@ export default function ExpensesPage() {
         reasonLabel={tLeases('reason')}
         loading={reverseMutation.isPending}
         onConfirm={handleConfirmReverse}
+      />
+      <AttachmentPreviewDialog
+        open={Boolean(previewAttachmentId)}
+        onOpenChange={(open) => {
+          if (!open) setPreviewAttachmentId(null);
+        }}
+        attachment={previewAttachment}
       />
     </div>
   );

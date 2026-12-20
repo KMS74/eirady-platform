@@ -126,7 +126,6 @@ export function RecordPaymentDialog({
   const tApp = useTranslations('app');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const leasesQuery = useLeases({ limit: 100 });
   const createPaymentMutation = useCreatePayment();
@@ -334,10 +333,15 @@ export function RecordPaymentDialog({
                   name="leaseId"
                   render={({ field }) => (
                     <Select
-                      dir={dir}
+                      items={Object.fromEntries(
+                        leases.map((lease) => [
+                          lease.id,
+                          `${lease.tenantName} — ${lease.unitNumber} (${lease.propertyName})`,
+                        ]),
+                      )}
                       disabled={Boolean(defaultLeaseId)}
-                      value={field.value || undefined}
-                      onValueChange={field.onChange}
+                      value={field.value || null}
+                      onValueChange={(v) => field.onChange(v ?? '')}
                     >
                       <SelectTrigger id="pay-lease">
                         <SelectValue placeholder={tPay('selectLease')} />
@@ -544,9 +548,9 @@ export function RecordPaymentDialog({
                             aria-checked={isSelected}
                             onClick={() => field.onChange(pm)}
                             className={cn(
-                              'flex flex-col items-center justify-center gap-1.5 rounded-xl border px-3 py-3 text-center text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                              'flex flex-col items-center justify-center gap-1.5 rounded-xl border px-3 py-3 text-center text-xs font-medium transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                               isSelected
-                                ? 'border-brand bg-brand-subtle/40 text-foreground shadow-sm'
+                                ? 'border-brand bg-brand-subtle/40 text-foreground shadow-xs'
                                 : 'border-border bg-card text-muted-foreground hover:border-brand/40 hover:text-foreground',
                             )}
                           >
@@ -612,7 +616,7 @@ export function RecordPaymentDialog({
                         className={cn(
                           'inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all',
                           field.value === 'FIFO'
-                            ? 'bg-card text-foreground shadow-sm'
+                            ? 'bg-card text-foreground shadow-xs'
                             : 'text-muted-foreground hover:text-foreground',
                         )}
                       >
@@ -627,7 +631,7 @@ export function RecordPaymentDialog({
                         className={cn(
                           'rounded-md px-3 py-1.5 text-xs font-medium transition-all',
                           field.value === 'MANUAL'
-                            ? 'bg-card text-foreground shadow-sm'
+                            ? 'bg-card text-foreground shadow-xs'
                             : 'text-muted-foreground hover:text-foreground',
                         )}
                       >

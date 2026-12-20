@@ -78,11 +78,15 @@ export default function BillingInvoicePrintPage() {
     <div className="mx-auto max-w-[760px] space-y-5 print:max-w-none print:space-y-0">
       {/* Screen Toolbar */}
       <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 print:hidden">
-        <Button asChild variant="ghost" size="sm" className="gap-1.5 px-2">
-          <Link href="/settings?tab=billing">
-            <BackIcon className="h-4 w-4" />
-            <span>{tCommon('back')}</span>
-          </Link>
+        <Button
+          render={<Link href="/settings?tab=billing" />}
+          nativeButton={false}
+          variant="ghost"
+          size="sm"
+          className="gap-1.5 px-2"
+        >
+          <BackIcon className="h-4 w-4" />
+          <span>{tCommon('back')}</span>
         </Button>
 
         <Button

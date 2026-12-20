@@ -51,7 +51,6 @@ export function SettingsForms() {
   const tAuth = useTranslations('auth');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = React.useState(false);
@@ -257,9 +256,14 @@ export function SettingsForms() {
                 name="preferredLanguage"
                 render={({ field }) => (
                   <Select
-                    dir={dir}
+                    items={{
+                      ar: tSettings('languageAr'),
+                      en: tSettings('languageEn'),
+                    }}
                     value={field.value}
-                    onValueChange={field.onChange}
+                    onValueChange={(v) => {
+                      if (v) field.onChange(v);
+                    }}
                   >
                     <SelectTrigger id="settings-language">
                       <SelectValue />

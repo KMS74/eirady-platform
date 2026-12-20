@@ -133,19 +133,17 @@ export default function UnitDetailPage() {
             <span>{tCommon('edit')}</span>
           </Button>
           <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="inline-flex">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={unit.leases.length > 0}
-                  className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive disabled:pointer-events-none"
-                  onClick={() => setDeleteOpen(true)}
-                >
-                  <Trash2 className="h-4 w-4" />
-                  <span>{tUnits('delete.action')}</span>
-                </Button>
-              </span>
+            <TooltipTrigger render={<span className="inline-flex" />}>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={unit.leases.length > 0}
+                className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive disabled:pointer-events-none"
+                onClick={() => setDeleteOpen(true)}
+              >
+                <Trash2 className="h-4 w-4" />
+                <span>{tUnits('delete.action')}</span>
+              </Button>
             </TooltipTrigger>
             <TooltipContent>
               {unit.leases.length > 0

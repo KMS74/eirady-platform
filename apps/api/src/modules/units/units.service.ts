@@ -24,7 +24,10 @@ import {
   type LeaseCandidateForOccupancy,
 } from './domain/unit-occupancy';
 import { evaluateUnitDeletionEligibility } from './domain/unit-deletion';
-import { normalizeDuplicateUnitNumbers } from './domain/unit-duplication';
+import {
+  normalizeDuplicateUnitCopies,
+  normalizeFloorValue,
+} from './domain/unit-duplication';
 import type { CreateUnitDto } from './dto/create-unit.dto';
 import type { DuplicateUnitDto } from './dto/duplicate-unit.dto';
 import type { ListUnitsQueryDto } from './dto/list-units-query.dto';
@@ -409,8 +412,17 @@ export class UnitsService {
       targetPropertyStatus = targetProperty.status;
     }
 
+    const defaultFloor =
+      dto.floor !== undefined
+        ? normalizeFloorValue(dto.floor)
+        : sourceUnit.floor;
+
     const { normalized, duplicatesInBatch, hasEmpty } =
-      normalizeDuplicateUnitNumbers(dto.unitNumbers);
+      normalizeDuplicateUnitCopies({
+        copies: dto.copies,
+        unitNumbers: dto.unitNumbers,
+        defaultFloor,
+      });
 
     if (hasEmpty || normalized.length === 0) {
       throw new BadRequestException('Unit numbers must not be empty');
@@ -437,7 +449,7 @@ export class UnitsService {
     const existingConflicts = await this.prisma.unit.findMany({
       where: {
         propertyId: targetPropertyId,
-        unitNumber: { in: normalized },
+        unitNumber: { in: normalized.map((item) => item.unitNumber) },
       },
       select: { unitNumber: true },
     });
@@ -457,23 +469,16 @@ export class UnitsService {
       );
     }
 
-    const targetFloor =
-      dto.floor !== undefined
-        ? dto.floor && dto.floor.trim().length > 0
-          ? dto.floor.trim()
-          : null
-        : sourceUnit.floor;
-
     const createdUnits = await this.prisma.$transaction(async (tx) => {
       const results: UnitWithRelations[] = [];
 
-      for (const unitNumber of normalized) {
+      for (const item of normalized) {
         const unit = await tx.unit.create({
           data: {
             ownerId,
             propertyId: targetPropertyId,
-            unitNumber,
-            floor: targetFloor,
+            unitNumber: item.unitNumber,
+            floor: item.floor,
             unitType: sourceUnit.unitType,
             areaSqm: sourceUnit.areaSqm,
             notes: sourceUnit.notes,
@@ -499,6 +504,7 @@ export class UnitsService {
             afterSnapshot: {
               propertyId: unit.propertyId,
               unitNumber: unit.unitNumber,
+              floor: unit.floor,
               unitType: unit.unitType,
               administrativeStatus: unit.administrativeStatus,
               duplicatedFromUnitId: sourceUnit.id,

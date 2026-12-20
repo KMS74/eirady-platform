@@ -43,12 +43,18 @@ import {
 } from '@/components/ui/tooltip';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { cn, formatFloorLabel } from '@/lib/utils';
-import { FloorQuickPresets } from './floor-display';
+import { FloorPickerPopover, FloorQuickPresets } from './floor-display';
 import { useDuplicateUnit } from './hooks';
 import { generateNextUnitNumbers } from './unit-number-generator';
 
 const MAX_COPIES = 50;
 const QUICK_COPY_PRESETS = [1, 2, 3, 5, 10] as const;
+
+interface DuplicateCopyRow {
+  unitNumber: string;
+  floor: string;
+  floorOverridden: boolean;
+}
 
 export function DuplicateUnitDialog({
   open,
@@ -70,14 +76,13 @@ export function DuplicateUnitDialog({
   const tUnits = useTranslations('units');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const duplicateMutation = useDuplicateUnit();
 
   const [targetPropertyId, setTargetPropertyId] = React.useState('');
-  const [floor, setFloor] = React.useState('');
+  const [defaultFloor, setDefaultFloor] = React.useState('');
   const [copiesCount, setCopiesCount] = React.useState(1);
-  const [unitNumbers, setUnitNumbers] = React.useState<string[]>([]);
+  const [copies, setCopies] = React.useState<DuplicateCopyRow[]>([]);
 
   const takenSet = React.useMemo(() => {
     const set = new Set<string>();
@@ -99,49 +104,93 @@ export function DuplicateUnitDialog({
   React.useEffect(() => {
     if (open && sourceUnit) {
       const initialPropertyId = sourceUnit.propertyId;
+      const initialFloor = sourceUnit.floor ?? '';
       const initialTaken = new Set<string>(
         (existingUnitNumbers ?? []).map((n) => n.trim()),
       );
       initialTaken.add(sourceUnit.unitNumber.trim());
 
+      const initialNumbers = generateNextUnitNumbers(
+        sourceUnit.unitNumber,
+        1,
+        initialTaken,
+      );
+
       setTargetPropertyId(initialPropertyId);
-      setFloor(sourceUnit.floor ?? '');
+      setDefaultFloor(initialFloor);
       setCopiesCount(1);
-      setUnitNumbers(
-        generateNextUnitNumbers(sourceUnit.unitNumber, 1, initialTaken),
+      setCopies(
+        initialNumbers.map((unitNumber) => ({
+          unitNumber,
+          floor: initialFloor,
+          floorOverridden: false,
+        })),
       );
     }
   }, [open, sourceUnit, existingUnitNumbers]);
+
+  const handleDefaultFloorChange = (nextFloor: string) => {
+    setDefaultFloor(nextFloor);
+    const nextLabel = formatFloorLabel(nextFloor, locale);
+    setCopies((prev) =>
+      prev.map((row) => {
+        if (!row.floorOverridden) {
+          return { ...row, floor: nextFloor };
+        }
+        if (formatFloorLabel(row.floor, locale) === nextLabel) {
+          return { ...row, floor: nextFloor, floorOverridden: false };
+        }
+        return row;
+      }),
+    );
+  };
+
+  const handleApplyFloorToAll = () => {
+    setCopies((prev) =>
+      prev.map((row) => ({
+        ...row,
+        floor: defaultFloor,
+        floorOverridden: false,
+      })),
+    );
+  };
 
   const handleCountChange = (nextRaw: number) => {
     if (!sourceUnit) return;
     const clamped = Math.max(1, Math.min(MAX_COPIES, Math.floor(nextRaw) || 1));
     setCopiesCount(clamped);
 
-    setUnitNumbers((prev) => {
+    setCopies((prev) => {
       if (clamped === prev.length) return prev;
       if (clamped < prev.length) return prev.slice(0, clamped);
 
       const used = new Set<string>(takenSet);
       for (const existing of prev) {
-        if (existing.trim()) {
-          used.add(existing.trim());
+        if (existing.unitNumber.trim()) {
+          used.add(existing.unitNumber.trim());
         }
       }
       const lastNonEmpty =
-        [...prev].reverse().find((n) => n.trim().length > 0) ??
-        sourceUnit.unitNumber;
+        [...prev].reverse().find((row) => row.unitNumber.trim().length > 0)
+          ?.unitNumber ?? sourceUnit.unitNumber;
       const additions = generateNextUnitNumbers(
         lastNonEmpty,
         clamped - prev.length,
         used,
       );
-      return [...prev, ...additions];
+      return [
+        ...prev,
+        ...additions.map((unitNumber) => ({
+          unitNumber,
+          floor: defaultFloor,
+          floorOverridden: false,
+        })),
+      ];
     });
   };
 
   const handleRemoveIndex = (index: number) => {
-    setUnitNumbers((prev) => {
+    setCopies((prev) => {
       if (prev.length <= 1) return prev;
       const next = prev.filter((_, i) => i !== index);
       setCopiesCount(next.length);
@@ -151,26 +200,90 @@ export function DuplicateUnitDialog({
 
   const handleRegenerate = () => {
     if (!sourceUnit) return;
-    setUnitNumbers(
-      generateNextUnitNumbers(sourceUnit.unitNumber, copiesCount, takenSet),
+    const regenerated = generateNextUnitNumbers(
+      sourceUnit.unitNumber,
+      copiesCount,
+      takenSet,
+    );
+    setCopies((prev) =>
+      regenerated.map((unitNumber, idx) => ({
+        unitNumber,
+        floor: prev[idx]?.floor ?? defaultFloor,
+        floorOverridden: prev[idx]?.floorOverridden ?? false,
+      })),
     );
   };
 
   const handleUnitNumberChange = (index: number, value: string) => {
-    setUnitNumbers((prev) => {
+    setCopies((prev) => {
       const next = [...prev];
-      next[index] = value;
+      const current = next[index];
+      if (!current) return prev;
+      next[index] = { ...current, unitNumber: value };
       return next;
     });
   };
+
+  const handleCopyFloorChange = (index: number, value: string) => {
+    const matchesDefault =
+      formatFloorLabel(value, locale) ===
+      formatFloorLabel(defaultFloor, locale);
+
+    setCopies((prev) => {
+      const next = [...prev];
+      const current = next[index];
+      if (!current) return prev;
+      next[index] = {
+        ...current,
+        floor: value,
+        floorOverridden: !matchesDefault,
+      };
+      return next;
+    });
+  };
+
+  const hasDifferentFloors = React.useMemo(() => {
+    const defaultLabel = formatFloorLabel(defaultFloor, locale);
+    return copies.some(
+      (row) => formatFloorLabel(row.floor, locale) !== defaultLabel,
+    );
+  }, [copies, defaultFloor, locale]);
+
+  const floorSummary = React.useMemo(() => {
+    const distinctFloors = new Set<string>();
+    let hasEmptyFloor = false;
+
+    for (const row of copies) {
+      const trimmed = row.floor.trim();
+      if (!trimmed) {
+        hasEmptyFloor = true;
+      } else {
+        distinctFloors.add(formatFloorLabel(trimmed, locale));
+      }
+    }
+
+    if (distinctFloors.size === 0) {
+      return null;
+    }
+    if (distinctFloors.size === 1 && !hasEmptyFloor) {
+      const [singleFloor] = Array.from(distinctFloors);
+      return `${tUnits('floor')}: ${singleFloor}`;
+    }
+    if (distinctFloors.size >= 2 && !hasEmptyFloor) {
+      return tUnits('duplicate.summaryMultipleFloors', {
+        count: distinctFloors.size,
+      });
+    }
+    return tUnits('duplicate.summaryMixedFloors');
+  }, [copies, locale, tUnits]);
 
   const validation = React.useMemo(() => {
     const counts = new Map<string, number>();
     let hasEmpty = false;
     const existingConflicts = new Set<string>();
 
-    for (const raw of unitNumbers) {
-      const trimmed = raw.trim();
+    for (const row of copies) {
+      const trimmed = row.unitNumber.trim();
       if (!trimmed) {
         hasEmpty = true;
         continue;
@@ -196,9 +309,9 @@ export function DuplicateUnitDialog({
         !hasEmpty &&
         duplicateValues.size === 0 &&
         existingConflicts.size === 0 &&
-        unitNumbers.length > 0,
+        copies.length > 0,
     };
-  }, [unitNumbers, takenSet]);
+  }, [copies, takenSet]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -217,20 +330,16 @@ export function DuplicateUnitDialog({
       return;
     }
 
-    const trimmedFloor = floor.trim();
-    const sourceFloor = (sourceUnit.floor ?? '').trim();
-    const floorChanged = trimmedFloor !== sourceFloor;
-
     try {
       const result = await duplicateMutation.mutateAsync({
         id: sourceUnit.id,
         payload: {
-          unitNumbers: unitNumbers.map((n) => n.trim()),
+          copies: copies.map((row) => ({
+            unitNumber: row.unitNumber.trim(),
+            floor: row.floor.trim().length > 0 ? row.floor.trim() : null,
+          })),
           ...(targetPropertyId && targetPropertyId !== sourceUnit.propertyId
             ? { propertyId: targetPropertyId }
-            : {}),
-          ...(floorChanged
-            ? { floor: trimmedFloor.length > 0 ? trimmedFloor : null }
             : {}),
         },
       });
@@ -317,7 +426,7 @@ export function DuplicateUnitDialog({
               ) : null}
             </div>
 
-            {/* Section 1: Destination & Floor */}
+            {/* Section 1: Destination & Default Floor */}
             <section className="space-y-3">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 <Building2 className="h-3.5 w-3.5 text-brand" />
@@ -330,10 +439,12 @@ export function DuplicateUnitDialog({
                     {tUnits('duplicate.targetProperty')}
                   </Label>
                   <Select
-                    dir={dir}
+                    items={Object.fromEntries(
+                      properties.map((p) => [p.id, p.name]),
+                    )}
                     disabled={lockProperty || properties.length <= 1}
-                    value={targetPropertyId || undefined}
-                    onValueChange={setTargetPropertyId}
+                    value={targetPropertyId || null}
+                    onValueChange={(v) => setTargetPropertyId(v ?? '')}
                   >
                     <SelectTrigger id="dup-property" className="h-9">
                       <SelectValue placeholder={tUnits('selectProperty')} />
@@ -349,18 +460,32 @@ export function DuplicateUnitDialog({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="dup-floor" className="text-xs">
-                    {tUnits('floor')} ({tCommon('optional')})
-                  </Label>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label htmlFor="dup-floor" className="text-xs">
+                      {tUnits('duplicate.defaultFloor')} ({tCommon('optional')})
+                    </Label>
+                    {hasDifferentFloors ? (
+                      <button
+                        type="button"
+                        onClick={handleApplyFloorToAll}
+                        className="text-[11px] font-medium text-brand transition-colors hover:underline"
+                      >
+                        {tUnits('duplicate.applyFloorToAll')}
+                      </button>
+                    ) : null}
+                  </div>
                   <Input
                     id="dup-floor"
                     maxLength={30}
                     className="h-9"
                     placeholder={tUnits('floorPlaceholder')}
-                    value={floor}
-                    onChange={(e) => setFloor(e.target.value)}
+                    value={defaultFloor}
+                    onChange={(e) => handleDefaultFloorChange(e.target.value)}
                   />
-                  <FloorQuickPresets value={floor} onSelect={setFloor} />
+                  <FloorQuickPresets
+                    value={defaultFloor}
+                    onSelect={handleDefaultFloorChange}
+                  />
                 </div>
               </div>
             </section>
@@ -456,7 +581,7 @@ export function DuplicateUnitDialog({
                 </div>
               </div>
 
-              {/* Editable Unit Numbers Grid (No Nested Scrollbar) */}
+              {/* Editable Unit Numbers & Per-Unit Floors Grid */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label className="text-xs font-medium text-foreground">
@@ -466,25 +591,29 @@ export function DuplicateUnitDialog({
                     className="text-[11px] text-muted-foreground tabular-nums"
                     dir="ltr"
                   >
-                    {unitNumbers.length} / {MAX_COPIES}
+                    {copies.length} / {MAX_COPIES}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:grid-cols-3">
-                  {unitNumbers.map((value, idx) => {
-                    const trimmed = value.trim();
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {copies.map((row, idx) => {
+                    const trimmed = row.unitNumber.trim();
                     const isEmpty = trimmed.length === 0;
                     const isDup =
                       !isEmpty && validation.duplicateValues.has(trimmed);
                     const isTaken =
                       !isEmpty && validation.existingConflicts.has(trimmed);
                     const hasError = isEmpty || isDup || isTaken;
+                    const isCustomFloor =
+                      row.floorOverridden &&
+                      formatFloorLabel(row.floor, locale) !==
+                        formatFloorLabel(defaultFloor, locale);
 
                     return (
                       <div
                         key={idx}
                         className={cn(
-                          'group relative flex items-center rounded-lg border bg-background/50 transition-colors focus-within:ring-2 focus-within:ring-ring/40',
+                          'group relative flex items-center gap-1 rounded-xl border bg-background/50 pe-1 transition-colors focus-within:ring-2 focus-within:ring-ring/40',
                           hasError
                             ? 'border-destructive focus-within:ring-destructive/40'
                             : 'border-border/70 focus-within:border-brand/50',
@@ -492,7 +621,7 @@ export function DuplicateUnitDialog({
                       >
                         <span
                           className={cn(
-                            'flex h-8 w-7 shrink-0 items-center justify-center border-e text-[11px] font-semibold tabular-nums',
+                            'flex h-9 w-7 shrink-0 items-center justify-center rounded-s-[11px] border-e text-[11px] font-semibold tabular-nums',
                             hasError
                               ? 'border-destructive/30 bg-destructive/10 text-destructive'
                               : 'border-border/60 bg-muted/40 text-muted-foreground',
@@ -503,24 +632,36 @@ export function DuplicateUnitDialog({
                         <input
                           type="text"
                           maxLength={60}
-                          value={value}
+                          value={row.unitNumber}
                           onChange={(e) =>
                             handleUnitNumberChange(idx, e.target.value)
                           }
                           aria-invalid={hasError}
-                          className="h-8 w-full min-w-0 bg-transparent px-2 text-sm font-medium text-foreground outline-none"
+                          className="h-9 w-full min-w-0 flex-1 bg-transparent px-2 text-sm font-medium text-foreground outline-none"
                         />
-                        {unitNumbers.length > 1 ? (
+                        <FloorPickerPopover
+                          value={row.floor}
+                          onChange={(nextFloor) =>
+                            handleCopyFloorChange(idx, nextFloor)
+                          }
+                          isCustomOverride={isCustomFloor}
+                          ariaLabel={tUnits('duplicate.selectCopyFloor', {
+                            index: idx + 1,
+                          })}
+                        />
+                        {copies.length > 1 ? (
                           <Tooltip>
-                            <TooltipTrigger asChild>
-                              <button
-                                type="button"
-                                aria-label={tUnits('duplicate.removeItem')}
-                                onClick={() => handleRemoveIndex(idx)}
-                                className="me-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive"
-                              >
-                                <X className="h-3.5 w-3.5" />
-                              </button>
+                            <TooltipTrigger
+                              render={
+                                <button
+                                  type="button"
+                                  aria-label={tUnits('duplicate.removeItem')}
+                                  onClick={() => handleRemoveIndex(idx)}
+                                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground/70 transition-colors hover:bg-destructive/10 hover:text-destructive"
+                                />
+                              }
+                            >
+                              <X className="h-3.5 w-3.5" />
                             </TooltipTrigger>
                             <TooltipContent>
                               {tUnits('duplicate.removeItem')}
@@ -535,7 +676,7 @@ export function DuplicateUnitDialog({
                     <button
                       type="button"
                       onClick={() => handleCountChange(copiesCount + 1)}
-                      className="flex h-[34px] items-center justify-center gap-1.5 rounded-lg border border-dashed border-border/80 text-xs font-medium text-muted-foreground transition-colors hover:border-brand/50 hover:bg-brand-subtle/30 hover:text-brand"
+                      className="flex h-[38px] items-center justify-center gap-1.5 rounded-xl border border-dashed border-border/80 text-xs font-medium text-muted-foreground transition-colors hover:border-brand/50 hover:bg-brand-subtle/30 hover:text-brand"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>{tUnits('duplicate.addAnother')}</span>
@@ -565,14 +706,12 @@ export function DuplicateUnitDialog({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-medium text-foreground">
                 {tUnits('duplicate.summaryReady', {
-                  count: unitNumbers.length,
+                  count: copies.length,
                 })}
               </span>
               <span className="text-muted-foreground">
                 {selectedProperty?.name ?? sourceUnit.propertyName ?? '—'}
-                {floor.trim()
-                  ? ` • ${tUnits('floor')}: ${formatFloorLabel(floor, locale)}`
-                  : ''}
+                {floorSummary ? ` • ${floorSummary}` : ''}
               </span>
             </div>
           </div>
@@ -597,7 +736,7 @@ export function DuplicateUnitDialog({
                 <Copy className="h-4 w-4" />
               )}
               <span>
-                {tUnits('duplicate.submitCta', { count: unitNumbers.length })}
+                {tUnits('duplicate.submitCta', { count: copies.length })}
               </span>
             </Button>
           </div>

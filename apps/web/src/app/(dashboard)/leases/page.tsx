@@ -54,7 +54,6 @@ export default function LeasesPage() {
   const tLeases = useTranslations('leases');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const router = useRouter();
 
   const { page, limit, setPage, setLimit, resetPage } = usePagination();
@@ -117,10 +116,13 @@ export default function LeasesPage() {
         </div>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: `${tLeases('property')}: ${tCommon('all')}`,
+            ...Object.fromEntries(properties.map((p) => [p.id, p.name])),
+          }}
           value={propertyId || '__all__'}
           onValueChange={(v) => {
-            setPropertyId(v === '__all__' ? '' : v);
+            setPropertyId(!v || v === '__all__' ? '' : v);
             resetPage();
           }}
         >
@@ -140,10 +142,16 @@ export default function LeasesPage() {
         </Select>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: tCommon('all'),
+            ACTIVE: tLeases('statuses.ACTIVE'),
+            DRAFT: tLeases('statuses.DRAFT'),
+            EXPIRED: tLeases('statuses.EXPIRED'),
+            TERMINATED: tLeases('statuses.TERMINATED'),
+          }}
           value={statusFilter || '__all__'}
           onValueChange={(v) => {
-            setStatusFilter(v === '__all__' ? '' : (v as LeaseStatus));
+            setStatusFilter(!v || v === '__all__' ? '' : (v as LeaseStatus));
             resetPage();
           }}
         >
@@ -275,37 +283,44 @@ export default function LeasesPage() {
                     <TableCell className="text-end">
                       <div className="flex items-center justify-end gap-1">
                         <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              aria-label={tCommon('edit')}
-                              onClick={() => setEditingLeaseId(lease.id)}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                aria-label={tCommon('edit')}
+                                onClick={() => setEditingLeaseId(lease.id)}
+                              />
+                            }
+                          >
+                            <Pencil className="h-4 w-4" />
                           </TooltipTrigger>
                           <TooltipContent>{tCommon('edit')}</TooltipContent>
                         </Tooltip>
                         <Tooltip>
-                          <TooltipTrigger asChild>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                              aria-label={tCommon('delete')}
-                              onClick={() => setDeletingLeaseId(lease.id)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
+                          <TooltipTrigger
+                            render={
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                aria-label={tCommon('delete')}
+                                onClick={() => setDeletingLeaseId(lease.id)}
+                              />
+                            }
+                          >
+                            <Trash2 className="h-4 w-4" />
                           </TooltipTrigger>
                           <TooltipContent>{tCommon('delete')}</TooltipContent>
                         </Tooltip>
-                        <Button asChild variant="outline" size="sm">
-                          <Link href={`/leases/${lease.id}`}>
-                            <Eye className="h-4 w-4" />
-                            <span>{tCommon('view')}</span>
-                          </Link>
+                        <Button
+                          render={<Link href={`/leases/${lease.id}`} />}
+                          nativeButton={false}
+                          variant="outline"
+                          size="sm"
+                        >
+                          <Eye className="h-4 w-4" />
+                          <span>{tCommon('view')}</span>
                         </Button>
                       </div>
                     </TableCell>

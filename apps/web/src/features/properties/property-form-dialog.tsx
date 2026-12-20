@@ -248,9 +248,9 @@ export function PropertyFormDialog({
                             aria-checked={selected}
                             onClick={() => field.onChange(pt)}
                             className={cn(
-                              'flex items-center gap-2 rounded-xl border px-2.5 py-2.5 text-start text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:gap-2.5 sm:px-3',
+                              'flex items-center gap-2 rounded-xl border px-2.5 py-2.5 text-start text-xs font-medium transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:gap-2.5 sm:px-3',
                               selected
-                                ? 'border-brand bg-brand/10 text-foreground shadow-sm ring-1 ring-brand/25 dark:bg-brand/15'
+                                ? 'border-brand bg-brand/10 text-foreground shadow-xs ring-1 ring-brand/25 dark:bg-brand/15'
                                 : 'border-border/80 bg-muted/30 text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground dark:bg-white/[0.02] dark:hover:bg-white/[0.05]',
                             )}
                           >

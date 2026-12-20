@@ -2,67 +2,69 @@
 
 import * as React from 'react';
 import type { SupportedLocale } from '@pms/shared';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Building2,
-  Check,
-  CreditCard,
-  FileSignature,
-  RotateCcw,
-  TrendingUp,
-  Wallet,
-} from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import {
-  MARKETING_CONTENT,
-  type LedgerDemoStep,
-} from '@/lib/content/marketing-content';
+import { MARKETING_CONTENT } from '@/lib/content/marketing-content';
 import { cn } from '@/lib/utils';
+import {
+  HeroEcosystemIllustration,
+  type HeroIllustrationStage,
+} from './eirady-illustrations';
 
 export interface HeroLedgerShowcaseProps {
   isAuthenticated: boolean;
 }
 
-const STEP_ICONS: Record<
-  LedgerDemoStep['id'],
-  React.ComponentType<{ className?: string }>
-> = {
-  lease: FileSignature,
-  payment: Wallet,
-  cashflow: TrendingUp,
-};
+interface HeroStageTab {
+  id: HeroIllustrationStage;
+  num: string;
+  label: string;
+  caption: string;
+}
 
-const TONE_BADGE_CLASSES: Record<
-  'emerald' | 'amber' | 'crimson' | 'neutral',
-  string
-> = {
-  emerald: 'bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/25',
-  amber: 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/25',
-  crimson: 'bg-red-500/15 text-red-300 ring-1 ring-red-400/25',
-  neutral: 'bg-white/10 text-slate-200 ring-1 ring-white/15',
-};
-
-const TONE_DOT_CLASSES: Record<
-  'emerald' | 'amber' | 'crimson' | 'neutral',
-  string
-> = {
-  emerald: 'bg-emerald-400',
-  amber: 'bg-amber-400',
-  crimson: 'bg-red-400',
-  neutral: 'bg-slate-400',
-};
-
-const TONE_AMOUNT_CLASSES: Record<
-  'emerald' | 'amber' | 'crimson' | 'neutral',
-  string
-> = {
-  emerald: 'text-emerald-300',
-  amber: 'text-amber-300',
-  crimson: 'text-red-300',
-  neutral: 'text-white',
+const STAGE_TABS: Record<SupportedLocale, readonly HeroStageTab[]> = {
+  ar: [
+    {
+      id: 'lease',
+      num: '01',
+      label: 'العقار والعقد',
+      caption: 'تضيف العقارات والوحدات والعقود فيتولد جدول الأقساط الشهرية تلقائياً.',
+    },
+    {
+      id: 'payment',
+      num: '02',
+      label: 'التحصيل والتأمين',
+      caption: 'الدفعة تُوزّع على الأقدم أولاً، ومبلغ التأمين يبقى معزولاً في خزنته الخاصة.',
+    },
+    {
+      id: 'cashflow',
+      num: '03',
+      label: 'صافي الربح',
+      caption: 'إيراد الإيجار مطروحاً منه المصروفات يعطيك صافي ربحك الحقيقي لحظياً.',
+    },
+  ],
+  en: [
+    {
+      id: 'lease',
+      num: '01',
+      label: 'Building & Lease',
+      caption: 'Add properties, units, and leases — monthly rent schedules generate automatically.',
+    },
+    {
+      id: 'payment',
+      num: '02',
+      label: 'Rent & Vault',
+      caption: 'Payments split oldest-first automatically while security deposits stay strictly isolated.',
+    },
+    {
+      id: 'cashflow',
+      num: '03',
+      label: 'Net Profit',
+      caption: 'Collected rent minus property expenses reveals true net cash flow in real time.',
+    },
+  ],
 };
 
 export function HeroLedgerShowcase({
@@ -73,251 +75,133 @@ export function HeroLedgerShowcase({
   const hero = MARKETING_CONTENT[locale].hero;
   const DirectionalArrow = isArabic ? ArrowLeft : ArrowRight;
 
-  const [activeIndex, setActiveIndex] = React.useState(0);
-  const totalSteps = hero.demoSteps.length;
-  const currentStep = hero.demoSteps[activeIndex] ?? hero.demoSteps[0]!;
-  const isLastStep = activeIndex === totalSteps - 1;
-  const nextStep = hero.demoSteps[(activeIndex + 1) % totalSteps]!;
+  const stages = STAGE_TABS[locale];
+  const [activeStage, setActiveStage] =
+    React.useState<HeroIllustrationStage>('lease');
+  const currentStage =
+    stages.find((stage) => stage.id === activeStage) ?? stages[0]!;
 
-  const handleAdvance = () => {
-    setActiveIndex((prev) => (prev + 1) % totalSteps);
-  };
+  const uiCopy = isArabic
+    ? {
+        exploreLabel: 'كيف يعمل إيرادي؟',
+        facts: ['تجربة Pro مجانية 14 يوماً', 'بدون بطاقة بنكية', 'مجاني حتى 3 وحدات'],
+      }
+    : {
+        exploreLabel: 'See how it works',
+        facts: ['14-day free Pro trial', 'No credit card required', 'Free up to 3 units'],
+      };
 
   return (
     <section className="relative overflow-hidden border-b border-border/80 bg-background">
       {/* Subtle architectural dot backdrop */}
       <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(hsl(var(--foreground)/0.07)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_20%,#000_40%,transparent_100%)] dark:bg-[radial-gradient(rgba(255,255,255,0.06)_1px,transparent_1px)]"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(hsl(var(--foreground)/0.06)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_15%,#000_25%,transparent_100%)]"
       />
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-18 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-22">
-        {/* Left: Clear, Confident Value Proposition */}
-        <div className="min-w-0 space-y-7 lg:col-span-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-subtle/70 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-sm dark:bg-brand/15 dark:text-emerald-200">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-brand" />
-            <span>{hero.badge}</span>
-          </div>
-
+      <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-24">
+        {/* Start Column: Focused Value Proposition */}
+        <div className="min-w-0 space-y-6 lg:col-span-5">
           <div className="space-y-4">
             <h1
               className={cn(
                 'font-display font-bold tracking-tight text-foreground',
                 isArabic
-                  ? 'text-3xl leading-[1.32] sm:text-4xl lg:text-[2.75rem]'
-                  : 'text-3xl leading-[1.1] sm:text-[2.5rem] lg:text-[3rem]',
+                  ? 'text-3xl leading-[1.32] sm:text-4xl lg:text-[2.6rem]'
+                  : 'text-3xl leading-[1.08] sm:text-[2.5rem] lg:text-[2.85rem]',
               )}
             >
               {hero.headline}
             </h1>
-            <p className="max-w-[52ch] text-base leading-relaxed text-muted-foreground sm:text-[17px]">
+            <p className="max-w-[46ch] text-base leading-relaxed text-muted-foreground sm:text-[17px]">
               {hero.subheadline}
             </p>
           </div>
 
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 pt-1">
             <Button
-              asChild
+              render={
+                <Link href={isAuthenticated ? '/dashboard' : '/register'} />
+              }
+              nativeButton={false}
               size="lg"
               className="h-12 gap-2 px-6 text-sm font-semibold"
             >
-              <Link href={isAuthenticated ? '/dashboard' : '/register'}>
-                <span>
-                  {isAuthenticated
-                    ? hero.primaryCtaAuth
-                    : hero.primaryCtaGuest}
-                </span>
-                <DirectionalArrow className="h-4 w-4" />
-              </Link>
+              <span>
+                {isAuthenticated ? hero.primaryCtaAuth : hero.primaryCtaGuest}
+              </span>
+              <DirectionalArrow className="h-4 w-4" aria-hidden="true" />
             </Button>
 
             <Button
-              asChild
+              render={<a href="#how-it-works" />}
+              nativeButton={false}
               variant="outline"
               size="lg"
               className="h-12 gap-2 px-5 text-sm font-medium"
             >
-              <Link href="/pricing">
-                <CreditCard className="h-4 w-4 text-brand" />
-                <span>{hero.secondaryCtaPdf}</span>
-              </Link>
+              <span>{uiCopy.exploreLabel}</span>
+              <ArrowDown className="h-4 w-4 text-brand" aria-hidden="true" />
             </Button>
           </div>
+
+          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border/80 pt-5 text-xs font-medium text-muted-foreground">
+            {uiCopy.facts.map((fact) => (
+              <li key={fact} className="inline-flex items-center gap-1.5">
+                <ShieldCheck
+                  className="h-3.5 w-3.5 shrink-0 text-brand"
+                  aria-hidden="true"
+                />
+                <span>{fact}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {/* Right: Interactive 3-Step Product Preview Window */}
-        <div className="relative min-w-0 lg:col-span-6">
-          {/* Soft ambient halo behind showcase window */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-tr from-emerald-500/12 via-transparent to-teal-500/10 blur-2xl dark:from-emerald-500/15 dark:to-sky-500/10"
-          />
-
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0E151D] text-white shadow-[0_24px_60px_-16px_rgba(15,23,42,0.35)] dark:shadow-[0_24px_64px_-16px_rgba(0,0,0,0.7)]">
-            {/* Subtle Window Top Bar */}
-            <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] bg-white/[0.02] px-5 py-3.5">
-              <div className="flex items-center gap-1.5" aria-hidden>
-                <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-              </div>
-              <p className="truncate text-xs font-medium text-slate-300">
-                {hero.demoTitle}
-              </p>
-              <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 tabular-nums">
-                {activeIndex + 1} / {totalSteps}
-              </span>
+        {/* End Column: Bespoke Architectural Ecosystem SVG + Minimal 3-Stage Highlight */}
+        <div className="min-w-0 lg:col-span-7">
+          <div className="space-y-3">
+            <div className="overflow-hidden rounded-[22px] shadow-[0_24px_60px_-24px_rgba(15,45,39,0.55)]">
+              <HeroEcosystemIllustration
+                activeStage={activeStage}
+                locale={locale}
+              />
             </div>
 
-            <div className="p-3.5 sm:p-6">
-              {/* Interactive 3-Step Tabs with Icons */}
+            {/* Quiet Interactive Stage Selector */}
+            <div className="rounded-2xl border border-border/80 bg-card/85 p-3">
               <div
                 role="tablist"
-                aria-label={hero.demoTitle}
-                className="grid grid-cols-3 gap-1.5 sm:gap-2"
+                aria-label={uiCopy.exploreLabel}
+                className="flex flex-wrap gap-1.5 sm:grid sm:grid-cols-3"
               >
-                {hero.demoSteps.map((step, idx) => {
-                  const Icon = STEP_ICONS[step.id];
-                  const isActive = idx === activeIndex;
-                  const isCompleted = idx < activeIndex;
+                {stages.map((stage) => {
+                  const active = stage.id === activeStage;
                   return (
                     <button
-                      key={step.id}
+                      key={stage.id}
                       type="button"
                       role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setActiveIndex(idx)}
+                      aria-selected={active}
+                      onClick={() => setActiveStage(stage.id)}
                       className={cn(
-                        'group rounded-xl border px-2 py-2 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:px-3 sm:py-2.5',
-                        isActive
-                          ? 'border-emerald-400/50 bg-emerald-500/12 text-white shadow-sm'
-                          : 'border-white/[0.08] bg-white/[0.025] text-slate-300/80 hover:border-white/15 hover:bg-white/[0.05] hover:text-white',
+                        'flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-center text-xs font-semibold leading-snug transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:text-sm',
+                        active
+                          ? 'bg-brand text-brand-foreground shadow-xs'
+                          : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                       )}
                     >
-                      <div className="flex items-center justify-between gap-1.5">
-                        <span
-                          className={cn(
-                            'flex h-5 w-5 items-center justify-center rounded-md text-[10px] font-bold tabular-nums',
-                            isActive
-                              ? 'bg-emerald-400 text-slate-950'
-                              : isCompleted
-                                ? 'bg-emerald-500/20 text-emerald-300'
-                                : 'bg-white/10 text-slate-300',
-                          )}
-                        >
-                          {isCompleted ? (
-                            <Check className="h-3 w-3" />
-                          ) : (
-                            step.stepNumber
-                          )}
-                        </span>
-                        <Icon
-                          className={cn(
-                            'h-3.5 w-3.5 shrink-0',
-                            isActive ? 'text-emerald-400' : 'text-slate-400',
-                          )}
-                        />
-                      </div>
-                      <span className="mt-2 block truncate text-[11px] font-semibold sm:text-xs">
-                        {step.tabLabel}
+                      <span className="font-mono text-[11px] opacity-80 tabular-nums">
+                        {stage.num}
                       </span>
+                      <span className="whitespace-nowrap">{stage.label}</span>
                     </button>
                   );
                 })}
               </div>
-
-              {/* Active Step Card */}
-              <div className="mt-4 rounded-xl border border-white/[0.08] bg-[#141D28] p-3.5 sm:p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
-                  <span className="inline-flex min-w-0 items-center gap-1.5 font-semibold text-white">
-                    <Building2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                    <span className="truncate">{currentStep.propertyLabel}</span>
-                  </span>
-                  <span className="shrink-0 rounded-md bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-400/20">
-                    {currentStep.unitCode}
-                  </span>
-                </div>
-
-                <p className="mt-3 font-display text-sm font-bold leading-snug text-white sm:text-base">
-                  {currentStep.headline}
-                </p>
-
-                <div className="mt-4 divide-y divide-white/[0.07] rounded-xl border border-white/[0.08] bg-[#0C1219]">
-                  {currentStep.rows.map((row) => (
-                    <div
-                      key={row.label}
-                      className="flex flex-col items-start gap-1.5 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-3.5 sm:py-3"
-                    >
-                      <span className="flex min-w-0 items-center gap-2 text-xs font-medium text-slate-200 sm:gap-2.5 sm:text-sm">
-                        <span
-                          aria-hidden
-                          className={cn(
-                            'h-2 w-2 shrink-0 rounded-full',
-                            TONE_DOT_CLASSES[row.tone],
-                          )}
-                        />
-                        <span className="break-words sm:truncate">{row.label}</span>
-                      </span>
-                      <div className="flex w-full shrink-0 items-center justify-between gap-2.5 ps-4 sm:w-auto sm:justify-end sm:ps-0">
-                        <span
-                          className={cn(
-                            'font-display text-sm font-bold tabular-nums',
-                            TONE_AMOUNT_CLASSES[row.tone],
-                          )}
-                        >
-                          {row.amount}
-                        </span>
-                        <span
-                          className={cn(
-                            'rounded-full px-2 py-0.5 text-[10px] font-semibold',
-                            TONE_BADGE_CLASSES[row.tone],
-                          )}
-                        >
-                          {row.statusLabel}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Interactive Step Progression Footer */}
-                <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/[0.07] pt-3.5">
-                  <div className="flex items-center gap-1.5" aria-hidden>
-                    {hero.demoSteps.map((step, idx) => (
-                      <span
-                        key={step.id}
-                        className={cn(
-                          'h-1.5 rounded-full transition-all',
-                          idx === activeIndex
-                            ? 'w-6 bg-emerald-400'
-                            : 'w-1.5 bg-white/20',
-                        )}
-                      />
-                    ))}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={handleAdvance}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.07] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/[0.13] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
-                  >
-                    {isLastStep ? (
-                      <>
-                        <RotateCcw className="h-3.5 w-3.5 text-emerald-400" />
-                        <span>{hero.demoRestartLabel}</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>
-                          {hero.demoNextStepLabel}: {nextStep.tabLabel}
-                        </span>
-                        <DirectionalArrow className="h-3.5 w-3.5 text-emerald-400" />
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
+              <p className="mt-2.5 px-1 text-center text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                {currentStage.caption}
+              </p>
             </div>
           </div>
         </div>

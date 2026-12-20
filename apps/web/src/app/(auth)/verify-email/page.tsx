@@ -10,7 +10,7 @@ export default function VerifyEmailPage() {
         <Card className="relative overflow-hidden">
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand to-transparent opacity-80"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-linear-to-r from-transparent via-brand to-transparent opacity-80"
           />
           <CardContent className="flex flex-col items-center gap-5 px-6 py-10 sm:px-8 sm:py-12">
             <Skeleton className="h-16 w-16 rounded-2xl" />

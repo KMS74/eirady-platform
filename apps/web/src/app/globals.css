@@ -1,9 +1,60 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
 
-@layer base {
-  :root {
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-body), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-heading), var(--font-body), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-brand: hsl(var(--brand));
+  --color-brand-foreground: hsl(var(--brand-foreground));
+  --color-brand-subtle: hsl(var(--brand-subtle));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --shadow-glass: var(--glass-highlight), var(--glass-shadow);
+  --shadow-glass-floating: var(--glass-highlight), var(--glass-shadow-floating);
+  --shadow-brand-glow: 0 4px 14px -4px hsl(var(--brand) / 0.34), inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+}
+
+:root {
     --background: 210 20% 97.5%;
     --foreground: 220 26% 11%;
     --card: 0 0% 100%;
@@ -93,21 +144,25 @@
   }
 
   /* Self-hosted variable font stacks (next/font/google) with seamless cross-script fallbacks */
-  :root,
-  [lang='ar'] {
-    --font-display: var(--font-arabic), var(--font-latin), 'Tahoma', 'Arial', sans-serif;
-    --font-body: var(--font-arabic), var(--font-latin), 'Tahoma', 'Arial', sans-serif;
-  }
+:root,
+[lang='ar'] {
+  --font-heading: var(--font-arabic), var(--font-latin), 'Tahoma', 'Arial', sans-serif;
+  --font-body: var(--font-arabic), var(--font-latin), 'Tahoma', 'Arial', sans-serif;
+}
 
-  [lang='en'] {
-    --font-display: var(--font-latin), var(--font-arabic), 'Segoe UI', sans-serif;
-    --font-body: var(--font-latin), var(--font-arabic), 'Segoe UI', sans-serif;
-  }
+[lang='en'] {
+  --font-heading: var(--font-latin), var(--font-arabic), 'Segoe UI', sans-serif;
+  --font-body: var(--font-latin), var(--font-arabic), 'Segoe UI', sans-serif;
 }
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-border outline-ring/50;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
   }
 
   html {
@@ -149,7 +204,7 @@
   h2,
   h3,
   h4 {
-    font-family: var(--font-display), var(--font-body), system-ui, sans-serif;
+    font-family: var(--font-heading), var(--font-body), system-ui, sans-serif;
     text-wrap: balance;
   }
 
@@ -178,7 +233,8 @@
 
 @layer components {
   /* Core Modern Elevated Card / Surface (Subtle Glass) */
-  .glass-panel {
+  .glass-panel,
+  .glass-panel-interactive {
     background-color: var(--glass-bg);
     backdrop-filter: blur(6px) saturate(115%);
     -webkit-backdrop-filter: blur(6px) saturate(115%);
@@ -188,7 +244,7 @@
 
   /* Interactive Surface with Clean Hover Border */
   .glass-panel-interactive {
-    @apply glass-panel transition-all duration-200;
+    @apply transition-all duration-200;
   }
 
   .glass-panel-interactive:hover {

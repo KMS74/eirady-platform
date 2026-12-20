@@ -146,7 +146,6 @@ export function EditLeaseDialog({
   const tCommon = useTranslations('common');
   const tValidation = useTranslations('validation');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const detailQuery = useLeaseDetail(open && leaseId ? leaseId : '');
   const lease = detailQuery.data ?? (initialLease?.id === leaseId ? initialLease : null);
@@ -218,6 +217,7 @@ export function EditLeaseDialog({
             mimeType: lease.contractAttachment.mimeType,
             sizeBytes: lease.contractAttachment.sizeBytes,
             previewUrl: lease.contractAttachment.downloadUrl ?? undefined,
+            downloadUrl: lease.contractAttachment.downloadUrl ?? undefined,
           }
         : null,
     );
@@ -449,10 +449,12 @@ export function EditLeaseDialog({
                           name="propertyId"
                           render={({ field }) => (
                             <Select
-                              dir={dir}
-                              value={field.value}
+                              items={Object.fromEntries(
+                                properties.map((p) => [p.id, p.name]),
+                              )}
+                              value={field.value || null}
                               onValueChange={(val) => {
-                                field.onChange(val);
+                                field.onChange(val ?? '');
                                 setValue('unitId', '');
                               }}
                             >
@@ -478,9 +480,11 @@ export function EditLeaseDialog({
                           name="unitId"
                           render={({ field }) => (
                             <Select
-                              dir={dir}
-                              value={field.value}
-                              onValueChange={field.onChange}
+                              items={Object.fromEntries(
+                                units.map((u) => [u.id, u.unitNumber]),
+                              )}
+                              value={field.value || null}
+                              onValueChange={(v) => field.onChange(v ?? '')}
                               disabled={!selectedPropertyId}
                             >
                               <SelectTrigger>
@@ -524,9 +528,11 @@ export function EditLeaseDialog({
                       name="tenantId"
                       render={({ field }) => (
                         <Select
-                          dir={dir}
-                          value={field.value}
-                          onValueChange={field.onChange}
+                          items={Object.fromEntries(
+                            tenants.map((t) => [t.id, t.fullName]),
+                          )}
+                          value={field.value || null}
+                          onValueChange={(v) => field.onChange(v ?? '')}
                           disabled={!policy.canChangeTenant}
                         >
                           <SelectTrigger>

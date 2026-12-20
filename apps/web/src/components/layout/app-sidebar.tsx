@@ -93,29 +93,31 @@ export function AppSidebar() {
 
     return (
       <SidebarMenuItem key={item.href}>
-        <SidebarMenuButton asChild isActive={isActive} tooltip={label}>
-          <Link href={item.href} onClick={closeMobile}>
-            {isActive ? (
-              <span
-                aria-hidden
-                className="absolute inset-y-2 start-0 w-[3px] rounded-e-full bg-emerald-400 group-data-[collapsible=icon]:inset-y-2"
-              />
-            ) : null}
-            <Icon
-              className={cn(
-                'h-[17px] w-[17px] shrink-0 transition-colors',
-                isActive
-                  ? 'text-emerald-400'
-                  : 'text-sidebar-foreground/50 group-hover/btn:text-sidebar-foreground/90',
-              )}
+        <SidebarMenuButton
+          render={<Link href={item.href} onClick={closeMobile} />}
+          isActive={isActive}
+          tooltip={label}
+        >
+          {isActive ? (
+            <span
+              aria-hidden
+              className="absolute inset-y-2 start-0 w-[3px] rounded-e-full bg-emerald-400 group-data-[collapsible=icon]:inset-y-2"
             />
-            <span className="truncate group-data-[collapsible=icon]:hidden">
-              {label}
-            </span>
-            {item.badge ? (
-              <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
-            ) : null}
-          </Link>
+          ) : null}
+          <Icon
+            className={cn(
+              'h-[17px] w-[17px] shrink-0 transition-colors',
+              isActive
+                ? 'text-emerald-400'
+                : 'text-sidebar-foreground/50 group-hover/btn:text-sidebar-foreground/90',
+            )}
+          />
+          <span className="truncate group-data-[collapsible=icon]:hidden">
+            {label}
+          </span>
+          {item.badge ? (
+            <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
+          ) : null}
         </SidebarMenuButton>
       </SidebarMenuItem>
     );
@@ -191,7 +193,7 @@ export function AppSidebar() {
             <Link
               href="/settings?tab=billing"
               onClick={closeMobile}
-              className="group/plan mb-2.5 flex flex-col gap-2.5 rounded-xl border border-white/[0.09] bg-gradient-to-b from-white/[0.055] to-white/[0.02] p-3 text-xs text-sidebar-foreground transition-all hover:border-emerald-400/30 hover:from-white/[0.075] hover:to-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-data-[collapsible=icon]:hidden"
+              className="group/plan mb-2.5 flex flex-col gap-2.5 rounded-xl border border-white/[0.09] bg-linear-to-b from-white/[0.055] to-white/[0.02] p-3 text-xs text-sidebar-foreground transition-all hover:border-emerald-400/30 hover:from-white/[0.075] hover:to-white/[0.03] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring group-data-[collapsible=icon]:hidden"
             >
               {/* Plan Header */}
               <div className="flex items-center justify-between gap-2">

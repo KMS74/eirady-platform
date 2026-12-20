@@ -131,24 +131,28 @@ export function NotificationCenter() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <Tooltip>
-        <TooltipTrigger asChild>
-          <PopoverTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={t('title')}
-              className="relative h-9 w-9 text-muted-foreground hover:text-foreground"
+        <TooltipTrigger
+          render={
+            <PopoverTrigger
+              render={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={t('title')}
+                  className="relative h-9 w-9 text-muted-foreground hover:text-foreground"
+                />
+              }
             >
               <Bell className="h-[18px] w-[18px]" />
               {unreadCount > 0 ? (
-                <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white tabular-nums shadow-sm">
+                <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white tabular-nums shadow-xs">
                   {unreadCount > 99 ? '99+' : unreadCount}
                 </span>
               ) : null}
-            </Button>
-          </PopoverTrigger>
-        </TooltipTrigger>
+            </PopoverTrigger>
+          }
+        />
         <TooltipContent>{t('title')}</TooltipContent>
       </Tooltip>
 
@@ -171,23 +175,25 @@ export function NotificationCenter() {
 
           <div className="flex shrink-0 items-center gap-1">
             <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-9 w-9 text-muted-foreground hover:text-foreground sm:h-7 sm:w-7"
-                  disabled={scanMutation.isPending}
-                  onClick={() => void handleScan()}
-                  aria-label={t('refresh')}
-                >
-                  <RefreshCw
-                    className={cn(
-                      'h-3.5 w-3.5',
-                      scanMutation.isPending && 'animate-spin',
-                    )}
+              <TooltipTrigger
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-9 w-9 text-muted-foreground hover:text-foreground sm:h-7 sm:w-7"
+                    disabled={scanMutation.isPending}
+                    onClick={() => void handleScan()}
+                    aria-label={t('refresh')}
                   />
-                </Button>
+                }
+              >
+                <RefreshCw
+                  className={cn(
+                    'h-3.5 w-3.5',
+                    scanMutation.isPending && 'animate-spin',
+                  )}
+                />
               </TooltipTrigger>
               <TooltipContent>{t('refresh')}</TooltipContent>
             </Tooltip>

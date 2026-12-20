@@ -74,9 +74,9 @@ export function PricingPlansInteractive({
             aria-pressed={!isAnnual}
             onClick={() => setInterval(BillingInterval.MONTHLY)}
             className={cn(
-              'flex min-h-9 items-center justify-center rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:px-4 sm:text-sm',
+              'flex min-h-9 items-center justify-center rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:px-4 sm:text-sm',
               !isAnnual
-                ? 'bg-card text-foreground shadow-sm'
+                ? 'bg-card text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >
@@ -87,9 +87,9 @@ export function PricingPlansInteractive({
             aria-pressed={isAnnual}
             onClick={() => setInterval(BillingInterval.ANNUAL)}
             className={cn(
-              'flex min-h-9 flex-wrap items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all sm:px-4 sm:text-sm',
+              'flex min-h-9 flex-wrap items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:px-4 sm:text-sm',
               isAnnual
-                ? 'bg-card text-foreground shadow-sm'
+                ? 'bg-card text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >
@@ -150,7 +150,7 @@ export function PricingPlansInteractive({
               {isPro ? (
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-500"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-linear-to-r from-emerald-400 via-teal-300 to-emerald-500"
                 />
               ) : null}
 
@@ -246,7 +246,8 @@ export function PricingPlansInteractive({
 
               <div className="mt-6 pt-1">
                 <Button
-                  asChild
+                  render={<Link href={ctaHref} />}
+                  nativeButton={false}
                   size="lg"
                   variant={isPro ? 'default' : isFree ? 'outline' : 'default'}
                   className={cn(
@@ -255,9 +256,7 @@ export function PricingPlansInteractive({
                       'bg-emerald-400 bg-none text-[#062019] shadow-md hover:bg-emerald-300 hover:brightness-100',
                   )}
                 >
-                  <Link href={ctaHref}>
-                    {isAuthenticated ? planCopy.ctaAuth : planCopy.ctaGuest}
-                  </Link>
+                  {isAuthenticated ? planCopy.ctaAuth : planCopy.ctaGuest}
                 </Button>
               </div>
             </article>

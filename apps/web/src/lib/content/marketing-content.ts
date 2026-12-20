@@ -47,7 +47,11 @@ export interface MarketingCopy {
     howItWorks: string;
     features: string;
     pricing: string;
+    about: string;
+    faq: string;
+    contact: string;
     userGuide: string;
+    skipToContent: string;
     signIn: string;
     createAccount: string;
     openDashboard: string;
@@ -145,11 +149,24 @@ export interface MarketingCopy {
     subtitle: string;
     primaryGuest: string;
     primaryAuth: string;
+    secondaryContact: string;
     secondaryPdf: string;
   };
   footer: {
     description: string;
+    egyptBadge: string;
+    columns: {
+      product: string;
+      company: string;
+      resources: string;
+      legal: string;
+    };
+    howItWorksLabel: string;
+    engineLabel: string;
     pricingLabel: string;
+    aboutLabel: string;
+    faqLabel: string;
+    contactLabel: string;
     arabicPdfLabel: string;
     englishPdfLabel: string;
     webGuideLabel: string;
@@ -166,7 +183,11 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
       howItWorks: 'كيف يعمل',
       features: 'المميزات',
       pricing: 'الأسعار',
+      about: 'عن إيرادي',
+      faq: 'الأسئلة الشائعة',
+      contact: 'تواصل معنا',
       userGuide: 'دليل المستخدم',
+      skipToContent: 'تخطَّ إلى المحتوى الرئيسي',
       signIn: 'تسجيل الدخول',
       createAccount: 'جرّب مجاناً',
       openDashboard: 'لوحة التحكم',
@@ -497,11 +518,25 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
         'ابدأ تجربتك المجانية للباقة الاحترافية لمدة 14 يوماً بدون بطاقة بنكية — أو استمر على الباقة المجانية حتى 3 وحدات.',
       primaryGuest: 'ابدأ تجربة 14 يوماً مجاناً',
       primaryAuth: 'الذهاب للوحة التحكم',
+      secondaryContact: 'تحدث مع فريق إيرادي',
       secondaryPdf: 'تحميل دليل المستخدم (PDF)',
     },
     footer: {
-      description: 'منصة مالية لملاك العقارات في مصر لمتابعة الإيجارات، المتأخرات، المصروفات، وصافي الأرباح بالجنيه المصري.',
+      description:
+        'منصة مالية لملاك العقارات في مصر لمتابعة الإيجارات، المتأخرات، التأمين، المصروفات، وصافي الأرباح بالجنيه المصري.',
+      egyptBadge: 'مصمم لملاك العقارات في مصر • بالجنيه المصري (EGP)',
+      columns: {
+        product: 'المنصة',
+        resources: 'المصادر والأدلة',
+        company: 'الشركة والتواصل',
+        legal: 'السياسات القانونية',
+      },
+      howItWorksLabel: 'كيف يعمل إيرادي',
+      engineLabel: 'المحرك المالي',
       pricingLabel: 'الأسعار والباقات',
+      aboutLabel: 'عن إيرادي',
+      faqLabel: 'الأسئلة الشائعة',
+      contactLabel: 'تواصل معنا',
       arabicPdfLabel: 'دليل المستخدم — العربية (PDF)',
       englishPdfLabel: 'دليل المستخدم — English (PDF)',
       webGuideLabel: 'قراءة الدليل عبر المتصفح',
@@ -516,7 +551,11 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
       howItWorks: 'How It Works',
       features: 'Features',
       pricing: 'Pricing',
+      about: 'About',
+      faq: 'FAQs',
+      contact: 'Contact',
       userGuide: 'User Guide',
+      skipToContent: 'Skip to main content',
       signIn: 'Sign in',
       createAccount: 'Start free trial',
       openDashboard: 'Open Dashboard',
@@ -842,16 +881,30 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
       viewFullComparison: 'See full feature comparison & billing FAQ',
     },
     finalCta: {
-      title: 'Ready to simplify your rental management?',
+      title: 'Ready to bring financial clarity to your rental portfolio?',
       subtitle:
         'Start your 14-day Pro trial with no credit card required — or stay free forever up to 3 units.',
       primaryGuest: 'Start 14-day free trial',
       primaryAuth: 'Open Dashboard',
+      secondaryContact: 'Talk to the Eirady team',
       secondaryPdf: 'Download User Guide (PDF)',
     },
     footer: {
-      description: 'Financial property management for landlords in Egypt — rent, arrears, expenses, and net profit in EGP.',
+      description:
+        'Financial-first property management for landlords in Egypt — rent schedules, arrears, isolated deposits, expenses, and net profit in EGP.',
+      egyptBadge: 'Built for landlords in Egypt • Priced in EGP',
+      columns: {
+        product: 'Product',
+        resources: 'Resources',
+        company: 'Company',
+        legal: 'Legal',
+      },
+      howItWorksLabel: 'How Eirady Works',
+      engineLabel: 'Financial Engine',
       pricingLabel: 'Pricing & Plans',
+      aboutLabel: 'About Us',
+      faqLabel: 'FAQs',
+      contactLabel: 'Contact Us',
       arabicPdfLabel: 'User Guide — Arabic (PDF)',
       englishPdfLabel: 'User Guide — English (PDF)',
       webGuideLabel: 'Read guide online',

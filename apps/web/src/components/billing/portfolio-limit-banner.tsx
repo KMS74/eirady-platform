@@ -79,7 +79,7 @@ export function PortfolioLimitBanner({
   return (
     <div
       role="status"
-      className="rounded-2xl border border-amber-500/35 bg-amber-500/[0.09] p-4 text-xs text-foreground shadow-sm sm:p-5"
+      className="rounded-2xl border border-amber-500/35 bg-amber-500/[0.09] p-4 text-xs text-foreground shadow-xs sm:p-5"
     >
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
         <div className="min-w-0 space-y-2.5">
@@ -118,10 +118,13 @@ export function PortfolioLimitBanner({
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Button>
           {!hideManageLink ? (
-            <Button asChild variant="outline" size="sm">
-              <Link href="/settings?tab=billing">
-                {tBill('overLimitBanner.manageCta')}
-              </Link>
+            <Button
+              render={<Link href="/settings?tab=billing" />}
+              nativeButton={false}
+              variant="outline"
+              size="sm"
+            >
+              {tBill('overLimitBanner.manageCta')}
             </Button>
           ) : null}
         </div>

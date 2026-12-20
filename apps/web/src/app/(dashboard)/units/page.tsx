@@ -59,7 +59,6 @@ export default function UnitsPage() {
   const tUnits = useTranslations('units');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const { page, limit, setPage, setLimit, resetPage } = usePagination();
   const [search, setSearch] = React.useState('');
@@ -133,10 +132,13 @@ export default function UnitsPage() {
         </div>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: `${tUnits('property')}: ${tCommon('all')}`,
+            ...Object.fromEntries(activeProperties.map((p) => [p.id, p.name])),
+          }}
           value={propertyIdFilter || '__all__'}
           onValueChange={(v) => {
-            setPropertyIdFilter(v === '__all__' ? '' : v);
+            setPropertyIdFilter(!v || v === '__all__' ? '' : v);
             resetPage();
           }}
         >
@@ -156,11 +158,15 @@ export default function UnitsPage() {
         </Select>
 
         <Select
-          dir={dir}
+          items={{
+            __all__: `${tUnits('occupancy')}: ${tCommon('all')}`,
+            OCCUPIED: tUnits('occupancyStatuses.OCCUPIED'),
+            VACANT: tUnits('occupancyStatuses.VACANT'),
+          }}
           value={occupancyFilter || '__all__'}
           onValueChange={(v) => {
             setOccupancyFilter(
-              v === '__all__' ? '' : (v as UnitOccupancyStatus),
+              !v || v === '__all__' ? '' : (v as UnitOccupancyStatus),
             );
             resetPage();
           }}
@@ -279,34 +285,37 @@ export default function UnitsPage() {
                   <TableCell className="text-end">
                     <div className="flex items-center justify-end gap-1">
                       <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            asChild
-                            variant="ghost"
-                            size="sm"
-                            aria-label={tCommon('view')}
-                          >
-                            <Link href={`/units/${unit.id}`}>
-                              <Eye className="h-4 w-4" />
-                            </Link>
-                          </Button>
+                        <TooltipTrigger
+                          render={
+                            <Button
+                              render={<Link href={`/units/${unit.id}`} />}
+                              nativeButton={false}
+                              variant="ghost"
+                              size="sm"
+                              aria-label={tCommon('view')}
+                            />
+                          }
+                        >
+                          <Eye className="h-4 w-4" />
                         </TooltipTrigger>
                         <TooltipContent>{tCommon('view')}</TooltipContent>
                       </Tooltip>
 
                       <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            aria-label={tUnits('duplicate.action')}
-                            onClick={() => {
-                              setDuplicatingUnit(unit);
-                              setDuplicateOpen(true);
-                            }}
-                          >
-                            <Copy className="h-4 w-4" />
-                          </Button>
+                        <TooltipTrigger
+                          render={
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-label={tUnits('duplicate.action')}
+                              onClick={() => {
+                                setDuplicatingUnit(unit);
+                                setDuplicateOpen(true);
+                              }}
+                            />
+                          }
+                        >
+                          <Copy className="h-4 w-4" />
                         </TooltipTrigger>
                         <TooltipContent>
                           {tUnits('duplicate.action')}
@@ -314,36 +323,38 @@ export default function UnitsPage() {
                       </Tooltip>
 
                       <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            aria-label={tCommon('edit')}
-                            onClick={() => {
-                              setEditingUnit(unit);
-                              setDialogOpen(true);
-                            }}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
+                        <TooltipTrigger
+                          render={
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              aria-label={tCommon('edit')}
+                              onClick={() => {
+                                setEditingUnit(unit);
+                                setDialogOpen(true);
+                              }}
+                            />
+                          }
+                        >
+                          <Pencil className="h-4 w-4" />
                         </TooltipTrigger>
                         <TooltipContent>{tCommon('edit')}</TooltipContent>
                       </Tooltip>
 
                       <Tooltip>
-                        <TooltipTrigger asChild>
-                          <span className="inline-flex">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              disabled={unit.occupancyStatus === 'OCCUPIED'}
-                              aria-label={tUnits('delete.action')}
-                              className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:pointer-events-none"
-                              onClick={() => setDeletingUnit(unit)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </span>
+                        <TooltipTrigger
+                          render={<span className="inline-flex" />}
+                        >
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            disabled={unit.occupancyStatus === 'OCCUPIED'}
+                            aria-label={tUnits('delete.action')}
+                            className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:pointer-events-none"
+                            onClick={() => setDeletingUnit(unit)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
                         </TooltipTrigger>
                         <TooltipContent>
                           {unit.occupancyStatus === 'OCCUPIED'

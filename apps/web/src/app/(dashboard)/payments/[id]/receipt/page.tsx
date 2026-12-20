@@ -13,7 +13,7 @@ import {
   CheckCircle2,
   CircleDollarSign,
   Copy,
-  ExternalLink,
+  Eye,
   FileSignature,
   FileText,
   Hash,
@@ -32,6 +32,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { BrandLogoMark } from '@/components/brand/brand-logo';
+import { AttachmentPreviewDialog } from '@/components/ui/attachment-preview-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -82,6 +83,7 @@ export default function PaymentReceiptPage() {
   const tLeases = useTranslations('leases');
   const tSched = useTranslations('rentSchedules');
   const tCommon = useTranslations('common');
+  const [proofPreviewOpen, setProofPreviewOpen] = React.useState(false);
 
   const [copied, setCopied] = React.useState(false);
 
@@ -165,23 +167,26 @@ export default function PaymentReceiptPage() {
       {/* Screen-only Action Toolbar */}
       <div className="glass-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 print:hidden">
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <Button asChild variant="ghost" size="sm" className="gap-1.5 px-2">
-            <Link href="/payments">
-              <BackIcon className="h-4 w-4" />
-              <span>{tCommon('back')}</span>
-            </Link>
+          <Button
+            render={<Link href="/payments" />}
+            nativeButton={false}
+            variant="ghost"
+            size="sm"
+            className="gap-1.5 px-2"
+          >
+            <BackIcon className="h-4 w-4" />
+            <span>{tCommon('back')}</span>
           </Button>
           <span className="h-4 w-px bg-border" />
           <Button
-            asChild
+            render={<Link href={`/leases/${payment.leaseId}`} />}
+            nativeButton={false}
             variant="ghost"
             size="sm"
             className="gap-1.5 px-2 text-muted-foreground hover:text-foreground"
           >
-            <Link href={`/leases/${payment.leaseId}`}>
-              <FileSignature className="h-3.5 w-3.5" />
-              <span>{tPay('receipt.viewLease')}</span>
-            </Link>
+            <FileSignature className="h-3.5 w-3.5" />
+            <span>{tPay('receipt.viewLease')}</span>
           </Button>
         </div>
 
@@ -205,15 +210,20 @@ export default function PaymentReceiptPage() {
 
           {whatsAppHref ? (
             <Button
-              asChild
+              render={
+                <a
+                  href={whatsAppHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
+              nativeButton={false}
               variant="outline"
               size="sm"
               className="gap-1.5 border-emerald-500/35 text-emerald-700 hover:bg-emerald-500/10 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
             >
-              <a href={whatsAppHref} target="_blank" rel="noopener noreferrer">
-                <MessageCircle className="h-3.5 w-3.5" />
-                <span>{tPay('receipt.shareWhatsApp')}</span>
-              </a>
+              <MessageCircle className="h-3.5 w-3.5" />
+              <span>{tPay('receipt.shareWhatsApp')}</span>
             </Button>
           ) : null}
 
@@ -552,23 +562,16 @@ export default function PaymentReceiptPage() {
                 </div>
               </div>
 
-              {payment.receiptAttachment.downloadUrl ? (
-                <Button
-                  asChild
-                  variant="outline"
-                  size="sm"
-                  className="gap-1.5 print:hidden"
-                >
-                  <a
-                    href={payment.receiptAttachment.downloadUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    <span>{tPay('receipt.openProof')}</span>
-                  </a>
-                </Button>
-              ) : null}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-1.5 print:hidden"
+                onClick={() => setProofPreviewOpen(true)}
+              >
+                <Eye className="h-3.5 w-3.5" />
+                <span>{tPay('receipt.openProof')}</span>
+              </Button>
             </section>
           ) : null}
 
@@ -602,6 +605,23 @@ export default function PaymentReceiptPage() {
           </div>
         </footer>
       </article>
+
+      <AttachmentPreviewDialog
+        open={proofPreviewOpen && Boolean(payment.receiptAttachment)}
+        onOpenChange={setProofPreviewOpen}
+        attachment={
+          payment.receiptAttachment
+            ? {
+                id: payment.receiptAttachment.id,
+                name: payment.receiptAttachment.originalName,
+                mimeType: payment.receiptAttachment.mimeType,
+                sizeBytes: payment.receiptAttachment.sizeBytes,
+                previewUrl: payment.receiptAttachment.downloadUrl ?? undefined,
+                downloadUrl: payment.receiptAttachment.downloadUrl ?? undefined,
+              }
+            : null
+        }
+      />
     </div>
   );
 }

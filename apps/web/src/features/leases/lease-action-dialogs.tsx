@@ -76,7 +76,6 @@ export function AmendRentDialog({
   const tApp = useTranslations('app');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const amendMutation = useAmendLeaseRent();
 
   const eligibleSchedules = React.useMemo(
@@ -140,9 +139,14 @@ export function AmendRentDialog({
               name="effectiveFromPeriodStart"
               render={({ field }) => (
                 <Select
-                  dir={dir}
-                  value={field.value || undefined}
-                  onValueChange={field.onChange}
+                  items={Object.fromEntries(
+                    eligibleSchedules.map((s) => [
+                      s.periodStart,
+                      `${formatDateRange(s.periodStart, s.periodEnd, locale)} (${formatEgp(s.amountDue, locale)})`,
+                    ]),
+                  )}
+                  value={field.value || null}
+                  onValueChange={(v) => field.onChange(v ?? '')}
                 >
                   <SelectTrigger id="amend-period">
                     <SelectValue />
@@ -392,7 +396,6 @@ export function RecordDepositDialog({
   const tApp = useTranslations('app');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const recordMutation = useRecordDeposit();
 
   const {
@@ -458,9 +461,16 @@ export function RecordDepositDialog({
                 name="type"
                 render={({ field }) => (
                   <Select
-                    dir={dir}
+                    items={Object.fromEntries(
+                      DEPOSIT_TYPES.map((dt) => [
+                        dt,
+                        tLeases(`depositTypes.${dt}`),
+                      ]),
+                    )}
                     value={field.value}
-                    onValueChange={field.onChange}
+                    onValueChange={(v) => {
+                      if (v) field.onChange(v);
+                    }}
                   >
                     <SelectTrigger id="dep-type">
                       <SelectValue />
@@ -527,9 +537,16 @@ export function RecordDepositDialog({
                 name="paymentMethod"
                 render={({ field }) => (
                   <Select
-                    dir={dir}
+                    items={Object.fromEntries(
+                      PAYMENT_METHODS.map((pm) => [
+                        pm,
+                        tLeases(`paymentMethods.${pm}`),
+                      ]),
+                    )}
                     value={field.value}
-                    onValueChange={field.onChange}
+                    onValueChange={(v) => {
+                      if (v) field.onChange(v);
+                    }}
                   >
                     <SelectTrigger id="dep-method">
                       <SelectValue />

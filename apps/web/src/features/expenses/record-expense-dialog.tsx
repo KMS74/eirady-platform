@@ -140,7 +140,6 @@ export function RecordExpenseDialog({
   const tApp = useTranslations('app');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const propertiesQuery = useProperties({ status: 'ACTIVE', limit: 100 });
   const createExpenseMutation = useCreateExpense();
@@ -272,9 +271,11 @@ export function RecordExpenseDialog({
                     name="propertyId"
                     render={({ field }) => (
                       <Select
-                        dir={dir}
-                        value={field.value || undefined}
-                        onValueChange={field.onChange}
+                        items={Object.fromEntries(
+                          properties.map((p) => [p.id, p.name]),
+                        )}
+                        value={field.value || null}
+                        onValueChange={(v) => field.onChange(v ?? '')}
                       >
                         <SelectTrigger id="exp-property">
                           <SelectValue
@@ -305,10 +306,15 @@ export function RecordExpenseDialog({
                     name="unitId"
                     render={({ field }) => (
                       <Select
-                        dir={dir}
+                        items={{
+                          __whole__: tExp('wholeProperty'),
+                          ...Object.fromEntries(
+                            units.map((u) => [u.id, u.unitNumber]),
+                          ),
+                        }}
                         disabled={!selectedPropertyId}
                         value={field.value || '__whole__'}
-                        onValueChange={field.onChange}
+                        onValueChange={(v) => field.onChange(v ?? '__whole__')}
                       >
                         <SelectTrigger id="exp-unit">
                           <SelectValue />
@@ -357,9 +363,9 @@ export function RecordExpenseDialog({
                           aria-checked={isSelected}
                           onClick={() => field.onChange(cat)}
                           className={cn(
-                            'flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-start text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                            'flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-start text-xs font-medium transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                             isSelected
-                              ? 'border-brand bg-brand-subtle/40 text-foreground shadow-sm'
+                              ? 'border-brand bg-brand-subtle/40 text-foreground shadow-xs'
                               : 'border-border bg-card text-muted-foreground hover:border-brand/40 hover:text-foreground',
                           )}
                         >
@@ -461,9 +467,9 @@ export function RecordExpenseDialog({
                             aria-checked={isSelected}
                             onClick={() => field.onChange(pm)}
                             className={cn(
-                              'flex flex-col items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-center text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                              'flex flex-col items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-center text-xs font-medium transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                               isSelected
-                                ? 'border-brand bg-brand-subtle/40 text-foreground shadow-sm'
+                                ? 'border-brand bg-brand-subtle/40 text-foreground shadow-xs'
                                 : 'border-border bg-card text-muted-foreground hover:border-brand/40 hover:text-foreground',
                             )}
                           >

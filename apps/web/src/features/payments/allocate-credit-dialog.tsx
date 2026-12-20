@@ -46,7 +46,6 @@ export function AllocateCreditDialog({
   const tSched = useTranslations('rentSchedules');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   const [strategy, setStrategy] =
     React.useState<PaymentAllocationStrategy>('FIFO');
@@ -126,11 +125,14 @@ export function AllocateCreditDialog({
           <div className="space-y-1.5">
             <Label>{tPay('allocationMode')}</Label>
             <Select
-              dir={dir}
+              items={{
+                FIFO: tPay('modeFifo'),
+                MANUAL: tPay('modeManual'),
+              }}
               value={strategy}
-              onValueChange={(v) =>
-                setStrategy(v as PaymentAllocationStrategy)
-              }
+              onValueChange={(v) => {
+                if (v) setStrategy(v as PaymentAllocationStrategy);
+              }}
             >
               <SelectTrigger>
                 <SelectValue />

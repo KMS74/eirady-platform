@@ -67,8 +67,14 @@ export interface UpdateUnitPayload {
   administrativeStatus?: UnitAdministrativeStatus;
 }
 
+export interface DuplicateUnitCopyInput {
+  unitNumber: string;
+  floor?: string | null;
+}
+
 export interface DuplicateUnitPayload {
-  unitNumbers: string[];
+  copies?: DuplicateUnitCopyInput[];
+  unitNumbers?: string[];
   propertyId?: string;
   floor?: string | null;
 }
