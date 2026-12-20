@@ -32,7 +32,7 @@ function Calendar({
         ),
         dropdowns: 'inline-flex items-center gap-1.5',
         dropdown_root:
-          'relative inline-flex items-center rounded-md border border-input bg-card text-xs font-medium text-foreground shadow-sm transition-colors hover:border-brand/50 focus-within:ring-2 focus-within:ring-ring',
+          'relative inline-flex items-center rounded-md border border-input bg-card text-xs font-medium text-foreground shadow-xs transition-colors hover:border-brand/50 focus-within:ring-2 focus-within:ring-ring',
         dropdown:
           'cursor-pointer appearance-none bg-transparent py-1.5 ps-2.5 pe-6 text-xs font-medium text-foreground outline-none [&>option]:bg-popover [&>option]:text-popover-foreground',
         months_dropdown: 'min-w-[88px] max-w-[115px]',
@@ -58,7 +58,7 @@ function Calendar({
           'h-9 w-9 rounded-lg p-0 text-xs font-normal tabular-nums text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring',
         ),
         selected:
-          '[&>button]:bg-brand [&>button]:font-semibold [&>button]:text-brand-foreground [&>button]:hover:bg-brand/90 [&>button]:hover:text-brand-foreground [&>button]:shadow-sm',
+          '[&>button]:bg-brand [&>button]:font-semibold [&>button]:text-brand-foreground [&>button]:hover:bg-brand/90 [&>button]:hover:text-brand-foreground [&>button]:shadow-xs',
         today:
           '[&>button]:border [&>button]:border-brand/50 [&>button]:bg-brand-subtle/40 [&>button]:font-semibold [&>button]:text-brand',
         outside:

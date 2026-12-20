@@ -180,7 +180,7 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
               </DialogPrimitive.Title>
               <DialogPrimitive.Close
                 aria-label={tNav('toggleSidebar')}
-                className="absolute end-2 top-2.5 z-10 flex h-10 w-10 items-center justify-center rounded-lg text-sidebar-foreground/65 transition-colors hover:bg-sidebar-accent hover:text-white focus:outline-none focus:ring-2 focus:ring-ring"
+                className="absolute end-2 top-2.5 z-10 flex h-10 w-10 items-center justify-center rounded-lg text-sidebar-foreground/65 transition-colors hover:bg-sidebar-accent hover:text-white focus:outline-hidden focus:ring-2 focus:ring-ring"
               >
                 <X className="h-4 w-4" />
               </DialogPrimitive.Close>
@@ -205,16 +205,16 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
         {/* Layout spacer matching sidebar width */}
         <div
           className={cn(
-            'relative h-full w-[var(--sidebar-width)] bg-transparent transition-[width] duration-200 ease-linear',
-            'group-data-[collapsible=icon]:w-[var(--sidebar-width-icon)]',
+            'relative h-full w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear',
+            'group-data-[collapsible=icon]:w-(--sidebar-width-icon)',
           )}
         />
 
         {/* Fixed desktop sidebar */}
         <aside
           className={cn(
-            'glass-sidebar fixed inset-y-0 start-0 z-40 flex h-dvh w-[var(--sidebar-width)] flex-col border-e border-white/[0.08] text-sidebar-foreground transition-[width] duration-200 ease-linear',
-            'group-data-[collapsible=icon]:w-[var(--sidebar-width-icon)]',
+            'glass-sidebar fixed inset-y-0 start-0 z-40 flex h-dvh w-(--sidebar-width) flex-col border-e border-white/[0.08] text-sidebar-foreground transition-[width] duration-200 ease-linear',
+            'group-data-[collapsible=icon]:w-(--sidebar-width-icon)',
             className,
           )}
           {...props}

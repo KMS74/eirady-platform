@@ -168,7 +168,7 @@ export function FloorPickerPopover({
           aria-label={ariaLabel ?? tUnits('duplicate.selectFloorTitle')}
           title={formattedLabel || tUnits('duplicate.selectFloorTitle')}
           className={cn(
-            'inline-flex h-6 max-w-[116px] shrink-0 items-center gap-1 rounded-md border px-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35',
+            'inline-flex h-6 max-w-[116px] shrink-0 items-center gap-1 rounded-md border px-1.5 text-[11px] font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/35',
             hasFloor
               ? isCustomOverride
                 ? 'border-brand/45 bg-brand-subtle/80 text-brand hover:bg-brand-subtle'

@@ -84,7 +84,7 @@ function MetricInfoTooltip({ text }: { text: string }) {
       <TooltipTrigger asChild>
         <button
           type="button"
-          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground/70 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-muted-foreground/70 transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
           aria-label={text}
         >
           <Info className="h-3.5 w-3.5" />
@@ -215,7 +215,7 @@ export default function FinancialDashboardPage() {
                 className={cn(
                   'shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-all',
                   preset === key
-                    ? 'bg-gradient-to-b from-brand to-primary text-brand-foreground shadow-brand-glow'
+                    ? 'bg-linear-to-b from-brand to-primary text-brand-foreground shadow-brand-glow'
                     : 'text-muted-foreground hover:bg-white/60 hover:text-foreground dark:hover:bg-white/[0.06]',
                 )}
               >
@@ -312,11 +312,11 @@ export default function FinancialDashboardPage() {
           <Card className="relative overflow-hidden">
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand to-transparent opacity-85"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-linear-to-r from-transparent via-brand to-transparent opacity-85"
             />
             <div className="grid divide-y divide-border/65 lg:grid-cols-12 lg:divide-x lg:divide-y-0 rtl:lg:divide-x-reverse">
               {/* Primary Cash Flow Focus */}
-              <div className="flex flex-col justify-between bg-gradient-to-br from-emerald-500/[0.07] via-transparent to-transparent p-5 sm:p-6 lg:col-span-5">
+              <div className="flex flex-col justify-between bg-linear-to-br from-emerald-500/[0.07] via-transparent to-transparent p-5 sm:p-6 lg:col-span-5">
                 <div className="flex items-center justify-between">
                   <span className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
                     <span>{t('netCashFlow')}</span>
@@ -385,7 +385,7 @@ export default function FinancialDashboardPage() {
                 <div className="my-4 space-y-2">
                   <div className="h-2.5 w-full overflow-hidden rounded-full bg-secondary/80 ring-1 ring-inset ring-black/5 dark:ring-white/5">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_12px_rgba(16,185,129,0.4)] transition-all duration-300"
+                      className="h-full rounded-full bg-linear-to-r from-emerald-500 to-teal-400 shadow-[0_0_12px_rgba(16,185,129,0.4)] transition-all duration-300"
                       style={{
                         width: `${Math.min(100, Math.max(0, kpis.collectionRate))}%`,
                       }}
@@ -435,7 +435,7 @@ export default function FinancialDashboardPage() {
                 <div className="my-4 space-y-2">
                   <div className="h-2.5 w-full overflow-hidden rounded-full bg-secondary/80 ring-1 ring-inset ring-black/5 dark:ring-white/5">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-brand to-emerald-400 shadow-[0_0_12px_hsl(var(--brand)/0.4)] transition-all duration-300"
+                      className="h-full rounded-full bg-linear-to-r from-brand to-emerald-400 shadow-[0_0_12px_hsl(var(--brand)/0.4)] transition-all duration-300"
                       style={{
                         width: `${Math.min(100, Math.max(0, kpis.occupancyRate))}%`,
                       }}

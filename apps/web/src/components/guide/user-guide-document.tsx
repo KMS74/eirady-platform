@@ -115,7 +115,7 @@ export function UserGuideDocument({
       {/* Printable A4 Handbook Container */}
       <main className="mx-auto max-w-4xl space-y-7 px-4 py-8 sm:px-6 sm:py-10 print:max-w-none print:space-y-6 print:px-0 print:py-0">
         {/* Cover Banner */}
-        <article className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm print:rounded-xl print:border-slate-300 print:bg-white print:shadow-none">
+        <article className="overflow-hidden rounded-2xl border border-border bg-card shadow-xs print:rounded-xl print:border-slate-300 print:bg-white print:shadow-none">
           <div className="bg-[#0E161E] p-7 text-white sm:p-9 print:p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-3">

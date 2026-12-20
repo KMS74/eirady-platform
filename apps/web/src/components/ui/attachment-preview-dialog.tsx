@@ -343,7 +343,7 @@ export function AttachmentPreviewDialog({
                 onError={handleImageError}
                 onClick={toggleZoom}
                 className={cn(
-                  'rounded-lg shadow-sm transition-all',
+                  'rounded-lg shadow-xs transition-all',
                   isZoomed
                     ? 'max-h-none max-w-none cursor-zoom-out'
                     : 'max-h-[65dvh] max-w-full cursor-zoom-in object-contain',

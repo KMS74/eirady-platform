@@ -86,7 +86,7 @@ const InputGroupInput = React.forwardRef<
     type={type}
     data-slot="input-group-control"
     className={cn(
-      'flex h-full min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-sm text-foreground shadow-none placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-0 disabled:cursor-not-allowed',
+      'flex h-full min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-sm text-foreground shadow-none placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-0 disabled:cursor-not-allowed',
       type === 'number' &&
         '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
       className,

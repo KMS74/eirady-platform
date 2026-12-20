@@ -191,7 +191,7 @@ export function AppSidebar() {
             <Link
               href="/settings?tab=billing"
               onClick={closeMobile}
-              className="group/plan mb-2.5 flex flex-col gap-2.5 rounded-xl border border-white/[0.09] bg-gradient-to-b from-white/[0.055] to-white/[0.02] p-3 text-xs text-sidebar-foreground transition-all hover:border-emerald-400/30 hover:from-white/[0.075] hover:to-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-data-[collapsible=icon]:hidden"
+              className="group/plan mb-2.5 flex flex-col gap-2.5 rounded-xl border border-white/[0.09] bg-linear-to-b from-white/[0.055] to-white/[0.02] p-3 text-xs text-sidebar-foreground transition-all hover:border-emerald-400/30 hover:from-white/[0.075] hover:to-white/[0.03] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring group-data-[collapsible=icon]:hidden"
             >
               {/* Plan Header */}
               <div className="flex items-center justify-between gap-2">

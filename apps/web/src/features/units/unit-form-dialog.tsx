@@ -449,9 +449,9 @@ export function UnitFormDialog({
                             aria-checked={selected}
                             onClick={() => field.onChange(st)}
                             className={cn(
-                              'flex flex-col items-start gap-1 rounded-xl border px-3 py-2.5 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                              'flex flex-col items-start gap-1 rounded-xl border px-3 py-2.5 text-start transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                               selected
-                                ? 'border-brand bg-brand/10 text-foreground shadow-sm ring-1 ring-brand/25 dark:bg-brand/15'
+                                ? 'border-brand bg-brand/10 text-foreground shadow-xs ring-1 ring-brand/25 dark:bg-brand/15'
                                 : 'border-border/80 bg-muted/30 text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground dark:bg-white/[0.02] dark:hover:bg-white/[0.05]',
                             )}
                           >

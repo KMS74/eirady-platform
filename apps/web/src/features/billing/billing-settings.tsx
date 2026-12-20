@@ -623,7 +623,7 @@ export function BillingSettings() {
                 className={cn(
                   'min-h-10 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors sm:min-h-8 sm:px-3.5',
                   !isAnnual
-                    ? 'bg-card text-foreground shadow-sm'
+                    ? 'bg-card text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -636,7 +636,7 @@ export function BillingSettings() {
                 className={cn(
                   'inline-flex min-h-10 flex-wrap items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors sm:min-h-8 sm:gap-1.5 sm:px-3',
                   isAnnual
-                    ? 'bg-card text-foreground shadow-sm'
+                    ? 'bg-card text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >

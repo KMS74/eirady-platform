@@ -450,7 +450,7 @@ export function ReportsWorkspace() {
               className={cn(
                 'inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-all',
                 isSelected
-                  ? 'bg-gradient-to-b from-brand to-primary text-brand-foreground shadow-brand-glow'
+                  ? 'bg-linear-to-b from-brand to-primary text-brand-foreground shadow-brand-glow'
                   : 'glass-panel text-muted-foreground hover:border-brand/40 hover:text-foreground',
               )}
             >

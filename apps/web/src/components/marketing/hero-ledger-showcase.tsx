@@ -94,7 +94,7 @@ export function HeroLedgerShowcase({
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-18 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-22">
         {/* Left: Clear, Confident Value Proposition */}
         <div className="min-w-0 space-y-7 lg:col-span-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-subtle/70 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-sm dark:bg-brand/15 dark:text-emerald-200">
+          <div className="inline-flex items-center gap-2 rounded-full border border-brand/25 bg-brand-subtle/70 px-3.5 py-1.5 text-xs font-medium text-foreground shadow-xs dark:bg-brand/15 dark:text-emerald-200">
             <span className="h-2 w-2 shrink-0 rounded-full bg-brand" />
             <span>{hero.badge}</span>
           </div>
@@ -151,7 +151,7 @@ export function HeroLedgerShowcase({
           {/* Soft ambient halo behind showcase window */}
           <div
             aria-hidden
-            className="pointer-events-none absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-tr from-emerald-500/12 via-transparent to-teal-500/10 blur-2xl dark:from-emerald-500/15 dark:to-sky-500/10"
+            className="pointer-events-none absolute -inset-4 -z-10 rounded-3xl bg-linear-to-tr from-emerald-500/12 via-transparent to-teal-500/10 blur-2xl dark:from-emerald-500/15 dark:to-sky-500/10"
           />
 
           <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0E151D] text-white shadow-[0_24px_60px_-16px_rgba(15,23,42,0.35)] dark:shadow-[0_24px_64px_-16px_rgba(0,0,0,0.7)]">
@@ -189,9 +189,9 @@ export function HeroLedgerShowcase({
                       aria-selected={isActive}
                       onClick={() => setActiveIndex(idx)}
                       className={cn(
-                        'group rounded-xl border px-2 py-2 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 sm:px-3 sm:py-2.5',
+                        'group rounded-xl border px-2 py-2 text-start transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-400 sm:px-3 sm:py-2.5',
                         isActive
-                          ? 'border-emerald-400/50 bg-emerald-500/12 text-white shadow-sm'
+                          ? 'border-emerald-400/50 bg-emerald-500/12 text-white shadow-xs'
                           : 'border-white/[0.08] bg-white/[0.025] text-slate-300/80 hover:border-white/15 hover:bg-white/[0.05] hover:text-white',
                       )}
                     >
@@ -300,7 +300,7 @@ export function HeroLedgerShowcase({
                   <button
                     type="button"
                     onClick={handleAdvance}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.07] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/[0.13] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.07] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/[0.13] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     {isLastStep ? (
                       <>

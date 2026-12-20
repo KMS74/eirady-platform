@@ -49,7 +49,7 @@ export function OperationalLifecycleDiagram() {
 
         {/* Clean Visual Diagram + 4-Step Flow */}
         <div className="mt-8 grid items-center gap-6 lg:grid-cols-12">
-          <div className="overflow-hidden rounded-2xl border border-border bg-[#0E151D] shadow-sm lg:col-span-5">
+          <div className="overflow-hidden rounded-2xl border border-border bg-[#0E151D] shadow-xs lg:col-span-5">
             <Image
               src="/brand/hero-portfolio-blueprint.jpg"
               alt={copy.visualAlt}
@@ -65,7 +65,7 @@ export function OperationalLifecycleDiagram() {
               return (
                 <article
                   key={stage.id}
-                  className="relative flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-5 shadow-sm transition-colors hover:border-brand/35"
+                  className="relative flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-5 shadow-xs transition-colors hover:border-brand/35"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">

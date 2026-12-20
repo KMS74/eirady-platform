@@ -87,14 +87,14 @@ function CardSurfaceAccents({ tone }: { tone: EmblemTone }) {
       <div
         aria-hidden
         className={cn(
-          'pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-transparent to-transparent',
+          'pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-linear-to-r from-transparent to-transparent',
           style.topBar,
         )}
       />
       <div
         aria-hidden
         className={cn(
-          'pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b',
+          'pointer-events-none absolute inset-x-0 top-0 h-28 bg-linear-to-b',
           style.glow,
         )}
       />
@@ -122,7 +122,7 @@ function StatusEmblem({
     >
       <div
         className={cn(
-          'flex items-center justify-center rounded-2xl shadow-sm',
+          'flex items-center justify-center rounded-2xl shadow-xs',
           size === 'lg' ? 'h-12 w-12' : 'h-10 w-10 rounded-xl',
           style.inner,
         )}
@@ -263,7 +263,7 @@ export function VerifyEmailView() {
             aria-hidden
             className="h-1.5 w-44 overflow-hidden rounded-full bg-brand/12"
           >
-            <div className="h-full w-1/2 rounded-full bg-gradient-to-r from-brand/60 via-brand to-brand/60 animate-verify-indeterminate" />
+            <div className="h-full w-1/2 rounded-full bg-linear-to-r from-brand/60 via-brand to-brand/60 animate-verify-indeterminate" />
           </div>
         </CardContent>
       </Card>

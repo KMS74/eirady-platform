@@ -641,9 +641,9 @@ export function CreateLeaseDialog({
                         aria-checked={field.value === 'ACTIVE'}
                         onClick={() => field.onChange('ACTIVE')}
                         className={cn(
-                          'flex items-start gap-3 rounded-xl border p-3.5 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                          'flex items-start gap-3 rounded-xl border p-3.5 text-start transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                           field.value === 'ACTIVE'
-                            ? 'border-brand bg-brand-subtle/35 shadow-sm'
+                            ? 'border-brand bg-brand-subtle/35 shadow-xs'
                             : 'border-border bg-card hover:border-brand/40',
                         )}
                       >
@@ -673,9 +673,9 @@ export function CreateLeaseDialog({
                         aria-checked={field.value === 'DRAFT'}
                         onClick={() => field.onChange('DRAFT')}
                         className={cn(
-                          'flex items-start gap-3 rounded-xl border p-3.5 text-start transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                          'flex items-start gap-3 rounded-xl border p-3.5 text-start transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                           field.value === 'DRAFT'
-                            ? 'border-brand bg-brand-subtle/35 shadow-sm'
+                            ? 'border-brand bg-brand-subtle/35 shadow-xs'
                             : 'border-border bg-card hover:border-brand/40',
                         )}
                       >

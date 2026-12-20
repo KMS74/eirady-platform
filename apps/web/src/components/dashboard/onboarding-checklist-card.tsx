@@ -57,7 +57,7 @@ export function OnboardingChecklistCard() {
       : null;
 
   return (
-    <Card className="relative overflow-hidden border-brand/30 bg-gradient-to-br from-brand-subtle/40 via-card to-card">
+    <Card className="relative overflow-hidden border-brand/30 bg-linear-to-br from-brand-subtle/40 via-card to-card">
       <CardHeader className="flex flex-row items-start justify-between gap-2 pb-3 sm:gap-4">
         <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-3.5">
           {/* Progress Ring */}

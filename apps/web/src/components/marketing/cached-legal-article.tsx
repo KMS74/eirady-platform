@@ -43,7 +43,7 @@ export async function CachedLegalArticle({
                 className={cn(
                   'rounded-lg px-3.5 py-2 text-center text-xs font-semibold transition-colors',
                   active
-                    ? 'bg-brand text-brand-foreground shadow-sm'
+                    ? 'bg-brand text-brand-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >

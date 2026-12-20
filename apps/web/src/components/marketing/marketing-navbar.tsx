@@ -56,9 +56,9 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  'rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                   isActive
-                    ? 'bg-card font-semibold text-foreground shadow-sm dark:bg-white/[0.09]'
+                    ? 'bg-card font-semibold text-foreground shadow-xs dark:bg-white/[0.09]'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >

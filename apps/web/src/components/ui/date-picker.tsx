@@ -131,7 +131,7 @@ export function DatePicker({
             data-invalid={ariaInvalid ? 'true' : undefined}
             className={cn(
               'glass-input flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm transition-all',
-              'hover:border-brand/45 focus-visible:border-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/25',
+              'hover:border-brand/45 focus-visible:border-brand focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/25',
               'disabled:cursor-not-allowed disabled:opacity-50',
               ariaInvalid &&
                 'border-destructive focus-visible:ring-destructive/35',

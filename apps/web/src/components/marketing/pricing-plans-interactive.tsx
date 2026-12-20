@@ -76,7 +76,7 @@ export function PricingPlansInteractive({
             className={cn(
               'flex min-h-9 items-center justify-center rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:px-4 sm:text-sm',
               !isAnnual
-                ? 'bg-card text-foreground shadow-sm'
+                ? 'bg-card text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >
@@ -89,7 +89,7 @@ export function PricingPlansInteractive({
             className={cn(
               'flex min-h-9 flex-wrap items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all sm:px-4 sm:text-sm',
               isAnnual
-                ? 'bg-card text-foreground shadow-sm'
+                ? 'bg-card text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground',
             )}
           >
@@ -150,7 +150,7 @@ export function PricingPlansInteractive({
               {isPro ? (
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-500"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-linear-to-r from-emerald-400 via-teal-300 to-emerald-500"
                 />
               ) : null}
 

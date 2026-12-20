@@ -50,7 +50,7 @@ export function CapabilitiesAndReportsSection() {
             return (
               <article
                 key={item.id}
-                className="flex items-start gap-4 rounded-2xl border border-border/80 bg-card p-6 shadow-sm transition-colors hover:border-brand/35"
+                className="flex items-start gap-4 rounded-2xl border border-border/80 bg-card p-6 shadow-xs transition-colors hover:border-brand/35"
               >
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-subtle text-brand">
                   <Icon className="h-5 w-5" />

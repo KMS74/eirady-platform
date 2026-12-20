@@ -322,7 +322,7 @@ export function FileAttachmentField({
                       type="button"
                       onClick={() => setPreviewOpen(true)}
                       aria-label={tAtt('preview')}
-                      className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-card shadow-xs transition-transform hover:scale-[1.03] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -342,7 +342,7 @@ export function FileAttachmentField({
                       onClick={() => setPreviewOpen(true)}
                       aria-label={tAtt('preview')}
                       className={cn(
-                        'flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        'flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border transition-transform hover:scale-[1.03] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                         formatBadge === 'PDF'
                           ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-400'
                           : 'border-brand/25 bg-brand-subtle text-brand',
@@ -458,7 +458,7 @@ export function FileAttachmentField({
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            'group relative flex cursor-pointer flex-col items-center justify-center gap-2.5 rounded-xl border-[1.5px] border-dashed px-5 py-6 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'group relative flex cursor-pointer flex-col items-center justify-center gap-2.5 rounded-xl border-[1.5px] border-dashed px-5 py-6 text-center transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
             isDragging
               ? 'border-brand bg-brand-subtle/40 ring-2 ring-brand/20'
               : inlineError
@@ -472,7 +472,7 @@ export function FileAttachmentField({
               'flex h-11 w-11 items-center justify-center rounded-xl border transition-colors',
               isDragging
                 ? 'border-brand/40 bg-brand text-brand-foreground'
-                : 'border-border/80 bg-card text-muted-foreground shadow-sm group-hover:border-brand/40 group-hover:text-brand',
+                : 'border-border/80 bg-card text-muted-foreground shadow-xs group-hover:border-brand/40 group-hover:text-brand',
             )}
           >
             <CloudUpload className="h-5 w-5" />
