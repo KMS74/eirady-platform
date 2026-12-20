@@ -132,21 +132,23 @@ export function NotificationCenter() {
     <Popover open={open} onOpenChange={setOpen}>
       <Tooltip>
         <TooltipTrigger asChild>
-          <PopoverTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={t('title')}
-              className="relative h-9 w-9 text-muted-foreground hover:text-foreground"
-            >
-              <Bell className="h-[18px] w-[18px]" />
-              {unreadCount > 0 ? (
-                <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white tabular-nums shadow-xs">
-                  {unreadCount > 99 ? '99+' : unreadCount}
-                </span>
-              ) : null}
-            </Button>
+          <PopoverTrigger
+            render={
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={t('title')}
+                className="relative h-9 w-9 text-muted-foreground hover:text-foreground"
+              />
+            }
+          >
+            <Bell className="h-[18px] w-[18px]" />
+            {unreadCount > 0 ? (
+              <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white tabular-nums shadow-xs">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            ) : null}
           </PopoverTrigger>
         </TooltipTrigger>
         <TooltipContent>{t('title')}</TooltipContent>
