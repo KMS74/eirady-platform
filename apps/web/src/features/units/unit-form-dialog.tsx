@@ -31,6 +31,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from '@/components/ui/input-group';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -349,7 +355,12 @@ export function UnitFormDialog({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="unit-type">{tUnits('unitType')}</Label>
+                  <Label
+                    htmlFor="unit-type"
+                    className="flex min-h-5 items-center"
+                  >
+                    {tUnits('unitType')}
+                  </Label>
                   <Controller
                     control={control}
                     name="unitType"
@@ -377,31 +388,29 @@ export function UnitFormDialog({
                 <div className="space-y-1.5">
                   <Label
                     htmlFor="unit-area"
-                    className="flex items-center justify-between gap-2"
+                    className="flex min-h-5 items-center justify-between gap-2"
                   >
                     <span>{tUnits('areaSqm')}</span>
                     <span className="text-[11px] font-normal text-muted-foreground">
                       {tCommon('optional')}
                     </span>
                   </Label>
-                  <div className="relative" dir="ltr">
-                    <Input
+                  <InputGroup>
+                    <InputGroupInput
                       id="unit-area"
                       type="number"
                       step="0.01"
+                      min="0"
+                      dir="ltr"
                       placeholder={tUnits('form.areaPlaceholder')}
                       aria-invalid={Boolean(errors.areaSqm)}
-                      className={cn(
-                        'pe-12',
-                        errors.areaSqm &&
-                          'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20',
-                      )}
+                      className="tabular-nums rtl:text-right"
                       {...register('areaSqm')}
                     />
-                    <span className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-xs font-medium text-muted-foreground">
-                      {tUnits('form.sqmUnit')}
-                    </span>
-                  </div>
+                    <InputGroupAddon align="inline-end">
+                      <InputGroupText>{tUnits('form.sqmUnit')}</InputGroupText>
+                    </InputGroupAddon>
+                  </InputGroup>
                   {errors.areaSqm ? (
                     <p className="flex items-center gap-1.5 text-xs text-destructive">
                       <AlertCircle className="h-3.5 w-3.5 shrink-0" />
