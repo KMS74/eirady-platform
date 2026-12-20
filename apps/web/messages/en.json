@@ -1074,6 +1074,24 @@
       "invoiceWatermark": "SANDBOX TEST RECEIPT — NO REAL PAYMENT CHARGED",
       "pricingNoticeTitle": "Early-Access Pilot",
       "pricingNoticeBody": "Every new account starts with a free Pro trial — no credit card required. Online Paymob billing is currently in sandbox/test mode while live merchant activation completes."
+    },
+    "pendingCheckout": {
+      "badge": "Pending Payment",
+      "title": "You have an unfinished checkout session",
+      "summary": "Invoice {number} for {plan} ({interval}) — {amount}.",
+      "expiresInMinutes": "Expires in {minutes} min",
+      "expiresSoon": "Expires in less than 1 min",
+      "continueCta": "Continue Payment",
+      "cancelCta": "Cancel Pending Payment",
+      "cancelShort": "Cancel",
+      "cancelSuccess": "Pending payment canceled. You can now start a new checkout anytime.",
+      "resumedToast": "Resuming your active pending checkout session...",
+      "conflictTitle": "Active pending payment in progress",
+      "conflictDesc": "You already have an open payment for {currentPlan} ({currentInterval}) — {amount} ({expiryText}). To prevent duplicate charges, please choose whether to finish it or cancel it before switching to {nextPlan} ({nextInterval}).",
+      "conflictContinue": "Continue Pending Payment",
+      "conflictReplace": "Cancel Pending & Switch Plan",
+      "showExpiredToggle": "Show expired attempts ({count})",
+      "hideExpiredToggle": "Hide expired attempts ({count})"
     }
   }
 }

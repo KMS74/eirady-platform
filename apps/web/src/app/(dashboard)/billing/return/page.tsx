@@ -31,11 +31,13 @@ import {
 import {
   BILLING_KEYS,
   useBillingInvoice,
+  useCancelPendingInvoice,
   useCompleteMockCheckout,
   useEntitlements,
 } from '@/features/billing/hooks';
 import { apiFetch } from '@/lib/api/client';
 import { localizeApiError } from '@/lib/api/error-messages';
+import { isActivePendingInvoice } from '@/lib/billing/pending-checkout';
 import { formatEgp } from '@/lib/utils';
 
 const POLL_INTERVAL_MS = 2500;
@@ -59,6 +61,7 @@ export default function BillingReturnPage() {
 
   const entQuery = useEntitlements();
   const completeMock = useCompleteMockCheckout();
+  const cancelPendingMutation = useCancelPendingInvoice();
 
   const [isInvoiceSettled, setIsInvoiceSettled] = React.useState(false);
 
@@ -155,6 +158,17 @@ export default function BillingReturnPage() {
 
     return () => window.clearTimeout(timer);
   }, [shouldPoll, pollAttempt]);
+
+  const handleCancelPending = async () => {
+    if (!invoiceId) return;
+    try {
+      await cancelPendingMutation.mutateAsync(invoiceId);
+      setIsInvoiceSettled(true);
+      toast.success(tBill('pendingCheckout.cancelSuccess'));
+    } catch (error) {
+      toast.error(localizeApiError(error, locale));
+    }
+  };
 
   const handleManualRecheck = async () => {
     setHasTimedOut(false);
@@ -361,25 +375,55 @@ export default function BillingReturnPage() {
             </div>
           ) : null}
 
-          <div className="flex w-full flex-col items-center justify-center gap-2.5 pt-2 sm:w-auto sm:flex-row">
+          <div className="flex w-full flex-col flex-wrap items-center justify-center gap-2.5 pt-2 sm:w-auto sm:flex-row">
             {isPendingTimedOut ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="w-full gap-1.5 sm:w-auto"
-                disabled={isSyncingRedirect || invoiceQuery.isFetching}
-                onClick={() => void handleManualRecheck()}
-              >
-                <RefreshCw
-                  className={
-                    isSyncingRedirect || invoiceQuery.isFetching
-                      ? 'h-3.5 w-3.5 shrink-0 animate-spin'
-                      : 'h-3.5 w-3.5 shrink-0'
-                  }
-                />
-                <span>{tBill('returnPage.checkStatusAgain')}</span>
-              </Button>
+              <>
+                {invoice &&
+                isActivePendingInvoice(invoice) &&
+                invoice.checkoutUrl ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="w-full gap-1.5 sm:w-auto"
+                    onClick={() => window.location.assign(invoice.checkoutUrl!)}
+                  >
+                    <CreditCard className="h-3.5 w-3.5 shrink-0" />
+                    <span>{tBill('pendingCheckout.continueCta')}</span>
+                  </Button>
+                ) : null}
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="w-full gap-1.5 sm:w-auto"
+                  disabled={isSyncingRedirect || invoiceQuery.isFetching}
+                  onClick={() => void handleManualRecheck()}
+                >
+                  <RefreshCw
+                    className={
+                      isSyncingRedirect || invoiceQuery.isFetching
+                        ? 'h-3.5 w-3.5 shrink-0 animate-spin'
+                        : 'h-3.5 w-3.5 shrink-0'
+                    }
+                  />
+                  <span>{tBill('returnPage.checkStatusAgain')}</span>
+                </Button>
+
+                {invoice && isActivePendingInvoice(invoice) ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="w-full gap-1.5 text-muted-foreground hover:text-destructive sm:w-auto"
+                    disabled={cancelPendingMutation.isPending}
+                    onClick={() => void handleCancelPending()}
+                  >
+                    <XCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>{tBill('pendingCheckout.cancelShort')}</span>
+                  </Button>
+                ) : null}
+              </>
             ) : invoice ? (
               <Button
                 asChild
@@ -394,7 +438,12 @@ export default function BillingReturnPage() {
               </Button>
             ) : null}
 
-            <Button asChild size="sm" className="w-full sm:w-auto">
+            <Button
+              asChild
+              size="sm"
+              variant={isPendingTimedOut ? 'outline' : 'default'}
+              className="w-full sm:w-auto"
+            >
               <Link href="/settings?tab=billing">
                 {tBill('returnPage.goToBilling')}
               </Link>

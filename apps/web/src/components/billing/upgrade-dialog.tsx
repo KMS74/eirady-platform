@@ -3,6 +3,7 @@
 import * as React from 'react';
 import {
   BillingInterval,
+  type BillingInvoiceDto,
   PLAN_RANK,
   PLANS,
   PlanCode,
@@ -20,10 +21,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { PendingCheckoutBanner } from '@/components/billing/pending-checkout-banner';
+import { PendingCheckoutConflictDialog } from '@/components/billing/pending-checkout-conflict-dialog';
 import { SandboxBillingBanner } from '@/components/billing/sandbox-billing-banner';
 import { SandboxCheckoutConfirmDialog } from '@/components/billing/sandbox-checkout-confirm-dialog';
-import { useEntitlements, useStartCheckout } from '@/features/billing/hooks';
+import {
+  useBillingInvoices,
+  useCancelPendingInvoice,
+  useEntitlements,
+  useStartCheckout,
+} from '@/features/billing/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
+import {
+  extractPendingCheckoutConflict,
+  findActivePendingInvoice,
+} from '@/lib/billing/pending-checkout';
 import {
   subscribeUpgradeRequired,
   type UpgradePromptPayload,
@@ -43,9 +55,16 @@ export function UpgradeDialog() {
   const locale = useLocale() as SupportedLocale;
   const tBill = useTranslations('billing');
   const startCheckout = useStartCheckout();
+  const cancelPendingMutation = useCancelPendingInvoice();
 
   const [open, setOpen] = React.useState(false);
-  const [sandboxConfirmOpen, setSandboxConfirmOpen] = React.useState(false);
+  const [pendingSandboxAction, setPendingSandboxAction] = React.useState<
+    | { kind: 'checkout'; replacePending?: boolean }
+    | { kind: 'resume'; invoice: BillingInvoiceDto }
+    | null
+  >(null);
+  const [conflictPending, setConflictPending] =
+    React.useState<BillingInvoiceDto | null>(null);
   const [prompt, setPrompt] = React.useState<UpgradePromptPayload | null>(null);
   const [interval, setInterval] = React.useState<BillingInterval>(
     BillingInterval.MONTHLY,
@@ -54,6 +73,8 @@ export function UpgradeDialog() {
     PlanCode.PRO,
   );
   const { data: ent } = useEntitlements(open);
+  const invoicesQuery = useBillingInvoices(open);
+  const activePendingInvoice = findActivePendingInvoice(invoicesQuery.data);
 
   React.useEffect(() => {
     return subscribeUpgradeRequired((payload) => {
@@ -131,15 +152,49 @@ export function UpgradeDialog() {
   const isSandbox = ent?.billingMode === 'sandbox';
   const isCheckoutPaused = isSandbox && ent?.checkoutEnabled === false;
 
-  const executeCheckout = async () => {
+  const executeCheckout = async (replacePending = false) => {
     try {
       const session = await startCheckout.mutateAsync({
         plan: selectedPlan,
         interval,
+        ...(replacePending ? { replacePending: true } : {}),
       });
-      setSandboxConfirmOpen(false);
+      setPendingSandboxAction(null);
+      setConflictPending(null);
       setOpen(false);
+      if (session.resumed) {
+        toast.info(tBill('pendingCheckout.resumedToast'));
+      }
       window.location.assign(session.checkoutUrl);
+    } catch (error) {
+      const conflictingPending = extractPendingCheckoutConflict(error);
+      if (conflictingPending) {
+        setPendingSandboxAction(null);
+        setConflictPending(conflictingPending);
+        void invoicesQuery.refetch();
+        return;
+      }
+      toast.error(localizeApiError(error, locale));
+    }
+  };
+
+  const handleContinuePending = (invoice: BillingInvoiceDto) => {
+    if (!invoice.checkoutUrl || isCheckoutPaused) {
+      return;
+    }
+    if (isSandbox) {
+      setPendingSandboxAction({ kind: 'resume', invoice });
+      return;
+    }
+    setOpen(false);
+    toast.info(tBill('pendingCheckout.resumedToast'));
+    window.location.assign(invoice.checkoutUrl);
+  };
+
+  const handleCancelPending = async (invoice: BillingInvoiceDto) => {
+    try {
+      await cancelPendingMutation.mutateAsync(invoice.id);
+      toast.success(tBill('pendingCheckout.cancelSuccess'));
     } catch (error) {
       toast.error(localizeApiError(error, locale));
     }
@@ -149,8 +204,19 @@ export function UpgradeDialog() {
     if (isCheckoutPaused) {
       return;
     }
+    if (activePendingInvoice) {
+      const sameSelection =
+        activePendingInvoice.plan === selectedPlan &&
+        activePendingInvoice.interval === interval;
+      if (sameSelection && activePendingInvoice.checkoutUrl) {
+        handleContinuePending(activePendingInvoice);
+        return;
+      }
+      setConflictPending(activePendingInvoice);
+      return;
+    }
     if (isSandbox) {
-      setSandboxConfirmOpen(true);
+      setPendingSandboxAction({ kind: 'checkout' });
       return;
     }
     await executeCheckout();
@@ -189,6 +255,16 @@ export function UpgradeDialog() {
               checkoutEnabled={ent?.checkoutEnabled}
             />
           ) : null}
+
+          <PendingCheckoutBanner
+            compact
+            invoice={activePendingInvoice}
+            onContinue={handleContinuePending}
+            onCancel={(inv) => void handleCancelPending(inv)}
+            onExpired={() => void invoicesQuery.refetch()}
+            continuing={startCheckout.isPending}
+            canceling={cancelPendingMutation.isPending}
+          />
 
           {/* Monthly / Annual Toggle */}
           <div className="grid w-full grid-cols-2 items-center rounded-xl border border-border/80 bg-muted/60 p-1 sm:inline-flex sm:w-auto">
@@ -329,11 +405,49 @@ export function UpgradeDialog() {
       </DialogContent>
     </Dialog>
 
-    <SandboxCheckoutConfirmDialog
-      open={sandboxConfirmOpen}
-      onOpenChange={setSandboxConfirmOpen}
+    <PendingCheckoutConflictDialog
+      open={conflictPending !== null}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) setConflictPending(null);
+      }}
+      pendingInvoice={conflictPending}
+      requestedPlan={selectedPlan}
+      requestedInterval={interval}
       loading={startCheckout.isPending}
-      onConfirm={executeCheckout}
+      onContinuePending={(inv) => {
+        setConflictPending(null);
+        handleContinuePending(inv);
+      }}
+      onReplaceAndSwitch={async () => {
+        setConflictPending(null);
+        if (isSandbox) {
+          setPendingSandboxAction({ kind: 'checkout', replacePending: true });
+          return;
+        }
+        await executeCheckout(true);
+      }}
+    />
+
+    <SandboxCheckoutConfirmDialog
+      open={pendingSandboxAction !== null}
+      onOpenChange={(nextOpen) => {
+        if (!nextOpen) setPendingSandboxAction(null);
+      }}
+      loading={startCheckout.isPending}
+      onConfirm={async () => {
+        if (!pendingSandboxAction) return;
+        if (pendingSandboxAction.kind === 'resume') {
+          const url = pendingSandboxAction.invoice.checkoutUrl;
+          setPendingSandboxAction(null);
+          setOpen(false);
+          if (url) {
+            toast.info(tBill('pendingCheckout.resumedToast'));
+            window.location.assign(url);
+          }
+          return;
+        }
+        await executeCheckout(Boolean(pendingSandboxAction.replacePending));
+      }}
     />
     </>
   );

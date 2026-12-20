@@ -1074,6 +1074,24 @@
       "invoiceWatermark": "إيصال تجريبي (Sandbox) — لم يتم خصم أي مبلغ حقيقي",
       "pricingNoticeTitle": "إطلاق تجريبي مبكر",
       "pricingNoticeBody": "يبدأ كل حساب جديد بفترة تجريبية مجانية لباقة Pro بدون بطاقة بنكية. بوابة الدفع الإلكتروني عبر Paymob في وضع الاختبار حالياً لحين اكتمال التفعيل المباشر."
+    },
+    "pendingCheckout": {
+      "badge": "دفع معلق",
+      "title": "لديك عملية دفع لم تكتمل بعد",
+      "summary": "فاتورة رقم {number} لباقة {plan} ({interval}) — بقيمة {amount}.",
+      "expiresInMinutes": "تنتهي الصلاحية خلال {minutes} دقيقة",
+      "expiresSoon": "تنتهي الصلاحية خلال أقل من دقيقة",
+      "continueCta": "إكمال الدفع",
+      "cancelCta": "إلغاء الدفع المعلق",
+      "cancelShort": "إلغاء",
+      "cancelSuccess": "تم إلغاء الدفع المعلق بنجاح. يمكنك الآن اختيار أي باقة وبدء دفع جديد.",
+      "resumedToast": "جاري استكمال جلسة الدفع المعلقة الحالية...",
+      "conflictTitle": "توجد عملية دفع معلقة حالياً",
+      "conflictDesc": "لديك بالفعل جلسة دفع مفتوحة لباقة {currentPlan} ({currentInterval}) بقيمة {amount} ({expiryText}). لمنع أي خصم مكرر، اختر إكمال الدفع الحالي أو إلغاءه قبل الانتقال إلى باقة {nextPlan} ({nextInterval}).",
+      "conflictContinue": "إكمال الدفع المعلق",
+      "conflictReplace": "إلغاء المعلق والانتقال للباقة الجديدة",
+      "showExpiredToggle": "عرض المحاولات المنتهية ({count})",
+      "hideExpiredToggle": "إخفاء المحاولات المنتهية ({count})"
     }
   }
 }

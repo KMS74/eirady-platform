@@ -73,6 +73,7 @@ export function useStartCheckout() {
     mutationFn: (input: {
       plan: Exclude<PlanCode, 'FREE'>;
       interval: BillingInterval;
+      replacePending?: boolean;
     }) =>
       apiFetch<CheckoutSessionResponseDto>('/billing/checkout', {
         method: 'POST',
@@ -80,6 +81,22 @@ export function useStartCheckout() {
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: BILLING_KEYS.invoices });
+    },
+  });
+}
+
+export function useCancelPendingInvoice() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (invoiceId: string) =>
+      apiFetch<BillingInvoiceDto>(`/billing/invoices/${invoiceId}/cancel`, {
+        method: 'POST',
+      }),
+    onSuccess: (invoice) => {
+      void queryClient.invalidateQueries({ queryKey: BILLING_KEYS.invoices });
+      void queryClient.invalidateQueries({
+        queryKey: BILLING_KEYS.invoice(invoice.id),
+      });
     },
   });
 }
