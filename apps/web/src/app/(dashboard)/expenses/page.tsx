@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { AttachmentPreviewDialog } from '@/components/ui/attachment-preview-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -45,7 +46,6 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { fetchAttachmentDownloadUrl } from '@/features/attachments/api';
 import { useExpenses, useReverseExpense } from '@/features/expenses/hooks';
 import { RecordExpenseDialog } from '@/features/expenses/record-expense-dialog';
 import { useProperties } from '@/features/properties/hooks';
@@ -80,6 +80,13 @@ export default function ExpensesPage() {
   const [recordOpen, setRecordOpen] = React.useState(false);
   const [reversingExpense, setReversingExpense] =
     React.useState<ExpenseDto | null>(null);
+  const [previewAttachmentId, setPreviewAttachmentId] = React.useState<
+    string | null
+  >(null);
+  const previewAttachment = React.useMemo(
+    () => (previewAttachmentId ? { id: previewAttachmentId } : null),
+    [previewAttachmentId],
+  );
 
   const propertiesQuery = useProperties({ status: 'ALL', limit: 100 });
   const expensesQuery = useExpenses({
@@ -99,15 +106,6 @@ export default function ExpensesPage() {
   const summary = {
     total: Number(expensesQuery.data?.summary?.totalAmount ?? 0),
     count: expensesQuery.data?.summary?.postedCount ?? 0,
-  };
-
-  const handleOpenInvoice = async (attachmentId: string) => {
-    try {
-      const signed = await fetchAttachmentDownloadUrl(attachmentId);
-      window.open(signed.downloadUrl, '_blank', 'noopener,noreferrer');
-    } catch (error) {
-      toast.error(localizeApiError(error, locale));
-    }
   };
 
   const handleConfirmReverse = async (reason: string) => {
@@ -364,7 +362,7 @@ export default function ExpensesPage() {
                                 size="sm"
                                 aria-label={tExp('invoiceFile')}
                                 onClick={() =>
-                                  void handleOpenInvoice(exp.attachmentId!)
+                                  setPreviewAttachmentId(exp.attachmentId!)
                                 }
                               >
                                 <Paperclip className="h-4 w-4" />
@@ -424,6 +422,13 @@ export default function ExpensesPage() {
         reasonLabel={tLeases('reason')}
         loading={reverseMutation.isPending}
         onConfirm={handleConfirmReverse}
+      />
+      <AttachmentPreviewDialog
+        open={Boolean(previewAttachmentId)}
+        onOpenChange={(open) => {
+          if (!open) setPreviewAttachmentId(null);
+        }}
+        attachment={previewAttachment}
       />
     </div>
   );
