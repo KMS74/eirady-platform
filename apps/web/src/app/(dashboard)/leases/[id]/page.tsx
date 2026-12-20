@@ -70,7 +70,6 @@ export default function LeaseDetailPage() {
   const router = useRouter();
   const leaseId = params.id;
   const locale = useLocale() as SupportedLocale;
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const tLeases = useTranslations('leases');
   const tPay = useTranslations('payments');
   const tExp = useTranslations('expenses');
@@ -337,7 +336,7 @@ export default function LeaseDetailPage() {
       </div>
 
       {/* Tabbed Contract Financial Workspace */}
-      <Tabs defaultValue="schedules" dir={dir} className="w-full">
+      <Tabs defaultValue="schedules" className="w-full">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <TabsList className="w-full overflow-x-auto sm:w-auto">
             <TabsTrigger value="schedules">
