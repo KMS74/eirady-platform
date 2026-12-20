@@ -9,6 +9,7 @@ import type {
 export interface SentMockMail {
   messageId: string;
   to: string;
+  replyTo?: string;
   subject: string;
   html: string;
   text: string;
@@ -26,6 +27,7 @@ export class MockMailTransport implements MailTransport {
     const entry: SentMockMail = {
       messageId,
       to: input.to.trim().toLowerCase(),
+      ...(input.replyTo ? { replyTo: input.replyTo.trim().toLowerCase() } : {}),
       subject: input.subject,
       html: input.html,
       text: input.text,
