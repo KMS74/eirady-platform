@@ -83,6 +83,7 @@ export class SmtpMailTransport
       const info = await transporter.sendMail({
         from,
         to: input.to,
+        ...(input.replyTo ? { replyTo: input.replyTo } : {}),
         subject: input.subject,
         html: input.html,
         text: input.text,

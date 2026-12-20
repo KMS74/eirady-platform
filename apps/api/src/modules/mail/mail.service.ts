@@ -1,12 +1,22 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { PlanCode, TRIAL_DAYS, type SupportedLocale } from '@pms/shared';
+import {
+  ContactInquiryTopic,
+  ContactPortfolioSize,
+  PlanCode,
+  TRIAL_DAYS,
+  type SupportedLocale,
+} from '@pms/shared';
 import type { EnvConfig } from '../../config/env.config';
 import { buildAccountDeletionEmail } from './templates/account-deletion.template';
 import {
   buildBillingLifecycleEmail,
   type LifecycleEmailKind,
 } from './templates/billing-lifecycle.template';
+import {
+  buildContactConfirmationEmail,
+  buildContactOwnerNotificationEmail,
+} from './templates/contact-inquiry.template';
 import { buildPasswordChangedEmail } from './templates/password-changed.template';
 import { buildPasswordResetEmail } from './templates/password-reset.template';
 import { buildVerificationEmail } from './templates/verification-email.template';
@@ -66,6 +76,27 @@ export interface SendAccountDeletionEmailParams {
   canceled: boolean;
 }
 
+export interface SendContactOwnerNotificationParams {
+  referenceCode: string;
+  fullName: string;
+  email: string;
+  phone?: string | null;
+  topic: ContactInquiryTopic;
+  portfolioSize?: ContactPortfolioSize | null;
+  subject: string;
+  message: string;
+  locale: SupportedLocale;
+}
+
+export interface SendContactConfirmationParams {
+  to: string;
+  referenceCode: string;
+  fullName: string;
+  topic: ContactInquiryTopic;
+  subject: string;
+  locale: SupportedLocale;
+}
+
 @Injectable()
 export class MailService {
   constructor(
@@ -106,6 +137,29 @@ export class MailService {
 
   buildPrivacySettingsUrl(): string {
     return `${this.getAppPublicUrl()}/settings?tab=privacy`;
+  }
+
+  buildContactUrl(): string {
+    return `${this.getAppPublicUrl()}/contact`;
+  }
+
+  buildFaqUrl(): string {
+    return `${this.getAppPublicUrl()}/faq`;
+  }
+
+  resolveContactRecipientEmail(): string {
+    const explicit = this.configService
+      .get('CONTACT_RECIPIENT_EMAIL', { infer: true })
+      ?.trim();
+    if (explicit) {
+      return explicit;
+    }
+
+    const fromRaw = this.configService
+      .get('MAIL_FROM', { infer: true })
+      .trim();
+    const angleMatch = /<([^>]+)>/.exec(fromRaw);
+    return (angleMatch?.[1] ?? fromRaw).trim();
   }
 
   async sendEmailVerification(
@@ -249,6 +303,62 @@ export class MailService {
       privacySettingsUrl: this.buildPrivacySettingsUrl(),
       scheduledForDate: params.scheduledForDate,
       canceled: params.canceled,
+    });
+
+    const result = await this.transport.sendMail({
+      to: params.to,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+
+    return {
+      messageId: result.messageId,
+    };
+  }
+
+  async sendContactOwnerNotification(
+    params: SendContactOwnerNotificationParams,
+  ): Promise<{ messageId: string; recipient: string }> {
+    const recipient = this.resolveContactRecipientEmail();
+    const rendered = buildContactOwnerNotificationEmail({
+      referenceCode: params.referenceCode,
+      fullName: params.fullName,
+      email: params.email,
+      phone: params.phone,
+      topic: params.topic,
+      portfolioSize: params.portfolioSize,
+      subject: params.subject,
+      message: params.message,
+      locale: params.locale,
+      appUrl: this.getAppPublicUrl(),
+    });
+
+    const result = await this.transport.sendMail({
+      to: recipient,
+      replyTo: params.email,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+
+    return {
+      messageId: result.messageId,
+      recipient,
+    };
+  }
+
+  async sendContactConfirmation(
+    params: SendContactConfirmationParams,
+  ): Promise<{ messageId: string }> {
+    const rendered = buildContactConfirmationEmail({
+      referenceCode: params.referenceCode,
+      fullName: params.fullName,
+      topic: params.topic,
+      subject: params.subject,
+      locale: params.locale,
+      contactUrl: this.buildContactUrl(),
+      faqUrl: this.buildFaqUrl(),
     });
 
     const result = await this.transport.sendMail({

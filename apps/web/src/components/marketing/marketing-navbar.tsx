@@ -26,27 +26,38 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
 
   const navLinks = [
     { href: '/#how-it-works', label: copy.howItWorks, matchPath: null },
-    { href: '/#features', label: copy.features, matchPath: null },
     { href: '/pricing', label: copy.pricing, matchPath: '/pricing' },
-    { href: '/#user-guide', label: copy.userGuide, matchPath: null },
+    { href: '/about', label: copy.about, matchPath: '/about' },
+    { href: '/faq', label: copy.faq, matchPath: '/faq' },
+    { href: '/contact', label: copy.contact, matchPath: '/contact' },
   ] as const;
 
   return (
     <header className="glass-bar sticky top-0 z-40">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-foreground focus:shadow-md focus:outline-hidden focus:ring-2 focus:ring-ring"
+      >
+        {copy.skipToContent}
+      </a>
+
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
           className="flex shrink-0 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <BrandLogoMark size="md" />
-          <span className="font-display text-base font-bold tracking-tight text-foreground">
+          <span
+            translate="no"
+            className="font-display text-base font-bold tracking-tight text-foreground"
+          >
             {tApp('brand')}
           </span>
         </Link>
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-1 rounded-xl border border-border/70 bg-muted/45 p-1 dark:bg-white/[0.03] lg:flex"
+          className="hidden items-center gap-0.5 rounded-xl border border-border/75 bg-muted/45 p-1 dark:bg-white/[0.03] lg:flex"
         >
           {navLinks.map((item) => {
             const isActive =
@@ -55,8 +66,9 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+                  'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                   isActive
                     ? 'bg-card font-semibold text-foreground shadow-xs dark:bg-white/[0.09]'
                     : 'text-muted-foreground hover:text-foreground',
@@ -85,7 +97,6 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
             </Button>
           ) : (
             <>
-              {/* Compact primary CTA visible even on mobile header */}
               <Button
                 render={<Link href="/register" />}
                 nativeButton={false}
@@ -127,17 +138,17 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
             onClick={() => setMobileOpen((prev) => !prev)}
           >
             {mobileOpen ? (
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <Menu className="h-4 w-4" />
+              <Menu className="h-4 w-4" aria-hidden="true" />
             )}
           </Button>
         </div>
       </div>
 
       {mobileOpen ? (
-        <div className="border-t border-border bg-card px-4 pb-5 pt-3 shadow-lg md:hidden">
-          <nav className="flex flex-col gap-1">
+        <div className="border-t border-border bg-card px-4 pb-5 pt-3 shadow-lg lg:hidden">
+          <nav aria-label="Mobile" className="flex flex-col gap-1">
             {navLinks.map((item) => {
               const isActive =
                 item.matchPath !== null && pathname === item.matchPath;
@@ -145,6 +156,7 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={isActive ? 'page' : undefined}
                   onClick={() => setMobileOpen(false)}
                   className={cn(
                     'rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
@@ -160,7 +172,7 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
           </nav>
 
           <div className="mt-4 space-y-3 border-t border-border/80 pt-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between sm:hidden">
               <div className="flex items-center gap-2">
                 <ThemeToggle />
                 <LocaleSwitcher />

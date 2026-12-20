@@ -1,44 +1,107 @@
 'use client';
 
 import type { SupportedLocale } from '@pms/shared';
-import {
-  ArrowLeft,
-  ArrowRight,
-  BarChart3,
-  Building2,
-  FileSignature,
-  Wallet,
-} from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { useLocale } from 'next-intl';
-import Image from 'next/image';
 import {
-  MARKETING_CONTENT,
-  type LifecycleStage,
-} from '@/lib/content/marketing-content';
+  StepBuildingLeaseIllustration,
+  StepProfitReceiptIllustration,
+  StepSmartCollectionIllustration,
+} from './eirady-illustrations';
 
-const STAGE_ICONS: Record<
-  LifecycleStage['id'],
-  React.ComponentType<{ className?: string }>
-> = {
-  portfolio: Building2,
-  lease: FileSignature,
-  payments: Wallet,
-  reports: BarChart3,
+interface HowItWorksStep {
+  num: string;
+  title: string;
+  description: string;
+}
+
+interface HowItWorksCopy {
+  title: string;
+  subtitle: string;
+  steps: readonly [HowItWorksStep, HowItWorksStep, HowItWorksStep];
+  highlights: readonly string[];
+}
+
+const COPY: Record<SupportedLocale, HowItWorksCopy> = {
+  ar: {
+    title: 'كيف يعمل إيرادي في 3 خطوات بسيطة',
+    subtitle:
+      'بدلاً من جداول Excel ومحادثات واتساب المتفرقة، يربط إيرادي وحداتك وعقودك وتحصيلك في دورة مالية واحدة واضحة.',
+    steps: [
+      {
+        num: '01',
+        title: 'سجّل عقاراتك وعقودك مرة واحدة',
+        description:
+          'أضف الوحدات والأدوار وسجّل العقد — فيقوم النظام بتوليد جدول الأقساط الشهرية وتنبيهات الاستحقاق تلقائياً.',
+      },
+      {
+        num: '02',
+        title: 'حصّل الإيجار بذكاء وافصل التأمين',
+        description:
+          'سجّل أي دفعة (كاملة أو جزئية) ليوزّعها إيرادي على الأقدم أولاً، مع إبقاء مبلغ التأمين في خزنة منفصلة تماماً.',
+      },
+      {
+        num: '03',
+        title: 'تابع صافي الربح وشارك الإيصال',
+        description:
+          'أضف مصروفات الصيانة لتعرف صافي ربح كل عقار بدقة، وأرسل إيصال السداد عبر واتساب أو صدّر تقارير Excel.',
+      },
+    ],
+    highlights: [
+      'متأخرات وتنبيهات تُحدّث تلقائياً بدون مراجعة يدوية',
+      'التأمين لا يختلط أبداً مع إيراد الإيجار الشهري',
+      'إيصالات PDF وتقارير محاسبية جاهزة بضغطة واحدة',
+    ],
+  },
+  en: {
+    title: 'How Eirady works in 3 clear steps',
+    subtitle:
+      'Replace fragile spreadsheets and scattered WhatsApp receipts with one connected property & cash-flow workflow.',
+    steps: [
+      {
+        num: '01',
+        title: 'Add properties, units & leases once',
+        description:
+          'Set up your buildings, floors, and lease terms — Eirady generates every monthly rent schedule automatically.',
+      },
+      {
+        num: '02',
+        title: 'Collect rent smartly & isolate deposits',
+        description:
+          'Record full or partial payments to auto-clear oldest arrears first, while security deposits remain in their own vault.',
+      },
+      {
+        num: '03',
+        title: 'See real net profit & share receipts',
+        description:
+          'Log maintenance expenses to see true net cash flow per property, share WhatsApp receipts, or export Excel reports.',
+      },
+    ],
+    highlights: [
+      'Arrears & schedules update automatically every morning',
+      'Security deposits never distort your monthly rent profit',
+      'Printable PDF receipts & Excel exports in one click',
+    ],
+  },
 };
 
 export function OperationalLifecycleDiagram() {
   const locale = useLocale() as SupportedLocale;
-  const isArabic = locale === 'ar';
-  const copy = MARKETING_CONTENT[locale].lifecycle;
-  const FlowArrow = isArabic ? ArrowLeft : ArrowRight;
+  const copy = COPY[locale];
+
+  const illustrations = [
+    <StepBuildingLeaseIllustration key="step-1" />,
+    <StepSmartCollectionIllustration key="step-2" />,
+    <StepProfitReceiptIllustration key="step-3" />,
+  ] as const;
 
   return (
     <section
       id="how-it-works"
-      className="scroll-mt-20 border-b border-border/80 bg-card/40 py-14 sm:py-18"
+      className="scroll-mt-20 border-b border-border/80 bg-card/35 py-16 sm:py-22"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl space-y-2.5">
+        <div className="mx-auto max-w-2xl space-y-2.5 text-center">
           <h2 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             {copy.title}
           </h2>
@@ -47,54 +110,48 @@ export function OperationalLifecycleDiagram() {
           </p>
         </div>
 
-        {/* Clean Visual Diagram + 4-Step Flow */}
-        <div className="mt-8 grid items-center gap-6 lg:grid-cols-12">
-          <div className="overflow-hidden rounded-2xl border border-border bg-[#0E151D] shadow-xs lg:col-span-5">
-            <Image
-              src="/brand/hero-portfolio-blueprint.jpg"
-              alt={copy.visualAlt}
-              width={1280}
-              height={720}
-              className="h-auto w-full object-cover"
-            />
-          </div>
+        {/* 3 Clean Illustrated Step Cards */}
+        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+          {copy.steps.map((step, idx) => (
+            <article
+              key={step.num}
+              className="flex flex-col overflow-hidden rounded-2xl border border-border/85 bg-card p-4 shadow-xs transition-colors hover:border-brand/35 sm:p-5"
+            >
+              <div className="overflow-hidden rounded-xl">
+                {illustrations[idx]}
+              </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
-            {copy.stages.map((stage, idx) => {
-              const Icon = STAGE_ICONS[stage.id];
-              return (
-                <article
-                  key={stage.id}
-                  className="relative flex flex-col justify-between rounded-2xl border border-border/80 bg-card p-5 shadow-xs transition-colors hover:border-brand/35"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-subtle text-brand">
-                        <Icon className="h-4 w-4" />
-                      </div>
-                      <span className="font-display text-xs font-bold text-muted-foreground tabular-nums">
-                        {stage.step}
-                      </span>
-                    </div>
+              <div className="mt-5 flex flex-1 flex-col space-y-2 px-1">
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex h-6 min-w-7 items-center justify-center rounded-md bg-brand/12 px-1.5 font-mono text-xs font-bold text-brand tabular-nums dark:bg-emerald-500/15 dark:text-emerald-300">
+                    {step.num}
+                  </span>
+                  <h3 className="font-display text-base font-bold text-foreground">
+                    {step.title}
+                  </h3>
+                </div>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {step.description}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
 
-                    <h3 className="mt-3.5 font-display text-sm font-bold text-foreground sm:text-base">
-                      {stage.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                      {stage.description}
-                    </p>
-                  </div>
-
-                  {idx < copy.stages.length - 1 ? (
-                    <FlowArrow
-                      aria-hidden
-                      className="mt-3 h-4 w-4 text-brand/60 sm:hidden"
-                    />
-                  ) : null}
-                </article>
-              );
-            })}
-          </div>
+        {/* Concise Why-Switch Highlights Strip */}
+        <div className="mt-8 grid gap-3 rounded-2xl border border-border/80 bg-background/85 px-5 py-4 sm:grid-cols-3 sm:gap-6">
+          {copy.highlights.map((item) => (
+            <div
+              key={item}
+              className="flex items-center gap-2.5 text-xs font-medium text-foreground sm:text-sm"
+            >
+              <CheckCircle2
+                className="h-4 w-4 shrink-0 text-brand"
+                aria-hidden="true"
+              />
+              <span>{item}</span>
+            </div>
+          ))}
         </div>
       </div>
     </section>

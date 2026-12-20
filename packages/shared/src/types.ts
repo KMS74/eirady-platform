@@ -3,6 +3,8 @@ import type {
   AttachmentEntityType,
   AuditAction,
   AuthErrorCode,
+  ContactInquiryTopic,
+  ContactPortfolioSize,
   DepositTransactionType,
   ExpenseCategory,
   LeaseStatus,
@@ -905,4 +907,21 @@ export interface SubscriptionLifecycleRunResultDto {
   expiredGraceCount: number;
   expiredCanceledCount: number;
   notificationsCreated: number;
+}
+
+export interface CreateContactInquiryPayload {
+  fullName: string;
+  email: string;
+  phone?: string;
+  topic: ContactInquiryTopic;
+  portfolioSize?: ContactPortfolioSize;
+  subject: string;
+  message: string;
+  locale?: SupportedLocale;
+  website?: string;
+}
+
+export interface CreateContactInquiryResponseDto {
+  referenceCode: string;
+  receivedAt: string;
 }

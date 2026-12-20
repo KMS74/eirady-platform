@@ -74,7 +74,7 @@ export function PricingPlansInteractive({
             aria-pressed={!isAnnual}
             onClick={() => setInterval(BillingInterval.MONTHLY)}
             className={cn(
-              'flex min-h-9 items-center justify-center rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:px-4 sm:text-sm',
+              'flex min-h-9 items-center justify-center rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors sm:px-4 sm:text-sm',
               !isAnnual
                 ? 'bg-card text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground',
@@ -87,7 +87,7 @@ export function PricingPlansInteractive({
             aria-pressed={isAnnual}
             onClick={() => setInterval(BillingInterval.ANNUAL)}
             className={cn(
-              'flex min-h-9 flex-wrap items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-all sm:px-4 sm:text-sm',
+              'flex min-h-9 flex-wrap items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:px-4 sm:text-sm',
               isAnnual
                 ? 'bg-card text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground',

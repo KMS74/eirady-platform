@@ -653,3 +653,48 @@ model EmailDispatch {
   @@index([ownerId, sentAt])
   @@map("email_dispatches")
 }
+
+enum ContactInquiryTopic {
+  GENERAL
+  SALES_DEMO
+  PILOT_EXTENSION
+  BILLING_SUPPORT
+  TECHNICAL_SUPPORT
+  PARTNERSHIP
+}
+
+enum ContactPortfolioSize {
+  UNITS_1_3
+  UNITS_4_15
+  UNITS_16_50
+  UNITS_50_PLUS
+}
+
+enum ContactInquiryStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+  SPAM
+}
+
+model ContactInquiry {
+  id            String                @id @default(uuid()) @db.Uuid
+  referenceCode String                @unique @map("reference_code") @db.VarChar(32)
+  fullName      String                @map("full_name") @db.VarChar(120)
+  email         String                @db.VarChar(255)
+  phone         String?               @db.VarChar(30)
+  topic         ContactInquiryTopic   @default(GENERAL)
+  portfolioSize ContactPortfolioSize? @map("portfolio_size")
+  subject       String                @db.VarChar(160)
+  message       String                @db.Text
+  locale        String                @default("ar") @db.VarChar(5)
+  status        ContactInquiryStatus  @default(NEW)
+  ipAddress     String?               @map("ip_address") @db.VarChar(64)
+  userAgent     String?               @map("user_agent") @db.VarChar(255)
+  ownerNotified Boolean               @default(false) @map("owner_notified")
+  createdAt     DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([email])
+  @@index([status, createdAt])
+  @@map("contact_inquiries")
+}
