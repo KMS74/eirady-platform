@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { SupportedLocale } from '@pms/shared';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
@@ -45,18 +46,20 @@ export function AppProviders({
   );
 
   return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      disableTransitionOnChange
-    >
-      <QueryClientProvider client={queryClient}>
-        <TooltipPrimitive.Provider delayDuration={250}>
-          {children}
-          <ThemedToaster locale={locale} />
-        </TooltipPrimitive.Provider>
-      </QueryClientProvider>
-    </ThemeProvider>
+    <DirectionProvider direction={locale === 'ar' ? 'rtl' : 'ltr'}>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        disableTransitionOnChange
+      >
+        <QueryClientProvider client={queryClient}>
+          <TooltipPrimitive.Provider delayDuration={250}>
+            {children}
+            <ThemedToaster locale={locale} />
+          </TooltipPrimitive.Provider>
+        </QueryClientProvider>
+      </ThemeProvider>
+    </DirectionProvider>
   );
 }
