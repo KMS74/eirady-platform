@@ -168,3 +168,32 @@ export const AuthErrorCode = {
   ACCOUNT_PENDING_DELETION: 'ACCOUNT_PENDING_DELETION',
 } as const;
 export type AuthErrorCode = (typeof AuthErrorCode)[keyof typeof AuthErrorCode];
+
+export const ContactInquiryTopic = {
+  GENERAL: 'GENERAL',
+  SALES_DEMO: 'SALES_DEMO',
+  PILOT_EXTENSION: 'PILOT_EXTENSION',
+  BILLING_SUPPORT: 'BILLING_SUPPORT',
+  TECHNICAL_SUPPORT: 'TECHNICAL_SUPPORT',
+  PARTNERSHIP: 'PARTNERSHIP',
+} as const;
+export type ContactInquiryTopic =
+  (typeof ContactInquiryTopic)[keyof typeof ContactInquiryTopic];
+
+export const ContactPortfolioSize = {
+  UNITS_1_3: 'UNITS_1_3',
+  UNITS_4_15: 'UNITS_4_15',
+  UNITS_16_50: 'UNITS_16_50',
+  UNITS_50_PLUS: 'UNITS_50_PLUS',
+} as const;
+export type ContactPortfolioSize =
+  (typeof ContactPortfolioSize)[keyof typeof ContactPortfolioSize];
+
+export const ContactInquiryStatus = {
+  NEW: 'NEW',
+  IN_PROGRESS: 'IN_PROGRESS',
+  RESOLVED: 'RESOLVED',
+  SPAM: 'SPAM',
+} as const;
+export type ContactInquiryStatus =
+  (typeof ContactInquiryStatus)[keyof typeof ContactInquiryStatus];
