@@ -21,6 +21,7 @@
     "db:seed": "pnpm --filter @pms/api prisma:seed",
     "db:studio": "pnpm --filter @pms/api prisma:studio",
     "prisma:studio": "pnpm --filter @pms/api prisma:studio",
+    "billing:reset-trial": "pnpm --filter @pms/api billing:reset-trial",
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down"
   },

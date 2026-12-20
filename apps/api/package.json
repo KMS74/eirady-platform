@@ -20,6 +20,7 @@
     "prisma:studio": "prisma studio --port 5555",
     "mail:test": "node scripts/test-smtp.mjs",
     "billing:grant-pilot": "node scripts/grant-pilot.mjs",
+    "billing:reset-trial": "node scripts/reset-trial.mjs",
     "smoke": "node scripts/smoke-test.mjs"
   },
   "prisma": {
