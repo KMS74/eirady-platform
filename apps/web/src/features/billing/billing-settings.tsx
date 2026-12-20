@@ -437,15 +437,14 @@ export function BillingSettings() {
               ) : null}
 
               <Button
-                asChild
+                render={<Link href="/pricing" target="_blank" />}
+                nativeButton={false}
                 variant="ghost"
                 size="sm"
                 className="w-full gap-1.5 sm:w-auto"
               >
-                <Link href="/pricing" target="_blank">
-                  <span>{tBill('actions.viewPublicPricing')}</span>
-                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                </Link>
+                <span>{tBill('actions.viewPublicPricing')}</span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
               </Button>
             </div>
           </div>
@@ -905,15 +904,16 @@ export function BillingSettings() {
                             </Button>
                           ) : (
                             <Button
-                              asChild
+                              render={
+                                <Link href={`/billing/invoices/${inv.id}`} />
+                              }
+                              nativeButton={false}
                               variant="outline"
                               size="sm"
                               className="h-8 gap-1.5 text-xs"
                             >
-                              <Link href={`/billing/invoices/${inv.id}`}>
-                                <FileText className="h-3.5 w-3.5" />
-                                <span>{tBill('invoices.viewInvoice')}</span>
-                              </Link>
+                              <FileText className="h-3.5 w-3.5" />
+                              <span>{tBill('invoices.viewInvoice')}</span>
                             </Button>
                           )}
                         </div>
@@ -1051,15 +1051,16 @@ export function BillingSettings() {
                               </div>
                             ) : (
                               <Button
-                                asChild
+                                render={
+                                  <Link href={`/billing/invoices/${inv.id}`} />
+                                }
+                                nativeButton={false}
                                 variant="ghost"
                                 size="sm"
                                 className="h-8 gap-1.5 text-xs"
                               >
-                                <Link href={`/billing/invoices/${inv.id}`}>
-                                  <FileText className="h-3.5 w-3.5" />
-                                  <span>{tBill('invoices.viewInvoice')}</span>
-                                </Link>
+                                <FileText className="h-3.5 w-3.5" />
+                                <span>{tBill('invoices.viewInvoice')}</span>
                               </Button>
                             )}
                           </TableCell>

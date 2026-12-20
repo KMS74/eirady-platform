@@ -179,19 +179,20 @@ export function SandboxBillingBanner({
 
         {supportLink ? (
           <Button
-            asChild
+            render={
+              <a href={supportLink.href} target="_blank" rel="noreferrer" />
+            }
+            nativeButton={false}
             size="sm"
             variant="outline"
             className="h-8 shrink-0 gap-1.5 border-amber-600/40 bg-background/80 text-xs hover:bg-background"
           >
-            <a href={supportLink.href} target="_blank" rel="noreferrer">
-              {supportLink.kind === 'whatsapp' ? (
-                <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
-              ) : (
-                <Mail className="h-3.5 w-3.5 text-brand" />
-              )}
-              <span>{tBill('sandbox.requestPilotCta')}</span>
-            </a>
+            {supportLink.kind === 'whatsapp' ? (
+              <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
+            ) : (
+              <Mail className="h-3.5 w-3.5 text-brand" />
+            )}
+            <span>{tBill('sandbox.requestPilotCta')}</span>
           </Button>
         ) : null}
       </div>

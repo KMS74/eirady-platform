@@ -335,11 +335,13 @@ export function VerifyEmailView() {
             </p>
           </div>
 
-          <Button asChild className="w-full">
-            <Link href="/login">
-              <span>{tVerify('goToLogin')}</span>
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
-            </Link>
+          <Button
+            render={<Link href="/login" />}
+            nativeButton={false}
+            className="w-full"
+          >
+            <span>{tVerify('goToLogin')}</span>
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" />
           </Button>
         </CardContent>
       </Card>

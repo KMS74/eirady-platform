@@ -412,14 +412,15 @@ export default function PaymentsPage() {
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <Button
-                              asChild
+                              render={
+                                <Link href={`/payments/${payment.id}/receipt`} />
+                              }
+                              nativeButton={false}
                               variant="ghost"
                               size="sm"
                               aria-label={tPay('viewReceipt')}
                             >
-                              <Link href={`/payments/${payment.id}/receipt`}>
-                                <Printer className="h-4 w-4" />
-                              </Link>
+                              <Printer className="h-4 w-4" />
                             </Button>
                           </TooltipTrigger>
                           <TooltipContent>{tPay('viewReceipt')}</TooltipContent>

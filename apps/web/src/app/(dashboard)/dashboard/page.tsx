@@ -192,11 +192,15 @@ export default function FinancialDashboardPage() {
             <FileSignature className="h-4 w-4 shrink-0" />
             <span className="truncate">{tLeases('addLease')}</span>
           </Button>
-          <Button asChild size="sm" variant="ghost" className="gap-1.5">
-            <Link href="/reports">
-              <BarChart3 className="h-4 w-4 shrink-0 text-brand" />
-              <span className="truncate">{t('queues.viewAllReports')}</span>
-            </Link>
+          <Button
+            render={<Link href="/reports" />}
+            nativeButton={false}
+            size="sm"
+            variant="ghost"
+            className="gap-1.5"
+          >
+            <BarChart3 className="h-4 w-4 shrink-0 text-brand" />
+            <span className="truncate">{t('queues.viewAllReports')}</span>
           </Button>
         </div>
       </div>
@@ -913,10 +917,14 @@ export default function FinancialDashboardPage() {
                         <span className="font-display text-sm font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
                           {formatEgp(pay.amount, locale)}
                         </span>
-                        <Button asChild size="sm" variant="ghost" className="h-8 px-2.5 text-xs">
-                          <Link href={`/payments/${pay.id}/receipt`}>
-                            {tPay('viewReceipt')}
-                          </Link>
+                        <Button
+                          render={<Link href={`/payments/${pay.id}/receipt`} />}
+                          nativeButton={false}
+                          size="sm"
+                          variant="ghost"
+                          className="h-8 px-2.5 text-xs"
+                        >
+                          {tPay('viewReceipt')}
                         </Button>
                       </div>
                     </div>

@@ -118,10 +118,13 @@ export function PortfolioLimitBanner({
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Button>
           {!hideManageLink ? (
-            <Button asChild variant="outline" size="sm">
-              <Link href="/settings?tab=billing">
-                {tBill('overLimitBanner.manageCta')}
-              </Link>
+            <Button
+              render={<Link href="/settings?tab=billing" />}
+              nativeButton={false}
+              variant="outline"
+              size="sm"
+            >
+              {tBill('overLimitBanner.manageCta')}
             </Button>
           ) : null}
         </div>

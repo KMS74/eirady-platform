@@ -262,14 +262,13 @@ export default function PropertiesPage() {
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <Button
-                            asChild
+                            render={<Link href={`/properties/${property.id}`} />}
+                            nativeButton={false}
                             variant="ghost"
                             size="sm"
                             aria-label={tCommon('view')}
                           >
-                            <Link href={`/properties/${property.id}`}>
-                              <Eye className="h-4 w-4" />
-                            </Link>
+                            <Eye className="h-4 w-4" />
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>{tCommon('view')}</TooltipContent>

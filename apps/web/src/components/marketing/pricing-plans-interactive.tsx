@@ -246,7 +246,8 @@ export function PricingPlansInteractive({
 
               <div className="mt-6 pt-1">
                 <Button
-                  asChild
+                  render={<Link href={ctaHref} />}
+                  nativeButton={false}
                   size="lg"
                   variant={isPro ? 'default' : isFree ? 'outline' : 'default'}
                   className={cn(
@@ -255,9 +256,7 @@ export function PricingPlansInteractive({
                       'bg-emerald-400 bg-none text-[#062019] shadow-md hover:bg-emerald-300 hover:brightness-100',
                   )}
                 >
-                  <Link href={ctaHref}>
-                    {isAuthenticated ? planCopy.ctaAuth : planCopy.ctaGuest}
-                  </Link>
+                  {isAuthenticated ? planCopy.ctaAuth : planCopy.ctaGuest}
                 </Button>
               </div>
             </article>

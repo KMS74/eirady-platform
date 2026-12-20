@@ -59,38 +59,35 @@ export function PdfGuideSection() {
 
               <div className="flex flex-col gap-2.5 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                 <Button
-                  asChild
+                  render={<a href={copy.primaryPdfHref} download />}
+                  nativeButton={false}
                   size="lg"
                   className="h-auto min-h-11 w-full gap-2 whitespace-normal bg-brand px-5 py-2.5 text-center text-sm font-semibold text-brand-foreground hover:bg-brand/90 sm:w-auto"
                 >
-                  <a href={copy.primaryPdfHref} download>
-                    <Download className="h-4 w-4 shrink-0" />
-                    <span>{copy.downloadPrimaryPdf}</span>
-                  </a>
+                  <Download className="h-4 w-4 shrink-0" />
+                  <span>{copy.downloadPrimaryPdf}</span>
                 </Button>
 
                 <Button
-                  asChild
+                  render={<a href={copy.altPdfHref} download />}
+                  nativeButton={false}
                   variant="outline"
                   size="lg"
                   className="h-auto min-h-11 w-full gap-2 whitespace-normal px-4 py-2.5 text-center text-sm font-medium sm:w-auto"
                 >
-                  <a href={copy.altPdfHref} download>
-                    <Download className="h-4 w-4 shrink-0 text-muted-foreground" />
-                    <span>{copy.downloadAltPdf}</span>
-                  </a>
+                  <Download className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <span>{copy.downloadAltPdf}</span>
                 </Button>
 
                 <Button
-                  asChild
+                  render={<Link href="/guide" />}
+                  nativeButton={false}
                   variant="ghost"
                   size="lg"
                   className="h-auto min-h-11 w-full gap-2 whitespace-normal px-4 py-2.5 text-center text-sm font-medium text-muted-foreground hover:text-foreground sm:w-auto"
                 >
-                  <Link href="/guide">
-                    <BookOpen className="h-4 w-4 shrink-0 text-brand" />
-                    <span>{copy.openInteractiveGuide}</span>
-                  </Link>
+                  <BookOpen className="h-4 w-4 shrink-0 text-brand" />
+                  <span>{copy.openInteractiveGuide}</span>
                 </Button>
               </div>
             </div>

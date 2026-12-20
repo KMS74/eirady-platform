@@ -118,30 +118,30 @@ export function HeroLedgerShowcase({
           {/* Action Buttons */}
           <div className="flex flex-wrap items-center gap-3">
             <Button
-              asChild
+              render={
+                <Link href={isAuthenticated ? '/dashboard' : '/register'} />
+              }
+              nativeButton={false}
               size="lg"
               className="h-12 gap-2 px-6 text-sm font-semibold"
             >
-              <Link href={isAuthenticated ? '/dashboard' : '/register'}>
-                <span>
-                  {isAuthenticated
-                    ? hero.primaryCtaAuth
-                    : hero.primaryCtaGuest}
-                </span>
-                <DirectionalArrow className="h-4 w-4" />
-              </Link>
+              <span>
+                {isAuthenticated
+                  ? hero.primaryCtaAuth
+                  : hero.primaryCtaGuest}
+              </span>
+              <DirectionalArrow className="h-4 w-4" />
             </Button>
 
             <Button
-              asChild
+              render={<Link href="/pricing" />}
+              nativeButton={false}
               variant="outline"
               size="lg"
               className="h-12 gap-2 px-5 text-sm font-medium"
             >
-              <Link href="/pricing">
-                <CreditCard className="h-4 w-4 text-brand" />
-                <span>{hero.secondaryCtaPdf}</span>
-              </Link>
+              <CreditCard className="h-4 w-4 text-brand" />
+              <span>{hero.secondaryCtaPdf}</span>
             </Button>
           </div>
         </div>

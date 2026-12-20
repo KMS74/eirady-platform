@@ -806,14 +806,17 @@ export function ReportsWorkspace() {
                             </TableCell>
                             <TableCell className="text-end">
                               <Button
-                                asChild
+                                render={
+                                  <Link
+                                    href={`/payments/${row.paymentId}/receipt`}
+                                  />
+                                }
+                                nativeButton={false}
                                 size="sm"
                                 variant="ghost"
                                 className="h-7 px-2 text-xs"
                               >
-                                <Link href={`/payments/${row.paymentId}/receipt`}>
-                                  {tPay('viewReceipt')}
-                                </Link>
+                                {tPay('viewReceipt')}
                               </Button>
                             </TableCell>
                           </TableRow>

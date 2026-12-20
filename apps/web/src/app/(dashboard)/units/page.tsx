@@ -281,14 +281,13 @@ export default function UnitsPage() {
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <Button
-                            asChild
+                            render={<Link href={`/units/${unit.id}`} />}
+                            nativeButton={false}
                             variant="ghost"
                             size="sm"
                             aria-label={tCommon('view')}
                           >
-                            <Link href={`/units/${unit.id}`}>
-                              <Eye className="h-4 w-4" />
-                            </Link>
+                            <Eye className="h-4 w-4" />
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>{tCommon('view')}</TooltipContent>

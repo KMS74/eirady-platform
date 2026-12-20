@@ -301,11 +301,14 @@ export default function LeasesPage() {
                           </TooltipTrigger>
                           <TooltipContent>{tCommon('delete')}</TooltipContent>
                         </Tooltip>
-                        <Button asChild variant="outline" size="sm">
-                          <Link href={`/leases/${lease.id}`}>
-                            <Eye className="h-4 w-4" />
-                            <span>{tCommon('view')}</span>
-                          </Link>
+                        <Button
+                          render={<Link href={`/leases/${lease.id}`} />}
+                          nativeButton={false}
+                          variant="outline"
+                          size="sm"
+                        >
+                          <Eye className="h-4 w-4" />
+                          <span>{tCommon('view')}</span>
                         </Button>
                       </div>
                     </TableCell>

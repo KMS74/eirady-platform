@@ -35,25 +35,25 @@ export function MarketingFooter({ isAuthenticated }: MarketingFooterProps) {
 
           <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
             <Button
-              asChild
+              render={
+                <Link href={isAuthenticated ? '/dashboard' : '/register'} />
+              }
+              nativeButton={false}
               size="lg"
               className="h-11 w-full bg-emerald-400 bg-none px-6 text-sm font-semibold text-slate-950 shadow-md hover:bg-emerald-300 hover:brightness-100 sm:w-auto"
             >
-              <Link href={isAuthenticated ? '/dashboard' : '/register'}>
-                {isAuthenticated ? cta.primaryAuth : cta.primaryGuest}
-              </Link>
+              {isAuthenticated ? cta.primaryAuth : cta.primaryGuest}
             </Button>
 
             <Button
-              asChild
+              render={<a href={content.guideSection.primaryPdfHref} download />}
+              nativeButton={false}
               variant="outline"
               size="lg"
               className="h-11 w-full gap-2 border-white/15 bg-white/[0.04] px-5 text-sm font-medium text-white hover:border-white/25 hover:bg-white/[0.09] hover:text-white sm:w-auto"
             >
-              <a href={content.guideSection.primaryPdfHref} download>
-                <Download className="h-4 w-4 shrink-0 text-emerald-400" />
-                <span>{cta.secondaryPdf}</span>
-              </a>
+              <Download className="h-4 w-4 shrink-0 text-emerald-400" />
+              <span>{cta.secondaryPdf}</span>
             </Button>
           </div>
         </div>
