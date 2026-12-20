@@ -2,6 +2,8 @@
 
 import type { SupportedLocale } from '@pms/shared';
 import {
+  ArrowLeft,
+  ArrowRight,
   Building2,
   FileSignature,
   Gauge,
@@ -10,6 +12,8 @@ import {
   Wrench,
 } from 'lucide-react';
 import { useLocale } from 'next-intl';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 import {
   MARKETING_CONTENT,
   type RoadmapPreviewItem,
@@ -28,16 +32,34 @@ const ROADMAP_ICONS: Record<
 
 export function RoadmapAndTrustSection() {
   const locale = useLocale() as SupportedLocale;
+  const isArabic = locale === 'ar';
   const copy = MARKETING_CONTENT[locale].roadmapSection;
+  const DirectionalArrow = isArabic ? ArrowLeft : ArrowRight;
 
   return (
-    <section className="border-b border-border/80 bg-transparent py-14 sm:py-20">
+    <section className="border-b border-border/80 bg-background py-14 sm:py-20">
       <div className="mx-auto max-w-6xl space-y-12 px-4 sm:space-y-16 sm:px-6 lg:px-8">
         {/* Landlord Portfolio Segments */}
         <div className="space-y-6">
-          <h2 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            {copy.segmentsTitle}
-          </h2>
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              {copy.segmentsTitle}
+            </h2>
+            <Button
+              render={<Link href="/about" />}
+              nativeButton={false}
+              variant="ghost"
+              size="sm"
+              className="w-fit gap-1.5 text-brand hover:text-brand"
+            >
+              <span>
+                {isArabic
+                  ? 'تعرّف على قصة ومبادئ إيرادي'
+                  : 'Read about Eirady & our principles'}
+              </span>
+              <DirectionalArrow className="h-3.5 w-3.5" aria-hidden="true" />
+            </Button>
+          </div>
           <div className="grid gap-4 sm:gap-5 md:grid-cols-3">
             {copy.segments.map((seg) => (
               <article

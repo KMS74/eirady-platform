@@ -1,6 +1,8 @@
+import { BeforeAfterRealitySection } from './before-after-reality-section';
 import { CapabilitiesAndReportsSection } from './capabilities-and-reports-section';
 import { FinancialEngineDiagrams } from './financial-engine-diagrams';
 import { HeroLedgerShowcase } from './hero-ledger-showcase';
+import { HomeFaqPreviewSection } from './home-faq-preview-section';
 import { MarketingFooter } from './marketing-footer';
 import { MarketingNavbar } from './marketing-navbar';
 import { OperationalLifecycleDiagram } from './operational-lifecycle-diagram';
@@ -18,13 +20,15 @@ export function MarketingHomePage({
   return (
     <div className="flex min-h-dvh flex-col bg-transparent text-foreground">
       <MarketingNavbar isAuthenticated={isAuthenticated} />
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <HeroLedgerShowcase isAuthenticated={isAuthenticated} />
+        <BeforeAfterRealitySection />
         <OperationalLifecycleDiagram />
         <FinancialEngineDiagrams />
         <CapabilitiesAndReportsSection />
         <PricingSection isAuthenticated={isAuthenticated} />
         <RoadmapAndTrustSection />
+        <HomeFaqPreviewSection />
         <PdfGuideSection />
       </main>
       <MarketingFooter isAuthenticated={isAuthenticated} />
