@@ -31,7 +31,7 @@ export function MarketingFooter({
         <section className="relative overflow-hidden border-t border-emerald-400/15 bg-[#0F2D27] py-14 text-white sm:py-20">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(ellipse_75%_80%_at_50%_50%,#000_30%,transparent_100%)]"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-size-[44px_44px] mask-[radial-gradient(ellipse_75%_80%_at_50%_50%,#000_30%,transparent_100%)]"
           />
           <div className="relative mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
             <div className="max-w-xl space-y-3">
@@ -63,7 +63,7 @@ export function MarketingFooter({
                 nativeButton={false}
                 variant="outline"
                 size="lg"
-                className="h-12 w-full gap-2 border-white/20 bg-white/[0.05] px-5 text-sm font-medium text-white hover:border-emerald-300/40 hover:bg-white/[0.1] hover:text-white sm:w-auto"
+                className="h-12 w-full gap-2 border-white/20 bg-white/5 px-5 text-sm font-medium text-white hover:border-emerald-300/40 hover:bg-white/10 hover:text-white sm:w-auto"
               >
                 <MessageSquare
                   className="h-4 w-4 shrink-0 text-emerald-300"
@@ -238,7 +238,6 @@ export function MarketingFooter({
 
           <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-border/80 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center">
             <p>{footer.copyright}</p>
-            <p className="tabular-nums">Cairo (UTC+2) • EGP</p>
           </div>
         </div>
       </footer>
