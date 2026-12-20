@@ -22,5 +22,5 @@ export const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
   display: 'swap',
-  variable: '--font-mono',
+  variable: '--font-jetbrains-mono',
 });

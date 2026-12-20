@@ -5,8 +5,8 @@
 
 @theme inline {
   --font-sans: var(--font-body), system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-display), var(--font-body), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --font-display: var(--font-heading), var(--font-body), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
@@ -144,14 +144,14 @@
   }
 
   /* Self-hosted variable font stacks (next/font/google) with seamless cross-script fallbacks */
-  :root,
-  [lang='ar'] {
-    --font-display: var(--font-arabic), var(--font-latin), 'Tahoma', 'Arial', sans-serif;
-    --font-body: var(--font-arabic), var(--font-latin), 'Tahoma', 'Arial', sans-serif;
-  }
+:root,
+[lang='ar'] {
+  --font-heading: var(--font-arabic), var(--font-latin), 'Tahoma', 'Arial', sans-serif;
+  --font-body: var(--font-arabic), var(--font-latin), 'Tahoma', 'Arial', sans-serif;
+}
 
 [lang='en'] {
-  --font-display: var(--font-latin), var(--font-arabic), 'Segoe UI', sans-serif;
+  --font-heading: var(--font-latin), var(--font-arabic), 'Segoe UI', sans-serif;
   --font-body: var(--font-latin), var(--font-arabic), 'Segoe UI', sans-serif;
 }
 
@@ -204,7 +204,7 @@
   h2,
   h3,
   h4 {
-    font-family: var(--font-display), var(--font-body), system-ui, sans-serif;
+    font-family: var(--font-heading), var(--font-body), system-ui, sans-serif;
     text-wrap: balance;
   }
 
