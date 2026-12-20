@@ -1,0 +1,424 @@
+'use client';
+
+import * as React from 'react';
+import type { SupportedLocale } from '@pms/shared';
+import {
+  AlertCircle,
+  Download,
+  ExternalLink,
+  FileText,
+  ImageIcon,
+  Loader2,
+  RefreshCw,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { fetchAttachmentDownloadUrl } from '@/features/attachments/api';
+import { localizeApiError } from '@/lib/api/error-messages';
+import { cn } from '@/lib/utils';
+
+export interface AttachmentPreviewTarget {
+  id?: string;
+  name?: string;
+  mimeType?: string;
+  sizeBytes?: number;
+  /** Local blob: URL or presigned URL used for immediate inline rendering */
+  previewUrl?: string;
+  /** Presigned https:// URL preferred for "Open in new tab" */
+  downloadUrl?: string;
+}
+
+export interface AttachmentPreviewDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  attachment: AttachmentPreviewTarget | null;
+}
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function isPdfAttachment(mimeType?: string, name?: string): boolean {
+  if (mimeType?.toLowerCase() === 'application/pdf') return true;
+  if (name?.toLowerCase().endsWith('.pdf')) return true;
+  return false;
+}
+
+function isImageAttachment(mimeType?: string, name?: string): boolean {
+  if (mimeType?.toLowerCase().startsWith('image/')) return true;
+  const lower = name?.toLowerCase() ?? '';
+  return (
+    lower.endsWith('.jpg') ||
+    lower.endsWith('.jpeg') ||
+    lower.endsWith('.png') ||
+    lower.endsWith('.webp')
+  );
+}
+
+function getFormatBadge(mimeType?: string, name?: string): string | null {
+  if (isPdfAttachment(mimeType, name)) return 'PDF';
+  if (
+    mimeType?.toLowerCase() === 'image/png' ||
+    name?.toLowerCase().endsWith('.png')
+  ) {
+    return 'PNG';
+  }
+  if (
+    mimeType?.toLowerCase() === 'image/webp' ||
+    name?.toLowerCase().endsWith('.webp')
+  ) {
+    return 'WEBP';
+  }
+  if (isImageAttachment(mimeType, name)) return 'JPG';
+  return null;
+}
+
+export function AttachmentPreviewDialog({
+  open,
+  onOpenChange,
+  attachment,
+}: AttachmentPreviewDialogProps) {
+  const tAtt = useTranslations('attachments');
+  const tCommon = useTranslations('common');
+  const locale = useLocale() as SupportedLocale;
+
+  const [fetchedMeta, setFetchedMeta] = React.useState<{
+    id: string;
+    name: string;
+    mimeType: string;
+    downloadUrl: string;
+  } | null>(null);
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+  const [imageLoadFailed, setImageLoadFailed] = React.useState(false);
+  const [hasAutoRefreshed, setHasAutoRefreshed] = React.useState(false);
+  const [isZoomed, setIsZoomed] = React.useState(false);
+
+  const attachmentId = attachment?.id;
+  const initialPreviewUrl = attachment?.previewUrl;
+  const initialDownloadUrl = attachment?.downloadUrl;
+
+  const loadSignedUrl = React.useCallback(
+    async (id: string) => {
+      setIsLoading(true);
+      setErrorMessage(null);
+      setImageLoadFailed(false);
+
+      try {
+        const signed = await fetchAttachmentDownloadUrl(id);
+        setFetchedMeta({
+          id: signed.id,
+          name: signed.originalName,
+          mimeType: signed.mimeType,
+          downloadUrl: signed.downloadUrl,
+        });
+      } catch (error) {
+        setErrorMessage(localizeApiError(error, locale));
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [locale],
+  );
+
+  React.useEffect(() => {
+    if (!open || !attachment) {
+      setFetchedMeta(null);
+      setIsLoading(false);
+      setErrorMessage(null);
+      setImageLoadFailed(false);
+      setHasAutoRefreshed(false);
+      setIsZoomed(false);
+      return;
+    }
+
+    setFetchedMeta(null);
+    setErrorMessage(null);
+    setImageLoadFailed(false);
+    setHasAutoRefreshed(false);
+    setIsZoomed(false);
+
+    if (!initialPreviewUrl && !initialDownloadUrl && attachmentId) {
+      let cancelled = false;
+      setIsLoading(true);
+
+      fetchAttachmentDownloadUrl(attachmentId)
+        .then((signed) => {
+          if (cancelled) return;
+          setFetchedMeta({
+            id: signed.id,
+            name: signed.originalName,
+            mimeType: signed.mimeType,
+            downloadUrl: signed.downloadUrl,
+          });
+        })
+        .catch((error) => {
+          if (cancelled) return;
+          setErrorMessage(localizeApiError(error, locale));
+        })
+        .finally(() => {
+          if (!cancelled) {
+            setIsLoading(false);
+          }
+        });
+
+      return () => {
+        cancelled = true;
+      };
+    }
+  }, [
+    open,
+    attachment,
+    attachmentId,
+    initialPreviewUrl,
+    initialDownloadUrl,
+    locale,
+  ]);
+
+  const effectiveFetched =
+    fetchedMeta && fetchedMeta.id === attachmentId ? fetchedMeta : null;
+
+  const displayName =
+    effectiveFetched?.name ?? attachment?.name ?? tAtt('preview');
+  const displayMimeType = effectiveFetched?.mimeType ?? attachment?.mimeType;
+  const displaySizeBytes = attachment?.sizeBytes;
+
+  // Prefer freshly fetched URL after an expired-URL refresh; otherwise use local previewUrl for instant rendering.
+  const inlineUrl =
+    effectiveFetched?.downloadUrl ?? initialPreviewUrl ?? initialDownloadUrl;
+
+  // Prefer presigned https:// URL for opening in a new tab so it stays valid even if the parent dialog closes.
+  const externalUrl =
+    effectiveFetched?.downloadUrl ?? initialDownloadUrl ?? initialPreviewUrl;
+
+  const isExternalBlob = Boolean(externalUrl?.startsWith('blob:'));
+  const isPdf = isPdfAttachment(displayMimeType, displayName);
+  const isImage = !isPdf && isImageAttachment(displayMimeType, displayName);
+  const formatBadge = getFormatBadge(displayMimeType, displayName);
+
+  const handleImageError = () => {
+    if (
+      attachmentId &&
+      !hasAutoRefreshed &&
+      inlineUrl &&
+      !inlineUrl.startsWith('blob:')
+    ) {
+      setHasAutoRefreshed(true);
+      void loadSignedUrl(attachmentId);
+      return;
+    }
+    setImageLoadFailed(true);
+  };
+
+  const handleRetry = () => {
+    if (attachmentId) {
+      setHasAutoRefreshed(true);
+      void loadSignedUrl(attachmentId);
+    } else {
+      setImageLoadFailed(false);
+      setErrorMessage(null);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="flex max-h-[92dvh] max-w-4xl flex-col gap-4 overflow-hidden p-4 sm:p-6">
+        <DialogHeader className="shrink-0 space-y-1">
+          <div className="flex items-center gap-2.5 pe-8">
+            <div
+              className={cn(
+                'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border',
+                isPdf
+                  ? 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-400'
+                  : 'border-brand/25 bg-brand-subtle text-brand',
+              )}
+            >
+              {isPdf ? (
+                <FileText className="h-4 w-4" />
+              ) : (
+                <ImageIcon className="h-4 w-4" />
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <DialogTitle className="truncate text-base" title={displayName}>
+                {displayName}
+              </DialogTitle>
+              <DialogDescription className="flex flex-wrap items-center gap-2 text-xs">
+                {formatBadge ? (
+                  <span className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-medium text-foreground/80">
+                    {formatBadge}
+                  </span>
+                ) : null}
+                {typeof displaySizeBytes === 'number' ? (
+                  <span className="tabular-nums">
+                    {formatFileSize(displaySizeBytes)}
+                  </span>
+                ) : (
+                  <span className="sr-only">{tAtt('preview')}</span>
+                )}
+              </DialogDescription>
+            </div>
+          </div>
+        </DialogHeader>
+
+        <div className="relative flex min-h-[260px] flex-1 flex-col items-center justify-center overflow-auto rounded-xl border border-border/80 bg-muted/30 p-3">
+          {isLoading ? (
+            <div className="flex flex-col items-center gap-2.5 py-12 text-muted-foreground">
+              <Loader2 className="h-7 w-7 animate-spin text-brand" />
+              <p className="text-sm">{tAtt('loadingPreview')}</p>
+            </div>
+          ) : errorMessage || imageLoadFailed || !inlineUrl ? (
+            <div className="flex max-w-md flex-col items-center gap-3 py-10 text-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+                <AlertCircle className="h-5 w-5" />
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {errorMessage ?? tAtt('previewError')}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {attachmentId ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleRetry}
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                    <span>{tAtt('retry')}</span>
+                  </Button>
+                ) : null}
+                {externalUrl ? (
+                  <Button asChild size="sm">
+                    <a
+                      href={externalUrl}
+                      target="_blank"
+                      rel={isExternalBlob ? undefined : 'noopener noreferrer'}
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      <span>{tAtt('openInNewTab')}</span>
+                    </a>
+                  </Button>
+                ) : null}
+              </div>
+            </div>
+          ) : isPdf ? (
+            <div className="flex h-full w-full flex-col gap-2">
+              <iframe
+                src={inlineUrl}
+                title={displayName}
+                className="h-[64dvh] w-full rounded-lg border border-border bg-white"
+              />
+              <p className="text-center text-xs text-muted-foreground">
+                {tAtt('pdfFallbackHint')}
+              </p>
+            </div>
+          ) : isImage ? (
+            <div className="flex w-full items-center justify-center overflow-auto">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={inlineUrl}
+                alt={displayName}
+                onError={handleImageError}
+                onClick={() => setIsZoomed((prev) => !prev)}
+                className={cn(
+                  'rounded-lg shadow-sm transition-all',
+                  isZoomed
+                    ? 'max-h-none max-w-none cursor-zoom-out'
+                    : 'max-h-[65dvh] max-w-full cursor-zoom-in object-contain',
+                )}
+              />
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-3 py-10 text-center">
+              <FileText className="h-10 w-10 text-muted-foreground" />
+              <p className="text-sm text-muted-foreground">
+                {tAtt('pdfFallbackHint')}
+              </p>
+            </div>
+          )}
+        </div>
+
+        <DialogFooter className="shrink-0 flex-row flex-wrap items-center justify-between gap-2 sm:justify-between">
+          <div className="flex items-center gap-1.5">
+            {isImage && inlineUrl && !isLoading && !imageLoadFailed ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setIsZoomed((prev) => !prev)}
+              >
+                {isZoomed ? (
+                  <>
+                    <ZoomOut className="h-3.5 w-3.5" />
+                    <span>{tAtt('zoomOut')}</span>
+                  </>
+                ) : (
+                  <>
+                    <ZoomIn className="h-3.5 w-3.5" />
+                    <span>{tAtt('zoomIn')}</span>
+                  </>
+                )}
+              </Button>
+            ) : null}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {externalUrl ? (
+              <>
+                <Button asChild variant="outline" size="sm">
+                  <a
+                    href={externalUrl}
+                    target="_blank"
+                    rel={isExternalBlob ? undefined : 'noopener noreferrer'}
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    <span>{tAtt('openInNewTab')}</span>
+                  </a>
+                </Button>
+                <Button asChild variant="outline" size="sm">
+                  <a
+                    href={inlineUrl ?? externalUrl}
+                    download={displayName}
+                    target={
+                      (inlineUrl ?? externalUrl).startsWith('blob:')
+                        ? undefined
+                        : '_blank'
+                    }
+                    rel={
+                      (inlineUrl ?? externalUrl).startsWith('blob:')
+                        ? undefined
+                        : 'noopener noreferrer'
+                    }
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>{tAtt('download')}</span>
+                  </a>
+                </Button>
+              </>
+            ) : null}
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => onOpenChange(false)}
+            >
+              {tCommon('close')}
+            </Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
