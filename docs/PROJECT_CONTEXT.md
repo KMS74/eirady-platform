@@ -20,10 +20,10 @@
 | Layer | Technology Choices |
 | :--- | :--- |
 | **Monorepo** | `pnpm` Workspaces (`apps/api`, `apps/web`, `packages/shared`) |
-| **Frontend (`apps/web`)** | Next.js (App Router), React, TypeScript (`strict: true`), Tailwind CSS (logical RTL/LTR utilities), `shadcn/ui`, `lucide-react`, TanStack Query, React Hook Form + Zod, `next-intl` (`ar` default RTL, `en` LTR), Recharts, Zustand (only when shared client UI state is genuinely needed) |
-| **Backend (`apps/api`)** | NestJS Modular Monolith, TypeScript (`strict: true`), REST API, Swagger / OpenAPI, Prisma ORM, `decimal.js`, Argon2id, `HttpOnly` JWT + Rotating Refresh Tokens, `@nestjs/throttler` |
-| **Database & Storage** | PostgreSQL 16 (`NUMERIC(14,2)`, `DATE`, `btree_gist` exclusion constraints, composite owner FKs), S3-compatible object storage (MinIO locally / AWS S3 or Cloudflare R2 in production), Redis 7 + BullMQ (background jobs & rate limiting) |
-| **Infrastructure & QA** | Docker & Docker Compose, environment validation via Zod, Vitest/Jest unit tests, Supertest PostgreSQL integration tests, GitHub Actions CI |
+| **Frontend (`apps/web`)** | Next.js 16.5 (App Router, Cache Components + Partial Prerendering/PPR), React 19, TypeScript (`strict: true`), Tailwind CSS v4 (`@tailwindcss/postcss`, logical RTL/LTR utilities), `shadcn/ui` v4 (`base-nova`) on `@base-ui/react`, `lucide-react`, TanStack Query, React Hook Form + Zod, `next-intl` (`ar` default RTL, `en` LTR), `Noto Sans Arabic` + `Plus Jakarta Sans` + `JetBrains Mono`, Recharts, `@vercel/analytics`, opt-in `@sentry/nextjs` |
+| **Backend (`apps/api`)** | NestJS 11 Modular Monolith, TypeScript (`strict: true`), REST API, Swagger / OpenAPI, Prisma 6.5 ORM, `decimal.js`, Argon2id, `HttpOnly` JWT + Rotating Refresh Tokens, `@nestjs/throttler`, Nodemailer SMTP, opt-in `@sentry/nestjs` |
+| **Database & Storage** | PostgreSQL 16 (`NUMERIC(14,2)`, `DATE`, `btree_gist` exclusion constraints, composite owner FKs), S3-compatible object storage (RustFS locally / Backblaze B2 or Cloudflare R2 in production), Redis 7 + BullMQ (background jobs, or Vercel Cron in serverless deployments) |
+| **Infrastructure & QA** | Docker & Docker Compose (incl. Mailpit local SMTP trap), Render Blueprint (`render.yaml`) or Vercel Serverless API, environment validation via Zod, Jest unit tests, Supertest PostgreSQL integration tests, GitHub Actions CI |
 
 ---
 
@@ -43,52 +43,64 @@ property-management-saas/
 │   │   │   ├── config/                 # Validated environment config
 │   │   │   ├── database/               # PrismaService & transaction helpers
 │   │   │   └── modules/
-│   │   │       ├── auth/
-│   │   │       ├── users/
-│   │   │       ├── mail/               # Swappable SMTP (Nodemailer/Mailpit) & mock email transport
+│   │   │       ├── account/            # ZIP data export & 14-day grace account deletion
+│   │   │       ├── attachments/        # S3/RustFS/B2 upload validation & presigned URLs
+│   │   │       ├── audit-logs/         # Immutable financial & security audit log
+│   │   │       ├── auth/               # JWT + rotating refresh, email verification, password reset
 │   │   │       ├── billing/            # SaaS subscriptions, Paymob Intention API & entitlements
-│   │   │       ├── properties/
-│   │   │       ├── units/
-│   │   │       ├── tenants/
-│   │   │       ├── leases/             # Contracts, RentAmendments, DepositTransactions
-│   │   │       ├── rent-schedules/     # Idempotent obligation generator & status engine
-│   │   │       ├── payments/           # FIFO/manual allocations, lease credit, reversals, receipts
+│   │   │       ├── contact/            # Public Contact Us inquiries (throttled, honeypot, dual email)
 │   │   │       ├── expenses/           # Property/unit expenses & reversals
-│   │   │       ├── dashboard/          # Scoped KPIs & monthly cash flow series
-│   │   │       ├── reports/            # 6 financial reports + CSV/XLSX export
-│   │   │       ├── attachments/        # S3/MinIO upload validation & presigned URLs
-│   │   │       ├── notifications/      # In-app notifications & reminders
-│   │   │       └── audit-logs/         # Immutable financial & security audit log
+│   │   │       ├── leases/             # Contracts, RentAmendments, DepositTransactions
+│   │   │       ├── mail/               # Swappable SMTP (Gmail/Brevo/Resend/Mailpit) & mock transport
+│   │   │       ├── notifications/      # In-app alerts, BullMQ worker & daily internal cron
+│   │   │       ├── payments/           # FIFO/manual allocations, lease credit, reversals, receipts
+│   │   │       ├── properties/
+│   │   │       ├── rent-schedules/     # Idempotent obligation generator & status engine
+│   │   │       ├── reports/            # Dashboard KPIs + 6 financial reports + CSV/XLSX export
+│   │   │       ├── tenants/
+│   │   │       ├── units/
+│   │   │       └── users/              # Profile, security, onboarding checklist
 │   │   └── test/                       # Integration, IDOR isolation, & concurrency tests
-│   └── web/                            # Next.js App Router (Port 3000)
+│   └── web/                            # Next.js 16 App Router (Port 3000)
 │       ├── messages/                   # ar.json (default) & en.json
 │       └── src/
 │           ├── app/
-│           │   ├── (auth)/             # /login, /register, /verify-email
+│           │   ├── page.tsx            # Illustrated bilingual homepage + /sitemap.xml + /robots.txt
+│           │   ├── about/              # /about (bilingual About Us)
+│           │   ├── faq/                # /faq (searchable bilingual FAQ + FAQPage JSON-LD)
+│           │   ├── contact/            # /contact (full-stack Contact Us form & receipt)
+│           │   ├── pricing/            # /pricing (EGP plans & comparison matrix)
+│           │   ├── guide/              # /guide (interactive & printable bilingual user guide)
+│           │   ├── (legal)/            # /terms, /privacy, /refund-policy
+│           │   ├── (auth)/             # /login, /register, /verify-email, /forgot-password, /reset-password
 │           │   └── (dashboard)/        # /dashboard, /properties, /units, /tenants, /leases,
-│           │                           # /rent-schedules, /payments, /expenses, /reports, /settings
+│           │                           # /rent-schedules, /payments, /expenses, /reports,
+│           │                           # /notifications, /settings, /billing/return, /billing/invoices/[id]
 │           ├── components/
-│           │   ├── ui/
-│           │   ├── layout/
+│           │   ├── ui/                 # Base UI (@base-ui/react) shadcn v4 primitives
+│           │   ├── brand/              # Eirady geometric emblem & marks
+│           │   ├── marketing/          # Public shell, bespoke SVG illustrations, pricing, FAQ, About
+│           │   ├── guide/              # Interactive user guide document
+│           │   ├── layout/             # Dashboard sidebar, header, notification center, theme/locale
+│           │   ├── billing/            # Upgrade dialog, plan banners, pending checkout countdown
 │           │   ├── dashboard/
-│           │   ├── properties/
-│           │   ├── units/
-│           │   ├── tenants/
-│           │   ├── leases/
-│           │   ├── payments/
-│           │   ├── expenses/
-│           │   └── reports/
-│           ├── features/               # Per-domain query hooks, forms, schemas
-│           ├── lib/                    # API client, auth helpers, EGP & Cairo date formatters
+│           │   └── shared/
+│           ├── features/               # Per-domain query hooks, forms, schemas (incl. contact/)
+│           ├── lib/                    # API client, bilingual marketing/legal content, EGP & Cairo formatters
 │           └── types/
+├── docs/
+│   ├── PROJECT_CONTEXT.md
+│   ├── IMPLEMENTATION_PLAN.md
+│   ├── TECHNICAL_DECISIONS.md
+│   └── DEPLOYMENT.md
 ├── packages/
-│   └── shared/                         # Pure TypeScript enums, constants, and API contracts
+│   └── shared/                         # Pure TypeScript enums, plan catalog, constants, and API contracts
 ├── docker-compose.yml
+├── docker-compose.prod.yml
+├── render.yaml
 ├── pnpm-workspace.yaml
 ├── package.json
-├── PROJECT_CONTEXT.md
-├── IMPLEMENTATION_PLAN.md
-└── TECHNICAL_DECISIONS.md
+└── README.md
 ```
 
 ---
@@ -180,4 +192,4 @@ A feature is complete only when:
 3. Frontend integrates with real backend APIs and handles loading, empty, error, and success states in both Arabic (RTL) and English (LTR).
 4. Unit and integration tests covering happy paths, financial invariants, and cross-owner isolation pass.
 5. `tsc --noEmit` and ESLint pass with zero errors.
-6. Documentation (`PROJECT_CONTEXT.md`, `IMPLEMENTATION_PLAN.md`, `TECHNICAL_DECISIONS.md`) remains synchronized.
+6. Documentation (`README.md`, `docs/PROJECT_CONTEXT.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/TECHNICAL_DECISIONS.md`, `docs/DEPLOYMENT.md`) remains synchronized.

@@ -4,12 +4,12 @@ This runbook covers deploying Eirady on the free/low-cost stack **without owning
 
 | Layer | Provider | Endpoint |
 |---|---|---|
-| **Web (Next.js 15)** | Vercel | `https://<project>.vercel.app` (e.g. `https://eirady.vercel.app`) |
+| **Web (Next.js 16)** | Vercel | `https://<project>.vercel.app` (e.g. `https://eirady.vercel.app`) |
 | **API (NestJS + BullMQ)** | Render (Docker via `render.yaml`) | `https://<service>.onrender.com` (e.g. `https://eirady-api.onrender.com`) |
 | **PostgreSQL** | Neon (eu-central-1) | `DATABASE_URL` (pooled) for runtime, `DIRECT_URL` (direct) for migrations |
 | **Redis (BullMQ)** | Upstash Redis (eu-central-1, TLS `rediss://`) | Eviction policy set to `noeviction` |
 | **Object Storage (S3)** | Backblaze B2 (10 GB free, no card) | Private S3-compatible bucket (also works with Cloudflare R2) |
-| **Transactional Email** | Brevo SMTP (300/day free) | Single verified sender address (until a domain is purchased) |
+| **Transactional Email** | Gmail App Password / Brevo / Resend SMTP | Verified sender address (`CONTACT_RECIPIENT_EMAIL` for Contact Us inbox) |
 | **Billing** | Paymob | Sandbox first, live after domain/KYC |
 | **Monitoring** | Sentry (opt-in) + UptimeRobot | `/api/v1/health/live` (5-min keep-alive) & `/api/v1/health/ready` (60-min check) |
 
@@ -102,8 +102,10 @@ Run these steps in order:
 | `PAYMOB_INTEGRATION_IDS` | Comma-separated numeric IDs (Card, Wallet, Fawry) |
 | `MAIL_PROVIDER` | `smtp` (`mock` is blocked in production) |
 | `MAIL_FROM` | `Eirady <your-verified-sender@gmail.com>` |
-| `SMTP_HOST` / `SMTP_PORT` | `smtp-relay.brevo.com` / `587` (`SMTP_SECURE=false`) |
-| `SMTP_USER` / `SMTP_PASS` | Brevo SMTP login & SMTP key |
+| `CONTACT_RECIPIENT_EMAIL` | *(Recommended)* Destination inbox for `/contact` inquiries (falls back to `MAIL_FROM`) |
+| `SMTP_HOST` / `SMTP_PORT` | Gmail: `smtp.gmail.com` / `465` (`SMTP_SECURE=true`); Brevo: `smtp-relay.brevo.com` / `587` (`SMTP_SECURE=false`); Resend: `smtp.resend.com` / `465` (`SMTP_SECURE=true`) |
+| `SMTP_USER` / `SMTP_PASS` | SMTP username & App Password / API key |
+| `BILLING_MODE` / `TRIAL_DAYS_OVERRIDE` | *(Optional)* `'sandbox' \| 'live'` and trial length override during early-access pilot |
 | `SENTRY_DSN` | *(Optional)* Sentry NestJS project DSN |
 
 ### Frontend (`apps/web` on Vercel)
@@ -112,6 +114,9 @@ Run these steps in order:
 |---|---|
 | `NEXT_PUBLIC_API_URL` | `/api/v1` (relative URL hits the Vercel rewrite proxy) |
 | `API_PROXY_TARGET` | `https://<service>.onrender.com` |
+| `NEXT_PUBLIC_APP_URL` | `https://<project>.vercel.app` (used in `/sitemap.xml` and `/robots.txt`) |
+| `NEXT_PUBLIC_SUPPORT_EMAIL` | *(Optional)* Direct support email card on `/contact` and sandbox billing banner |
+| `NEXT_PUBLIC_SUPPORT_WHATSAPP` | *(Optional)* Direct WhatsApp link/number on `/contact` and sandbox billing banner |
 | `NEXT_PUBLIC_SENTRY_DSN` | *(Optional)* Sentry Next.js project DSN |
 
 ---

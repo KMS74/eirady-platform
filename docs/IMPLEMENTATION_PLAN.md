@@ -1,6 +1,6 @@
 # Implementation Plan — Property Management SaaS
 
-This document tracks incremental delivery across six milestones (**Phase 0** through **Phase 5**). No milestone is marked `[x]` until its backend validation, authorization, frontend integration, strict TypeScript/ESLint checks, and automated unit/integration tests pass.
+This document tracks incremental delivery across **Phase 0** through **Phase 8**. No milestone is marked `[x]` until its backend validation, authorization, frontend integration, strict TypeScript/ESLint checks, and automated unit/integration tests pass.
 
 ---
 
@@ -8,7 +8,7 @@ This document tracks incremental delivery across six milestones (**Phase 0** thr
 
 | Phase | Name | Status | Primary Focus |
 | :--- | :--- | :--- | :--- |
-| **Phase 0** | Repository Inspection & Planning | **Completed** | Toolchain audit, target architecture, Git init, core docs (`PROJECT_CONTEXT.md`, `IMPLEMENTATION_PLAN.md`, `TECHNICAL_DECISIONS.md`) |
+| **Phase 0** | Repository Inspection & Planning | **Completed** | Toolchain audit, target architecture, Git init, core docs (`docs/PROJECT_CONTEXT.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/TECHNICAL_DECISIONS.md`) |
 | **Phase 1** | Foundation & Core Entities | **Completed** | Monorepo scaffolding, Docker Compose, Prisma schema + SQL constraints, Auth, User Settings (`ar`/`en`), Properties, Units, Tenants CRUD |
 | **Phase 2** | Rental Domain | **Completed** | Leases lifecycle, overlap exclusion (`btree_gist`), contract attachments, `RentAmendment`, `DepositTransaction` ledger, idempotent `RentSchedule` engine |
 | **Phase 3** | Financial Domain | **Completed** | Payments (`Cash`, `InstaPay`, `Bank Transfer`, `Other`), FIFO & manual `PaymentAllocation` engine, lease credit, receipts, reversals, Expenses, `AuditLog` |
@@ -16,6 +16,8 @@ This document tracks incremental delivery across six milestones (**Phase 0** thr
 | **Phase 5** | Production Readiness | **Completed** | Security & IDOR audit, BullMQ scheduled status/notification worker, rate-limiting hardening, OpenAPI polish, Docker deployment & CI pipeline |
 | **Phase 6** | Micro-SaaS Subscriptions & Billing | **Completed** | Tiered EGP plans (`FREE`/`STARTER`/`PRO`/`BUSINESS`), 14-day Pro trial, Paymob Intention API + SHA-512 HMAC webhooks, soft-downgrade HTTP 402 limits, `/pricing`, legal compliance pages, Billing Settings & printable invoices |
 | **Phase 6.1** | Email Verification on Signup | **Completed** | Strict email verification gate (`emailVerifiedAt`, single-use SHA-256 `EmailVerificationToken`), `MailModule` (Nodemailer SMTP + Mailpit + in-memory `MockMailTransport`), `/verify-email` flow, unverified login recovery, and anti-enumeration resend |
+| **Phase 7** | Launch Readiness | **Completed** | Password recovery, lifecycle/billing email dedupe dispatcher, ZIP data export & 14-day account deletion grace, onboarding checklist, Sentry & health probes, production deployment (`render.yaml`, `docs/DEPLOYMENT.md`) & Phase 7 E2E suite |
+| **Phase 8** | Modernization, Public Website & Contact Us | **Completed** | Next.js 16 Cache Components + PPR, MVP sandbox billing pilot & Vercel serverless API adapter, mobile responsiveness pass, Tailwind CSS v4 + shadcn/ui v4 Base UI migration, SVG-illustrated homepage redesign, `/about`, `/faq`, SEO routes, and full-stack `/contact` |
 
 ---
 
@@ -193,5 +195,18 @@ This document tracks incremental delivery across six milestones (**Phase 0** thr
 - [x] **7.3 Account Data Export & 14-Day Deletion (`feature/account-data-rights`)**: Added `GET /account/export` streaming ZIP of Excel-safe UTF-8 BOM CSVs + 24h signed attachment links on all plans including Free; `POST /account/deletion` (password + typed confirmation, 14-day grace window, `423 ACCOUNT_PENDING_DELETION` write-lock guard, cancel endpoint, daily S3 + cascade hard-delete job preserving anonymized `BillingInvoice` records for tax compliance); Data & Privacy tab in `/settings`, red `PendingDeletionBanner`, and updated `/privacy` legal copy.
 - [x] **7.4 Onboarding Checklist (`feature/onboarding-checklist`)**: Added `User.onboardingDismissedAt`, computed `GET /users/me/onboarding` & `POST /users/me/onboarding/dismiss`, and dashboard `OnboardingChecklistCard` with SVG progress ring and trial countdown.
 - [x] **7.5 Observability & Ops (`feature/observability`)**: Added opt-in PII-scrubbed `@sentry/nestjs` & `@sentry/nextjs` instrumentation (`SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` with `X-Request-Id` tags), `/health/live` & `/health/ready` (DB, Redis, S3) probes, and strict production startup env fail-fast validation.
-- [x] **7.6 Production Deployment Config & CI (`feature/deployment-config`)**: Added `COOKIE_DOMAIN` same-site cookie support, Upstash `REDIS_URL` & tuned BullMQ polling (`drainDelay: 30`, `stalledInterval: 300s`), `render.yaml` blueprint, `DEPLOYMENT.md` runbook, updated `.env.example`, and Prisma schema drift check in `.github/workflows/ci.yml`.
+- [x] **7.6 Production Deployment Config & CI (`feature/deployment-config`)**: Added `COOKIE_DOMAIN` same-site cookie support, Upstash `REDIS_URL` & tuned BullMQ polling (`drainDelay: 30`, `stalledInterval: 300s`), `render.yaml` blueprint, `docs/DEPLOYMENT.md` runbook, updated `.env.example`, and Prisma schema drift check in `.github/workflows/ci.yml`.
 - [x] **Phase 7 Verification (`feature/phase7-e2e-and-docs`)**: Added PostgreSQL E2E suite `phase7-launch-readiness.e2e-spec.ts` covering all Phase 7 flows and verified full monorepo typecheck, lint, unit tests, E2E suites, and production builds.
+
+---
+
+## Phase 8 — Modernization, Sandbox Pilot, Illustrated Homepage & Public Pages
+
+- [x] **8.1 Next.js 16, Cache Components & Partial Prerendering (`feature/nextjs-16-cache-components-ppr`)**: Upgraded `apps/web` to Next.js 16.5 & React 19, enabled `cacheComponents: true` and `partialPrefetching: true`, and isolated dynamic auth/cookie reads inside `<React.Suspense>` shells alongside `'use cache'` static sections.
+- [x] **8.2 MVP Sandbox Billing Pilot & Serverless Deployment (`feat/mvp-sandbox-billing-pilot`)**: Added pending checkout lifecycle & countdown banner, sandbox mode detection & test-card helper, pilot grant/reset CLI scripts (`billing:grant-pilot`, `billing:reset-trial`), Vercel Web Analytics, and a zero-card Vercel Serverless API adapter with daily internal cron (`/api/v1/internal/cron/daily`).
+- [x] **8.3 Responsive UX & Unit Duplication Polish (`feature/duplicate-units-floor-selection`, `bugfix/attachment-preview`)**: Completed full mobile and tablet responsiveness pass across marketing, auth, dashboard, entity, settings, billing, reports, and receipt pages; added per-unit floor selection in `DuplicateUnitDialog`; fixed authenticated attachment previews.
+- [x] **8.4 Tailwind CSS v4 & Radix UI → Base UI Migration (`feature/tailwind-v4-shadcn-base-ui`)**: Upgraded Tailwind CSS to `v4.3.5` (`@tailwindcss/postcss`, `@theme inline`, `tw-animate-css`), updated `shadcn/ui` to `base-nova`, wrapped `AppProviders` with Base UI `DirectionProvider`, migrated all 12 UI primitives and consumer call sites (`render` + `nativeButton={false}`, localized `Select` `items` maps) to `@base-ui/react`, and removed all `@radix-ui/*` packages.
+- [x] **8.5 Illustrated Homepage Redesign, Static Pages & Full-Stack Contact Us (`feature/homepage-redesign-and-public-pages`)**:
+  - Added `ContactInquiry` Prisma model + migration (`20261220211500_add_contact_inquiries`), shared enums/DTOs, `replyTo` mail transport support, bilingual owner & auto-reply email templates, and throttled public `POST /api/v1/contact` with honeypot spam guard and unit tests (`33/33` suites, `155/155` tests passing).
+  - Simplified and redesigned `/` into a 6-section bilingual homepage centered on bespoke Eirady SVG illustrations (`HeroEcosystemIllustration`, 3-step workflow SVGs, interactive reactive `FifoPipeDiagramSvg`, `DepositVaultDiagramSvg`, `AuditReversalDiagramSvg`, and 4 capability spot SVGs).
+  - Unified `/pricing`, `/guide`, `/terms`, `/privacy`, and `/refund-policy` under a shared public shell (`PublicPageHeader`, Base UI `Accordion`, Nile Spruce CTA footer); added bilingual `/about`, searchable `/faq` (with `FAQPage` JSON-LD and URL query sync), `/contact`, and static `/sitemap.xml` & `/robots.txt`.

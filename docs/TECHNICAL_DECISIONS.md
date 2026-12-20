@@ -115,7 +115,7 @@ This document captures significant architectural and domain modeling decisions f
 - **Context**: Arabic is the default operating language for Egyptian landlords, and switching between Arabic (`RTL`) and English (`LTR`) breaks UI alignment if directional CSS (`ml-*`, `mr-*`, `left-*`, `right-*`) is hardcoded. Additionally, Microsoft Excel on Windows garbles Arabic UTF-8 CSV exports unless a UTF-8 Byte Order Mark (`\uFEFF`) is prepended.
 - **Decision**:
   1. Default locale to `ar` (`dir="rtl"`) via `next-intl` with instant toggle to `en` (`dir="ltr"`), persisted per user profile and cookie.
-  2. Enforce logical Tailwind CSS utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `border-s-*`), `tabular-nums` alignment (`ar-EG-u-nu-latn` Western tabular numerals), and a minimal 2-family variable font stack (`Alexandria` for Arabic RTL + `Plus Jakarta Sans` for English LTR, with cross-script fallbacks and zero-cost system monospace).
+  2. Enforce logical Tailwind CSS utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `border-s-*`), `tabular-nums` alignment (`ar-EG-u-nu-latn` Western tabular numerals), and a clean 3-family variable font stack (`Noto Sans Arabic` for Arabic RTL, `Plus Jakarta Sans` for English LTR, and `JetBrains Mono` for aligned currency/reference codes).
   3. Prepend UTF-8 BOM (`\uFEFF`) and neutralize spreadsheet formula triggers (`=`, `+`, `-`, `@`) on all CSV exports alongside styled RTL-aware `exceljs` `.xlsx` workbooks.
 - **Consequences**:
   - Both RTL Arabic and LTR English layouts render natively without duplicate stylesheets, and exported financial reports open cleanly in Excel on Egyptian Windows machines.
@@ -173,3 +173,42 @@ This document captures significant architectural and domain modeling decisions f
   4. Abstract email delivery behind `MAIL_TRANSPORT_TOKEN` (`SmtpMailTransport` with Nodemailer + Mailpit locally, `MockMailTransport` in-memory outbox in unit/E2E tests).
 - **Consequences**:
   - Link scanners cannot burn tokens before the user clicks, database leaks cannot expose active verification tokens, and automated tests verify full email flows deterministically with zero external SMTP dependency.
+
+---
+
+## ADR-015: Next.js 16 Cache Components (`'use cache'`) & Partial Prerendering (PPR)
+
+- **Status**: Accepted
+- **Context**: Public marketing, pricing, FAQ, About, and legal pages are predominantly static bilingual content, yet their navbar and CTAs adapt dynamically based on whether the visitor has an active session cookie (`AUTH_COOKIE_NAMES`).
+- **Decision**:
+  1. Enable `cacheComponents: true` and `partialPrefetching: true` in `apps/web/next.config.mjs`.
+  2. Cache pure static bilingual page sections with `'use cache'`, `cacheLife('days')`, and semantic `cacheTag(...)` identifiers while wrapping `cookies()` and `useSearchParams()` boundaries inside `<React.Suspense>`.
+  3. Keep SEO metadata routes (`/sitemap.xml`, `/robots.txt`) purely static (using explicit release timestamps instead of runtime `new Date()` calls) so they prerender at build time.
+- **Consequences**:
+  - Public routes prerender instantaneously (`◐ Partial Prerender`) while still streaming accurate authenticated CTAs without client layout shift or uncached full-page SSR overhead.
+
+---
+
+## ADR-016: Tailwind CSS v4 (`@theme inline`) & shadcn/ui v4 Migration to Base UI (`@base-ui/react`)
+
+- **Status**: Accepted
+- **Context**: Maintaining Tailwind v3 alongside 11 separate `@radix-ui/react-*` packages added dependency sprawl, inconsistent RTL direction props across individual `<Select>` instances, and legacy `tailwind.config.ts` configuration overhead.
+- **Decision**:
+  1. Upgrade to **Tailwind CSS v4** (`@tailwindcss/postcss`, `@import "tailwindcss"`, `@theme inline` token mapping in `apps/web/src/app/globals.css`, `tw-animate-css`), removing `tailwind.config.ts` and `autoprefixer`.
+  2. Switch `shadcn/ui` to the **`base-nova`** style backed by a single **`@base-ui/react`** package, wrapping `AppProviders` in Base UI's global `DirectionProvider` for automatic RTL/LTR handling.
+  3. Migrate all 12 UI primitives (plus the new Base UI `Accordion`) in-place, replacing Radix `asChild` with Base UI `render` (+ `nativeButton={false}` on non-button elements) and supplying explicit localized `items` maps to every `<Select>` so triggers always display translated labels instead of raw enum codes.
+- **Consequences**:
+  - Zero `@radix-ui/*` dependencies remain in the workspace, RTL behavior is centralized at the provider level, and CSS token definitions live directly in `globals.css`.
+
+---
+
+## ADR-017: Public Contact Us Persistence, Dual Non-Blocking Email & Spam Defense
+
+- **Status**: Accepted
+- **Context**: Prospective landlords and existing users need a reliable way to contact the Eirady team from `/contact` without losing leads if an external SMTP provider experiences transient errors, and without exposing an unauthenticated email relay to spambots.
+- **Decision**:
+  1. Persist every legitimate submission in PostgreSQL (`contact_inquiries`, `ContactInquiry`) with a unique human-readable tracking code (`IRD-YYYY-XXXXXX`), `topic`, optional `portfolioSize`, `locale`, `status`, and request metadata before attempting email delivery.
+  2. Dispatch two emails non-blockingly via `MailService`: (a) an owner notification sent to `CONTACT_RECIPIENT_EMAIL` (falling back to the address in `MAIL_FROM`) with `Reply-To` set to the submitter's email, and (b) a localized Arabic/English confirmation receipt to the submitter containing the `IRD-YYYY-XXXXXX` reference code. Email errors are logged without failing the stored inquiry.
+  3. Protect `POST /api/v1/contact` with `@Throttle({ default: { limit: 5, ttl: 600_000 } })`, strict `class-validator` + Zod validation, and an invisible honeypot field (`website`) that silently returns `201` with a dummy reference code while skipping DB writes and email dispatch.
+- **Consequences**:
+  - Leads are never lost to transient SMTP hiccups, owners can reply directly from Gmail/email clients via `Reply-To`, and automated spam submissions are absorbed quietly without burning SMTP quota.
