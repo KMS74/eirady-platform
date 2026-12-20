@@ -7,6 +7,7 @@ import { CachedPricingSections } from '@/components/marketing/cached-pricing-sec
 import { MarketingFooter } from '@/components/marketing/marketing-footer';
 import { MarketingNavbar } from '@/components/marketing/marketing-navbar';
 import { PricingPlansInteractive } from '@/components/marketing/pricing-plans-interactive';
+import { PublicPageHeader } from '@/components/marketing/public-page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PRICING_CONTENT } from '@/lib/content/pricing-content';
 
@@ -32,23 +33,15 @@ async function PricingPageContent() {
     <div className="flex min-h-dvh flex-col bg-transparent text-foreground">
       <MarketingNavbar isAuthenticated={isAuthenticated} />
 
-      <main className="flex-1">
-        {/* Hero & Plan Grid */}
-        <section className="border-b border-border/80 py-10 sm:py-16">
-          <div className="mx-auto max-w-6xl space-y-8 px-4 sm:space-y-10 sm:px-6 lg:px-8">
-            <div className="max-w-3xl space-y-3">
-              <div className="glass-subtle inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
-                <span className="h-2 w-2 shrink-0 rounded-full bg-brand" />
-                <span>{copy.headerBadge}</span>
-              </div>
-              <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-4xl">
-                {copy.title}
-              </h1>
-              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                {copy.subtitle}
-              </p>
-            </div>
+      <main id="main-content" className="flex-1">
+        <PublicPageHeader
+          meta={copy.headerBadge}
+          title={copy.title}
+          subtitle={copy.subtitle}
+        />
 
+        <section className="border-b border-border/80 py-10 sm:py-16">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <PricingPlansInteractive isAuthenticated={isAuthenticated} />
           </div>
         </section>
