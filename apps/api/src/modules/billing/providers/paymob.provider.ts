@@ -22,6 +22,13 @@ interface PaymobIntentionResponse {
   intention_order_id?: number | string;
 }
 
+interface FetchHttpResponse {
+  ok: boolean;
+  status: number;
+  text(): Promise<string>;
+  json(): Promise<unknown>;
+}
+
 export function formatPaymobMethodLabel(
   tx: Record<string, unknown>,
 ): string | null {
@@ -206,16 +213,16 @@ export class PaymobBillingProvider implements BillingProvider {
       redirection_url: `${appPublicUrl}/billing/return?invoiceId=${encodeURIComponent(input.invoiceId)}`,
     };
 
-    let response: Response;
+    let response: FetchHttpResponse;
     try {
-      response = await fetch(`${baseUrl}/v1/intention/`, {
+      response = (await fetch(`${baseUrl}/v1/intention/`, {
         method: 'POST',
         headers: {
           Authorization: `Token ${secretKey}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(requestBody),
-      });
+      })) as unknown as FetchHttpResponse;
     } catch (error) {
       this.logger.error(
         `Failed reaching Paymob Intention API: ${
