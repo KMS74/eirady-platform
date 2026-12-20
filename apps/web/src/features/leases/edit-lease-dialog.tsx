@@ -218,6 +218,7 @@ export function EditLeaseDialog({
             mimeType: lease.contractAttachment.mimeType,
             sizeBytes: lease.contractAttachment.sizeBytes,
             previewUrl: lease.contractAttachment.downloadUrl ?? undefined,
+            downloadUrl: lease.contractAttachment.downloadUrl ?? undefined,
           }
         : null,
     );

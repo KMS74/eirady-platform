@@ -13,7 +13,7 @@ import {
   CheckCircle2,
   CircleDollarSign,
   Copy,
-  ExternalLink,
+  Eye,
   FileSignature,
   FileText,
   Hash,
@@ -32,6 +32,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { toast } from 'sonner';
 import { BrandLogoMark } from '@/components/brand/brand-logo';
+import { AttachmentPreviewDialog } from '@/components/ui/attachment-preview-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -82,6 +83,7 @@ export default function PaymentReceiptPage() {
   const tLeases = useTranslations('leases');
   const tSched = useTranslations('rentSchedules');
   const tCommon = useTranslations('common');
+  const [proofPreviewOpen, setProofPreviewOpen] = React.useState(false);
 
   const [copied, setCopied] = React.useState(false);
 
@@ -552,23 +554,16 @@ export default function PaymentReceiptPage() {
                 </div>
               </div>
 
-              {payment.receiptAttachment.downloadUrl ? (
-                <Button
-                  asChild
-                  variant="outline"
-                  size="sm"
-                  className="gap-1.5 print:hidden"
-                >
-                  <a
-                    href={payment.receiptAttachment.downloadUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    <span>{tPay('receipt.openProof')}</span>
-                  </a>
-                </Button>
-              ) : null}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-1.5 print:hidden"
+                onClick={() => setProofPreviewOpen(true)}
+              >
+                <Eye className="h-3.5 w-3.5" />
+                <span>{tPay('receipt.openProof')}</span>
+              </Button>
             </section>
           ) : null}
 
@@ -602,6 +597,23 @@ export default function PaymentReceiptPage() {
           </div>
         </footer>
       </article>
+
+      <AttachmentPreviewDialog
+        open={proofPreviewOpen && Boolean(payment.receiptAttachment)}
+        onOpenChange={setProofPreviewOpen}
+        attachment={
+          payment.receiptAttachment
+            ? {
+                id: payment.receiptAttachment.id,
+                name: payment.receiptAttachment.originalName,
+                mimeType: payment.receiptAttachment.mimeType,
+                sizeBytes: payment.receiptAttachment.sizeBytes,
+                previewUrl: payment.receiptAttachment.downloadUrl ?? undefined,
+                downloadUrl: payment.receiptAttachment.downloadUrl ?? undefined,
+              }
+            : null
+        }
+      />
     </div>
   );
 }

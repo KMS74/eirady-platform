@@ -8,7 +8,7 @@ import {
   Ban,
   CalendarClock,
   CheckCircle2,
-  Download,
+  Eye,
   FilePenLine,
   History,
   Pencil,
@@ -26,6 +26,7 @@ import {
   LeaseStatusBadge,
   RentScheduleStatusBadge,
 } from '@/components/leases/status-badges';
+import { AttachmentPreviewDialog } from '@/components/ui/attachment-preview-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -86,6 +87,7 @@ export default function LeaseDetailPage() {
   const [paymentOpen, setPaymentOpen] = React.useState(false);
   const [editLeaseOpen, setEditLeaseOpen] = React.useState(false);
   const [deleteLeaseOpen, setDeleteLeaseOpen] = React.useState(false);
+  const [contractPreviewOpen, setContractPreviewOpen] = React.useState(false);
   const [editingSchedule, setEditingSchedule] =
     React.useState<RentScheduleDto | null>(null);
   const [historySchedule, setHistorySchedule] =
@@ -95,6 +97,17 @@ export default function LeaseDetailPage() {
   const [reversingDepositId, setReversingDepositId] = React.useState<
     string | null
   >(null);
+
+  const contractPreviewTarget = lease?.contractAttachment
+    ? {
+        id: lease.contractAttachment.id,
+        name: lease.contractAttachment.originalName,
+        mimeType: lease.contractAttachment.mimeType,
+        sizeBytes: lease.contractAttachment.sizeBytes,
+        previewUrl: lease.contractAttachment.downloadUrl ?? undefined,
+        downloadUrl: lease.contractAttachment.downloadUrl ?? undefined,
+      }
+    : null;
 
   if (isLoading) {
     return (
@@ -185,16 +198,15 @@ export default function LeaseDetailPage() {
             <span>{tCommon('edit')}</span>
           </Button>
 
-          {lease.contractAttachment?.downloadUrl ? (
-            <Button asChild variant="outline" size="sm">
-              <a
-                href={lease.contractAttachment.downloadUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Download className="h-4 w-4" />
-                <span>{tLeases('downloadContract')}</span>
-              </a>
+          {lease.contractAttachment ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setContractPreviewOpen(true)}
+            >
+              <Eye className="h-4 w-4" />
+              <span>{tLeases('downloadContract')}</span>
             </Button>
           ) : null}
 
@@ -752,6 +764,11 @@ export default function LeaseDetailPage() {
         reasonLabel={tLeases('reason')}
         loading={reverseDepositMutation.isPending}
         onConfirm={handleConfirmReverseDeposit}
+      />
+      <AttachmentPreviewDialog
+        open={contractPreviewOpen && Boolean(contractPreviewTarget)}
+        onOpenChange={setContractPreviewOpen}
+        attachment={contractPreviewTarget}
       />
     </div>
   );
