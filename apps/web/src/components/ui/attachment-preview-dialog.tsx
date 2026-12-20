@@ -94,101 +94,107 @@ export function AttachmentPreviewDialog({
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
 
-  const [fetchedMeta, setFetchedMeta] = React.useState<{
-    id: string;
-    name: string;
-    mimeType: string;
-    downloadUrl: string;
-  } | null>(null);
-  const [isLoading, setIsLoading] = React.useState(false);
-  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
-  const [imageLoadFailed, setImageLoadFailed] = React.useState(false);
-  const [hasAutoRefreshed, setHasAutoRefreshed] = React.useState(false);
-  const [isZoomed, setIsZoomed] = React.useState(false);
-
+  const hasAttachment = Boolean(attachment);
   const attachmentId = attachment?.id;
   const initialPreviewUrl = attachment?.previewUrl;
   const initialDownloadUrl = attachment?.downloadUrl;
 
+  const sessionKey = `${open ? 'open' : 'closed'}:${attachmentId ?? ''}:${initialPreviewUrl ?? ''}:${initialDownloadUrl ?? ''}`;
+
+  const [fetchState, setFetchState] = React.useState<{
+    key: string;
+    status: 'loading' | 'success' | 'error';
+    meta?: {
+      id: string;
+      name: string;
+      mimeType: string;
+      downloadUrl: string;
+    };
+    error?: string;
+  } | null>(null);
+  const [failedKey, setFailedKey] = React.useState<string | null>(null);
+  const [refreshedKey, setRefreshedKey] = React.useState<string | null>(null);
+  const [zoomedKey, setZoomedKey] = React.useState<string | null>(null);
+
+  const needsInitialFetch = Boolean(
+    open && hasAttachment && !initialPreviewUrl && !initialDownloadUrl && attachmentId,
+  );
+
   const loadSignedUrl = React.useCallback(
-    async (id: string) => {
-      setIsLoading(true);
-      setErrorMessage(null);
-      setImageLoadFailed(false);
+    async (id: string, key: string) => {
+      setFetchState({ key, status: 'loading' });
+      setFailedKey(null);
 
       try {
         const signed = await fetchAttachmentDownloadUrl(id);
-        setFetchedMeta({
-          id: signed.id,
-          name: signed.originalName,
-          mimeType: signed.mimeType,
-          downloadUrl: signed.downloadUrl,
+        setFetchState({
+          key,
+          status: 'success',
+          meta: {
+            id: signed.id,
+            name: signed.originalName,
+            mimeType: signed.mimeType,
+            downloadUrl: signed.downloadUrl,
+          },
         });
       } catch (error) {
-        setErrorMessage(localizeApiError(error, locale));
-      } finally {
-        setIsLoading(false);
+        setFetchState({
+          key,
+          status: 'error',
+          error: localizeApiError(error, locale),
+        });
       }
     },
     [locale],
   );
 
   React.useEffect(() => {
-    if (!open || !attachment) {
-      setFetchedMeta(null);
-      setIsLoading(false);
-      setErrorMessage(null);
-      setImageLoadFailed(false);
-      setHasAutoRefreshed(false);
-      setIsZoomed(false);
-      return;
+    if (!needsInitialFetch || !attachmentId) {
+      return undefined;
     }
 
-    setFetchedMeta(null);
-    setErrorMessage(null);
-    setImageLoadFailed(false);
-    setHasAutoRefreshed(false);
-    setIsZoomed(false);
+    let cancelled = false;
 
-    if (!initialPreviewUrl && !initialDownloadUrl && attachmentId) {
-      let cancelled = false;
-      setIsLoading(true);
-
-      fetchAttachmentDownloadUrl(attachmentId)
-        .then((signed) => {
-          if (cancelled) return;
-          setFetchedMeta({
+    fetchAttachmentDownloadUrl(attachmentId)
+      .then((signed) => {
+        if (cancelled) return;
+        setFetchState({
+          key: sessionKey,
+          status: 'success',
+          meta: {
             id: signed.id,
             name: signed.originalName,
             mimeType: signed.mimeType,
             downloadUrl: signed.downloadUrl,
-          });
-        })
-        .catch((error) => {
-          if (cancelled) return;
-          setErrorMessage(localizeApiError(error, locale));
-        })
-        .finally(() => {
-          if (!cancelled) {
-            setIsLoading(false);
-          }
+          },
         });
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        setFetchState({
+          key: sessionKey,
+          status: 'error',
+          error: localizeApiError(error, locale),
+        });
+      });
 
-      return () => {
-        cancelled = true;
-      };
-    }
-  }, [
-    open,
-    attachment,
-    attachmentId,
-    initialPreviewUrl,
-    initialDownloadUrl,
-    locale,
-  ]);
+    return () => {
+      cancelled = true;
+    };
+  }, [needsInitialFetch, attachmentId, sessionKey, locale]);
 
+  const activeFetch = fetchState?.key === sessionKey ? fetchState : null;
+  const isLoading =
+    activeFetch?.status === 'loading' || (needsInitialFetch && !activeFetch);
+  const errorMessage =
+    activeFetch?.status === 'error' ? (activeFetch.error ?? null) : null;
   const effectiveFetched =
-    fetchedMeta && fetchedMeta.id === attachmentId ? fetchedMeta : null;
+    activeFetch?.status === 'success' && activeFetch.meta?.id === attachmentId
+      ? activeFetch.meta
+      : null;
+  const imageLoadFailed = failedKey === sessionKey;
+  const hasAutoRefreshed = refreshedKey === sessionKey;
+  const isZoomed = zoomedKey === sessionKey;
 
   const displayName =
     effectiveFetched?.name ?? attachment?.name ?? tAtt('preview');
@@ -215,21 +221,25 @@ export function AttachmentPreviewDialog({
       inlineUrl &&
       !inlineUrl.startsWith('blob:')
     ) {
-      setHasAutoRefreshed(true);
-      void loadSignedUrl(attachmentId);
+      setRefreshedKey(sessionKey);
+      void loadSignedUrl(attachmentId, sessionKey);
       return;
     }
-    setImageLoadFailed(true);
+    setFailedKey(sessionKey);
   };
 
   const handleRetry = () => {
     if (attachmentId) {
-      setHasAutoRefreshed(true);
-      void loadSignedUrl(attachmentId);
+      setRefreshedKey(sessionKey);
+      void loadSignedUrl(attachmentId, sessionKey);
     } else {
-      setImageLoadFailed(false);
-      setErrorMessage(null);
+      setFailedKey(null);
+      setFetchState(null);
     }
+  };
+
+  const toggleZoom = () => {
+    setZoomedKey((prev) => (prev === sessionKey ? null : sessionKey));
   };
 
   return (
@@ -331,7 +341,7 @@ export function AttachmentPreviewDialog({
                 src={inlineUrl}
                 alt={displayName}
                 onError={handleImageError}
-                onClick={() => setIsZoomed((prev) => !prev)}
+                onClick={toggleZoom}
                 className={cn(
                   'rounded-lg shadow-sm transition-all',
                   isZoomed
@@ -357,7 +367,7 @@ export function AttachmentPreviewDialog({
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => setIsZoomed((prev) => !prev)}
+                onClick={toggleZoom}
               >
                 {isZoomed ? (
                   <>

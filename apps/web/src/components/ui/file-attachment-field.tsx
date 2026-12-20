@@ -126,7 +126,6 @@ export function FileAttachmentField({
 
   React.useEffect(() => {
     if (!value) {
-      setPreviewOpen(false);
       revokeLocalObjectUrl();
     }
   }, [value, revokeLocalObjectUrl]);
