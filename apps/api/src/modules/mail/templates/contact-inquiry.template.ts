@@ -146,7 +146,6 @@ export function buildContactConfirmationEmail(
 ): RenderedEmailTemplate {
   const isArabic = input.locale === 'ar';
   const topicLabel = TOPIC_LABELS[input.locale][input.topic];
-  const safeName = escapeHtml(input.fullName);
   const safeRef = escapeHtml(input.referenceCode);
   const safeTopic = escapeHtml(topicLabel);
   const safeSubject = escapeHtml(input.subject);
