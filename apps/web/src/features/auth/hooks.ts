@@ -42,13 +42,14 @@ function verifyEmailTokenDeduped(
   return requestPromise;
 }
 
-export function useCurrentUser() {
+export function useCurrentUser(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: AUTH_QUERY_KEY,
     queryFn: async () => {
       const res = await apiFetch<{ user: UserProfileDto }>('/auth/me');
       return res.user;
     },
+    enabled: options?.enabled ?? true,
     retry: false,
   });
 }
