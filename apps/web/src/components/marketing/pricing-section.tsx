@@ -23,7 +23,7 @@ export function PricingSection({ isAuthenticated }: PricingSectionProps) {
   return (
     <section
       id="pricing"
-      className="scroll-mt-20 border-b border-border/80 bg-muted/25 py-14 sm:py-22"
+      className="scroll-mt-20 border-b border-border/80 bg-background py-16 sm:py-22"
     >
       <div className="mx-auto max-w-6xl space-y-8 px-4 sm:space-y-10 sm:px-6 lg:px-8">
         <div className="max-w-2xl space-y-2.5">
