@@ -5,6 +5,10 @@ import { ArrowLeft, ArrowRight, MessageSquare } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { BrandLogoMark } from '@/components/brand/brand-logo';
+import {
+  AmbientParallaxOrb,
+  MotionReveal,
+} from '@/components/motion/motion-primitives';
 import { Button } from '@/components/ui/button';
 import { MARKETING_CONTENT } from '@/lib/content/marketing-content';
 
@@ -33,7 +37,11 @@ export function MarketingFooter({
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-size-[44px_44px] mask-[radial-gradient(ellipse_75%_80%_at_50%_50%,#000_30%,transparent_100%)]"
           />
-          <div className="relative mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
+          <AmbientParallaxOrb
+            offset={-30}
+            className="-top-24 start-[15%] h-64 w-64 bg-emerald-400/18"
+          />
+          <MotionReveal className="relative mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
             <div className="max-w-xl space-y-3">
               <h2 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 {cta.title}
@@ -72,7 +80,7 @@ export function MarketingFooter({
                 <span>{cta.secondaryContact}</span>
               </Button>
             </div>
-          </div>
+          </MotionReveal>
         </section>
       ) : null}
 

@@ -4,6 +4,11 @@ import type { SupportedLocale } from '@pms/shared';
 import { CheckCircle2 } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import {
+  MotionCard,
+  MotionReveal,
+  MotionStagger,
+} from '@/components/motion/motion-primitives';
+import {
   StepBuildingLeaseIllustration,
   StepProfitReceiptIllustration,
   StepSmartCollectionIllustration,
@@ -101,45 +106,52 @@ export function OperationalLifecycleDiagram() {
       className="scroll-mt-20 border-b border-border/80 bg-card/35 py-16 sm:py-22"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl space-y-2.5 text-center">
+        <MotionReveal className="mx-auto max-w-2xl space-y-2.5 text-center">
           <h2 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             {copy.title}
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
             {copy.subtitle}
           </p>
-        </div>
+        </MotionReveal>
 
         {/* 3 Clean Illustrated Step Cards */}
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+        <MotionStagger
+          stagger={0.1}
+          className="mt-10 grid gap-6 lg:grid-cols-3"
+        >
           {copy.steps.map((step, idx) => (
-            <article
-              key={step.num}
-              className="flex flex-col overflow-hidden rounded-2xl border border-border/85 bg-card p-4 shadow-xs transition-colors hover:border-brand/35 sm:p-5"
-            >
-              <div className="overflow-hidden rounded-xl">
-                {illustrations[idx]}
-              </div>
-
-              <div className="mt-5 flex flex-1 flex-col space-y-2 px-1">
-                <div className="flex items-center gap-2.5">
-                  <span className="inline-flex h-6 min-w-7 items-center justify-center rounded-md bg-brand/12 px-1.5 font-mono text-xs font-bold text-brand tabular-nums dark:bg-emerald-500/15 dark:text-emerald-300">
-                    {step.num}
-                  </span>
-                  <h3 className="font-display text-base font-bold text-foreground">
-                    {step.title}
-                  </h3>
+            <MotionCard key={step.num}>
+              <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border/85 bg-card p-4 shadow-xs transition-colors hover:border-brand/40 sm:p-5">
+                <div className="overflow-hidden rounded-xl">
+                  <div className="transition-transform duration-300 ease-out group-hover/mcard:scale-[1.03]">
+                    {illustrations[idx]}
+                  </div>
                 </div>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  {step.description}
-                </p>
-              </div>
-            </article>
+
+                <div className="mt-5 flex flex-1 flex-col space-y-2 px-1">
+                  <div className="flex items-center gap-2.5">
+                    <span className="inline-flex h-6 min-w-7 items-center justify-center rounded-md bg-brand/12 px-1.5 font-mono text-xs font-bold text-brand tabular-nums dark:bg-emerald-500/15 dark:text-emerald-300">
+                      {step.num}
+                    </span>
+                    <h3 className="font-display text-base font-bold text-foreground">
+                      {step.title}
+                    </h3>
+                  </div>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {step.description}
+                  </p>
+                </div>
+              </article>
+            </MotionCard>
           ))}
-        </div>
+        </MotionStagger>
 
         {/* Concise Why-Switch Highlights Strip */}
-        <div className="mt-8 grid gap-3 rounded-2xl border border-border/80 bg-background/85 px-5 py-4 sm:grid-cols-3 sm:gap-6">
+        <MotionReveal
+          delay={0.15}
+          className="mt-8 grid gap-3 rounded-2xl border border-border/80 bg-background/85 px-5 py-4 sm:grid-cols-3 sm:gap-6"
+        >
           {copy.highlights.map((item) => (
             <div
               key={item}
@@ -152,7 +164,7 @@ export function OperationalLifecycleDiagram() {
               <span>{item}</span>
             </div>
           ))}
-        </div>
+        </MotionReveal>
       </div>
     </section>
   );
