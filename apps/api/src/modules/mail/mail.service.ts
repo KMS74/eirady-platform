@@ -38,6 +38,7 @@ export interface SendWelcomeEmailParams {
   to: string;
   fullName: string;
   locale: SupportedLocale;
+  trialDays?: number;
 }
 
 export interface SendPasswordResetEmailParams {
@@ -191,11 +192,15 @@ export class MailService {
     params: SendWelcomeEmailParams,
   ): Promise<{ messageId: string; dashboardUrl: string }> {
     const dashboardUrl = this.buildDashboardUrl();
+    const trialDays =
+      params.trialDays ??
+      this.configService.get('TRIAL_DAYS_OVERRIDE', { infer: true }) ??
+      TRIAL_DAYS;
     const rendered = buildWelcomeEmail({
       fullName: params.fullName,
       dashboardUrl,
       locale: params.locale,
-      trialDays: TRIAL_DAYS,
+      trialDays,
     });
 
     const result = await this.transport.sendMail({

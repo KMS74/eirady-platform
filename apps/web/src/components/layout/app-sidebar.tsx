@@ -200,7 +200,8 @@ export function AppSidebar() {
         {ent ? (() => {
           const isTrialing =
             ent.status === SubscriptionStatus.TRIALING &&
-            ent.daysRemainingInTrial !== null;
+            ent.daysRemainingInTrial !== null &&
+            ent.daysRemainingInTrial > 0;
           const showUpgradeCta =
             ent.effectivePlan === PlanCode.FREE || isTrialing;
           const hasUnitLimit =

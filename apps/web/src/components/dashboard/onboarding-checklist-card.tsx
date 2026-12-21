@@ -102,7 +102,7 @@ export function OnboardingChecklistCard() {
                   total: onboarding.totalCount,
                 })}
               </Badge>
-              {trialDaysLeft !== null ? (
+              {trialDaysLeft !== null && trialDaysLeft > 0 ? (
                 <Badge
                   variant="brand"
                   className="text-[11px]"

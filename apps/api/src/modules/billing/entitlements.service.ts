@@ -18,6 +18,7 @@ import {
   computeDaysRemaining,
   computeGraceEndsAt,
   resolveEffectivePlan,
+  resolveEffectiveStatus,
   type SubscriptionStateSnapshot,
 } from './domain/subscription-state';
 import {
@@ -111,16 +112,13 @@ export class EntitlementsService {
     };
 
     const effectivePlan = resolveEffectivePlan(snapshot, now);
+    const effectiveStatus = resolveEffectiveStatus(snapshot, now);
     const planDef = PLANS[effectivePlan];
     const storageBytes = storageAgg._sum.sizeBytes ?? 0;
     const storageMb = Number((storageBytes / BYTES_PER_MIB).toFixed(2));
 
     const graceEndsAt =
-      (snapshot.status === SubscriptionStatus.PAST_DUE ||
-        (snapshot.status === SubscriptionStatus.ACTIVE &&
-          !snapshot.cancelAtPeriodEnd &&
-          snapshot.currentPeriodEnd &&
-          now.getTime() >= snapshot.currentPeriodEnd.getTime())) &&
+      effectiveStatus === SubscriptionStatus.PAST_DUE &&
       snapshot.currentPeriodEnd
         ? computeGraceEndsAt(snapshot.currentPeriodEnd)
         : null;
@@ -140,7 +138,7 @@ export class EntitlementsService {
     return {
       effectivePlan,
       subscribedPlan: snapshot.plan,
-      status: snapshot.status,
+      status: effectiveStatus,
       interval: snapshot.interval,
       trialEndsAt: snapshot.trialEndsAt
         ? snapshot.trialEndsAt.toISOString()
@@ -154,12 +152,12 @@ export class EntitlementsService {
       graceEndsAt: graceEndsAt ? graceEndsAt.toISOString() : null,
       cancelAtPeriodEnd: snapshot.cancelAtPeriodEnd,
       daysRemainingInTrial:
-        snapshot.status === SubscriptionStatus.TRIALING
+        effectiveStatus === SubscriptionStatus.TRIALING
           ? computeDaysRemaining(snapshot.trialEndsAt, now)
           : null,
       daysRemainingInPeriod:
-        snapshot.status === SubscriptionStatus.ACTIVE ||
-        snapshot.status === SubscriptionStatus.CANCELED
+        effectiveStatus === SubscriptionStatus.ACTIVE ||
+        effectiveStatus === SubscriptionStatus.CANCELED
           ? computeDaysRemaining(snapshot.currentPeriodEnd, now)
           : null,
       daysRemainingInGrace: graceEndsAt

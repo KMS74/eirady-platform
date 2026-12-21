@@ -66,6 +66,13 @@ export class AuthService {
     private readonly auditLogsService: AuditLogsService,
   ) {}
 
+  private getTrialDays(): number {
+    return (
+      this.configService.get("TRIAL_DAYS_OVERRIDE", { infer: true }) ??
+      TRIAL_DAYS
+    );
+  }
+
   hashRefreshToken(rawToken: string): string {
     return createHash("sha256").update(rawToken).digest("hex");
   }
@@ -177,8 +184,9 @@ export class AuthService {
       };
     }
 
+    const trialDays = this.getTrialDays();
     const trialEndsAt = new Date(
-      now.getTime() + TRIAL_DAYS * 24 * 60 * 60 * 1000,
+      now.getTime() + trialDays * 24 * 60 * 60 * 1000,
     );
     const rawToken = this.generateOpaqueVerificationToken();
     const tokenHash = this.hashVerificationToken(rawToken);
@@ -356,6 +364,7 @@ export class AuthService {
         },
       });
 
+      const trialDays = this.getTrialDays();
       if (
         wasUnverified &&
         record.user.subscription?.status === SubscriptionStatus.TRIALING
@@ -364,7 +373,7 @@ export class AuthService {
           where: { id: record.user.subscription.id },
           data: {
             trialEndsAt: new Date(
-              now.getTime() + TRIAL_DAYS * 24 * 60 * 60 * 1000,
+              now.getTime() + trialDays * 24 * 60 * 60 * 1000,
             ),
           },
         });
@@ -379,6 +388,7 @@ export class AuthService {
           to: verifiedUser.email,
           fullName: verifiedUser.fullName,
           locale: this.resolveLocale(verifiedUser.preferredLanguage),
+          trialDays: this.getTrialDays(),
         });
       } catch (error) {
         this.logger.warn(
