@@ -7,16 +7,25 @@ import { FaqDirectory } from '@/components/marketing/faq-directory';
 import { MarketingFooter } from '@/components/marketing/marketing-footer';
 import { MarketingNavbar } from '@/components/marketing/marketing-navbar';
 import { PublicPageHeader } from '@/components/marketing/public-page-header';
+import { JsonLd } from '@/components/seo/json-ld';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FAQ_CONTENT } from '@/lib/content/faq-content';
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildPageMetadata,
+  SITE_BRAND_NAME,
+} from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = (await getLocale()) as SupportedLocale;
   const copy = FAQ_CONTENT[locale];
-  return {
+  return buildPageMetadata({
+    locale,
+    path: '/faq',
     title: copy.metaTitle,
     description: copy.metaDescription,
-  };
+  });
 }
 
 async function FaqPageContent() {
@@ -28,24 +37,14 @@ async function FaqPageContent() {
       cookieStore.get(AUTH_COOKIE_NAMES.REFRESH_TOKEN)?.value,
   );
 
-  const faqJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: copy.items.map((item) => ({
-      '@type': 'Question',
-      name: item.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: item.answer,
-      },
-    })),
-  };
-
   return (
     <div className="flex min-h-dvh flex-col bg-transparent text-foreground">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      <JsonLd data={buildFaqJsonLd(copy.items)} />
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: SITE_BRAND_NAME[locale], path: '/' },
+          { name: copy.metaTitle, path: '/faq' },
+        ])}
       />
       <MarketingNavbar isAuthenticated={isAuthenticated} />
       <main id="main-content" className="flex-1">

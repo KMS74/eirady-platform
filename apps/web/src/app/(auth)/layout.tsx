@@ -1,11 +1,19 @@
 import type { SupportedLocale } from "@pms/shared";
 import { BarChart3, Building2, CalendarClock, Wallet } from "lucide-react";
+import type { Metadata } from "next";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { BrandLogoMark } from "@/components/brand/brand-logo";
 import { LocaleSwitcher } from "@/components/layout/locale-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 const CAPABILITY_NODES = [
   {

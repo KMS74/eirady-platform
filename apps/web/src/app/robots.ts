@@ -1,10 +1,9 @@
 import type { MetadataRoute } from 'next';
-
-const BASE_URL = (
-  process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'
-).replace(/\/+$/, '');
+import { getSiteUrl } from '@/lib/seo';
 
 export default function robots(): MetadataRoute.Robots {
+  const baseUrl = getSiteUrl();
+
   return {
     rules: [
       {
@@ -30,12 +29,19 @@ export default function robots(): MetadataRoute.Robots {
           '/payments',
           '/expenses',
           '/reports',
+          '/notifications',
           '/settings',
           '/billing',
+          '/login',
+          '/register',
+          '/forgot-password',
+          '/reset-password',
+          '/verify-email',
           '/api/',
         ],
       },
     ],
-    sitemap: `${BASE_URL}/sitemap.xml`,
+    sitemap: `${baseUrl}/sitemap.xml`,
+    host: baseUrl,
   };
 }

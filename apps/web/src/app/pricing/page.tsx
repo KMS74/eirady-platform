@@ -8,16 +8,26 @@ import { MarketingFooter } from '@/components/marketing/marketing-footer';
 import { MarketingNavbar } from '@/components/marketing/marketing-navbar';
 import { PricingPlansInteractive } from '@/components/marketing/pricing-plans-interactive';
 import { PublicPageHeader } from '@/components/marketing/public-page-header';
+import { JsonLd } from '@/components/seo/json-ld';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PRICING_CONTENT } from '@/lib/content/pricing-content';
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildPageMetadata,
+  buildSoftwareApplicationJsonLd,
+  SITE_BRAND_NAME,
+} from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = (await getLocale()) as SupportedLocale;
   const copy = PRICING_CONTENT[locale];
-  return {
+  return buildPageMetadata({
+    locale,
+    path: '/pricing',
     title: copy.metaTitle,
     description: copy.metaDescription,
-  };
+  });
 }
 
 async function PricingPageContent() {
@@ -31,6 +41,14 @@ async function PricingPageContent() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-transparent text-foreground">
+      <JsonLd data={buildSoftwareApplicationJsonLd(locale)} />
+      <JsonLd data={buildFaqJsonLd(copy.faqs)} />
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: SITE_BRAND_NAME[locale], path: '/' },
+          { name: copy.metaTitle, path: '/pricing' },
+        ])}
+      />
       <MarketingNavbar isAuthenticated={isAuthenticated} />
 
       <main id="main-content" className="flex-1">
