@@ -3,6 +3,7 @@ import { MessageSquare, ShieldCheck } from 'lucide-react';
 import { cacheLife, cacheTag } from 'next/cache';
 import Link from 'next/link';
 import { PublicPageHeader } from '@/components/marketing/public-page-header';
+import { MotionReveal } from '@/components/motion/motion-primitives';
 import { Button } from '@/components/ui/button';
 import { LEGAL_CONTENT, type LegalDocSlug } from '@/lib/content/legal-content';
 import { MARKETING_CONTENT } from '@/lib/content/marketing-content';
@@ -65,7 +66,8 @@ export async function CachedLegalArticle({
       </PublicPageHeader>
 
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        <article className="glass-panel space-y-7 rounded-2xl p-6 sm:space-y-8 sm:p-10">
+        <MotionReveal>
+          <article className="glass-panel space-y-7 rounded-2xl p-6 sm:space-y-8 sm:p-10">
           <div className="flex items-start gap-3 rounded-xl border border-border/80 bg-muted/45 p-4 text-xs leading-relaxed text-muted-foreground sm:text-sm">
             <ShieldCheck
               className="mt-0.5 h-4 w-4 shrink-0 text-brand"
@@ -109,7 +111,8 @@ export async function CachedLegalArticle({
               <span>{isArabic ? 'تواصل مع الفريق' : 'Contact Eirady'}</span>
             </Button>
           </div>
-        </article>
+          </article>
+        </MotionReveal>
       </div>
     </main>
   );

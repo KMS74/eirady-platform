@@ -7,10 +7,12 @@ import {
 import {
   addBillingInterval,
   computeCheckoutQuote,
+  computeDaysRemaining,
   computeGraceEndsAt,
   computeSettledPeriod,
   evaluateDailyLifecycleTransition,
   resolveEffectivePlan,
+  resolveEffectiveStatus,
   type SubscriptionStateSnapshot,
 } from './subscription-state';
 
@@ -107,6 +109,111 @@ describe('SubscriptionState Domain Engine', () => {
       expect(
         resolveEffectivePlan(pastDueSub, new Date('2026-12-18T00:00:00.000Z')),
       ).toBe(PlanCode.FREE);
+    });
+  });
+
+  describe('computeDaysRemaining', () => {
+    const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+    it('decreases day by day across a 14-day trial down to 0 upon expiry', () => {
+      const start = new Date('2026-12-01T10:00:00.000Z');
+      const trialEndsAt = new Date(start.getTime() + 14 * MS_PER_DAY);
+
+      for (let elapsedDays = 0; elapsedDays <= 14; elapsedDays += 1) {
+        const now = new Date(start.getTime() + elapsedDays * MS_PER_DAY);
+        expect(computeDaysRemaining(trialEndsAt, now)).toBe(14 - elapsedDays);
+      }
+
+      // 1 second after start -> still 14 days remaining (ceiling)
+      expect(
+        computeDaysRemaining(trialEndsAt, new Date(start.getTime() + 1_000)),
+      ).toBe(14);
+      // 1ms past day 1 -> drops to 13
+      expect(
+        computeDaysRemaining(
+          trialEndsAt,
+          new Date(start.getTime() + MS_PER_DAY + 1),
+        ),
+      ).toBe(13);
+      // 1ms before expiry -> 1 day remaining
+      expect(
+        computeDaysRemaining(trialEndsAt, new Date(trialEndsAt.getTime() - 1)),
+      ).toBe(1);
+      // After expiry -> clamped at 0
+      expect(
+        computeDaysRemaining(
+          trialEndsAt,
+          new Date(trialEndsAt.getTime() + 2 * MS_PER_DAY),
+        ),
+      ).toBe(0);
+    });
+
+    it('decreases day by day across a configured 12-day trial down to 0 upon expiry', () => {
+      const start = new Date('2026-12-01T10:00:00.000Z');
+      const trialEndsAt = new Date(start.getTime() + 12 * MS_PER_DAY);
+
+      for (let elapsedDays = 0; elapsedDays <= 12; elapsedDays += 1) {
+        const now = new Date(start.getTime() + elapsedDays * MS_PER_DAY);
+        expect(computeDaysRemaining(trialEndsAt, now)).toBe(12 - elapsedDays);
+      }
+    });
+  });
+
+  describe('resolveEffectiveStatus', () => {
+    it('returns TRIALING while inside trial window and EXPIRED immediately at/after trialEndsAt', () => {
+      const trialEndsAt = new Date('2026-12-15T10:00:00.000Z');
+      const sub: SubscriptionStateSnapshot = {
+        plan: PlanCode.PRO,
+        interval: null,
+        status: SubscriptionStatus.TRIALING,
+        trialEndsAt,
+        currentPeriodStart: null,
+        currentPeriodEnd: null,
+        cancelAtPeriodEnd: false,
+      };
+
+      expect(
+        resolveEffectiveStatus(sub, new Date(trialEndsAt.getTime() - 1)),
+      ).toBe(SubscriptionStatus.TRIALING);
+      expect(resolveEffectiveStatus(sub, trialEndsAt)).toBe(
+        SubscriptionStatus.EXPIRED,
+      );
+      expect(
+        resolveEffectiveStatus(sub, new Date(trialEndsAt.getTime() + 60_000)),
+      ).toBe(SubscriptionStatus.EXPIRED);
+    });
+
+    it('resolves ACTIVE -> PAST_DUE during grace and EXPIRED after grace or canceled period end', () => {
+      const periodEnd = new Date('2026-12-15T00:00:00.000Z');
+      const activeSub: SubscriptionStateSnapshot = {
+        plan: PlanCode.STARTER,
+        interval: BillingInterval.MONTHLY,
+        status: SubscriptionStatus.ACTIVE,
+        trialEndsAt: null,
+        currentPeriodStart: new Date('2026-11-15T00:00:00.000Z'),
+        currentPeriodEnd: periodEnd,
+        cancelAtPeriodEnd: false,
+      };
+
+      expect(
+        resolveEffectiveStatus(activeSub, new Date('2026-12-14T23:59:59.000Z')),
+      ).toBe(SubscriptionStatus.ACTIVE);
+      expect(
+        resolveEffectiveStatus(activeSub, new Date('2026-12-16T00:00:00.000Z')),
+      ).toBe(SubscriptionStatus.PAST_DUE);
+      expect(
+        resolveEffectiveStatus(activeSub, computeGraceEndsAt(periodEnd)!),
+      ).toBe(SubscriptionStatus.EXPIRED);
+      expect(
+        resolveEffectiveStatus(
+          {
+            ...activeSub,
+            status: SubscriptionStatus.CANCELED,
+            cancelAtPeriodEnd: true,
+          },
+          new Date('2026-12-15T00:00:00.000Z'),
+        ),
+      ).toBe(SubscriptionStatus.EXPIRED);
     });
   });
 

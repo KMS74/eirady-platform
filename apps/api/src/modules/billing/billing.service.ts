@@ -50,6 +50,7 @@ import {
   computeSettledPeriod,
   evaluateDailyLifecycleTransition,
   resolveEffectivePlan,
+  resolveEffectiveStatus,
   type SubscriptionStateSnapshot,
 } from './domain/subscription-state';
 import type { CreateCheckoutDto } from './dto/create-checkout.dto';
@@ -116,12 +117,9 @@ export class BillingService {
   toSubscriptionDto(sub: Subscription, now = new Date()): SubscriptionDto {
     const snapshot = this.toSubscriptionSnapshot(sub);
     const effectivePlan = resolveEffectivePlan(snapshot, now);
+    const effectiveStatus = resolveEffectiveStatus(snapshot, now);
     const graceEndsAt =
-      (snapshot.status === SubscriptionStatus.PAST_DUE ||
-        (snapshot.status === SubscriptionStatus.ACTIVE &&
-          !snapshot.cancelAtPeriodEnd &&
-          snapshot.currentPeriodEnd &&
-          now.getTime() >= snapshot.currentPeriodEnd.getTime())) &&
+      effectiveStatus === SubscriptionStatus.PAST_DUE &&
       snapshot.currentPeriodEnd
         ? computeGraceEndsAt(snapshot.currentPeriodEnd)
         : null;
@@ -131,7 +129,7 @@ export class BillingService {
       plan: snapshot.plan,
       effectivePlan,
       interval: snapshot.interval,
-      status: snapshot.status,
+      status: effectiveStatus,
       trialEndsAt: sub.trialEndsAt ? sub.trialEndsAt.toISOString() : null,
       currentPeriodStart: sub.currentPeriodStart
         ? sub.currentPeriodStart.toISOString()

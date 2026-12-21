@@ -227,4 +227,69 @@ describe('EntitlementsService', () => {
     expect(ent.checkoutEnabled).toBe(true);
     expect(ent.daysRemainingInTrial).toBe(60);
   });
+
+  it.each([14, 12])(
+    'decrements daysRemainingInTrial day by day over a %i-day trial and immediately falls back to FREE plan once expired',
+    async (configuredDays) => {
+      const MS_PER_DAY = 24 * 60 * 60 * 1000;
+      const mockConfig = {
+        get: jest.fn((key: string) =>
+          key === 'TRIAL_DAYS_OVERRIDE' ? configuredDays : undefined,
+        ),
+      };
+
+      const trialService = new EntitlementsService(
+        mockPrisma as unknown as PrismaService,
+        mockConfig as never,
+      );
+
+      const start = new Date('2026-12-01T10:00:00.000Z');
+      const trialEndsAt = new Date(start.getTime() + configuredDays * MS_PER_DAY);
+
+      // Simulate a DB row still marked TRIALING (before daily cron runs)
+      mockPrisma.subscription.findUnique.mockResolvedValue({
+        id: `sub-trial-${configuredDays}`,
+        ownerId: `owner-trial-${configuredDays}`,
+        plan: PlanCode.PRO,
+        interval: null,
+        status: SubscriptionStatus.TRIALING,
+        trialEndsAt,
+        currentPeriodStart: null,
+        currentPeriodEnd: null,
+        cancelAtPeriodEnd: false,
+      });
+      mockPrisma.unit.count.mockResolvedValue(3);
+      mockPrisma.property.count.mockResolvedValue(1);
+      mockPrisma.attachment.aggregate.mockResolvedValue({
+        _sum: { sizeBytes: 0 },
+      });
+
+      // Verify day-by-day countdown while inside trial window
+      for (let elapsed = 0; elapsed < configuredDays; elapsed += 1) {
+        const now = new Date(start.getTime() + elapsed * MS_PER_DAY);
+        const ent = await trialService.getEntitlements(
+          `owner-trial-${configuredDays}`,
+          now,
+        );
+        expect(ent.effectivePlan).toBe(PlanCode.PRO);
+        expect(ent.status).toBe(SubscriptionStatus.TRIALING);
+        expect(ent.daysRemainingInTrial).toBe(configuredDays - elapsed);
+        expect(ent.features.reportsExport).toBe(true);
+        expect(ent.limits.units).toBe(50);
+      }
+
+      // Immediately after configuredDays have passed (even before cron updates DB status):
+      const afterExpiry = new Date(trialEndsAt.getTime() + 1_000);
+      const expiredEnt = await trialService.getEntitlements(
+        `owner-trial-${configuredDays}`,
+        afterExpiry,
+      );
+      expect(expiredEnt.effectivePlan).toBe(PlanCode.FREE);
+      expect(expiredEnt.status).toBe(SubscriptionStatus.EXPIRED);
+      expect(expiredEnt.daysRemainingInTrial).toBeNull();
+      expect(expiredEnt.limits.units).toBe(3);
+      expect(expiredEnt.limits.properties).toBe(1);
+      expect(expiredEnt.features.reportsExport).toBe(false);
+    },
+  );
 });

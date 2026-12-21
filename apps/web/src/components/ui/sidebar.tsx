@@ -27,6 +27,7 @@ type SidebarContextValue = {
   openMobile: boolean;
   setOpenMobile: (open: boolean) => void;
   isMobile: boolean;
+  hydrated: boolean;
   toggleSidebar: () => void;
 };
 
@@ -52,8 +53,9 @@ export const SidebarProvider = React.forwardRef<
   const [open, setOpenState] = React.useState<boolean>(defaultOpen);
   const [openMobile, setOpenMobile] = React.useState(false);
   const [isMobile, setIsMobile] = React.useState(false);
+  const [hydrated, setHydrated] = React.useState(false);
 
-  // Hydrate persisted desktop sidebar preference after mount
+  // Hydrate persisted desktop sidebar preference after mount without initial transition flash
   React.useEffect(() => {
     try {
       const saved = window.localStorage.getItem(SIDEBAR_STORAGE_KEY);
@@ -63,12 +65,19 @@ export const SidebarProvider = React.forwardRef<
     } catch {
       // ignore storage access issues
     }
+    const raf = window.requestAnimationFrame(() => setHydrated(true));
+    return () => window.cancelAnimationFrame(raf);
   }, []);
 
-  // Track lg breakpoint (< 1024px = mobile drawer)
+  // Track lg breakpoint (< 1024px = mobile drawer) and close mobile drawer on desktop resize
   React.useEffect(() => {
     const mql = window.matchMedia('(max-width: 1023px)');
-    const onChange = () => setIsMobile(mql.matches);
+    const onChange = () => {
+      setIsMobile(mql.matches);
+      if (!mql.matches) {
+        setOpenMobile(false);
+      }
+    };
     onChange();
     mql.addEventListener('change', onChange);
     return () => mql.removeEventListener('change', onChange);
@@ -122,9 +131,10 @@ export const SidebarProvider = React.forwardRef<
       openMobile,
       setOpenMobile,
       isMobile,
+      hydrated,
       toggleSidebar,
     }),
-    [state, open, setOpen, openMobile, isMobile, toggleSidebar],
+    [state, open, setOpen, openMobile, isMobile, hydrated, toggleSidebar],
   );
 
   return (
@@ -159,7 +169,8 @@ export interface SidebarProps extends React.ComponentPropsWithoutRef<'div'> {
 
 export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
   ({ collapsible = 'icon', className, children, ...props }, ref) => {
-    const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
+    const { isMobile, state, openMobile, setOpenMobile, hydrated } =
+      useSidebar();
     const tNav = useTranslations('nav');
 
     if (isMobile) {
@@ -170,7 +181,7 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
             <DialogPrimitive.Popup
               aria-describedby={undefined}
               className={cn(
-                'glass-sidebar fixed inset-y-0 start-0 z-50 flex h-dvh w-[17.5rem] max-w-[85vw] flex-col border-e border-white/10 text-sidebar-foreground shadow-2xl outline-none transition-[opacity,transform] duration-200',
+                'glass-sidebar fixed inset-y-0 start-0 z-50 flex h-dvh w-(--sidebar-width) max-w-[85vw] flex-col border-e border-white/[0.08] text-sidebar-foreground shadow-2xl outline-none transition-[opacity,transform] duration-200',
                 'data-starting-style:opacity-0 data-ending-style:opacity-0',
                 'ltr:data-starting-style:-translate-x-full ltr:data-ending-style:-translate-x-full rtl:data-starting-style:translate-x-full rtl:data-ending-style:translate-x-full',
                 'print:hidden',
@@ -181,7 +192,7 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
               </DialogPrimitive.Title>
               <DialogPrimitive.Close
                 aria-label={tNav('toggleSidebar')}
-                className="absolute end-2 top-2.5 z-10 flex h-10 w-10 items-center justify-center rounded-lg text-sidebar-foreground/65 transition-colors hover:bg-sidebar-accent hover:text-white focus:outline-hidden focus:ring-2 focus:ring-ring"
+                className="absolute end-2.5 top-2 z-10 flex h-10 w-10 items-center justify-center rounded-lg text-sidebar-foreground/65 transition-colors hover:bg-sidebar-accent hover:text-white focus:outline-hidden focus:ring-2 focus:ring-ring sm:top-3"
               >
                 <X className="h-4 w-4" />
               </DialogPrimitive.Close>
@@ -206,7 +217,8 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
         {/* Layout spacer matching sidebar width */}
         <div
           className={cn(
-            'relative h-full w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear',
+            'relative h-full w-(--sidebar-width) bg-transparent',
+            hydrated && 'transition-[width] duration-200 ease-linear',
             'group-data-[collapsible=icon]:w-(--sidebar-width-icon)',
           )}
         />
@@ -214,7 +226,8 @@ export const Sidebar = React.forwardRef<HTMLDivElement, SidebarProps>(
         {/* Fixed desktop sidebar */}
         <aside
           className={cn(
-            'glass-sidebar fixed inset-y-0 start-0 z-40 flex h-dvh w-(--sidebar-width) flex-col border-e border-white/[0.08] text-sidebar-foreground transition-[width] duration-200 ease-linear',
+            'glass-sidebar fixed inset-y-0 start-0 z-40 flex h-dvh w-(--sidebar-width) flex-col border-e border-white/[0.08] text-sidebar-foreground',
+            hydrated && 'transition-[width] duration-200 ease-linear',
             'group-data-[collapsible=icon]:w-(--sidebar-width-icon)',
             className,
           )}
@@ -351,7 +364,7 @@ export const SidebarContent = React.forwardRef<
     data-sidebar="content"
     className={cn(
       'no-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overflow-x-hidden px-3 py-4 transition-[padding] duration-200',
-      'group-data-[collapsible=icon]:px-2',
+      'group-data-[collapsible=icon]:gap-2 group-data-[collapsible=icon]:px-2',
       className,
     )}
     {...props}
@@ -395,7 +408,7 @@ export const SidebarGroupLabel = React.forwardRef<
     data-sidebar="group-label"
     className={cn(
       'flex h-7 shrink-0 items-center px-2.5 text-[11px] font-semibold text-sidebar-foreground/45 transition-[margin,opacity,height] duration-200 ease-linear',
-      'group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:h-0 group-data-[collapsible=icon]:overflow-hidden group-data-[collapsible=icon]:opacity-0',
+      'group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:-mb-1 group-data-[collapsible=icon]:h-0 group-data-[collapsible=icon]:overflow-hidden group-data-[collapsible=icon]:opacity-0',
       className,
     )}
     {...props}

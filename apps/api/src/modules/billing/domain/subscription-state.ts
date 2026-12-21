@@ -167,6 +167,64 @@ export function resolveEffectivePlan(
 }
 
 /**
+ * Pure deterministic effective status resolver.
+ * Reflects real-time wall-clock expiry in API responses even before the daily
+ * lifecycle worker persists the status transition and sends notifications.
+ */
+export function resolveEffectiveStatus(
+  sub: SubscriptionStateSnapshot | null | undefined,
+  now: Date,
+): SubscriptionStatus {
+  if (!sub) {
+    return SubscriptionStatus.EXPIRED;
+  }
+
+  const nowMs = now.getTime();
+
+  switch (sub.status) {
+    case SubscriptionStatus.TRIALING: {
+      if (sub.trialEndsAt && nowMs < sub.trialEndsAt.getTime()) {
+        return SubscriptionStatus.TRIALING;
+      }
+      return SubscriptionStatus.EXPIRED;
+    }
+
+    case SubscriptionStatus.ACTIVE: {
+      if (!sub.currentPeriodEnd || nowMs < sub.currentPeriodEnd.getTime()) {
+        return SubscriptionStatus.ACTIVE;
+      }
+      if (sub.cancelAtPeriodEnd) {
+        return SubscriptionStatus.EXPIRED;
+      }
+      const graceEnd = computeGraceEndsAt(sub.currentPeriodEnd);
+      if (graceEnd && nowMs < graceEnd.getTime()) {
+        return SubscriptionStatus.PAST_DUE;
+      }
+      return SubscriptionStatus.EXPIRED;
+    }
+
+    case SubscriptionStatus.PAST_DUE: {
+      const graceEnd = computeGraceEndsAt(sub.currentPeriodEnd);
+      if (graceEnd && nowMs < graceEnd.getTime()) {
+        return SubscriptionStatus.PAST_DUE;
+      }
+      return SubscriptionStatus.EXPIRED;
+    }
+
+    case SubscriptionStatus.CANCELED: {
+      if (sub.currentPeriodEnd && nowMs < sub.currentPeriodEnd.getTime()) {
+        return SubscriptionStatus.CANCELED;
+      }
+      return SubscriptionStatus.EXPIRED;
+    }
+
+    case SubscriptionStatus.EXPIRED:
+    default:
+      return SubscriptionStatus.EXPIRED;
+  }
+}
+
+/**
  * Computes checkout pricing (including prorated upgrade credit or stacked renewal period).
  */
 export function computeCheckoutQuote(

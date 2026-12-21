@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import type { SupportedLocale } from '@pms/shared';
+import { motion } from 'motion/react';
 import { cn } from '@/lib/utils';
 
 export type HeroIllustrationStage = 'lease' | 'payment' | 'cashflow';
@@ -30,13 +31,13 @@ export function HeroEcosystemIllustration({
         core: 'إيرادي',
         coreSub: 'المحرك المالي',
         rentTitle: 'جدول الإيجار + السداد',
-        rentValue: '20,000 ج.م',
+        rentValue: '\u206620,000\u2069 ج.م',
         rentBadge: 'متأخر + حالي',
         vaultTitle: 'خزنة التأمين المنفصلة',
-        vaultValue: '12,000 ج.م',
+        vaultValue: '\u206612,000\u2069 ج.م',
         vaultBadge: 'معزول تماماً',
         profitTitle: 'صافي الربح الفعلي',
-        profitValue: '+18,550 ج.م',
+        profitValue: '\u2066+18,550\u2069 ج.م',
         profitBadge: 'بعد المصروفات',
       }
     : {
@@ -102,72 +103,147 @@ export function HeroEcosystemIllustration({
       />
 
       {/* Ambient center radial glow */}
-      <circle cx="305" cy="210" r="120" fill="url(#eirady-core-glow)" />
+      <motion.circle
+        cx="305"
+        cy="210"
+        r="120"
+        fill="url(#eirady-core-glow)"
+        animate={{ scale: [1, 1.09, 1], opacity: [0.85, 1, 0.85] }}
+        transition={{ duration: 4.2, repeat: Infinity, ease: 'easeInOut' }}
+        style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+      />
 
       {/* ===== CONNECTING FLOW PATHS ===== */}
       {/* Building -> Center Hub */}
-      <path
+      <motion.path
         d="M 190 210 C 222 210, 232 210, 256 210"
-        stroke={isLease ? '#34D399' : '#34D399'}
-        strokeOpacity={isLease ? 0.95 : 0.35}
-        strokeWidth={isLease ? 3 : 2}
+        stroke="#34D399"
         strokeDasharray="6 5"
-        className="transition-opacity duration-300"
+        animate={{
+          strokeOpacity: isLease ? 0.95 : 0.35,
+          strokeWidth: isLease ? 3 : 2,
+          strokeDashoffset: isLease ? [0, -22] : 0,
+        }}
+        transition={{
+          strokeDashoffset: isLease
+            ? { duration: 1.15, repeat: Infinity, ease: 'linear' }
+            : { duration: 0.3 },
+          strokeOpacity: { duration: 0.3 },
+          strokeWidth: { duration: 0.3 },
+        }}
       />
-      <circle
+      <motion.circle
         cx="224"
         cy="210"
-        r={isLease ? 5 : 3.5}
         fill="#34D399"
-        fillOpacity={isLease ? 1 : 0.45}
+        animate={{
+          r: isLease ? [4.5, 6.2, 4.5] : 3.5,
+          fillOpacity: isLease ? [0.85, 1, 0.85] : 0.45,
+        }}
+        transition={{
+          duration: 1.6,
+          repeat: isLease ? Infinity : 0,
+          ease: 'easeInOut',
+        }}
       />
 
       {/* Center Hub -> Top Output (Rent & FIFO) */}
-      <path
+      <motion.path
         d="M 354 196 C 392 196, 396 92, 434 92"
         stroke="#34D399"
-        strokeOpacity={isPayment ? 0.95 : 0.32}
-        strokeWidth={isPayment ? 3 : 2}
         strokeDasharray="6 5"
+        animate={{
+          strokeOpacity: isPayment ? 0.95 : 0.32,
+          strokeWidth: isPayment ? 3 : 2,
+          strokeDashoffset: isPayment ? [0, -22] : 0,
+        }}
+        transition={{
+          strokeDashoffset: isPayment
+            ? { duration: 1.15, repeat: Infinity, ease: 'linear' }
+            : { duration: 0.3 },
+          strokeOpacity: { duration: 0.3 },
+          strokeWidth: { duration: 0.3 },
+        }}
       />
-      <circle
+      <motion.circle
         cx="396"
         cy="140"
-        r={isPayment ? 5 : 3.5}
         fill="#34D399"
-        fillOpacity={isPayment ? 1 : 0.45}
+        animate={{
+          r: isPayment ? [4.5, 6.2, 4.5] : 3.5,
+          fillOpacity: isPayment ? [0.85, 1, 0.85] : 0.45,
+        }}
+        transition={{
+          duration: 1.6,
+          repeat: isPayment ? Infinity : 0,
+          ease: 'easeInOut',
+        }}
       />
 
       {/* Center Hub -> Middle Output (Isolated Deposit Vault - Amber) */}
-      <path
+      <motion.path
         d="M 354 210 L 434 210"
         stroke="#F59E0B"
-        strokeOpacity={isPayment ? 0.92 : 0.42}
-        strokeWidth={isPayment ? 2.75 : 2}
         strokeDasharray="4 4"
+        animate={{
+          strokeOpacity: isPayment ? 0.92 : 0.42,
+          strokeWidth: isPayment ? 2.75 : 2,
+          strokeDashoffset: isPayment ? [0, -16] : 0,
+        }}
+        transition={{
+          strokeDashoffset: isPayment
+            ? { duration: 1.25, repeat: Infinity, ease: 'linear' }
+            : { duration: 0.3 },
+          strokeOpacity: { duration: 0.3 },
+          strokeWidth: { duration: 0.3 },
+        }}
       />
-      <circle
+      <motion.circle
         cx="394"
         cy="210"
-        r={isPayment ? 4.5 : 3.5}
         fill="#FBBF24"
-        fillOpacity={isPayment ? 1 : 0.55}
+        animate={{
+          r: isPayment ? [4.2, 5.8, 4.2] : 3.5,
+          fillOpacity: isPayment ? [0.85, 1, 0.85] : 0.55,
+        }}
+        transition={{
+          duration: 1.6,
+          repeat: isPayment ? Infinity : 0,
+          ease: 'easeInOut',
+        }}
       />
 
       {/* Center Hub -> Bottom Output (Net Profit & Receipt) */}
-      <path
+      <motion.path
         d="M 354 224 C 392 224, 396 328, 434 328"
         stroke="#34D399"
-        strokeOpacity={isCashflow ? 0.95 : 0.32}
-        strokeWidth={isCashflow ? 3 : 2}
         strokeDasharray="6 5"
+        animate={{
+          strokeOpacity: isCashflow ? 0.95 : 0.32,
+          strokeWidth: isCashflow ? 3 : 2,
+          strokeDashoffset: isCashflow ? [0, -22] : 0,
+        }}
+        transition={{
+          strokeDashoffset: isCashflow
+            ? { duration: 1.15, repeat: Infinity, ease: 'linear' }
+            : { duration: 0.3 },
+          strokeOpacity: { duration: 0.3 },
+          strokeWidth: { duration: 0.3 },
+        }}
       />
-      <circle
+      <motion.circle
         cx="396"
         cy="280"
-        r={isCashflow ? 5 : 3.5}
         fill="#34D399"
-        fillOpacity={isCashflow ? 1 : 0.45}
+        animate={{
+          r: isCashflow ? [4.5, 6.2, 4.5] : 3.5,
+          fillOpacity: isCashflow ? [0.85, 1, 0.85] : 0.45,
+        }}
+        transition={{
+          duration: 1.6,
+          repeat: isCashflow ? Infinity : 0,
+          ease: 'easeInOut',
+        }}
       />
 
       {/* ===== LEFT NODE: ARCHITECTURAL BUILDING & LEASE CARD ===== */}
@@ -275,6 +351,8 @@ export function HeroEcosystemIllustration({
           x="81"
           y="198"
           textAnchor="middle"
+          direction={isAr ? 'rtl' : 'ltr'}
+          unicodeBidi="isolate"
           fill="#FFFFFF"
           fontSize="13"
           fontWeight="700"
@@ -282,11 +360,13 @@ export function HeroEcosystemIllustration({
         >
           {labels.building}
         </text>
-        <rect x="26" y="210" width="110" height="22" rx="11" fill="#10B981" fillOpacity="0.16" />
+        <rect x="19" y="210" width="124" height="22" rx="11" fill="#10B981" fillOpacity="0.16" />
         <text
           x="81"
           y="225"
           textAnchor="middle"
+          direction={isAr ? 'rtl' : 'ltr'}
+          unicodeBidi="isolate"
           fill="#6EE7B7"
           fontSize="10.5"
           fontWeight="600"
@@ -304,18 +384,20 @@ export function HeroEcosystemIllustration({
           r="54"
           fill="#0B221D"
           stroke="#34D399"
-          strokeOpacity="0.45"
+          strokeOpacity="0.5"
           strokeWidth="1.5"
         />
-        <circle
+        <motion.circle
           cx="49"
           cy="58"
           r="46"
           fill="#10342C"
           stroke="#34D399"
-          strokeOpacity="0.25"
-          strokeWidth="1"
+          strokeOpacity="0.34"
+          strokeWidth="1.25"
           strokeDasharray="4 4"
+          animate={{ strokeDashoffset: [0, -64] }}
+          transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
         />
 
         {/* Eirady Emblem Bars + Roof */}
@@ -324,15 +406,57 @@ export function HeroEcosystemIllustration({
             d="M 4 21 L 26 8 L 48 21 V 25 L 26 12 L 4 25 V 21 Z"
             fill="#F4F7F6"
           />
-          <rect x="8" y="34" width="10" height="15" rx="1.5" fill="#10B981" />
-          <rect x="21" y="29" width="10" height="20" rx="1.5" fill="#22C58E" />
-          <rect x="34" y="23" width="10" height="26" rx="1.5" fill="#34D399" />
+          <motion.rect
+            x="8"
+            y="34"
+            width="10"
+            height="15"
+            rx="1.5"
+            fill="#10B981"
+            animate={{ scaleY: [1, 0.78, 1] }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ transformBox: 'fill-box', transformOrigin: 'bottom center' }}
+          />
+          <motion.rect
+            x="21"
+            y="29"
+            width="10"
+            height="20"
+            rx="1.5"
+            fill="#22C58E"
+            animate={{ scaleY: [1, 1.12, 0.88, 1] }}
+            transition={{
+              duration: 2.8,
+              repeat: Infinity,
+              ease: 'easeInOut',
+              delay: 0.25,
+            }}
+            style={{ transformBox: 'fill-box', transformOrigin: 'bottom center' }}
+          />
+          <motion.rect
+            x="34"
+            y="23"
+            width="10"
+            height="26"
+            rx="1.5"
+            fill="#34D399"
+            animate={{ scaleY: [1, 0.84, 1.08, 1] }}
+            transition={{
+              duration: 2.6,
+              repeat: Infinity,
+              ease: 'easeInOut',
+              delay: 0.5,
+            }}
+            style={{ transformBox: 'fill-box', transformOrigin: 'bottom center' }}
+          />
         </g>
 
         <text
           x="49"
           y="91"
           textAnchor="middle"
+          direction={isAr ? 'rtl' : 'ltr'}
+          unicodeBidi="isolate"
           fill="#FFFFFF"
           fontSize="11.5"
           fontWeight="700"
@@ -344,6 +468,8 @@ export function HeroEcosystemIllustration({
           x="49"
           y="131"
           textAnchor="middle"
+          direction={isAr ? 'rtl' : 'ltr'}
+          unicodeBidi="isolate"
           fill="#A7F3D0"
           fillOpacity="0.78"
           fontSize="10"
@@ -369,25 +495,55 @@ export function HeroEcosystemIllustration({
           strokeWidth={isPayment ? 2 : 1.25}
         />
         {/* Check icon badge */}
-        <rect x="14" y="14" width="28" height="28" rx="8" fill="#10B981" fillOpacity="0.18" />
-        <path
-          d="M 22 28 L 26.5 32.5 L 35 23.5"
-          stroke="#34D399"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <text x="52" y="26" fill="#A7F3D0" fontSize="10.5" fontWeight="600">
+        <g transform={isAr ? 'translate(122, 0)' : undefined}>
+          <rect x="14" y="14" width="28" height="28" rx="8" fill="#10B981" fillOpacity="0.18" />
+          <path
+            d="M 22 28 L 26.5 32.5 L 35 23.5"
+            stroke="#34D399"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </g>
+        <text
+          x={isAr ? 126 : 52}
+          y="26"
+          direction={isAr ? 'rtl' : 'ltr'}
+          unicodeBidi="isolate"
+          textAnchor="start"
+          fill="#A7F3D0"
+          fontSize="10.5"
+          fontWeight="600"
+        >
           {labels.rentTitle}
         </text>
-        <text x="52" y="44" fill="#FFFFFF" fontSize="14.5" fontWeight="700" className="font-mono">
+        <text
+          x={isAr ? 126 : 52}
+          y="44"
+          direction={isAr ? 'rtl' : 'ltr'}
+          unicodeBidi="isolate"
+          textAnchor="start"
+          fill="#FFFFFF"
+          fontSize="14.5"
+          fontWeight="700"
+          className="font-mono"
+        >
           {labels.rentValue}
         </text>
         {/* Visual split progress track */}
         <rect x="14" y="58" width="150" height="8" rx="4" fill="#163F36" />
-        <rect x="14" y="58" width="42" height="8" rx="4" fill="#34D399" />
-        <rect x="60" y="58" width="84" height="8" rx="4" fill="#10B981" />
-        <text x="14" y="86" fill="#6EE7B7" fontSize="10" fontWeight="600">
+        <rect x={isAr ? 122 : 14} y="58" width="42" height="8" rx="4" fill="#34D399" />
+        <rect x={isAr ? 34 : 60} y="58" width="84" height="8" rx="4" fill="#10B981" />
+        <text
+          x={isAr ? 164 : 14}
+          y="86"
+          direction={isAr ? 'rtl' : 'ltr'}
+          unicodeBidi="isolate"
+          textAnchor="start"
+          fill="#6EE7B7"
+          fontSize="10"
+          fontWeight="600"
+        >
           {labels.rentBadge}
         </text>
       </g>
@@ -408,26 +564,47 @@ export function HeroEcosystemIllustration({
           strokeWidth={isPayment ? 2 : 1.25}
         />
         {/* Shield Lock icon */}
-        <rect x="14" y="14" width="28" height="28" rx="8" fill="#F59E0B" fillOpacity="0.16" />
-        <rect
-          x="21.5"
-          y="26.5"
-          width="13"
-          height="10"
-          rx="2.5"
-          stroke="#FBBF24"
-          strokeWidth="2"
-        />
-        <path
-          d="M 24.5 26.5 V 23.5 C 24.5 21.6 26 20 28 20 C 30 20 31.5 21.6 31.5 23.5 V 26.5"
-          stroke="#FBBF24"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <text x="52" y="26" fill="#FDE68A" fontSize="10.5" fontWeight="600">
+        <g transform={isAr ? 'translate(122, 0)' : undefined}>
+          <rect x="14" y="14" width="28" height="28" rx="8" fill="#F59E0B" fillOpacity="0.16" />
+          <rect
+            x="21.5"
+            y="26.5"
+            width="13"
+            height="10"
+            rx="2.5"
+            stroke="#FBBF24"
+            strokeWidth="2"
+          />
+          <path
+            d="M 24.5 26.5 V 23.5 C 24.5 21.6 26 20 28 20 C 30 20 31.5 21.6 31.5 23.5 V 26.5"
+            stroke="#FBBF24"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </g>
+        <text
+          x={isAr ? 126 : 52}
+          y="26"
+          direction={isAr ? 'rtl' : 'ltr'}
+          unicodeBidi="isolate"
+          textAnchor="start"
+          fill="#FDE68A"
+          fontSize="10.5"
+          fontWeight="600"
+        >
           {labels.vaultTitle}
         </text>
-        <text x="52" y="44" fill="#FFFFFF" fontSize="14.5" fontWeight="700" className="font-mono">
+        <text
+          x={isAr ? 126 : 52}
+          y="44"
+          direction={isAr ? 'rtl' : 'ltr'}
+          unicodeBidi="isolate"
+          textAnchor="start"
+          fill="#FFFFFF"
+          fontSize="14.5"
+          fontWeight="700"
+          className="font-mono"
+        >
           {labels.vaultValue}
         </text>
         {/* Isolation barrier line */}
@@ -441,7 +618,16 @@ export function HeroEcosystemIllustration({
           strokeWidth="1.5"
           strokeDasharray="4 3"
         />
-        <text x="14" y="84" fill="#FCD34D" fontSize="10" fontWeight="600">
+        <text
+          x={isAr ? 164 : 14}
+          y="84"
+          direction={isAr ? 'rtl' : 'ltr'}
+          unicodeBidi="isolate"
+          textAnchor="start"
+          fill="#FCD34D"
+          fontSize="10"
+          fontWeight="600"
+        >
           {labels.vaultBadge}
         </text>
       </g>
@@ -462,29 +648,60 @@ export function HeroEcosystemIllustration({
           strokeWidth={isCashflow ? 2 : 1.25}
         />
         {/* Rising mini bars */}
-        <rect x="14" y="14" width="28" height="28" rx="8" fill="#10B981" fillOpacity="0.18" />
-        <rect x="20" y="30" width="4" height="7" rx="1" fill="#34D399" />
-        <rect x="26" y="26" width="4" height="11" rx="1" fill="#22C58E" />
-        <rect x="32" y="21" width="4" height="16" rx="1" fill="#10B981" />
+        <g transform={isAr ? 'translate(122, 0)' : undefined}>
+          <rect x="14" y="14" width="28" height="28" rx="8" fill="#10B981" fillOpacity="0.18" />
+          <rect x="20" y="30" width="4" height="7" rx="1" fill="#34D399" />
+          <rect x="26" y="26" width="4" height="11" rx="1" fill="#22C58E" />
+          <rect x="32" y="21" width="4" height="16" rx="1" fill="#10B981" />
+        </g>
 
-        <text x="52" y="26" fill="#A7F3D0" fontSize="10.5" fontWeight="600">
+        <text
+          x={isAr ? 126 : 52}
+          y="26"
+          direction={isAr ? 'rtl' : 'ltr'}
+          unicodeBidi="isolate"
+          textAnchor="start"
+          fill="#A7F3D0"
+          fontSize="10.5"
+          fontWeight="600"
+        >
           {labels.profitTitle}
         </text>
-        <text x="52" y="44" fill="#34D399" fontSize="14.5" fontWeight="700" className="font-mono">
+        <text
+          x={isAr ? 126 : 52}
+          y="44"
+          direction={isAr ? 'rtl' : 'ltr'}
+          unicodeBidi="isolate"
+          textAnchor="start"
+          fill="#34D399"
+          fontSize="14.5"
+          fontWeight="700"
+          className="font-mono"
+        >
           {labels.profitValue}
         </text>
 
         {/* Trend sparkline */}
         <path
-          d="M 16 74 L 46 68 L 76 71 L 112 60 L 160 54"
+          d="M 16 74 L 46 68 L 76 71 L 112 60 L 160 55"
           stroke="#34D399"
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="160" cy="54" r="3.5" fill="#34D399" />
+        <circle cx="160" cy="55" r="3.5" fill="#34D399" />
 
-        <text x="14" y="90" fill="#A7F3D0" fillOpacity="0.82" fontSize="10" fontWeight="600">
+        <text
+          x={isAr ? 164 : 14}
+          y="90"
+          direction={isAr ? 'rtl' : 'ltr'}
+          unicodeBidi="isolate"
+          textAnchor="start"
+          fill="#A7F3D0"
+          fillOpacity="0.82"
+          fontSize="10"
+          fontWeight="600"
+        >
           {labels.profitBadge}
         </text>
       </g>
@@ -953,22 +1170,52 @@ export function FifoPipeDiagramSvg({
       <path
         d="M 172 114 C 216 114, 218 52, 260 52"
         stroke="#34D399"
+        strokeOpacity="0.32"
         strokeWidth="3"
         strokeLinecap="round"
+      />
+      <motion.path
+        d="M 172 114 C 216 114, 218 52, 260 52"
+        stroke="#34D399"
+        strokeWidth="3"
+        strokeDasharray="8 8"
+        strokeLinecap="round"
+        animate={{ strokeDashoffset: [0, -32] }}
+        transition={{ duration: 1.35, repeat: Infinity, ease: 'linear' }}
       />
       <path
         d="M 172 132 L 260 132"
         stroke={aprilFull ? '#34D399' : '#FBBF24'}
+        strokeOpacity="0.32"
         strokeWidth="3"
         strokeLinecap="round"
       />
-      <path
+      <motion.path
+        d="M 172 132 L 260 132"
+        stroke={aprilFull ? '#34D399' : '#FBBF24'}
+        strokeWidth="3"
+        strokeDasharray="8 8"
+        strokeLinecap="round"
+        animate={{ strokeDashoffset: [0, -32] }}
+        transition={{ duration: 1.35, repeat: Infinity, ease: 'linear' }}
+      />
+      <motion.path
         d="M 172 150 C 216 150, 218 212, 260 212"
         stroke={hasCredit ? '#FBBF24' : '#94A3B8'}
-        strokeOpacity={hasCredit ? 0.95 : 0.25}
-        strokeWidth={hasCredit ? 3 : 1.75}
-        strokeDasharray={hasCredit ? undefined : '4 4'}
+        strokeDasharray={hasCredit ? '8 8' : '4 4'}
         strokeLinecap="round"
+        animate={{
+          strokeOpacity: hasCredit ? 0.95 : 0.25,
+          strokeWidth: hasCredit ? 3 : 1.75,
+          strokeDashoffset: hasCredit ? [0, -32] : 0,
+        }}
+        transition={{
+          strokeDashoffset: hasCredit
+            ? { duration: 1.35, repeat: Infinity, ease: 'linear' }
+            : { duration: 0.25 },
+          strokeOpacity: { duration: 0.25 },
+          strokeWidth: { duration: 0.25 },
+        }}
       />
 
       {/* Bucket 1: March Arrears (4,000) */}
@@ -989,7 +1236,16 @@ export function FifoPipeDiagramSvg({
           {fmt(marchApplied)}
         </text>
         <rect x="16" y="38" width="180" height="10" rx="5" fill="#153B33" />
-        <rect x="16" y="38" width={marchFillWidth} height="10" rx="5" fill="#10B981" />
+        <motion.rect
+          x="16"
+          y="38"
+          height="10"
+          rx="5"
+          fill="#10B981"
+          initial={false}
+          animate={{ width: marchFillWidth }}
+          transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+        />
         <text x="258" y="47" textAnchor="end" fill="#6EE7B7" fontSize="10" fontWeight="600">
           {isAr ? '✓ مغلق' : '✓ Closed'}
         </text>
@@ -1021,13 +1277,17 @@ export function FifoPipeDiagramSvg({
           {fmt(aprilApplied)}
         </text>
         <rect x="16" y="38" width="180" height="10" rx="5" fill="#153B33" />
-        <rect
+        <motion.rect
           x="16"
           y="38"
-          width={aprilFillWidth}
           height="10"
           rx="5"
-          fill={aprilFull ? '#10B981' : '#F59E0B'}
+          initial={false}
+          animate={{
+            width: aprilFillWidth,
+            fill: aprilFull ? '#10B981' : '#F59E0B',
+          }}
+          transition={{ type: 'spring', stiffness: 260, damping: 28 }}
         />
         <text
           x="258"
@@ -1048,7 +1308,11 @@ export function FifoPipeDiagramSvg({
       </g>
 
       {/* Bucket 3: Advance Credit */}
-      <g transform="translate(262, 180)" opacity={hasCredit ? 1 : 0.45}>
+      <motion.g
+        transform="translate(262, 180)"
+        animate={{ opacity: hasCredit ? 1 : 0.45 }}
+        transition={{ duration: 0.25 }}
+      >
         <rect
           width="274"
           height="64"
@@ -1073,9 +1337,16 @@ export function FifoPipeDiagramSvg({
           {fmt(advanceCredit)}
         </text>
         <rect x="16" y="38" width="180" height="10" rx="5" fill="#153B33" />
-        {hasCredit ? (
-          <rect x="16" y="38" width="180" height="10" rx="5" fill="#F59E0B" />
-        ) : null}
+        <motion.rect
+          x="16"
+          y="38"
+          height="10"
+          rx="5"
+          fill="#F59E0B"
+          initial={false}
+          animate={{ width: hasCredit ? 180 : 0 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+        />
         <text
           x="258"
           y="47"
@@ -1092,7 +1363,7 @@ export function FifoPipeDiagramSvg({
               ? 'لا يوجد فائض'
               : 'No surplus'}
         </text>
-      </g>
+      </motion.g>
     </svg>
   );
 }

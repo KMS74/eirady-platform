@@ -3,12 +3,17 @@
 import * as React from 'react';
 import type { SupportedLocale } from '@pms/shared';
 import { Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BrandLogoMark } from '@/components/brand/brand-logo';
 import { LocaleSwitcher } from '@/components/layout/locale-switcher';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
+import {
+  EIRADY_EASE,
+  EIRADY_SPRING,
+} from '@/components/motion/motion-primitives';
 import { Button } from '@/components/ui/button';
 import { MARKETING_CONTENT } from '@/lib/content/marketing-content';
 import { cn } from '@/lib/utils';
@@ -68,13 +73,21 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
+                  'relative rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                   isActive
-                    ? 'bg-card font-semibold text-foreground shadow-xs dark:bg-white/[0.09]'
+                    ? 'font-semibold text-foreground'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
-                {item.label}
+                {isActive ? (
+                  <motion.span
+                    layoutId="marketing-nav-active"
+                    transition={EIRADY_SPRING}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-lg bg-card shadow-xs dark:bg-white/[0.09]"
+                  />
+                ) : null}
+                <span className="relative z-10">{item.label}</span>
               </Link>
             );
           })}
@@ -146,81 +159,96 @@ export function MarketingNavbar({ isAuthenticated }: MarketingNavbarProps) {
         </div>
       </div>
 
-      {mobileOpen ? (
-        <div className="border-t border-border bg-card px-4 pb-5 pt-3 shadow-lg lg:hidden">
-          <nav aria-label="Mobile" className="flex flex-col gap-1">
-            {navLinks.map((item) => {
-              const isActive =
-                item.matchPath !== null && pathname === item.matchPath;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={isActive ? 'page' : undefined}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    'rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                    isActive
-                      ? 'bg-brand/12 font-semibold text-brand dark:bg-emerald-500/15 dark:text-emerald-300'
-                      : 'text-foreground hover:bg-muted/70',
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+      <AnimatePresence initial={false}>
+        {mobileOpen ? (
+          <motion.div
+            key="mobile-marketing-menu"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: EIRADY_EASE }}
+            className="border-t border-border bg-card px-4 pb-5 pt-3 shadow-lg lg:hidden"
+          >
+            <nav aria-label="Mobile" className="flex flex-col gap-1">
+              {navLinks.map((item) => {
+                const isActive =
+                  item.matchPath !== null && pathname === item.matchPath;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      'rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                      isActive
+                        ? 'bg-brand/12 font-semibold text-brand dark:bg-emerald-500/15 dark:text-emerald-300'
+                        : 'text-foreground hover:bg-muted/70',
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
 
-          <div className="mt-4 space-y-3 border-t border-border/80 pt-4">
-            <div className="flex items-center justify-between sm:hidden">
-              <div className="flex items-center gap-2">
-                <ThemeToggle />
-                <LocaleSwitcher />
+            <div className="mt-4 space-y-3 border-t border-border/80 pt-4">
+              <div className="flex items-center justify-between sm:hidden">
+                <div className="flex items-center gap-2">
+                  <ThemeToggle />
+                  <LocaleSwitcher />
+                </div>
               </div>
-            </div>
 
-            {isAuthenticated ? (
-              <Button
-                render={
-                  <Link href="/dashboard" onClick={() => setMobileOpen(false)} />
-                }
-                nativeButton={false}
-                size="sm"
-                className="h-10 w-full"
-              >
-                {copy.openDashboard}
-              </Button>
-            ) : (
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  render={
-                    <Link href="/login" onClick={() => setMobileOpen(false)} />
-                  }
-                  nativeButton={false}
-                  variant="outline"
-                  size="sm"
-                  className="h-10"
-                >
-                  {copy.signIn}
-                </Button>
+              {isAuthenticated ? (
                 <Button
                   render={
                     <Link
-                      href="/register"
+                      href="/dashboard"
                       onClick={() => setMobileOpen(false)}
                     />
                   }
                   nativeButton={false}
                   size="sm"
-                  className="h-10"
+                  className="h-10 w-full"
                 >
-                  {copy.createAccount}
+                  {copy.openDashboard}
                 </Button>
-              </div>
-            )}
-          </div>
-        </div>
-      ) : null}
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    render={
+                      <Link
+                        href="/login"
+                        onClick={() => setMobileOpen(false)}
+                      />
+                    }
+                    nativeButton={false}
+                    variant="outline"
+                    size="sm"
+                    className="h-10"
+                  >
+                    {copy.signIn}
+                  </Button>
+                  <Button
+                    render={
+                      <Link
+                        href="/register"
+                        onClick={() => setMobileOpen(false)}
+                      />
+                    }
+                    nativeButton={false}
+                    size="sm"
+                    className="h-10"
+                  >
+                    {copy.createAccount}
+                  </Button>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </header>
   );
 }

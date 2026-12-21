@@ -49,7 +49,7 @@ describe('AuthService', () => {
   };
 
   const mockConfig = {
-    get: jest.fn((key: string) => {
+    get: jest.fn((key: string): string | number | undefined => {
       if (key === 'JWT_ACCESS_SECRET') {
         return 'unit_test_jwt_access_secret_32_chars_minimum';
       }
@@ -395,7 +395,114 @@ describe('AuthService', () => {
       to: 'landlord@example.eg',
       fullName: 'أحمد منصور',
       locale: 'ar',
+      trialDays: 14,
     });
+  });
+
+  it('uses TRIAL_DAYS_OVERRIDE (e.g. 12 days) during register and verifyEmail', async () => {
+    const MS_PER_DAY = 24 * 60 * 60 * 1000;
+    const baseImpl = mockConfig.get.getMockImplementation()!;
+    mockConfig.get.mockImplementation((key: string) =>
+      key === 'TRIAL_DAYS_OVERRIDE' ? 12 : baseImpl(key),
+    );
+
+    try {
+      const beforeRegister = Date.now();
+      mockPrisma.user.findUnique.mockResolvedValueOnce(null);
+      mockPrisma.user.create.mockResolvedValueOnce({
+        id: 'u-12d',
+        email: 'twelve@example.eg',
+        emailVerifiedAt: null,
+        passwordHash: 'hashed',
+        fullName: 'Twelve Day Trial',
+        businessName: null,
+        phone: null,
+        preferredLanguage: 'en',
+        timezone: 'Africa/Cairo',
+        createdAt: new Date(beforeRegister),
+        updatedAt: new Date(beforeRegister),
+      });
+      mockPrisma.emailVerificationToken.create.mockResolvedValueOnce({
+        id: 'evt-12d',
+      });
+
+      await authService.register({
+        fullName: 'Twelve Day Trial',
+        email: 'twelve@example.eg',
+        password: 'Password#2026',
+        preferredLanguage: 'en',
+      });
+
+      const registerCall = mockPrisma.user.create.mock.calls[0]?.[0] as {
+        data: { subscription: { create: { trialEndsAt: Date } } };
+      };
+      const registerTrialMs =
+        registerCall.data.subscription.create.trialEndsAt.getTime() -
+        beforeRegister;
+      expect(Math.round(registerTrialMs / MS_PER_DAY)).toBe(12);
+
+      // Now verify email and check refreshed trialEndsAt + welcome email trialDays
+      const rawToken = 'token-12d';
+      const tokenHash = authService.hashVerificationToken(rawToken);
+      const beforeVerify = Date.now();
+      mockPrisma.emailVerificationToken.findUnique.mockResolvedValueOnce({
+        id: 'evt-12d',
+        userId: 'u-12d',
+        email: 'twelve@example.eg',
+        tokenHash,
+        expiresAt: new Date(beforeVerify + 3600_000),
+        usedAt: null,
+        revokedAt: null,
+        user: {
+          id: 'u-12d',
+          email: 'twelve@example.eg',
+          emailVerifiedAt: null,
+          passwordHash: 'hashed',
+          fullName: 'Twelve Day Trial',
+          businessName: null,
+          phone: null,
+          preferredLanguage: 'en',
+          timezone: 'Africa/Cairo',
+          createdAt: new Date(beforeVerify),
+          updatedAt: new Date(beforeVerify),
+          subscription: { id: 'sub-12d', status: 'TRIALING' },
+        },
+      });
+      mockPrisma.emailVerificationToken.updateMany
+        .mockResolvedValueOnce({ count: 1 })
+        .mockResolvedValueOnce({ count: 0 });
+      mockPrisma.user.update.mockResolvedValueOnce({
+        id: 'u-12d',
+        email: 'twelve@example.eg',
+        emailVerifiedAt: new Date(beforeVerify),
+        passwordHash: 'hashed',
+        fullName: 'Twelve Day Trial',
+        businessName: null,
+        phone: null,
+        preferredLanguage: 'en',
+        timezone: 'Africa/Cairo',
+        createdAt: new Date(beforeVerify),
+        updatedAt: new Date(beforeVerify),
+      });
+      mockPrisma.subscription.update.mockResolvedValueOnce({ id: 'sub-12d' });
+      mockPrisma.refreshToken.create.mockResolvedValueOnce({ id: 'rt-12d' });
+
+      await authService.verifyEmail({ token: rawToken });
+
+      const verifyUpdateCall = mockPrisma.subscription.update.mock
+        .calls[0]?.[0] as { data: { trialEndsAt: Date } };
+      const verifyTrialMs =
+        verifyUpdateCall.data.trialEndsAt.getTime() - beforeVerify;
+      expect(Math.round(verifyTrialMs / MS_PER_DAY)).toBe(12);
+      expect(mockMailService.sendWelcomeEmail).toHaveBeenCalledWith({
+        to: 'twelve@example.eg',
+        fullName: 'Twelve Day Trial',
+        locale: 'en',
+        trialDays: 12,
+      });
+    } finally {
+      mockConfig.get.mockImplementation(baseImpl);
+    }
   });
 
   it('still completes email verification and issues session if welcome email fails', async () => {

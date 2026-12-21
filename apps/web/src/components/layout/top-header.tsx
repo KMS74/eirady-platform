@@ -1,7 +1,7 @@
 'use client';
 
 import type { SupportedLocale } from '@pms/shared';
-import { ChevronDown, LogOut, Settings } from 'lucide-react';
+import { ChevronDown, Home, LogOut, Settings } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -152,6 +152,10 @@ export function TopHeader() {
                   </DropdownMenuLabel>
                 </DropdownMenuGroup>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem render={<Link href="/" />}>
+                  <Home className="h-4 w-4 text-muted-foreground" />
+                  <span>{tNav('backToHome')}</span>
+                </DropdownMenuItem>
                 <DropdownMenuItem render={<Link href="/settings" />}>
                   <Settings className="h-4 w-4 text-muted-foreground" />
                   <span>{tNav('settings')}</span>
