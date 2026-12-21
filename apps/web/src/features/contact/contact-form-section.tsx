@@ -27,10 +27,15 @@ import {
   Tag,
 } from 'lucide-react';
 import { useLocale } from 'next-intl';
+import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
+import {
+  EIRADY_EASE,
+  MotionReveal,
+} from '@/components/motion/motion-primitives';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -298,13 +303,19 @@ export function ContactFormSection({
     <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
         {/* Main Form or Confirmation Receipt */}
-        <div className="lg:col-span-7 xl:col-span-8">
-          {receipt ? (
-            <div
-              role="status"
-              aria-live="polite"
-              className="overflow-hidden rounded-2xl border border-emerald-500/35 bg-card p-6 shadow-sm sm:p-8"
-            >
+        <MotionReveal className="lg:col-span-7 xl:col-span-8">
+          <AnimatePresence mode="wait" initial={false}>
+            {receipt ? (
+              <motion.div
+                key="contact-receipt"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.28, ease: EIRADY_EASE }}
+                role="status"
+                aria-live="polite"
+                className="overflow-hidden rounded-2xl border border-emerald-500/35 bg-card p-6 shadow-sm sm:p-8"
+              >
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
               </div>
@@ -383,9 +394,16 @@ export function ContactFormSection({
                   <span>{copy.success.browseFaqLabel}</span>
                 </Button>
               </div>
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-8">
+              </motion.div>
+            ) : (
+              <motion.div
+                key="contact-form"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25, ease: EIRADY_EASE }}
+                className="rounded-2xl border border-border bg-card p-6 shadow-xs sm:p-8"
+              >
               <div className="border-b border-border/70 pb-5">
                 <h2 className="font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
                   {copy.formTitle}
@@ -708,12 +726,17 @@ export function ContactFormSection({
                   </Button>
                 </div>
               </form>
-            </div>
-          )}
-        </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </MotionReveal>
 
         {/* Right / End Sidebar */}
-        <aside className="space-y-5 lg:col-span-5 xl:col-span-4">
+        <MotionReveal
+          delay={0.1}
+          className="space-y-5 lg:col-span-5 xl:col-span-4"
+        >
+        <aside className="space-y-5">
           {/* Response SLA Card (Nile Spruce brand anchor) */}
           <div className="rounded-2xl border border-emerald-400/20 bg-[#0F2D27] p-6 text-white shadow-sm">
             <div className="flex items-center gap-2.5 text-emerald-300">
@@ -861,6 +884,7 @@ export function ContactFormSection({
             </div>
           </div>
         </aside>
+        </MotionReveal>
       </div>
     </section>
   );

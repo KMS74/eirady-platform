@@ -3,9 +3,15 @@
 import * as React from 'react';
 import type { SupportedLocale } from '@pms/shared';
 import { BookOpen, MessageSquare, Search, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useLocale } from 'next-intl';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import {
+  EIRADY_EASE,
+  EIRADY_SPRING,
+  MotionReveal,
+} from '@/components/motion/motion-primitives';
 import {
   Accordion,
   AccordionContent,
@@ -142,13 +148,21 @@ export function FaqDirectory() {
                 aria-selected={isSelected}
                 onClick={() => handleCategoryChange(cat.id)}
                 className={cn(
-                  'rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:text-sm',
+                  'relative rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:text-sm',
                   isSelected
-                    ? 'border-brand bg-brand text-brand-foreground shadow-xs'
+                    ? 'border-transparent text-brand-foreground'
                     : 'border-border/80 bg-card text-muted-foreground hover:border-brand/35 hover:text-foreground',
                 )}
               >
-                {cat.label}
+                {isSelected ? (
+                  <motion.span
+                    layoutId="faq-category-pill"
+                    transition={EIRADY_SPRING}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-xl bg-brand shadow-xs"
+                  />
+                ) : null}
+                <span className="relative z-10">{cat.label}</span>
               </button>
             );
           })}
@@ -163,55 +177,72 @@ export function FaqDirectory() {
       </div>
 
       {/* Accordion Results or Empty State */}
-      {filteredItems.length === 0 ? (
-        <div className="glass-panel flex flex-col items-center justify-center gap-4 rounded-2xl px-6 py-14 text-center">
-          <p className="font-display text-lg font-bold text-foreground">
-            {copy.emptyTitle}
-          </p>
-          <p className="max-w-md text-sm text-muted-foreground">
-            {copy.emptySubtitle}
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <Button type="button" variant="outline" size="sm" onClick={handleReset}>
-              {copy.emptyResetLabel}
-            </Button>
-            <Button
-              render={<Link href="/contact" />}
-              nativeButton={false}
-              size="sm"
-              className="gap-1.5"
-            >
-              <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{copy.contactCtaLabel}</span>
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="glass-panel rounded-2xl px-5 py-2 sm:px-7">
-          <Accordion defaultValue={[filteredItems[0]?.id ?? '']}>
-            {filteredItems.map((item) => (
-              <AccordionItem key={item.id} value={item.id}>
-                <AccordionTrigger className="font-display text-sm sm:text-base">
-                  <span className="flex flex-col gap-1">
-                    {activeCategory === 'all' ? (
-                      <span className="text-[11px] font-medium text-brand">
-                        {categoryLabels[item.category]}
-                      </span>
-                    ) : null}
-                    <span>{item.question}</span>
-                  </span>
-                </AccordionTrigger>
-                <AccordionContent className="text-xs sm:text-sm">
-                  {item.answer}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </div>
-      )}
+      <AnimatePresence mode="wait" initial={false}>
+        {filteredItems.length === 0 ? (
+          <motion.div
+            key="faq-empty"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: EIRADY_EASE }}
+            className="glass-panel flex flex-col items-center justify-center gap-4 rounded-2xl px-6 py-14 text-center"
+          >
+            <p className="font-display text-lg font-bold text-foreground">
+              {copy.emptyTitle}
+            </p>
+            <p className="max-w-md text-sm text-muted-foreground">
+              {copy.emptySubtitle}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <Button type="button" variant="outline" size="sm" onClick={handleReset}>
+                {copy.emptyResetLabel}
+              </Button>
+              <Button
+                render={<Link href="/contact" />}
+                nativeButton={false}
+                size="sm"
+                className="gap-1.5"
+              >
+                <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{copy.contactCtaLabel}</span>
+              </Button>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key={`faq-list-${activeCategory}`}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.24, ease: EIRADY_EASE }}
+            className="glass-panel rounded-2xl px-5 py-2 sm:px-7"
+          >
+            <Accordion defaultValue={[filteredItems[0]?.id ?? '']}>
+              {filteredItems.map((item) => (
+                <AccordionItem key={item.id} value={item.id}>
+                  <AccordionTrigger className="font-display text-sm sm:text-base">
+                    <span className="flex flex-col gap-1">
+                      {activeCategory === 'all' ? (
+                        <span className="text-[11px] font-medium text-brand">
+                          {categoryLabels[item.category]}
+                        </span>
+                      ) : null}
+                      <span>{item.question}</span>
+                    </span>
+                  </AccordionTrigger>
+                  <AccordionContent className="text-xs sm:text-sm">
+                    {item.answer}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Still Need Help Card */}
-      <div className="flex flex-col items-start justify-between gap-5 rounded-2xl border border-emerald-400/20 bg-[#0F2D27] p-6 text-white sm:flex-row sm:items-center sm:p-8">
+      <MotionReveal>
+        <div className="flex flex-col items-start justify-between gap-5 rounded-2xl border border-emerald-400/20 bg-[#0F2D27] p-6 text-white sm:flex-row sm:items-center sm:p-8">
         <div className="max-w-xl space-y-1.5">
           <h2 className="font-display text-lg font-bold text-white sm:text-xl">
             {copy.stillNeedHelpTitle}
@@ -242,6 +273,7 @@ export function FaqDirectory() {
           </Button>
         </div>
       </div>
+      </MotionReveal>
     </div>
   );
 }
