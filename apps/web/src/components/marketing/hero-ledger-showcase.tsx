@@ -2,7 +2,16 @@
 
 import * as React from 'react';
 import type { SupportedLocale } from '@pms/shared';
-import { ArrowDown, ArrowLeft, ArrowRight, ShieldCheck } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  FileCheck2,
+  Lock,
+  ShieldCheck,
+  TrendingUp,
+} from 'lucide-react';
 import {
   AnimatePresence,
   motion,
@@ -12,6 +21,7 @@ import {
 } from 'motion/react';
 import { useLocale } from 'next-intl';
 import Link from 'next/link';
+import { BrandLogoMark } from '@/components/brand/brand-logo';
 import {
   AmbientParallaxOrb,
   EIRADY_EASE,
@@ -21,10 +31,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { MARKETING_CONTENT } from '@/lib/content/marketing-content';
 import { cn } from '@/lib/utils';
-import {
-  HeroEcosystemIllustration,
-  type HeroIllustrationStage,
-} from './eirady-illustrations';
+import type { HeroIllustrationStage } from './eirady-illustrations';
 
 export interface HeroLedgerShowcaseProps {
   isAuthenticated: boolean;
@@ -80,12 +87,459 @@ const STAGE_TABS: Record<SupportedLocale, readonly HeroStageTab[]> = {
   ],
 };
 
-const AUTO_CYCLE_MS = 4800;
+const AUTO_CYCLE_MS = 5000;
 const STAGE_ORDER: readonly HeroIllustrationStage[] = [
   'lease',
   'payment',
   'cashflow',
 ];
+
+function HighCraftEcosystemCanvas({
+  activeStage,
+  locale,
+}: {
+  activeStage: HeroIllustrationStage;
+  locale: SupportedLocale;
+}) {
+  const isAr = locale === 'ar';
+  const isLease = activeStage === 'lease';
+  const isPayment = activeStage === 'payment';
+  const isCashflow = activeStage === 'cashflow';
+
+  const copy = isAr
+    ? {
+        building: 'العقارات والوحدات',
+        unitsTag: '12 وحدة • 3 أدوار',
+        autoBadge: 'جدول أقساط تلقائي',
+        core: 'إيرادي',
+        coreSub: 'المحرك المالي',
+        rentTitle: 'جدول الإيجار + السداد',
+        rentValue: '20,000 ج.م',
+        rentBadge: 'متأخر + حالي',
+        vaultTitle: 'خزنة التأمين المنفصلة',
+        vaultValue: '12,000 ج.م',
+        vaultBadge: 'معزول عن الأرباح',
+        profitTitle: 'صافي الربح الفعلي',
+        profitValue: '+18,550 ج.م',
+        profitBadge: 'بعد المصروفات',
+      }
+    : {
+        building: 'Properties & Units',
+        unitsTag: '12 units • 3 floors',
+        autoBadge: 'Auto Schedules',
+        core: 'Eirady',
+        coreSub: 'Ledger Core',
+        rentTitle: 'Rent Schedule & Split',
+        rentValue: '20,000 EGP',
+        rentBadge: 'Arrears + Current',
+        vaultTitle: 'Isolated Deposit Vault',
+        vaultValue: '12,000 EGP',
+        vaultBadge: 'Kept Separate',
+        profitTitle: 'Real Net Profit',
+        profitValue: '+18,550 EGP',
+        profitBadge: 'After Expenses',
+      };
+
+  const textDir = isAr ? 'rtl' : 'ltr';
+
+  return (
+    <div
+      dir="ltr"
+      className="relative overflow-hidden px-4 py-6 sm:px-6 sm:py-8"
+    >
+      {/* Subtle architectural dot matrix & radial core spotlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(167,243,208,0.12)_1px,transparent_1px)] bg-size-[22px_22px] mask-[radial-gradient(ellipse_85%_80%_at_50%_50%,#000_35%,transparent_100%)]"
+      />
+      <motion.div
+        aria-hidden="true"
+        animate={{ scale: [1, 1.08, 1], opacity: [0.55, 0.85, 0.55] }}
+        transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute left-1/2 top-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-400/18 blur-3xl"
+      />
+
+      {/* Desktop Animated SVG Energy Conduits Layer */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 600 320"
+        preserveAspectRatio="none"
+        fill="none"
+        className="pointer-events-none absolute inset-0 hidden h-full w-full sm:block"
+      >
+        {/* Left Building -> Center Core */}
+        <path
+          d="M 188 160 L 254 160"
+          stroke="#34D399"
+          strokeOpacity="0.22"
+          strokeWidth="2"
+        />
+        <motion.path
+          d="M 188 160 L 254 160"
+          stroke="#34D399"
+          strokeDasharray="6 6"
+          strokeLinecap="round"
+          animate={{
+            strokeOpacity: isLease ? 0.95 : 0.28,
+            strokeWidth: isLease ? 2.6 : 1.5,
+            strokeDashoffset: isLease ? [0, -24] : 0,
+          }}
+          transition={{
+            strokeDashoffset: isLease
+              ? { duration: 1.1, repeat: Infinity, ease: 'linear' }
+              : { duration: 0.3 },
+            strokeOpacity: { duration: 0.3 },
+          }}
+        />
+
+        {/* Center Core -> Top Rent Card */}
+        <path
+          d="M 332 146 C 364 146, 366 64, 396 64"
+          stroke="#34D399"
+          strokeOpacity="0.18"
+          strokeWidth="2"
+        />
+        <motion.path
+          d="M 332 146 C 364 146, 366 64, 396 64"
+          stroke="#34D399"
+          strokeDasharray="6 6"
+          strokeLinecap="round"
+          animate={{
+            strokeOpacity: isPayment ? 0.95 : 0.25,
+            strokeWidth: isPayment ? 2.6 : 1.5,
+            strokeDashoffset: isPayment ? [0, -24] : 0,
+          }}
+          transition={{
+            strokeDashoffset: isPayment
+              ? { duration: 1.1, repeat: Infinity, ease: 'linear' }
+              : { duration: 0.3 },
+            strokeOpacity: { duration: 0.3 },
+          }}
+        />
+
+        {/* Center Core -> Middle Deposit Vault (Amber) */}
+        <path
+          d="M 334 160 L 396 160"
+          stroke="#F59E0B"
+          strokeOpacity="0.22"
+          strokeWidth="2"
+        />
+        <motion.path
+          d="M 334 160 L 396 160"
+          stroke="#FBBF24"
+          strokeDasharray="5 5"
+          strokeLinecap="round"
+          animate={{
+            strokeOpacity: isPayment ? 0.95 : 0.32,
+            strokeWidth: isPayment ? 2.6 : 1.5,
+            strokeDashoffset: isPayment ? [0, -20] : 0,
+          }}
+          transition={{
+            strokeDashoffset: isPayment
+              ? { duration: 1.15, repeat: Infinity, ease: 'linear' }
+              : { duration: 0.3 },
+            strokeOpacity: { duration: 0.3 },
+          }}
+        />
+
+        {/* Center Core -> Bottom Net Profit Card */}
+        <path
+          d="M 332 174 C 364 174, 366 256, 396 256"
+          stroke="#34D399"
+          strokeOpacity="0.18"
+          strokeWidth="2"
+        />
+        <motion.path
+          d="M 332 174 C 364 174, 366 256, 396 256"
+          stroke="#34D399"
+          strokeDasharray="6 6"
+          strokeLinecap="round"
+          animate={{
+            strokeOpacity: isCashflow ? 0.95 : 0.25,
+            strokeWidth: isCashflow ? 2.6 : 1.5,
+            strokeDashoffset: isCashflow ? [0, -24] : 0,
+          }}
+          transition={{
+            strokeDashoffset: isCashflow
+              ? { duration: 1.1, repeat: Infinity, ease: 'linear' }
+              : { duration: 0.3 },
+            strokeOpacity: { duration: 0.3 },
+          }}
+        />
+      </svg>
+
+      {/* 3-Column Glassmorphic Architecture Grid */}
+      <div className="relative z-10 grid items-center gap-4 sm:grid-cols-[1.05fr_auto_1.28fr] sm:gap-5">
+        {/* LEFT NODE: Architectural Building & Lease Card */}
+        <motion.div
+          animate={{
+            scale: isLease ? 1.02 : 0.985,
+            opacity: isLease ? 1 : 0.78,
+          }}
+          transition={EIRADY_SPRING}
+          className={cn(
+            'relative flex flex-col items-center rounded-2xl border p-4 text-center backdrop-blur-md transition-colors duration-300',
+            isLease
+              ? 'border-emerald-400/55 bg-emerald-950/65 shadow-[0_0_32px_-8px_rgba(52,211,153,0.35),inset_0_1px_0_0_rgba(255,255,255,0.12)]'
+              : 'border-white/10 bg-white/[0.035] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]',
+          )}
+        >
+          {/* Crisp Architectural Building Graphic */}
+          <div className="relative mb-3 flex items-center justify-center">
+            <svg
+              viewBox="0 0 112 114"
+              className="h-24 w-24 drop-shadow-[0_10px_18px_rgba(0,0,0,0.45)] sm:h-26 sm:w-26"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M 10 34 L 56 8 L 102 34"
+                stroke="#F8FAFC"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <rect
+                x="18"
+                y="34"
+                width="76"
+                height="74"
+                rx="8"
+                fill="#0D2C25"
+                stroke="#34D399"
+                strokeOpacity="0.45"
+                strokeWidth="1.5"
+              />
+              {/* Unit Windows */}
+              <rect x="28" y="45" width="22" height="14" rx="3" fill="#10B981" />
+              <rect x="62" y="45" width="22" height="14" rx="3" fill="#10B981" />
+              <rect x="28" y="65" width="22" height="14" rx="3" fill="#10B981" />
+              <rect x="62" y="65" width="22" height="14" rx="3" fill="#F59E0B" />
+              <rect x="28" y="85" width="22" height="14" rx="3" fill="#34D399" fillOpacity="0.85" />
+              <rect
+                x="62"
+                y="85"
+                width="22"
+                height="14"
+                rx="3"
+                fill="#071915"
+                stroke="#94A3B8"
+                strokeOpacity="0.45"
+                strokeDasharray="3 2"
+                strokeWidth="1.2"
+              />
+            </svg>
+            {/* Floating Lease Verified Badge */}
+            <span className="absolute -bottom-1 right-0 flex h-8 w-8 items-center justify-center rounded-xl border border-emerald-400/50 bg-[#0B231D] text-emerald-300 shadow-lg">
+              <FileCheck2 className="h-4 w-4" />
+            </span>
+          </div>
+
+          <div dir={textDir} className="space-y-1.5">
+            <p className="font-display text-sm font-bold text-white">
+              {copy.building}
+            </p>
+            <span className="inline-flex items-center rounded-full border border-emerald-400/25 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200 tabular-nums">
+              {copy.unitsTag}
+            </span>
+            <p className="flex items-center justify-center gap-1.5 pt-1 text-[11px] font-medium text-emerald-100/70">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span>{copy.autoBadge}</span>
+            </p>
+          </div>
+        </motion.div>
+
+        {/* CENTER NODE: Eirady Ledger Core Hub */}
+        <div className="flex flex-col items-center justify-center py-1">
+          <div className="relative flex h-24 w-24 items-center justify-center sm:h-26 sm:w-26">
+            {/* Concentric Rotating Dashed Orbital Ring (strokeDashoffset = 0 drift) */}
+            <svg
+              viewBox="0 0 104 104"
+              className="pointer-events-none absolute inset-0 h-full w-full"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle
+                cx="52"
+                cy="52"
+                r="50"
+                fill="#091D18"
+                stroke="#34D399"
+                strokeOpacity="0.4"
+                strokeWidth="1.25"
+              />
+              <motion.circle
+                cx="52"
+                cy="52"
+                r="42"
+                fill="#0F3028"
+                stroke="#34D399"
+                strokeOpacity="0.45"
+                strokeWidth="1.25"
+                strokeDasharray="4 4"
+                animate={{ strokeDashoffset: [0, -64] }}
+                transition={{ duration: 6.5, repeat: Infinity, ease: 'linear' }}
+              />
+            </svg>
+
+            <div className="relative z-10 flex flex-col items-center gap-1">
+              <BrandLogoMark size="md" className="shadow-md" />
+              <span className="font-display text-xs font-bold tracking-tight text-white">
+                {copy.core}
+              </span>
+            </div>
+          </div>
+
+          <span
+            dir={textDir}
+            className="mt-2 rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-200/85"
+          >
+            {copy.coreSub}
+          </span>
+        </div>
+
+        {/* RIGHT COLUMN: 3 High-Craft Fintech Metric Cards */}
+        <div className="flex flex-col gap-2.5">
+          {/* Card 1: Rent Schedule & FIFO Split */}
+          <motion.div
+            dir={textDir}
+            animate={{
+              scale: isPayment ? 1.02 : 0.99,
+              opacity: isPayment ? 1 : 0.78,
+            }}
+            transition={EIRADY_SPRING}
+            className={cn(
+              'rounded-xl border p-3 backdrop-blur-md transition-colors duration-300',
+              isPayment
+                ? 'border-emerald-400/55 bg-emerald-950/65 shadow-[0_0_26px_-8px_rgba(52,211,153,0.35),inset_0_1px_0_0_rgba(255,255,255,0.12)]'
+                : 'border-white/10 bg-white/[0.035] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]',
+            )}
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/30">
+                <CheckCircle2 className="h-4 w-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[11px] font-medium text-emerald-200/85">
+                  {copy.rentTitle}
+                </p>
+                <p className="font-mono text-sm font-bold text-white tabular-nums sm:text-[15px]">
+                  {copy.rentValue}
+                </p>
+              </div>
+            </div>
+            <div className="mt-2.5 flex items-center gap-1.5">
+              <div className="flex h-1.5 flex-1 gap-1 overflow-hidden rounded-full bg-white/10">
+                <div className="h-full w-[30%] rounded-full bg-emerald-300" />
+                <div className="h-full w-[58%] rounded-full bg-emerald-500" />
+              </div>
+              <span className="shrink-0 text-[10px] font-semibold text-emerald-300">
+                {copy.rentBadge}
+              </span>
+            </div>
+          </motion.div>
+
+          {/* Card 2: Isolated Security Deposit Vault */}
+          <motion.div
+            dir={textDir}
+            animate={{
+              scale: isPayment ? 1.02 : 0.99,
+              opacity: isPayment ? 1 : 0.82,
+            }}
+            transition={EIRADY_SPRING}
+            className={cn(
+              'rounded-xl border p-3 backdrop-blur-md transition-colors duration-300',
+              isPayment
+                ? 'border-amber-400/55 bg-amber-950/35 shadow-[0_0_26px_-8px_rgba(251,191,36,0.28),inset_0_1px_0_0_rgba(255,255,255,0.1)]'
+                : 'border-amber-400/20 bg-amber-950/15 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]',
+            )}
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/18 text-amber-300 ring-1 ring-amber-400/30">
+                <Lock className="h-4 w-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[11px] font-medium text-amber-200/85">
+                  {copy.vaultTitle}
+                </p>
+                <p className="font-mono text-sm font-bold text-white tabular-nums sm:text-[15px]">
+                  {copy.vaultValue}
+                </p>
+              </div>
+            </div>
+            <div className="mt-2 flex items-center justify-between gap-2 border-t border-dashed border-amber-400/30 pt-1.5">
+              <span className="text-[10px] font-semibold text-amber-300">
+                {copy.vaultBadge}
+              </span>
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+            </div>
+          </motion.div>
+
+          {/* Card 3: Real Net Profit */}
+          <motion.div
+            dir={textDir}
+            animate={{
+              scale: isCashflow ? 1.02 : 0.99,
+              opacity: isCashflow ? 1 : 0.78,
+            }}
+            transition={EIRADY_SPRING}
+            className={cn(
+              'rounded-xl border p-3 backdrop-blur-md transition-colors duration-300',
+              isCashflow
+                ? 'border-emerald-400/55 bg-emerald-950/65 shadow-[0_0_26px_-8px_rgba(52,211,153,0.35),inset_0_1px_0_0_rgba(255,255,255,0.12)]'
+                : 'border-white/10 bg-white/[0.035] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]',
+            )}
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/30">
+                <TrendingUp className="h-4 w-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[11px] font-medium text-emerald-200/85">
+                  {copy.profitTitle}
+                </p>
+                <p className="font-mono text-sm font-bold text-emerald-300 tabular-nums sm:text-[15px]">
+                  {copy.profitValue}
+                </p>
+              </div>
+            </div>
+            {/* Crisp Gradient-Filled Sparkline */}
+            <div className="mt-2 flex items-end justify-between gap-2">
+              <span className="text-[10px] font-semibold text-emerald-200/80">
+                {copy.profitBadge}
+              </span>
+              <svg
+                viewBox="0 0 110 24"
+                className="h-5 w-24 shrink-0 overflow-visible"
+                fill="none"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="hero-spark-fill" x1="0" y1="0" x2="0" y2="24" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#34D399" stopOpacity="0.35" />
+                    <stop offset="100%" stopColor="#34D399" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M 2 20 L 28 15 L 54 17 L 80 9 L 106 4 L 106 24 L 2 24 Z"
+                  fill="url(#hero-spark-fill)"
+                />
+                <path
+                  d="M 2 20 L 28 15 L 54 17 L 80 9 L 106 4"
+                  stroke="#34D399"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="106" cy="4" r="3" fill="#6EE7B7" />
+              </svg>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function HeroLedgerShowcase({
   isAuthenticated,
@@ -112,7 +566,7 @@ export function HeroLedgerShowcase({
   }, [isPaused]);
 
   const { scrollY } = useScroll();
-  const showcaseParallax = useSpring(useTransform(scrollY, [0, 700], [0, -24]), {
+  const showcaseParallax = useSpring(useTransform(scrollY, [0, 700], [0, -20]), {
     stiffness: 140,
     damping: 26,
   });
@@ -135,16 +589,16 @@ export function HeroLedgerShowcase({
       {/* Subtle architectural dot backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(hsl(var(--foreground)/0.06)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_75%_65%_at_50%_15%,#000_25%,transparent_100%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(hsl(var(--foreground)/0.06)_1px,transparent_1px)] bg-size-[28px_28px] mask-[radial-gradient(ellipse_75%_65%_at_50%_15%,#000_25%,transparent_100%)]"
       />
       {/* Ambient scroll-parallax emerald & teal glow orbs */}
       <AmbientParallaxOrb
         offset={54}
-        className="-top-24 start-[8%] h-72 w-72 bg-emerald-400/14 dark:bg-emerald-500/16"
+        className="-top-24 inset-s-[8%] h-72 w-72 bg-emerald-400/14 dark:bg-emerald-500/16"
       />
       <AmbientParallaxOrb
         offset={-40}
-        className="end-[4%] top-12 h-80 w-80 bg-teal-400/10 dark:bg-teal-500/12"
+        className="inset-e-[4%] top-12 h-80 w-80 bg-teal-400/10 dark:bg-teal-500/12"
       />
 
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-24">
@@ -214,7 +668,7 @@ export function HeroLedgerShowcase({
           </MotionReveal>
         </div>
 
-        {/* End Column: Bespoke Architectural Ecosystem SVG + Auto-Cycling 3-Stage Highlight */}
+        {/* End Column: Unified High-Craft Glassmorphic Ecosystem Showcase */}
         <MotionReveal
           immediate
           delay={0.12}
@@ -226,25 +680,41 @@ export function HeroLedgerShowcase({
             style={{ y: showcaseParallax }}
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
-            className="space-y-3 will-change-transform"
+            className="relative overflow-hidden rounded-3xl border border-emerald-400/20 bg-linear-to-b from-[#0E2620] via-[#091A16] to-[#071411] shadow-[0_32px_80px_-24px_rgba(4,20,16,0.68)] ring-1 ring-inset ring-white/6 will-change-transform"
           >
-            <motion.div
-              whileHover={{ scale: 1.008 }}
-              transition={EIRADY_SPRING}
-              className="overflow-hidden rounded-[22px] shadow-[0_24px_60px_-24px_rgba(15,45,39,0.55)]"
-            >
-              <HeroEcosystemIllustration
-                activeStage={activeStage}
-                locale={locale}
-              />
-            </motion.div>
+            {/* Top Specular Edge Highlight */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-emerald-300/55 to-transparent"
+            />
 
-            {/* Interactive Auto-Cycling Stage Selector */}
-            <div className="rounded-2xl border border-border/80 bg-card/85 p-3">
+            {/* High-Craft Hybrid React + SVG Ecosystem Canvas */}
+            <HighCraftEcosystemCanvas
+              activeStage={activeStage}
+              locale={locale}
+            />
+
+            {/* Seamlessly Integrated Stage Selector Dock */}
+            <div className="relative border-t border-white/8 bg-[#06110E]/85 px-4 py-3.5 backdrop-blur-md sm:px-5">
+              {/* Hairline Auto-Cycle Progress Bar along dock top edge */}
+              {!isPaused ? (
+                <motion.div
+                  key={`dock-progress-${activeStage}`}
+                  aria-hidden="true"
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{
+                    duration: AUTO_CYCLE_MS / 1000,
+                    ease: 'linear',
+                  }}
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] origin-left bg-linear-to-r from-emerald-400/30 via-emerald-400 to-teal-300 rtl:origin-right"
+                />
+              ) : null}
+
               <div
                 role="tablist"
                 aria-label={uiCopy.exploreLabel}
-                className="flex flex-wrap gap-1.5 sm:grid sm:grid-cols-3"
+                className="flex flex-wrap gap-1.5 rounded-xl border border-white/8 bg-white/3 p-1 sm:grid sm:grid-cols-3"
               >
                 {stages.map((stage) => {
                   const active = stage.id === activeStage;
@@ -259,10 +729,10 @@ export function HeroLedgerShowcase({
                         setIsPaused(true);
                       }}
                       className={cn(
-                        'relative flex flex-1 items-center justify-center gap-1.5 overflow-hidden rounded-xl px-3 py-2 text-center text-xs font-semibold leading-snug transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:text-sm',
+                        'relative flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-center text-xs font-semibold leading-snug transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-400 sm:text-[13px]',
                         active
-                          ? 'text-brand-foreground'
-                          : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground',
+                          ? 'text-[#051B15]'
+                          : 'text-emerald-100/70 hover:text-white',
                       )}
                     >
                       {active ? (
@@ -270,23 +740,10 @@ export function HeroLedgerShowcase({
                           layoutId="hero-stage-pill"
                           transition={EIRADY_SPRING}
                           aria-hidden="true"
-                          className="absolute inset-0 rounded-xl bg-brand shadow-xs"
+                          className="absolute inset-0 rounded-lg bg-emerald-400 shadow-[0_0_20px_-4px_rgba(52,211,153,0.55)]"
                         />
                       ) : null}
-                      {active && !isPaused ? (
-                        <motion.span
-                          key={`progress-${stage.id}`}
-                          aria-hidden="true"
-                          initial={{ scaleX: 0 }}
-                          animate={{ scaleX: 1 }}
-                          transition={{
-                            duration: AUTO_CYCLE_MS / 1000,
-                            ease: 'linear',
-                          }}
-                          className="pointer-events-none absolute inset-x-2 bottom-0.5 z-10 h-[2px] origin-left rounded-full bg-white/65 rtl:origin-right"
-                        />
-                      ) : null}
-                      <span className="relative z-10 font-mono text-[11px] opacity-80 tabular-nums">
+                      <span className="relative z-10 font-mono text-[11px] opacity-75 tabular-nums">
                         {stage.num}
                       </span>
                       <span className="relative z-10 whitespace-nowrap">
@@ -296,15 +753,16 @@ export function HeroLedgerShowcase({
                   );
                 })}
               </div>
-              <div className="mt-2.5 min-h-[2.5rem] px-1">
+
+              <div className="mt-2.5 min-h-9 px-1">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.p
                     key={currentStage.id}
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.24, ease: EIRADY_EASE }}
-                    className="text-center text-xs leading-relaxed text-muted-foreground sm:text-sm"
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.22, ease: EIRADY_EASE }}
+                    className="text-center text-xs leading-relaxed text-emerald-100/75 sm:text-[13px]"
                   >
                     {currentStage.caption}
                   </motion.p>
