@@ -8,18 +8,35 @@ import type { Metadata } from 'next';
 import { getLocale } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import { UserGuideDocument } from '@/components/guide/user-guide-document';
+import { JsonLd } from '@/components/seo/json-ld';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildWebPageJsonLd,
+  SITE_BRAND_NAME,
+} from '@/lib/seo';
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = (await getLocale()) as SupportedLocale;
+function getGuideSeoCopy(locale: SupportedLocale) {
   const isArabic = locale === 'ar';
-
   return {
     title: isArabic ? 'دليل المستخدم النهائي (PDF)' : 'End-User Guide (PDF)',
     description: isArabic
       ? 'الدليل العملي الكامل لاستخدام منصة إيرادي لإدارة العقارات الإيجارية في مصر.'
       : 'Complete step-by-step handbook for landlords using Eirady property management SaaS.',
   };
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = (await getLocale()) as SupportedLocale;
+  const copy = getGuideSeoCopy(locale);
+
+  return buildPageMetadata({
+    locale,
+    path: '/guide',
+    title: copy.title,
+    description: copy.description,
+  });
 }
 
 interface GuidePageProps {
@@ -37,6 +54,8 @@ async function GuidePageContent({ searchParams }: GuidePageProps) {
       ? (requestedLang as SupportedLocale)
       : activeLocale;
 
+  const copy = getGuideSeoCopy(guideLocale);
+
   const cookieStore = await cookies();
   const isAuthenticated = Boolean(
     cookieStore.get(AUTH_COOKIE_NAMES.ACCESS_TOKEN)?.value ||
@@ -44,10 +63,27 @@ async function GuidePageContent({ searchParams }: GuidePageProps) {
   );
 
   return (
-    <UserGuideDocument
-      guideLocale={guideLocale}
-      isAuthenticated={isAuthenticated}
-    />
+    <>
+      <JsonLd
+        data={buildWebPageJsonLd({
+          type: 'TechArticle',
+          path: '/guide',
+          title: copy.title,
+          description: copy.description,
+          locale: guideLocale,
+        })}
+      />
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: SITE_BRAND_NAME[guideLocale], path: '/' },
+          { name: copy.title, path: '/guide' },
+        ])}
+      />
+      <UserGuideDocument
+        guideLocale={guideLocale}
+        isAuthenticated={isAuthenticated}
+      />
+    </>
   );
 }
 
