@@ -1,5 +1,6 @@
 import { ScrollProgressBar } from '@/components/motion/motion-primitives';
 import { CapabilitiesAndReportsSection } from './capabilities-and-reports-section';
+import { DashboardShowcaseSection } from './dashboard-showcase-section';
 import { FinancialEngineDiagrams } from './financial-engine-diagrams';
 import { HeroLedgerShowcase } from './hero-ledger-showcase';
 import { HomeFaqPreviewSection } from './home-faq-preview-section';
@@ -22,6 +23,7 @@ export function MarketingHomePage({
       <MarketingNavbar isAuthenticated={isAuthenticated} />
       <main id="main-content" className="flex-1">
         <HeroLedgerShowcase isAuthenticated={isAuthenticated} />
+        <DashboardShowcaseSection isAuthenticated={isAuthenticated} />
         <OperationalLifecycleDiagram />
         <WhyEiradySection isAuthenticated={isAuthenticated} />
         <FinancialEngineDiagrams />
