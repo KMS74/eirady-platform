@@ -2,20 +2,25 @@
 
 import * as React from 'react';
 import type { SupportedLocale } from '@pms/shared';
-import { CheckCircle2, GitBranch, History, Lock } from 'lucide-react';
+import {
+  CheckCircle2,
+  GitBranch,
+  History,
+  Lock,
+  RotateCcw,
+  ShieldCheck,
+  TrendingUp,
+  Wallet,
+} from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useLocale } from 'next-intl';
 import {
+  AnimatedValue,
   EIRADY_EASE,
   EIRADY_SPRING,
   MotionReveal,
 } from '@/components/motion/motion-primitives';
 import { cn } from '@/lib/utils';
-import {
-  AuditReversalDiagramSvg,
-  DepositVaultDiagramSvg,
-  FifoPipeDiagramSvg,
-} from './eirady-illustrations';
 
 type EngineTabKey = 'split' | 'deposits' | 'corrections';
 
@@ -114,7 +119,8 @@ const COPY: Record<SupportedLocale, EngineCopy> = {
       },
       corrections: {
         label: 'Safe Reversal Trail',
-        heading: 'Entered the wrong amount? Reverse it cleanly without deleting history',
+        heading:
+          'Entered the wrong amount? Reverse it cleanly without deleting history',
         summary:
           'Instead of silent deletes that break reconciliation, Eirady records a documented reversal entry and automatically restores the linked rent schedule balances.',
         points: [
@@ -126,6 +132,464 @@ const COPY: Record<SupportedLocale, EngineCopy> = {
     },
   },
 };
+
+function EngineCanvasShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="relative overflow-hidden rounded-[20px] border border-emerald-400/20 bg-linear-to-b from-[#0E2620] via-[#091A16] to-[#06120F] p-5 text-white shadow-[0_24px_60px_-22px_rgba(6,24,20,0.62)] ring-1 ring-inset ring-white/[0.06] sm:p-6">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-emerald-300/55 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(167,243,208,0.11)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_90%_85%_at_50%_50%,#000_30%,transparent_100%)]"
+      />
+      <div className="relative z-10">{children}</div>
+    </div>
+  );
+}
+
+function HighCraftFifoVisual({
+  incomingAmount,
+  marchApplied,
+  aprilApplied,
+  aprilRemaining,
+  advanceCredit,
+  locale,
+}: {
+  incomingAmount: number;
+  marchApplied: number;
+  aprilApplied: number;
+  aprilRemaining: number;
+  advanceCredit: number;
+  locale: SupportedLocale;
+}) {
+  const isAr = locale === 'ar';
+  const textDir = isAr ? 'rtl' : 'ltr';
+  const marchPct = Math.round((marchApplied / OVERDUE_MARCH) * 100);
+  const aprilPct = Math.round((aprilApplied / CURRENT_APRIL) * 100);
+  const aprilFull = aprilRemaining === 0;
+  const hasCredit = advanceCredit > 0;
+
+  return (
+    <EngineCanvasShell>
+      <div dir="ltr" className="relative grid items-center gap-4 sm:grid-cols-[0.88fr_1.45fr] sm:gap-6">
+        {/* Desktop Animated Branching Conduits */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 120 240"
+          preserveAspectRatio="none"
+          fill="none"
+          className="pointer-events-none absolute left-[35%] top-0 hidden h-full w-[12%] sm:block"
+        >
+          <motion.path
+            d="M 0 120 C 55 120, 60 38, 120 38"
+            stroke="#34D399"
+            strokeWidth="2.5"
+            strokeDasharray="6 6"
+            strokeLinecap="round"
+            animate={{ strokeDashoffset: [0, -24] }}
+            transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }}
+          />
+          <motion.path
+            d="M 0 120 L 120 120"
+            stroke={aprilFull ? '#34D399' : '#FBBF24'}
+            strokeWidth="2.5"
+            strokeDasharray="6 6"
+            strokeLinecap="round"
+            animate={{ strokeDashoffset: [0, -24] }}
+            transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }}
+          />
+          <motion.path
+            d="M 0 120 C 55 120, 60 202, 120 202"
+            stroke={hasCredit ? '#FBBF24' : '#64748B'}
+            strokeDasharray="5 5"
+            strokeLinecap="round"
+            animate={{
+              strokeOpacity: hasCredit ? 0.95 : 0.28,
+              strokeWidth: hasCredit ? 2.5 : 1.5,
+              strokeDashoffset: hasCredit ? [0, -20] : 0,
+            }}
+            transition={{
+              strokeDashoffset: hasCredit
+                ? { duration: 1.2, repeat: Infinity, ease: 'linear' }
+                : { duration: 0.25 },
+            }}
+          />
+        </svg>
+
+        {/* Source Node: Incoming Payment */}
+        <div
+          dir={textDir}
+          className="relative flex flex-col items-center justify-center rounded-2xl border border-emerald-400/45 bg-emerald-950/65 p-4 text-center shadow-[0_0_28px_-10px_rgba(52,211,153,0.4)] backdrop-blur-md"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/35">
+            <Wallet className="h-5 w-5" />
+          </span>
+          <p className="mt-2.5 text-[11px] font-semibold text-emerald-200/85">
+            {isAr ? 'الدفعة المسجّلة' : 'Recorded Payment'}
+          </p>
+          <AnimatedValue
+            valueKey={incomingAmount}
+            className="mt-1 font-mono text-xl font-bold text-white tabular-nums"
+          >
+            {formatAmount(incomingAmount, locale)}
+          </AnimatedValue>
+          <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300 ring-1 ring-emerald-400/25">
+            <GitBranch className="h-3 w-3" />
+            <span>{isAr ? 'توزيع FIFO تلقائي' : 'Auto Oldest-First'}</span>
+          </span>
+        </div>
+
+        {/* 3 Allocation Target Buckets */}
+        <div dir={textDir} className="space-y-2.5">
+          {/* Bucket 1: March Arrears */}
+          <div className="rounded-xl border border-emerald-400/40 bg-white/[0.045] p-3 backdrop-blur-md">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-white">
+                {isAr ? '1. متبقي مارس (4,000)' : '1. March Arrears (4,000)'}
+              </span>
+              <span className="font-mono font-bold text-emerald-300 tabular-nums">
+                {formatAmount(marchApplied, locale)}
+              </span>
+            </div>
+            <div className="mt-2 flex items-center gap-2.5">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+                <motion.div
+                  initial={false}
+                  animate={{ width: `${marchPct}%` }}
+                  transition={EIRADY_SPRING}
+                  className="h-full rounded-full bg-linear-to-r from-emerald-500 to-emerald-300"
+                />
+              </div>
+              <span className="shrink-0 text-[10.5px] font-semibold text-emerald-300">
+                {isAr ? '✓ مغلق' : '✓ Closed'}
+              </span>
+            </div>
+          </div>
+
+          {/* Bucket 2: April Rent */}
+          <div
+            className={cn(
+              'rounded-xl border p-3 backdrop-blur-md transition-colors duration-300',
+              aprilFull
+                ? 'border-emerald-400/40 bg-white/[0.045]'
+                : 'border-amber-400/45 bg-amber-950/25',
+            )}
+          >
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-white">
+                {isAr ? '2. قسط أبريل (12,000)' : '2. April Rent (12,000)'}
+              </span>
+              <span
+                className={cn(
+                  'font-mono font-bold tabular-nums',
+                  aprilFull ? 'text-emerald-300' : 'text-amber-300',
+                )}
+              >
+                {formatAmount(aprilApplied, locale)}
+              </span>
+            </div>
+            <div className="mt-2 flex items-center gap-2.5">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+                <motion.div
+                  initial={false}
+                  animate={{ width: `${aprilPct}%` }}
+                  transition={EIRADY_SPRING}
+                  className={cn(
+                    'h-full rounded-full transition-colors',
+                    aprilFull
+                      ? 'bg-linear-to-r from-emerald-500 to-emerald-300'
+                      : 'bg-linear-to-r from-amber-500 to-amber-300',
+                  )}
+                />
+              </div>
+              <span
+                className={cn(
+                  'shrink-0 text-[10.5px] font-semibold tabular-nums',
+                  aprilFull ? 'text-emerald-300' : 'text-amber-300',
+                )}
+              >
+                {aprilFull
+                  ? isAr
+                    ? '✓ مسدد'
+                    : '✓ Paid'
+                  : isAr
+                    ? `متبقي ${formatAmount(aprilRemaining, locale)}`
+                    : `${formatAmount(aprilRemaining, locale)} left`}
+              </span>
+            </div>
+          </div>
+
+          {/* Bucket 3: Advance Credit */}
+          <motion.div
+            animate={{ opacity: hasCredit ? 1 : 0.48 }}
+            transition={{ duration: 0.25 }}
+            className={cn(
+              'rounded-xl border p-3 backdrop-blur-md transition-colors duration-300',
+              hasCredit
+                ? 'border-amber-400/50 bg-amber-950/30 shadow-[0_0_22px_-10px_rgba(251,191,36,0.35)]'
+                : 'border-white/10 bg-white/[0.025]',
+            )}
+          >
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-white">
+                {isAr ? '3. رصيد مقدّم لمايو' : '3. Advance Credit for May'}
+              </span>
+              <span
+                className={cn(
+                  'font-mono font-bold tabular-nums',
+                  hasCredit ? 'text-amber-300' : 'text-slate-400',
+                )}
+              >
+                {formatAmount(advanceCredit, locale)}
+              </span>
+            </div>
+            <div className="mt-2 flex items-center gap-2.5">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+                <motion.div
+                  initial={false}
+                  animate={{ width: hasCredit ? '100%' : '0%' }}
+                  transition={EIRADY_SPRING}
+                  className="h-full rounded-full bg-linear-to-r from-amber-500 to-amber-300"
+                />
+              </div>
+              <span
+                className={cn(
+                  'shrink-0 text-[10.5px] font-semibold',
+                  hasCredit ? 'text-amber-300' : 'text-slate-400',
+                )}
+              >
+                {hasCredit
+                  ? isAr
+                    ? 'محفوظ تلقائياً'
+                    : 'Saved safely'
+                  : isAr
+                    ? 'لا يوجد فائض'
+                    : 'No surplus'}
+              </span>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </EngineCanvasShell>
+  );
+}
+
+function HighCraftDepositVaultVisual({ locale }: { locale: SupportedLocale }) {
+  const isAr = locale === 'ar';
+
+  return (
+    <EngineCanvasShell>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {/* Left: Operating Profit Ledger */}
+        <div className="flex flex-col justify-between rounded-2xl border border-emerald-400/35 bg-emerald-950/55 p-4 backdrop-blur-md">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+              <TrendingUp className="h-4 w-4" />
+              <span>{isAr ? 'دفتر الإيراد والأرباح' : 'Operating Profit Ledger'}</span>
+            </span>
+            <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
+              {isAr ? 'دخل فعلي' : 'Revenue'}
+            </span>
+          </div>
+
+          <div className="my-4 space-y-2 text-xs">
+            <div className="flex items-center justify-between text-emerald-100/80">
+              <span>{isAr ? 'إيجار محصّل' : 'Collected Rent'}</span>
+              <span className="font-mono font-semibold text-white">
+                {formatAmount(20000, locale)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-emerald-100/80">
+              <span>{isAr ? 'مصروفات صيانة' : 'Maintenance Expenses'}</span>
+              <span className="font-mono font-semibold text-rose-300">
+                − {formatAmount(1450, locale)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-sm font-bold text-emerald-300">
+              <span>{isAr ? 'صافي الربح' : 'True Net Profit'}</span>
+              <span className="font-mono">{formatAmount(18550, locale)}</span>
+            </div>
+          </div>
+
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-200/80">
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+            <span>
+              {isAr ? 'لا يتأثر أبداً بمبلغ التأمين' : 'Never inflated by deposits'}
+            </span>
+          </p>
+        </div>
+
+        {/* Right: Isolated Deposit Liability Vault */}
+        <div className="flex flex-col justify-between rounded-2xl border border-amber-400/45 bg-amber-950/30 p-4 shadow-[0_0_28px_-12px_rgba(251,191,36,0.3)] backdrop-blur-md">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
+              <Lock className="h-4 w-4" />
+              <span>{isAr ? 'خزنة التأمين المنفصلة' : 'Isolated Deposit Vault'}</span>
+            </span>
+            <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+              {isAr ? 'أمانة معزولة' : 'Liability'}
+            </span>
+          </div>
+
+          <div className="my-4 space-y-2 text-xs">
+            <div className="flex items-center justify-between text-amber-100/85">
+              <span>{isAr ? 'تأمين مستلم' : 'Deposit Held'}</span>
+              <span className="font-mono font-semibold text-white">
+                {formatAmount(24000, locale)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-amber-100/85">
+              <span>{isAr ? 'خصم إصلاح موثّق' : 'Documented Repair'}</span>
+              <span className="font-mono font-semibold text-amber-300">
+                − {formatAmount(1500, locale)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between border-t border-dashed border-amber-400/35 pt-2.5 text-sm font-bold text-amber-300">
+              <span>{isAr ? 'مستحق الرد للمستأجر' : 'Refundable Balance'}</span>
+              <span className="font-mono">{formatAmount(22500, locale)}</span>
+            </div>
+          </div>
+
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-200/85">
+            <ShieldCheck className="h-3.5 w-3.5 text-amber-400" />
+            <span>
+              {isAr ? 'معزول محاسبياً بوضوح كامل' : 'Strict accounting firewall'}
+            </span>
+          </p>
+        </div>
+      </div>
+    </EngineCanvasShell>
+  );
+}
+
+function HighCraftAuditReversalVisual({ locale }: { locale: SupportedLocale }) {
+  const isAr = locale === 'ar';
+
+  const entries = isAr
+    ? [
+        {
+          id: '#PAY-412',
+          title: 'القيد الأصلي (محفوظ في السجل)',
+          amount: '+15,000 ج.م',
+          badge: 'محفوظ',
+          tone: 'neutral' as const,
+        },
+        {
+          id: '#REV-412',
+          title: 'قيد عكسي موثّق — السبب: إدخال مكرر',
+          amount: '−15,000 ج.م',
+          badge: 'عكس آمن',
+          tone: 'amber' as const,
+        },
+        {
+          id: 'SYNC',
+          title: 'إعادة فتح الأقساط المتأثرة وتحديث الرصيد تلقائياً',
+          amount: 'رصيد مطابق 100%',
+          badge: 'تم التحديث',
+          tone: 'emerald' as const,
+        },
+      ]
+    : [
+        {
+          id: '#PAY-412',
+          title: 'Original Entry (Preserved in Ledger)',
+          amount: '+15,000 EGP',
+          badge: 'Intact',
+          tone: 'neutral' as const,
+        },
+        {
+          id: '#REV-412',
+          title: 'Documented Reversal — Reason: Duplicate entry',
+          amount: '−15,000 EGP',
+          badge: 'Reversed',
+          tone: 'amber' as const,
+        },
+        {
+          id: 'SYNC',
+          title: 'Linked rent schedules restored & reconciled instantly',
+          amount: '100% Reconciled',
+          badge: 'Restored',
+          tone: 'emerald' as const,
+        },
+      ];
+
+  return (
+    <EngineCanvasShell>
+      <div className="space-y-2.5">
+        {entries.map((entry, idx) => (
+          <motion.div
+            key={entry.id}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: idx * 0.08, duration: 0.3, ease: EIRADY_EASE }}
+            className={cn(
+              'flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 backdrop-blur-md',
+              entry.tone === 'neutral' && 'border-white/12 bg-white/[0.04]',
+              entry.tone === 'amber' && 'border-amber-400/40 bg-amber-950/25',
+              entry.tone === 'emerald' &&
+                'border-emerald-400/45 bg-emerald-950/55 shadow-[0_0_24px_-10px_rgba(52,211,153,0.35)]',
+            )}
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <span
+                className={cn(
+                  'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-mono text-[10px] font-bold',
+                  entry.tone === 'neutral' && 'bg-white/10 text-slate-200',
+                  entry.tone === 'amber' && 'bg-amber-500/20 text-amber-300',
+                  entry.tone === 'emerald' &&
+                    'bg-emerald-500/20 text-emerald-300',
+                )}
+              >
+                {entry.tone === 'amber' ? (
+                  <RotateCcw className="h-4 w-4" />
+                ) : entry.tone === 'emerald' ? (
+                  <CheckCircle2 className="h-4 w-4" />
+                ) : (
+                  <History className="h-4 w-4" />
+                )}
+              </span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[10.5px] font-bold text-emerald-300/90">
+                    {entry.id}
+                  </span>
+                  <span
+                    className={cn(
+                      'rounded-full px-2 py-0.5 text-[10px] font-semibold',
+                      entry.tone === 'neutral' && 'bg-white/10 text-slate-200',
+                      entry.tone === 'amber' &&
+                        'bg-amber-500/20 text-amber-200',
+                      entry.tone === 'emerald' &&
+                        'bg-emerald-500/20 text-emerald-200',
+                    )}
+                  >
+                    {entry.badge}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs font-semibold text-white">
+                  {entry.title}
+                </p>
+              </div>
+            </div>
+
+            <span
+              className={cn(
+                'font-mono text-xs font-bold tabular-nums',
+                entry.tone === 'neutral' && 'text-slate-300 line-through',
+                entry.tone === 'amber' && 'text-amber-300',
+                entry.tone === 'emerald' && 'text-emerald-300',
+              )}
+            >
+              {entry.amount}
+            </span>
+          </motion.div>
+        ))}
+      </div>
+    </EngineCanvasShell>
+  );
+}
 
 export function FinancialEngineDiagrams() {
   const locale = useLocale() as SupportedLocale;
@@ -284,34 +748,32 @@ export function FinancialEngineDiagrams() {
               </AnimatePresence>
             </div>
 
-            {/* Large Custom SVG Diagram */}
+            {/* High-Craft Interactive Visual Diagram */}
             <div className="lg:col-span-7">
-              <div className="overflow-hidden rounded-[18px] shadow-[0_18px_45px_-20px_rgba(15,45,39,0.5)]">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={activeTab}
-                    initial={{ opacity: 0, scale: 0.985 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.985 }}
-                    transition={{ duration: 0.26, ease: EIRADY_EASE }}
-                  >
-                    {activeTab === 'split' ? (
-                      <FifoPipeDiagramSvg
-                        incomingAmount={incomingAmount}
-                        marchApplied={marchApplied}
-                        aprilApplied={aprilApplied}
-                        aprilRemaining={aprilRemaining}
-                        advanceCredit={advanceCredit}
-                        locale={locale}
-                      />
-                    ) : activeTab === 'deposits' ? (
-                      <DepositVaultDiagramSvg locale={locale} />
-                    ) : (
-                      <AuditReversalDiagramSvg locale={locale} />
-                    )}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeTab}
+                  initial={{ opacity: 0, scale: 0.985 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.985 }}
+                  transition={{ duration: 0.26, ease: EIRADY_EASE }}
+                >
+                  {activeTab === 'split' ? (
+                    <HighCraftFifoVisual
+                      incomingAmount={incomingAmount}
+                      marchApplied={marchApplied}
+                      aprilApplied={aprilApplied}
+                      aprilRemaining={aprilRemaining}
+                      advanceCredit={advanceCredit}
+                      locale={locale}
+                    />
+                  ) : activeTab === 'deposits' ? (
+                    <HighCraftDepositVaultVisual locale={locale} />
+                  ) : (
+                    <HighCraftAuditReversalVisual locale={locale} />
+                  )}
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
         </MotionReveal>
