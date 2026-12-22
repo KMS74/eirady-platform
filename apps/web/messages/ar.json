@@ -570,7 +570,7 @@
     "filteredAllocated": "إجمالي المدفوع",
     "filteredOutstanding": "إجمالي المتبقي",
     "statuses": {
-      "UPCOMING": "جاي قريب",
+      "UPCOMING": "قادم",
       "DUE": "ميعاده النهارده",
       "PARTIALLY_PAID": "مدفوع جزء منه",
       "PAID": "مدفوع بالكامل",

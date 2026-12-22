@@ -570,7 +570,7 @@
     "filteredAllocated": "Total Paid",
     "filteredOutstanding": "Total Remaining",
     "statuses": {
-      "UPCOMING": "Upcoming",
+      "UPCOMING": "Not Due",
       "DUE": "Due Today",
       "PARTIALLY_PAID": "Partially Paid",
       "PAID": "Paid",

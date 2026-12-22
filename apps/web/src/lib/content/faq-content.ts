@@ -109,7 +109,7 @@ export const FAQ_CONTENT: Record<SupportedLocale, FaqPageCopy> = {
         featuredOnHome: true,
         question: 'إزاي مواعيد الإيجار الشهرية بتتعمل لما أفعّل العقد؟',
         answer:
-          'أول ما تفعّل عقد الإيجار وتحدد تاريخ البداية والنهاية وسعر الإيجار الشهري، الشقة بتتحول تلقائياً لـ «مؤجرة» والنظام بيجهّز كل شهور الإيجار طوال مدة العقد، ويحدّث حالتها يومياً (جاي قريب، ميعاده النهارده، مدفوع جزء منه، متأخر، مدفوع).',
+          'أول ما تفعّل عقد الإيجار وتحدد تاريخ البداية والنهاية وسعر الإيجار الشهري، الشقة بتتحول تلقائياً لـ «مؤجرة» والنظام بيجهّز كل شهور الإيجار طوال مدة العقد، ويحدّث حالتها يومياً (قادم، ميعاده النهارده، مدفوع جزء منه، متأخر، مدفوع).',
       },
       {
         id: 'partial-payments',
@@ -266,7 +266,7 @@ export const FAQ_CONTENT: Record<SupportedLocale, FaqPageCopy> = {
         featuredOnHome: true,
         question: 'How are monthly rent dates created when I activate a lease?',
         answer:
-          'Once you activate a lease with start/end dates and a monthly rent amount, the unit automatically becomes Rented and Eirady sets up every monthly rent date across the lease, updating statuses daily (Upcoming, Due Today, Partially Paid, Late, Paid).',
+          'Once you activate a lease with start/end dates and a monthly rent amount, the unit automatically becomes Rented and Eirady sets up every monthly rent date across the lease, updating statuses daily (Not Due, Due Today, Partially Paid, Late, Paid).',
       },
       {
         id: 'partial-payments',
