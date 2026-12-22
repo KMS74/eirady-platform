@@ -164,12 +164,17 @@ export function UserGuideDocument({
                 </p>
               </div>
 
-              <div className="overflow-hidden rounded-xl border border-white/10 bg-[#14202B] md:col-span-5">
+              <div className="relative overflow-hidden rounded-xl border border-emerald-400/20 bg-[#0B1C18] shadow-xl ring-1 ring-inset ring-white/10 md:col-span-5 print:shadow-none">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-linear-to-r from-transparent via-emerald-300/50 to-transparent print:hidden"
+                />
                 <Image
                   src="/brand/guide-cover-illustration.jpg"
                   alt={content.cover.title}
                   width={960}
                   height={540}
+                  unoptimized
                   priority
                   className="h-auto w-full object-cover"
                 />

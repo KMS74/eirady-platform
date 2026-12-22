@@ -2,20 +2,25 @@
 
 import * as React from 'react';
 import type { SupportedLocale } from '@pms/shared';
-import { CheckCircle2, GitBranch, History, Lock } from 'lucide-react';
+import {
+  CheckCircle2,
+  GitBranch,
+  History,
+  Lock,
+  RotateCcw,
+  ShieldCheck,
+  TrendingUp,
+  Wallet,
+} from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useLocale } from 'next-intl';
 import {
+  AnimatedValue,
   EIRADY_EASE,
   EIRADY_SPRING,
   MotionReveal,
 } from '@/components/motion/motion-primitives';
 import { cn } from '@/lib/utils';
-import {
-  AuditReversalDiagramSvg,
-  DepositVaultDiagramSvg,
-  FifoPipeDiagramSvg,
-} from './eirady-illustrations';
 
 type EngineTabKey = 'split' | 'deposits' | 'corrections';
 
@@ -44,88 +49,546 @@ interface EngineCopy {
 
 const COPY: Record<SupportedLocale, EngineCopy> = {
   ar: {
-    title: 'الفكرة المالية التي تميّز إيرادي عن أي جدول عادي',
+    title: '3 مميزات تحميك من أخطاء الحسابات اليومية',
     subtitle:
-      'ثلاث قواعد محاسبية مدمجة داخل النظام تحميك من أخطاء الحسابات اليدوية وتبقي أرقامك مطابقة دائماً.',
-    tryAmountLabel: 'جرّب تسجيل دفعة وشاهد التوزيع التلقائي:',
+      'قواعد ذكية شغالة تلقائياً جوه إيرادي عشان أرقامك تفضل مظبوطة من غير ما تحتاج تكون محاسب.',
+    tryAmountLabel: 'جرّب تسجيل دفعة وشوف التوزيع التلقائي:',
     tabs: {
       split: {
-        label: 'توزيع الأقساط تلقائياً',
-        heading: 'أي دفعة تُسدد المتأخر الأقدم أولاً بدون حسابات يدوية',
+        label: 'توزيع الدفعة تلقائياً',
+        heading: 'أي دفعة بتسدّد الشهر الأقدم الأول من غير حسابات يدوية',
         summary:
-          'سواء دفع المستأجر مبلغاً جزئياً أو أكثر من شهر مرة واحدة، يوزّع إيرادي المبلغ تلقائياً على الأقساط المفتوحة بالترتيب ويحفظ أي فائض كرصيد مقدّم.',
+          'سواء المستأجر دفع جزء من الإيجار أو دفع أكتر من شهر مرة واحدة، إيرادي بيوزّع الفلوس تلقائياً على الشهور الأقدم الأول ويحفظ أي زيادة كرصيد مقدّم.',
         points: [
-          'إغلاق المتأخرات القديمة قبل القسط الحالي تلقائياً',
-          'دعم كامل للدفعات الجزئية وتعدد طرق السداد',
-          'حفظ أي فائض تلقائياً للشهر القادم بدون ضياع',
+          'يسدّد المتأخرات القديمة قبل الشهر الحالي تلقائياً',
+          'يدعم الدفع الجزئي وكل طرق الدفع (كاش، إنستاباي، تحويل)',
+          'يحفظ أي فلوس زيادة للشهر الجاي من غير ما تضيع',
         ],
       },
       deposits: {
-        label: 'خزنة التأمين المنفصلة',
-        heading: 'التأمين معزول تماماً عن إيرادات الإيجار وصافي الربح',
+        label: 'فصل مبلغ التأمين',
+        heading: 'فلوس التأمين منفصلة تماماً عن الإيجار وصافي الربح',
         summary:
-          'مبلغ التأمين أمانة للمستأجر وليس ربحاً — لذلك يحتفظ إيرادي بدفتر مستقل للتأمين يسجل التحصيل وخصومات الصيانة والمبلغ المسترد عند الإخلاء.',
+          'مبلغ التأمين أمانة للمستأجر مش ربح — عشان كده إيرادي بيحسب التأمين لوحده مع تسجيل أي خصم للصيانة والمبلغ اللي هيرجع للمستأجر عند الإخلاء.',
         points: [
-          'لا يضخّم أرباحك الشهرية أو تقارير التدفق النقدي',
-          'توثيق واضح لأي خصم صيانة مع المرفقات',
-          'رصيد مستحق الرد محسوب بدقة لحظة انتهاء العقد',
+          'ما بيخلطش التأمين بأرباحك الشهرية أبداً',
+          'توثيق واضح لأي خصم صيانة مع صورة الفاتورة',
+          'تعرف بالظبط كام هيرجع للمستأجر وقت انتهاء العقد',
         ],
       },
       corrections: {
-        label: 'عكس الأخطاء بأمان',
-        heading: 'أخطأت في رقم دفعة؟ اعكسها بسجل مراجعة واضح بدون حذف',
+        label: 'إلغاء الأخطاء بأمان',
+        heading: 'غلطت في رقم دفعة؟ الغيها بأمان من غير ما تمسح السجل',
         summary:
-          'بدلاً من الحذف الصامت الذي يفسد كشف الحساب، يتيح لك إيرادي عكس أي دفعة خاطئة مع تسجيل السبب وإعادة فتح الأقساط المتأثرة تلقائياً.',
+          'بدل المسح اللي بيلخبط الحسابات، إيرادي بيخليك تلغي أي دفعة غلط مع كتابة السبب ويرجّع الشهور غير مدفوعة تلقائياً.',
         points: [
-          'سجل مراجعة كامل يحفظ القيد الأصلي والعكس والسبب',
-          'إعادة احتساب حالة الأقساط المتأثرة في نفس اللحظة',
-          'مثالي عند مشاركة الحسابات مع شركاء أو محاسب',
+          'يحفظ الدفعة القديمة وسبب الإلغاء والتاريخ',
+          'يرجّع حالة الشهور تلقائياً في نفس اللحظة',
+          'مريح وواضح لو بتشارك الحسابات مع شركاء أو محاسب',
         ],
       },
     },
   },
   en: {
-    title: 'The financial engine that separates Eirady from spreadsheets',
+    title: '3 built-in rules that prevent everyday rent mistakes',
     subtitle:
-      'Three built-in accounting safeguards prevent manual errors and keep every unit balance accurate.',
-    tryAmountLabel: 'Try recording a payment to see automatic splitting:',
+      'Simple automatic checks keep every tenant balance clear without needing any accounting background.',
+    tryAmountLabel: 'Try recording a payment to see how it splits automatically:',
     tabs: {
       split: {
-        label: 'Oldest-First Split',
-        heading: 'Every payment clears oldest arrears first — automatically',
+        label: 'Auto Payment Split',
+        heading: 'Every payment pays the oldest unpaid month first — automatically',
         summary:
-          'Whether a tenant pays partially or covers multiple months at once, Eirady allocates the payment across open schedules in order and keeps any surplus as advance credit.',
+          'Whether a tenant pays part of a month or pays for several months at once, Eirady applies the money in order and saves any extra as an advance balance.',
         points: [
-          'Closes overdue balances before applying to current rent',
-          'Handles partial payments, transfers, and cash effortlessly',
-          'Preserves overpayments safely for the upcoming month',
+          'Pays off late months before covering the current month',
+          'Works smoothly for partial payments, cash, and transfers',
+          'Saves any extra payment safely for next month',
         ],
       },
       deposits: {
-        label: 'Isolated Deposit Vault',
-        heading: 'Security deposits never mix with your monthly rent revenue',
+        label: 'Separate Deposit',
+        heading: 'Security deposits never mix with your monthly rent profit',
         summary:
-          'A tenant deposit is a liability, not income — Eirady tracks collections, repair deductions, and move-out refunds in an isolated vault separate from profit reports.',
+          'A security deposit belongs to the tenant, not your profit — Eirady tracks deposits, repair deductions, and move-out refunds separately from your rent.',
         points: [
-          'Zero distortion in monthly income or net cash flow',
-          'Itemized repair deductions backed by attached receipts',
-          'Exact refundable balance ready on move-out day',
+          'Never makes your monthly profit look artificially high',
+          'Clear record of repair deductions with attached receipts',
+          'Know the exact refund amount on move-out day',
         ],
       },
       corrections: {
-        label: 'Safe Reversal Trail',
-        heading: 'Entered the wrong amount? Reverse it cleanly without deleting history',
+        label: 'Safe Undo',
+        heading: 'Typed the wrong amount? Cancel it safely without losing history',
         summary:
-          'Instead of silent deletes that break reconciliation, Eirady records a documented reversal entry and automatically restores the linked rent schedule balances.',
+          'Instead of deleting records and breaking balances, Eirady cancels the wrong payment with a short note and automatically re-opens the affected months.',
         points: [
-          'Preserves original entry, reversal reason, and timestamp',
-          'Instantly restores unpaid or partial installment states',
-          'Built for clean transparency with co-owners and accountants',
+          'Keeps the original payment, cancel reason, and date',
+          'Automatically updates unpaid month balances right away',
+          'Clear transparency when sharing records with co-owners',
         ],
       },
     },
   },
 };
+
+function EngineCanvasShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="relative overflow-hidden rounded-[20px] border border-emerald-400/20 bg-linear-to-b from-[#0E2620] via-[#091A16] to-[#06120F] p-5 text-white shadow-[0_24px_60px_-22px_rgba(6,24,20,0.62)] ring-1 ring-inset ring-white/[0.06] sm:p-6">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-emerald-300/55 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(167,243,208,0.11)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_90%_85%_at_50%_50%,#000_30%,transparent_100%)]"
+      />
+      <div className="relative z-10">{children}</div>
+    </div>
+  );
+}
+
+function HighCraftFifoVisual({
+  incomingAmount,
+  marchApplied,
+  aprilApplied,
+  aprilRemaining,
+  advanceCredit,
+  locale,
+}: {
+  incomingAmount: number;
+  marchApplied: number;
+  aprilApplied: number;
+  aprilRemaining: number;
+  advanceCredit: number;
+  locale: SupportedLocale;
+}) {
+  const isAr = locale === 'ar';
+  const textDir = isAr ? 'rtl' : 'ltr';
+  const marchPct = Math.round((marchApplied / OVERDUE_MARCH) * 100);
+  const aprilPct = Math.round((aprilApplied / CURRENT_APRIL) * 100);
+  const aprilFull = aprilRemaining === 0;
+  const hasCredit = advanceCredit > 0;
+
+  return (
+    <EngineCanvasShell>
+      <div dir="ltr" className="relative grid items-center gap-4 sm:grid-cols-[0.88fr_1.45fr] sm:gap-6">
+        {/* Desktop Animated Branching Conduits */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 120 240"
+          preserveAspectRatio="none"
+          fill="none"
+          className="pointer-events-none absolute left-[35%] top-0 hidden h-full w-[12%] sm:block"
+        >
+          <motion.path
+            d="M 0 120 C 55 120, 60 38, 120 38"
+            stroke="#34D399"
+            strokeWidth="2.5"
+            strokeDasharray="6 6"
+            strokeLinecap="round"
+            animate={{ strokeDashoffset: [0, -24] }}
+            transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }}
+          />
+          <motion.path
+            d="M 0 120 L 120 120"
+            stroke={aprilFull ? '#34D399' : '#FBBF24'}
+            strokeWidth="2.5"
+            strokeDasharray="6 6"
+            strokeLinecap="round"
+            animate={{ strokeDashoffset: [0, -24] }}
+            transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }}
+          />
+          <motion.path
+            d="M 0 120 C 55 120, 60 202, 120 202"
+            stroke={hasCredit ? '#FBBF24' : '#64748B'}
+            strokeDasharray="5 5"
+            strokeLinecap="round"
+            animate={{
+              strokeOpacity: hasCredit ? 0.95 : 0.28,
+              strokeWidth: hasCredit ? 2.5 : 1.5,
+              strokeDashoffset: hasCredit ? [0, -20] : 0,
+            }}
+            transition={{
+              strokeDashoffset: hasCredit
+                ? { duration: 1.2, repeat: Infinity, ease: 'linear' }
+                : { duration: 0.25 },
+            }}
+          />
+        </svg>
+
+        {/* Source Node: Incoming Payment */}
+        <div
+          dir={textDir}
+          className="relative flex flex-col items-center justify-center rounded-2xl border border-emerald-400/45 bg-emerald-950/65 p-4 text-center shadow-[0_0_28px_-10px_rgba(52,211,153,0.4)] backdrop-blur-md"
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/35">
+            <Wallet className="h-5 w-5" />
+          </span>
+          <p className="mt-2.5 text-[11px] font-semibold text-emerald-200/85">
+            {isAr ? 'الدفعة المسجّلة' : 'Recorded Payment'}
+          </p>
+          <AnimatedValue
+            valueKey={incomingAmount}
+            className="mt-1 font-mono text-xl font-bold text-white tabular-nums"
+          >
+            {formatAmount(incomingAmount, locale)}
+          </AnimatedValue>
+          <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300 ring-1 ring-emerald-400/25">
+            <GitBranch className="h-3 w-3" />
+            <span>{isAr ? 'توزيع تلقائي (الأقدم أولاً)' : 'Auto (Oldest First)'}</span>
+          </span>
+        </div>
+
+        {/* 3 Allocation Target Buckets */}
+        <div dir={textDir} className="space-y-2.5">
+          {/* Bucket 1: March Arrears */}
+          <div className="rounded-xl border border-emerald-400/40 bg-white/[0.045] p-3 backdrop-blur-md">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-white">
+                {isAr ? '1. متبقي مارس (4,000)' : '1. March Late Rent (4,000)'}
+              </span>
+              <span className="font-mono font-bold text-emerald-300 tabular-nums">
+                {formatAmount(marchApplied, locale)}
+              </span>
+            </div>
+            <div className="mt-2 flex items-center gap-2.5">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+                <motion.div
+                  initial={false}
+                  animate={{ width: `${marchPct}%` }}
+                  transition={EIRADY_SPRING}
+                  className="h-full rounded-full bg-linear-to-r from-emerald-500 to-emerald-300"
+                />
+              </div>
+              <span className="shrink-0 text-[10.5px] font-semibold text-emerald-300">
+                {isAr ? '✓ مغلق' : '✓ Closed'}
+              </span>
+            </div>
+          </div>
+
+          {/* Bucket 2: April Rent */}
+          <div
+            className={cn(
+              'rounded-xl border p-3 backdrop-blur-md transition-colors duration-300',
+              aprilFull
+                ? 'border-emerald-400/40 bg-white/[0.045]'
+                : 'border-amber-400/45 bg-amber-950/25',
+            )}
+          >
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-white">
+                {isAr ? '2. إيجار أبريل (12,000)' : '2. April Rent (12,000)'}
+              </span>
+              <span
+                className={cn(
+                  'font-mono font-bold tabular-nums',
+                  aprilFull ? 'text-emerald-300' : 'text-amber-300',
+                )}
+              >
+                {formatAmount(aprilApplied, locale)}
+              </span>
+            </div>
+            <div className="mt-2 flex items-center gap-2.5">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+                <motion.div
+                  initial={false}
+                  animate={{ width: `${aprilPct}%` }}
+                  transition={EIRADY_SPRING}
+                  className={cn(
+                    'h-full rounded-full transition-colors',
+                    aprilFull
+                      ? 'bg-linear-to-r from-emerald-500 to-emerald-300'
+                      : 'bg-linear-to-r from-amber-500 to-amber-300',
+                  )}
+                />
+              </div>
+              <span
+                className={cn(
+                  'shrink-0 text-[10.5px] font-semibold tabular-nums',
+                  aprilFull ? 'text-emerald-300' : 'text-amber-300',
+                )}
+              >
+                {aprilFull
+                  ? isAr
+                    ? '✓ مسدد'
+                    : '✓ Paid'
+                  : isAr
+                    ? `متبقي ${formatAmount(aprilRemaining, locale)}`
+                    : `${formatAmount(aprilRemaining, locale)} left`}
+              </span>
+            </div>
+          </div>
+
+          {/* Bucket 3: Advance Credit */}
+          <motion.div
+            animate={{ opacity: hasCredit ? 1 : 0.48 }}
+            transition={{ duration: 0.25 }}
+            className={cn(
+              'rounded-xl border p-3 backdrop-blur-md transition-colors duration-300',
+              hasCredit
+                ? 'border-amber-400/50 bg-amber-950/30 shadow-[0_0_22px_-10px_rgba(251,191,36,0.35)]'
+                : 'border-white/10 bg-white/[0.025]',
+            )}
+          >
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-white">
+                {isAr ? '3. رصيد مقدّم لمايو' : '3. Advance Balance for May'}
+              </span>
+              <span
+                className={cn(
+                  'font-mono font-bold tabular-nums',
+                  hasCredit ? 'text-amber-300' : 'text-slate-400',
+                )}
+              >
+                {formatAmount(advanceCredit, locale)}
+              </span>
+            </div>
+            <div className="mt-2 flex items-center gap-2.5">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10">
+                <motion.div
+                  initial={false}
+                  animate={{ width: hasCredit ? '100%' : '0%' }}
+                  transition={EIRADY_SPRING}
+                  className="h-full rounded-full bg-linear-to-r from-amber-500 to-amber-300"
+                />
+              </div>
+              <span
+                className={cn(
+                  'shrink-0 text-[10.5px] font-semibold',
+                  hasCredit ? 'text-amber-300' : 'text-slate-400',
+                )}
+              >
+                {hasCredit
+                  ? isAr
+                    ? 'محفوظ تلقائياً'
+                    : 'Saved safely'
+                  : isAr
+                    ? 'لا يوجد فائض'
+                    : 'No surplus'}
+              </span>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </EngineCanvasShell>
+  );
+}
+
+function HighCraftDepositVaultVisual({ locale }: { locale: SupportedLocale }) {
+  const isAr = locale === 'ar';
+
+  return (
+    <EngineCanvasShell>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {/* Left: Operating Profit Ledger */}
+        <div className="flex flex-col justify-between rounded-2xl border border-emerald-400/35 bg-emerald-950/55 p-4 backdrop-blur-md">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+              <TrendingUp className="h-4 w-4" />
+              <span>{isAr ? 'حساب الإيجار والأرباح' : 'Your Monthly Profit'}</span>
+            </span>
+            <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
+              {isAr ? 'دخلك الفعلي' : 'Your Income'}
+            </span>
+          </div>
+
+          <div className="my-4 space-y-2 text-xs">
+            <div className="flex items-center justify-between text-emerald-100/80">
+              <span>{isAr ? 'إيجار محصّل' : 'Rent Collected'}</span>
+              <span className="font-mono font-semibold text-white">
+                {formatAmount(20000, locale)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-emerald-100/80">
+              <span>{isAr ? 'مصاريف صيانة' : 'Repair Expenses'}</span>
+              <span className="font-mono font-semibold text-rose-300">
+                − {formatAmount(1450, locale)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-sm font-bold text-emerald-300">
+              <span>{isAr ? 'صافي الربح' : 'Real Net Profit'}</span>
+              <span className="font-mono">{formatAmount(18550, locale)}</span>
+            </div>
+          </div>
+
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-200/80">
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+            <span>
+              {isAr ? 'ما بيتأثرش بمبلغ التأمين أبداً' : 'Never mixed with deposits'}
+            </span>
+          </p>
+        </div>
+
+        {/* Right: Isolated Deposit Liability Vault */}
+        <div className="flex flex-col justify-between rounded-2xl border border-amber-400/45 bg-amber-950/30 p-4 shadow-[0_0_28px_-12px_rgba(251,191,36,0.3)] backdrop-blur-md">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
+              <Lock className="h-4 w-4" />
+              <span>{isAr ? 'مبلغ التأمين (لوحده)' : 'Security Deposit'}</span>
+            </span>
+            <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
+              {isAr ? 'أمانة منفصلة' : 'Not Profit'}
+            </span>
+          </div>
+
+          <div className="my-4 space-y-2 text-xs">
+            <div className="flex items-center justify-between text-amber-100/85">
+              <span>{isAr ? 'التأمين اللي استلمته' : 'Deposit Received'}</span>
+              <span className="font-mono font-semibold text-white">
+                {formatAmount(24000, locale)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-amber-100/85">
+              <span>{isAr ? 'خصم صيانة موثّق' : 'Repair Deduction'}</span>
+              <span className="font-mono font-semibold text-amber-300">
+                − {formatAmount(1500, locale)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between border-t border-dashed border-amber-400/35 pt-2.5 text-sm font-bold text-amber-300">
+              <span>{isAr ? 'الباقي اللي هيرجع للمستأجر' : 'Amount to Return'}</span>
+              <span className="font-mono">{formatAmount(22500, locale)}</span>
+            </div>
+          </div>
+
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-200/85">
+            <ShieldCheck className="h-3.5 w-3.5 text-amber-400" />
+            <span>
+              {isAr ? 'منفصل تماماً عن الإيجار والأرباح' : 'Kept completely separate'}
+            </span>
+          </p>
+        </div>
+      </div>
+    </EngineCanvasShell>
+  );
+}
+
+function HighCraftAuditReversalVisual({ locale }: { locale: SupportedLocale }) {
+  const isAr = locale === 'ar';
+
+  const entries = isAr
+    ? [
+        {
+          id: '#PAY-412',
+          title: 'الدفعة الأصلية (محفوظة في السجل)',
+          amount: '+15,000 ج.م',
+          badge: 'محفوظة',
+          tone: 'neutral' as const,
+        },
+        {
+          id: '#REV-412',
+          title: 'إلغاء الدفعة — السبب: اتسجلت مرتين بالغلط',
+          amount: '−15,000 ج.م',
+          badge: 'تم الإلغاء',
+          tone: 'amber' as const,
+        },
+        {
+          id: 'SYNC',
+          title: 'رجوع الشهور غير مدفوعة وتحديث الحسابات تلقائياً',
+          amount: 'الحساب مظبوط 100%',
+          badge: 'تم التحديث',
+          tone: 'emerald' as const,
+        },
+      ]
+    : [
+        {
+          id: '#PAY-412',
+          title: 'Original Payment (Kept in History)',
+          amount: '+15,000 EGP',
+          badge: 'Saved',
+          tone: 'neutral' as const,
+        },
+        {
+          id: '#REV-412',
+          title: 'Canceled Payment — Reason: Entered twice by mistake',
+          amount: '−15,000 EGP',
+          badge: 'Canceled',
+          tone: 'amber' as const,
+        },
+        {
+          id: 'SYNC',
+          title: 'Linked rent months re-opened & balances updated automatically',
+          amount: 'Balances Updated',
+          tone: 'emerald' as const,
+          badge: 'Synced',
+        },
+      ];
+
+  return (
+    <EngineCanvasShell>
+      <div className="space-y-2.5">
+        {entries.map((entry, idx) => (
+          <motion.div
+            key={entry.id}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: idx * 0.08, duration: 0.3, ease: EIRADY_EASE }}
+            className={cn(
+              'flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 backdrop-blur-md',
+              entry.tone === 'neutral' && 'border-white/12 bg-white/[0.04]',
+              entry.tone === 'amber' && 'border-amber-400/40 bg-amber-950/25',
+              entry.tone === 'emerald' &&
+                'border-emerald-400/45 bg-emerald-950/55 shadow-[0_0_24px_-10px_rgba(52,211,153,0.35)]',
+            )}
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <span
+                className={cn(
+                  'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg font-mono text-[10px] font-bold',
+                  entry.tone === 'neutral' && 'bg-white/10 text-slate-200',
+                  entry.tone === 'amber' && 'bg-amber-500/20 text-amber-300',
+                  entry.tone === 'emerald' &&
+                    'bg-emerald-500/20 text-emerald-300',
+                )}
+              >
+                {entry.tone === 'amber' ? (
+                  <RotateCcw className="h-4 w-4" />
+                ) : entry.tone === 'emerald' ? (
+                  <CheckCircle2 className="h-4 w-4" />
+                ) : (
+                  <History className="h-4 w-4" />
+                )}
+              </span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-[10.5px] font-bold text-emerald-300/90">
+                    {entry.id}
+                  </span>
+                  <span
+                    className={cn(
+                      'rounded-full px-2 py-0.5 text-[10px] font-semibold',
+                      entry.tone === 'neutral' && 'bg-white/10 text-slate-200',
+                      entry.tone === 'amber' &&
+                        'bg-amber-500/20 text-amber-200',
+                      entry.tone === 'emerald' &&
+                        'bg-emerald-500/20 text-emerald-200',
+                    )}
+                  >
+                    {entry.badge}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs font-semibold text-white">
+                  {entry.title}
+                </p>
+              </div>
+            </div>
+
+            <span
+              className={cn(
+                'font-mono text-xs font-bold tabular-nums',
+                entry.tone === 'neutral' && 'text-slate-300 line-through',
+                entry.tone === 'amber' && 'text-amber-300',
+                entry.tone === 'emerald' && 'text-emerald-300',
+              )}
+            >
+              {entry.amount}
+            </span>
+          </motion.div>
+        ))}
+      </div>
+    </EngineCanvasShell>
+  );
+}
 
 export function FinancialEngineDiagrams() {
   const locale = useLocale() as SupportedLocale;
@@ -284,34 +747,32 @@ export function FinancialEngineDiagrams() {
               </AnimatePresence>
             </div>
 
-            {/* Large Custom SVG Diagram */}
+            {/* High-Craft Interactive Visual Diagram */}
             <div className="lg:col-span-7">
-              <div className="overflow-hidden rounded-[18px] shadow-[0_18px_45px_-20px_rgba(15,45,39,0.5)]">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div
-                    key={activeTab}
-                    initial={{ opacity: 0, scale: 0.985 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.985 }}
-                    transition={{ duration: 0.26, ease: EIRADY_EASE }}
-                  >
-                    {activeTab === 'split' ? (
-                      <FifoPipeDiagramSvg
-                        incomingAmount={incomingAmount}
-                        marchApplied={marchApplied}
-                        aprilApplied={aprilApplied}
-                        aprilRemaining={aprilRemaining}
-                        advanceCredit={advanceCredit}
-                        locale={locale}
-                      />
-                    ) : activeTab === 'deposits' ? (
-                      <DepositVaultDiagramSvg locale={locale} />
-                    ) : (
-                      <AuditReversalDiagramSvg locale={locale} />
-                    )}
-                  </motion.div>
-                </AnimatePresence>
-              </div>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeTab}
+                  initial={{ opacity: 0, scale: 0.985 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.985 }}
+                  transition={{ duration: 0.26, ease: EIRADY_EASE }}
+                >
+                  {activeTab === 'split' ? (
+                    <HighCraftFifoVisual
+                      incomingAmount={incomingAmount}
+                      marchApplied={marchApplied}
+                      aprilApplied={aprilApplied}
+                      aprilRemaining={aprilRemaining}
+                      advanceCredit={advanceCredit}
+                      locale={locale}
+                    />
+                  ) : activeTab === 'deposits' ? (
+                    <HighCraftDepositVaultVisual locale={locale} />
+                  ) : (
+                    <HighCraftAuditReversalVisual locale={locale} />
+                  )}
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
         </MotionReveal>

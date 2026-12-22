@@ -19,7 +19,7 @@ import {
   SITE_DEFAULT_DESCRIPTION,
   SITE_DEFAULT_TITLE,
 } from '@/lib/seo';
-import { jetbrainsMono, notoSansArabic, plusJakartaSans } from './fonts';
+import { jetbrainsMono, notoSansArabic, outfit } from './fonts';
 import './globals.css';
 
 const LOCALE_INIT_SCRIPT = `(function(){try{var m=document.cookie.match(/(?:^|; )${AUTH_COOKIE_NAMES.LOCALE}=([^;]+)/);var l=m?decodeURIComponent(m[1]):'${DEFAULT_LOCALE}';if(l==='en'||l==='ar'){document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';}}catch(e){}})();`;
@@ -137,7 +137,7 @@ export default function RootLayout({
     <html
       lang={DEFAULT_LOCALE}
       dir={defaultDir}
-      className={`${notoSansArabic.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+      className={`${notoSansArabic.variable} ${outfit.variable} ${jetbrainsMono.variable}`}
       suppressHydrationWarning
     >
       <head>

@@ -1640,62 +1640,101 @@ export function AuditReversalDiagramSvg({
 }
 
 /**
- * 4 Minimalist Spot SVG Illustrations for the Simplified 2x2 Capabilities Grid.
+ * 4 High-Craft Spot SVG Illustrations for the Interactive Capabilities Explorer.
  */
 export function ReportsSpotSvg({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 112 76" fill="none" aria-hidden="true" className={cn('h-16 w-auto shrink-0', className)}>
-      <rect width="112" height="76" rx="12" fill="#0F2D27" />
-      <rect x="14" y="42" width="12" height="20" rx="3" fill="#10B981" fillOpacity="0.55" />
-      <rect x="32" y="32" width="12" height="30" rx="3" fill="#10B981" fillOpacity="0.8" />
-      <rect x="50" y="20" width="12" height="42" rx="3" fill="#34D399" />
-      <rect x="72" y="16" width="26" height="46" rx="6" fill="#091C18" stroke="#34D399" strokeOpacity="0.45" />
-      <line x1="78" y1="26" x2="92" y2="26" stroke="#A7F3D0" strokeWidth="2" strokeLinecap="round" />
-      <line x1="78" y1="34" x2="88" y2="34" stroke="#6EE7B7" strokeOpacity="0.6" strokeWidth="2" strokeLinecap="round" />
-      <rect x="78" y="44" width="14" height="10" rx="3" fill="#10B981" />
+    <svg viewBox="0 0 112 76" fill="none" aria-hidden="true" className={cn('h-16 w-auto shrink-0 drop-shadow-sm', className)}>
+      <defs>
+        <linearGradient id="spot-bg-1" x1="0" y1="0" x2="112" y2="76" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#12342B" />
+          <stop offset="100%" stopColor="#071612" />
+        </linearGradient>
+        <linearGradient id="spot-bar-1" x1="0" y1="18" x2="0" y2="62" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#6EE7B7" />
+          <stop offset="100%" stopColor="#059669" />
+        </linearGradient>
+      </defs>
+      <rect width="112" height="76" rx="13" fill="url(#spot-bg-1)" />
+      <rect x="0.75" y="0.75" width="110.5" height="74.5" rx="12.25" stroke="#34D399" strokeOpacity="0.28" strokeWidth="1.2" />
+      <rect x="14" y="42" width="12" height="20" rx="3.5" fill="#10B981" fillOpacity="0.5" />
+      <rect x="31" y="31" width="12" height="31" rx="3.5" fill="#10B981" fillOpacity="0.82" />
+      <rect x="48" y="18" width="12" height="44" rx="3.5" fill="url(#spot-bar-1)" />
+      <rect x="70" y="15" width="28" height="47" rx="7" fill="#081A16" stroke="#34D399" strokeOpacity="0.45" strokeWidth="1.2" />
+      <line x1="77" y1="25" x2="91" y2="25" stroke="#A7F3D0" strokeWidth="2.2" strokeLinecap="round" />
+      <line x1="77" y1="33" x2="87" y2="33" stroke="#6EE7B7" strokeOpacity="0.65" strokeWidth="2" strokeLinecap="round" />
+      <rect x="76" y="43" width="16" height="11" rx="3.5" fill="#10B981" />
+      <path d="M 81 48.5 L 83.5 51 L 87.5 46.5" stroke="#062019" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
 export function ReceiptSpotSvg({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 112 76" fill="none" aria-hidden="true" className={cn('h-16 w-auto shrink-0', className)}>
-      <rect width="112" height="76" rx="12" fill="#0F2D27" />
-      <rect x="18" y="12" width="46" height="52" rx="7" fill="#F4F7F6" />
-      <rect x="26" y="22" width="30" height="5" rx="2.5" fill="#0F2D27" />
-      <rect x="26" y="32" width="22" height="4" rx="2" fill="#64748B" />
-      <rect x="26" y="42" width="28" height="4" rx="2" fill="#10B981" />
-      <circle cx="78" cy="44" r="18" fill="#10B981" />
-      <path d="M 71 44 L 75.5 48.5 L 85.5 38.5" stroke="#062019" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 112 76" fill="none" aria-hidden="true" className={cn('h-16 w-auto shrink-0 drop-shadow-sm', className)}>
+      <defs>
+        <linearGradient id="spot-bg-2" x1="0" y1="0" x2="112" y2="76" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#12342B" />
+          <stop offset="100%" stopColor="#071612" />
+        </linearGradient>
+        <linearGradient id="spot-badge-2" x1="60" y1="26" x2="96" y2="62" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#34D399" />
+          <stop offset="100%" stopColor="#059669" />
+        </linearGradient>
+      </defs>
+      <rect width="112" height="76" rx="13" fill="url(#spot-bg-2)" />
+      <rect x="0.75" y="0.75" width="110.5" height="74.5" rx="12.25" stroke="#34D399" strokeOpacity="0.28" strokeWidth="1.2" />
+      <rect x="16" y="12" width="48" height="52" rx="8" fill="#F8FAFC" />
+      <rect x="24" y="21" width="32" height="5" rx="2.5" fill="#0F2D27" />
+      <rect x="24" y="31" width="22" height="4" rx="2" fill="#94A3B8" />
+      <rect x="24" y="41" width="28" height="4.5" rx="2.25" fill="#10B981" />
+      <rect x="24" y="50" width="18" height="3.5" rx="1.75" fill="#CBD5E1" />
+      <circle cx="79" cy="44" r="18" fill="url(#spot-badge-2)" stroke="#A7F3D0" strokeOpacity="0.45" strokeWidth="1.2" />
+      <path d="M 72 44 L 76.5 48.5 L 86.5 38.5" stroke="#062019" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
 export function VaultSpotSvg({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 112 76" fill="none" aria-hidden="true" className={cn('h-16 w-auto shrink-0', className)}>
-      <rect width="112" height="76" rx="12" fill="#0F2D27" />
-      <rect x="16" y="20" width="52" height="38" rx="8" fill="#123830" stroke="#34D399" strokeOpacity="0.45" />
-      <rect x="24" y="30" width="24" height="4" rx="2" fill="#A7F3D0" />
-      <rect x="24" y="40" width="18" height="4" rx="2" fill="#6EE7B7" fillOpacity="0.6" />
-      <circle cx="78" cy="40" r="18" fill="#091C18" stroke="#F59E0B" strokeWidth="2" />
-      <rect x="71" y="39" width="14" height="10" rx="2.5" stroke="#FBBF24" strokeWidth="2" />
-      <path d="M 74 39 V 35.5 C 74 33.5 75.8 32 78 32 C 80.2 32 82 33.5 82 35.5 V 39" stroke="#FBBF24" strokeWidth="2" strokeLinecap="round" />
+    <svg viewBox="0 0 112 76" fill="none" aria-hidden="true" className={cn('h-16 w-auto shrink-0 drop-shadow-sm', className)}>
+      <defs>
+        <linearGradient id="spot-bg-3" x1="0" y1="0" x2="112" y2="76" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#12342B" />
+          <stop offset="100%" stopColor="#071612" />
+        </linearGradient>
+      </defs>
+      <rect width="112" height="76" rx="13" fill="url(#spot-bg-3)" />
+      <rect x="0.75" y="0.75" width="110.5" height="74.5" rx="12.25" stroke="#34D399" strokeOpacity="0.28" strokeWidth="1.2" />
+      <rect x="15" y="18" width="52" height="40" rx="8" fill="#0C2922" stroke="#34D399" strokeOpacity="0.45" strokeWidth="1.2" />
+      <rect x="23" y="28" width="26" height="4.5" rx="2.25" fill="#A7F3D0" />
+      <rect x="23" y="38" width="18" height="4" rx="2" fill="#6EE7B7" fillOpacity="0.6" />
+      <rect x="23" y="47" width="32" height="3" rx="1.5" fill="#34D399" fillOpacity="0.35" />
+      <circle cx="79" cy="40" r="18" fill="#171E16" stroke="#F59E0B" strokeOpacity="0.85" strokeWidth="1.8" />
+      <rect x="72" y="39" width="14" height="10.5" rx="2.5" stroke="#FBBF24" strokeWidth="2" />
+      <path d="M 75 39 V 35.5 C 75 33.5 76.8 32 79 32 C 81.2 32 83 33.5 83 35.5 V 39" stroke="#FBBF24" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }
 
 export function AlertsUnitsSpotSvg({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 112 76" fill="none" aria-hidden="true" className={cn('h-16 w-auto shrink-0', className)}>
-      <rect width="112" height="76" rx="12" fill="#0F2D27" />
-      <rect x="16" y="16" width="24" height="18" rx="4" fill="#10B981" />
-      <rect x="44" y="16" width="24" height="18" rx="4" fill="#22C58E" fillOpacity="0.55" />
-      <rect x="16" y="40" width="24" height="18" rx="4" fill="#10B981" fillOpacity="0.8" />
-      <rect x="44" y="40" width="24" height="18" rx="4" fill="#091C18" stroke="#34D399" strokeOpacity="0.5" />
-      <circle cx="84" cy="38" r="16" fill="#10B981" fillOpacity="0.18" stroke="#34D399" strokeOpacity="0.6" />
+    <svg viewBox="0 0 112 76" fill="none" aria-hidden="true" className={cn('h-16 w-auto shrink-0 drop-shadow-sm', className)}>
+      <defs>
+        <linearGradient id="spot-bg-4" x1="0" y1="0" x2="112" y2="76" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#12342B" />
+          <stop offset="100%" stopColor="#071612" />
+        </linearGradient>
+      </defs>
+      <rect width="112" height="76" rx="13" fill="url(#spot-bg-4)" />
+      <rect x="0.75" y="0.75" width="110.5" height="74.5" rx="12.25" stroke="#34D399" strokeOpacity="0.28" strokeWidth="1.2" />
+      <rect x="15" y="16" width="24" height="18" rx="4.5" fill="#10B981" />
+      <rect x="43" y="16" width="24" height="18" rx="4.5" fill="#22C58E" fillOpacity="0.58" />
+      <rect x="15" y="40" width="24" height="18" rx="4.5" fill="#34D399" fillOpacity="0.82" />
+      <rect x="43" y="40" width="24" height="18" rx="4.5" fill="#081A16" stroke="#34D399" strokeOpacity="0.5" strokeWidth="1.2" />
+      <circle cx="84" cy="38" r="16.5" fill="#10B981" fillOpacity="0.16" stroke="#34D399" strokeOpacity="0.6" strokeWidth="1.4" />
       <path d="M 84 29 C 80.5 29 78 31.5 78 35 V 40 L 76 43 H 92 L 90 40 V 35 C 90 31.5 87.5 29 84 29 Z" fill="#34D399" />
-      <circle cx="92" cy="28" r="4" fill="#F59E0B" />
+      <circle cx="92" cy="27.5" r="4.2" fill="#F59E0B" stroke="#071612" strokeWidth="1.5" />
     </svg>
   );
 }

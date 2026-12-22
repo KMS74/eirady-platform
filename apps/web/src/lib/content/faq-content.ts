@@ -107,60 +107,60 @@ export const FAQ_CONTENT: Record<SupportedLocale, FaqPageCopy> = {
         id: 'auto-schedules',
         category: 'leases-payments',
         featuredOnHome: true,
-        question: 'كيف يتم إنشاء جداول الاستحقاق الشهرية عند تفعيل العقد؟',
+        question: 'إزاي مواعيد الإيجار الشهرية بتتعمل لما أفعّل العقد؟',
         answer:
-          'بمجرد تفعيل عقد إيجار بتاريخ بداية ونهاية وقيمة إيجار شهري، تتحول حالة الوحدة تلقائياً إلى "مشغولة" ويقوم النظام بتوليد جميع أقساط الإيجار المستحقة طوال مدة العقد، ثم يحدّث حالتها يومياً (قادم، مستحق، مدفوع جزئياً، متأخر، مدفوع).',
+          'أول ما تفعّل عقد الإيجار وتحدد تاريخ البداية والنهاية وسعر الإيجار الشهري، الشقة بتتحول تلقائياً لـ «مؤجرة» والنظام بيجهّز كل شهور الإيجار طوال مدة العقد، ويحدّث حالتها يومياً (قادم، ميعاده النهارده، مدفوع جزء منه، متأخر، مدفوع).',
       },
       {
         id: 'partial-payments',
         category: 'leases-payments',
         featuredOnHome: true,
-        question: 'ماذا يحدث إذا دفع المستأجر مبلغاً جزئياً أو أكثر من قسط واحد؟',
+        question: 'إيه اللي بيحصل لو المستأجر دفع جزء من الإيجار أو دفع أكتر من شهر مرة واحدة؟',
         answer:
-          'عند تسجيل دفعة، يدعم إيرادي التوزيع التلقائي على الأقساط الأقدم أولاً (FIFO) أو التوزيع اليدوي حسب اختيارك. إذا دفع المستأجر أقل من القسط يصبح القسط "مدفوع جزئياً" مع متابعة المتبقي تلقائياً، وإذا دفع أكثر يُحفظ الفائض كـ "رصيد غير مخصص" جاهز لتغطية الأقساط القادمة.',
+          'لما تسجّل دفعة، إيرادي بيديك خيارين: التوزيع التلقائي (يسدّد الشهر الأقدم الأول) أو اختيار الشهور بنفسك. لو المستأجر دفع أقل من الإيجار، الشهر بيتسجّل «مدفوع جزء منه» والباقي يفضل متسجّل تلقائياً، ولو دفع زيادة بتتحفظ كـ «رصيد مقدّم» للشهور الجاية.',
       },
       {
         id: 'rent-increase',
         category: 'leases-payments',
-        question: 'هل يمكنني تعديل قيمة الإيجار (الزيادة السنوية) دون إفساد الأشهر السابقة؟',
+        question: 'هل أقدر أعدّل سعر الإيجار (الزيادة السنوية) من غير ما أبوظ الشهور القديمة؟',
         answer:
-          'نعم. ميزة تعديل الإيجار تطبّق القيمة الجديدة ابتداءً من الشهر الذي تحدده على الأقساط المستقبلية غير المسددة فقط، مع الحفاظ الكامل على دقة الأقساط والمدفوعات السابقة دون أي تغيير بأثر رجعي.',
+          'أيوه. ميزة «تعديل سعر الإيجار» بتطبّق السعر الجديد بداية من الشهر اللي تختاره على الشهور الجاية اللي لسه ماتدفعتش بس، والشهور والدفعات القديمة بتفضل زي ما هي بدون أي تغيير.',
       },
       {
         id: 'wrong-payment',
         category: 'leases-payments',
-        question: 'كيف أصحح دفعة أو مصروفاً تم تسجيله بالخطأ؟',
+        question: 'إزاي أصلّح دفعة أو مصروف اتسجل بالغلط؟',
         answer:
-          'حفاظاً على الانضباط المحاسبي، لا يقوم إيرادي بالحذف الصامت للقيود المالية. بدلاً من ذلك تنفّذ عملية "عكس قيد" مع ذكر السبب؛ فيُسجّل قيد عكس موثّق ويعود القسط المرتبط مفتوحاً فوراً لتسجيل المبلغ الصحيح.',
+          'عشان حساباتك تفضل سليمة ومفيش حاجة تضيع، إيرادي ما بيمسحش الدفعات فجأة. بدل كده بتضغط «إلغاء الدفعة» وتكتب السبب البسيط؛ فترجع الشهور غير مدفوعة فوراً وتقدر تسجّل الرقم الصح مع حفظ السجل.',
       },
       {
         id: 'whatsapp-receipts',
         category: 'leases-payments',
-        question: 'هل يمكن إرسال إيصال سداد للمستأجر على واتساب أو طباعته؟',
+        question: 'هل أقدر أبعت إيصال دفع للمستأجر على واتساب أو أطبعه؟',
         answer:
-          'نعم. لكل دفعة مسجّلة صفحة إيصال رسمي جاهزة للطباعة أو الحفظ كملف PDF، مع زر نسخ رسالة إيصال منسّقة أو مشاركتها مباشرة عبر واتساب برقم هاتف المستأجر.',
+          'أيوه. لكل دفعة بتسجلها صفحة إيصال دفع إيجار جاهزة للطباعة أو الحفظ كـ PDF، مع زر نسخ رسالة منسّقة أو إرسالها مباشرة لرقم المستأجر على واتساب.',
       },
       {
         id: 'deposit-isolation',
         category: 'deposits-reports',
         featuredOnHome: true,
-        question: 'كيف يتعامل إيرادي مع مبلغ التأمين عند بداية ونهاية العقد؟',
+        question: 'إيرادي بيتعامل إزاي مع مبلغ التأمين في بداية ونهاية العقد؟',
         answer:
-          'يفصل إيرادي مبلغ التأمين تماماً عن إيراد الإيجار في سجل أمانات مستقل لكل عقد. يمكنك تسجيل تحصيل التأمين، خصم تكلفة تلفيات أو صيانة عند الإخلاء، وردّ المتبقي للمستأجر، دون أن يرفع التأمين صافي أرباحك بشكل وهمي.',
+          'إيرادي بيفصل مبلغ التأمين تماماً عن الإيجار والأرباح. تقدر تسجّل استلام التأمين، وأي خصم صيانة أو متأخرات وقت الإخلاء، ورجوع الباقي للمستأجر من غير ما التأمين يغيّر حساب أرباحك الشهرية.',
       },
       {
         id: 'expenses-profit',
         category: 'deposits-reports',
-        question: 'هل يمكن تسجيل مصروفات على العمارة بالكامل أو على وحدة محددة؟',
+        question: 'هل أقدر أسجّل مصاريف على العمارة كلها أو على شقة معينة؟',
         answer:
-          'نعم. عند تسجيل أي مصروف (صيانة، مرافق، نظافة، ضرائب أو رسوم) يمكنك ربطه بالعقار بالكامل أو بوحدة محددة مع إرفاق صورة الفاتورة أو ملف PDF، ليُخصم تلقائياً في تقرير ربحية العقار وصافي التدفق النقدي.',
+          'أيوه. أي مصروف (صيانة، كهرباء ومياه، نظافة، رسوم) تقدر تربطه بالعمارة كلها أو بشقة محددة مع رفع صورة الفاتورة، وبيتخصم تلقائياً في تقرير أرباح العقار وصافي الربح.',
       },
       {
         id: 'six-reports',
         category: 'deposits-reports',
-        question: 'ما هي التقارير المالية الستة المتاحة وكيف أصدّرها؟',
+        question: 'إيه هي التقارير الستة المتاحة وإزاي أصدّرها Excel؟',
         answer:
-          'يوفر إيرادي 6 تقارير مالية: (1) تحصيل الإيجار، (2) الأرصدة المستحقة، (3) المتأخرات، (4) المصروفات، (5) ربحية كل عقار، و(6) التدفق النقدي الشهري. ويمكن تصدير التقارير بضغطة زر إلى CSV و Excel باللغتين العربية والإنجليزية.',
+          'إيرادي بيدّيك 6 تقارير واضحة: (1) الإيجار المحصّل، (2) المبالغ المتبقية، (3) الإيجارات المتأخرة، (4) المصاريف، (5) أرباح كل عقار، و(6) صافي الربح الشهري. وتقدر تحمّلها بضغطة واحدة لملف Excel أو CSV بالعربي أو الإنجليزي.',
       },
       {
         id: 'free-trial',
@@ -264,9 +264,9 @@ export const FAQ_CONTENT: Record<SupportedLocale, FaqPageCopy> = {
         id: 'auto-schedules',
         category: 'leases-payments',
         featuredOnHome: true,
-        question: 'How are monthly rent schedules generated when I activate a lease?',
+        question: 'How are monthly rent dates created when I activate a lease?',
         answer:
-          'Once you activate a lease with start/end dates and a monthly rent amount, the unit automatically switches to Occupied and Eirady generates every monthly receivable across the contract term, updating statuses daily (Upcoming, Due, Partially Paid, Overdue, Paid).',
+          'Once you activate a lease with start/end dates and a monthly rent amount, the unit automatically becomes Rented and Eirady sets up every monthly rent date across the lease, updating statuses daily (Not Due, Due Today, Partially Paid, Late, Paid).',
       },
       {
         id: 'partial-payments',
@@ -274,21 +274,21 @@ export const FAQ_CONTENT: Record<SupportedLocale, FaqPageCopy> = {
         featuredOnHome: true,
         question: 'What happens when a tenant pays a partial amount or pays for multiple months?',
         answer:
-          'Eirady supports automatic oldest-first (FIFO) allocation or manual schedule picking. Partial transfers mark the period Partially Paid and keep tracking the exact remainder; overpayments are saved as Unallocated Credit ready to cover future schedules.',
+          'Eirady can automatically pay the oldest unpaid month first, or let you choose specific months yourself. Partial payments mark the month as Partially Paid and track the exact balance left; extra money is saved as an Advance Balance for upcoming months.',
       },
       {
         id: 'rent-increase',
         category: 'leases-payments',
         question: 'Can I apply an annual rent increase without changing past months?',
         answer:
-          'Yes. The rent amendment flow updates only future unpaid schedules starting from the effective period you pick, keeping all historical invoices and receipts completely untouched.',
+          'Yes. Updating the rent price applies only to upcoming unpaid months starting from the month you pick, leaving all past months and receipts untouched.',
       },
       {
         id: 'wrong-payment',
         category: 'leases-payments',
-        question: 'How do I correct a payment or expense entered by mistake?',
+        question: 'How do I fix a payment or expense entered by mistake?',
         answer:
-          'To protect accounting integrity, Eirady never silently deletes posted financial entries. Instead, you trigger a documented reversal with a reason; the linked rent schedule automatically reopens so you can record the corrected figure.',
+          'To keep your history accurate, Eirady never silently deletes payments. Instead, you click Cancel Payment with a short reason; the affected rent month automatically reopens so you can record the correct amount.',
       },
       {
         id: 'whatsapp-receipts',
@@ -303,21 +303,21 @@ export const FAQ_CONTENT: Record<SupportedLocale, FaqPageCopy> = {
         featuredOnHome: true,
         question: 'How does Eirady track security deposits separately from rental income?',
         answer:
-          'Security deposits live in an isolated liability vault per lease. You can log collection, maintenance deductions, and move-out refunds without ever inflating your monthly rent collection or net profit figures.',
+          'Security deposits are tracked completely separately for each lease. You can record receiving the deposit, any repair deductions, and move-out refunds without ever mixing them into your monthly rent or net profit.',
       },
       {
         id: 'expenses-profit',
         category: 'deposits-reports',
         question: 'Can I assign expenses to a whole building or to a specific unit?',
         answer:
-          'Yes. Every operating expense (maintenance, repairs, utilities, cleaning, taxes) can be tagged to the whole property or a specific unit with an attached invoice image or PDF, automatically feeding property profitability and net cash flow.',
+          'Yes. Every expense (maintenance, repairs, utilities, cleaning, taxes) can be linked to the whole property or a specific unit with an attached receipt photo or PDF, automatically updating your profit by property and monthly net profit.',
       },
       {
         id: 'six-reports',
         category: 'deposits-reports',
-        question: 'Which financial reports are included and what formats can I export?',
+        question: 'Which reports are included and what formats can I export?',
         answer:
-          'Eirady provides 6 live reports: Rent Collection, Outstanding Balances, Overdue Rent, Expenses, Property Profitability, and Monthly Cash Flow — exportable in one click to Arabic or English CSV and Excel.',
+          'Eirady provides 6 clear reports: Rent Collected, Unpaid Balances, Late Rent, Expenses, Profit by Property, and Monthly Net Profit — exportable in one click to Arabic or English CSV and Excel.',
       },
       {
         id: 'free-trial',
