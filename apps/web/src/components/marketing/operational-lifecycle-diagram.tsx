@@ -33,63 +33,63 @@ interface HowItWorksCopy {
 
 const COPY: Record<SupportedLocale, HowItWorksCopy> = {
   ar: {
-    title: 'كيف يعمل إيرادي في 3 خطوات بسيطة',
+    title: 'إزاي إيرادي بيشتغل في 3 خطوات بسيطة',
     subtitle:
-      'بدلاً من جداول Excel ومحادثات واتساب المتفرقة، يربط إيرادي وحداتك وعقودك وتحصيلك في دورة مالية واحدة واضحة.',
+      'بدل جداول Excel ورسايل واتساب المتفرقة، إيرادي بيجمع شققك وعقودك وإيجاراتك ومصاريفك في مكان واحد واضح.',
     steps: [
       {
         num: '01',
         title: 'سجّل عقاراتك وعقودك مرة واحدة',
         description:
-          'أضف الوحدات والأدوار وسجّل العقد — فيقوم النظام بتوليد جدول الأقساط الشهرية وتنبيهات الاستحقاق تلقائياً.',
+          'أضف الشقق والأدوار وسجّل العقد — والنظام يجهّز مواعيد الإيجار الشهرية وتنبيهات الدفع تلقائياً.',
       },
       {
         num: '02',
-        title: 'حصّل الإيجار بذكاء وافصل التأمين',
+        title: 'سجّل الإيجار بسهولة وافصل التأمين',
         description:
-          'سجّل أي دفعة (كاملة أو جزئية) ليوزّعها إيرادي على الأقدم أولاً، مع إبقاء مبلغ التأمين في خزنة منفصلة تماماً.',
+          'سجّل أي دفعة (كاملة أو جزء منها) وإيرادي يسدّد الشهر الأقدم الأول، مع حفظ مبلغ التأمين لوحده بعيد عن الإيجار.',
       },
       {
         num: '03',
-        title: 'تابع صافي الربح وشارك الإيصال',
+        title: 'اعرف صافي ربحك وابعت الإيصال',
         description:
-          'أضف مصروفات الصيانة لتعرف صافي ربح كل عقار بدقة، وأرسل إيصال السداد عبر واتساب أو صدّر تقارير Excel.',
+          'سجّل مصاريف الصيانة عشان تعرف صافي ربح كل عقار بدقة، وابعت إيصال الدفع على واتساب أو حمّل تقارير Excel.',
       },
     ],
     highlights: [
-      'متأخرات وتنبيهات تُحدّث تلقائياً بدون مراجعة يدوية',
-      'التأمين لا يختلط أبداً مع إيراد الإيجار الشهري',
-      'إيصالات PDF وتقارير محاسبية جاهزة بضغطة واحدة',
+      'تنبيهات تلقائية للإيجارات المتأخرة من غير مراجعة يدوية',
+      'مبلغ التأمين منفصل تماماً وما بيختلطش بأرباح الإيجار',
+      'إيصالات PDF وتقارير Excel جاهزة بضغطة واحدة',
     ],
   },
   en: {
-    title: 'How Eirady works in 3 clear steps',
+    title: 'How Eirady works in 3 simple steps',
     subtitle:
-      'Replace fragile spreadsheets and scattered WhatsApp receipts with one connected property & cash-flow workflow.',
+      'Replace messy spreadsheets and scattered WhatsApp chats with one simple place for your units, rent, and profit.',
     steps: [
       {
         num: '01',
         title: 'Add properties, units & leases once',
         description:
-          'Set up your buildings, floors, and lease terms — Eirady generates every monthly rent schedule automatically.',
+          'Add your buildings, floors, and lease dates — Eirady sets up every monthly rent date automatically.',
       },
       {
         num: '02',
-        title: 'Collect rent smartly & isolate deposits',
+        title: 'Record rent & keep deposits separate',
         description:
-          'Record full or partial payments to auto-clear oldest arrears first, while security deposits remain in their own vault.',
+          'Record full or partial payments to automatically cover the oldest unpaid month first, while deposits stay separate.',
       },
       {
         num: '03',
-        title: 'See real net profit & share receipts',
+        title: 'See your real profit & share receipts',
         description:
-          'Log maintenance expenses to see true net cash flow per property, share WhatsApp receipts, or export Excel reports.',
+          'Log repair expenses to see your real profit per building, send WhatsApp receipts, or export Excel reports.',
       },
     ],
     highlights: [
-      'Arrears & schedules update automatically every morning',
-      'Security deposits never distort your monthly rent profit',
-      'Printable PDF receipts & Excel exports in one click',
+      'Late rent alerts update automatically every morning',
+      'Security deposits never mix with your monthly rent profit',
+      'Printable PDF receipts & Excel reports in one click',
     ],
   },
 };
@@ -217,8 +217,8 @@ function StepTwoVisual({ isAr }: { isAr: boolean }) {
             </p>
           </div>
         </div>
-        <span className="rounded-md bg-emerald-400/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
-          FIFO
+        <span className="rounded-md bg-emerald-400/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+          {isAr ? 'تلقائي' : 'Auto'}
         </span>
       </div>
 
@@ -227,7 +227,7 @@ function StepTwoVisual({ isAr }: { isAr: boolean }) {
         <div className="rounded-xl border border-emerald-400/35 bg-emerald-950/60 p-2.5">
           <div className="flex items-center justify-between gap-1">
             <span className="text-[10px] font-semibold text-emerald-200">
-              {isAr ? 'إيراد الإيجار' : 'Rent Cleared'}
+              {isAr ? 'إيجار مسدّد' : 'Rent Paid'}
             </span>
             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
           </div>
@@ -248,7 +248,7 @@ function StepTwoVisual({ isAr }: { isAr: boolean }) {
         <div className="rounded-xl border border-amber-400/40 bg-amber-950/30 p-2.5">
           <div className="flex items-center justify-between gap-1">
             <span className="text-[10px] font-semibold text-amber-200">
-              {isAr ? 'خزنة التأمين' : 'Deposit Vault'}
+              {isAr ? 'مبلغ التأمين' : 'Deposit'}
             </span>
             <Lock className="h-3.5 w-3.5 text-amber-300" />
           </div>
@@ -256,7 +256,7 @@ function StepTwoVisual({ isAr }: { isAr: boolean }) {
             {isAr ? '12,000 ج.م' : '12,000 EGP'}
           </p>
           <p className="mt-1.5 text-[9.5px] font-semibold text-amber-300">
-            {isAr ? 'معزول عن الأرباح' : 'Off profit ledger'}
+            {isAr ? 'منفصل عن الأرباح' : 'Separate from profit'}
           </p>
         </div>
       </div>
