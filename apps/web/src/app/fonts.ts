@@ -1,7 +1,7 @@
 import {
   JetBrains_Mono,
   Noto_Sans_Arabic,
-  Plus_Jakarta_Sans,
+  Outfit,
 } from 'next/font/google';
 
 export const notoSansArabic = Noto_Sans_Arabic({
@@ -11,7 +11,7 @@ export const notoSansArabic = Noto_Sans_Arabic({
   variable: '--font-arabic',
 });
 
-export const plusJakartaSans = Plus_Jakarta_Sans({
+export const outfit = Outfit({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700', '800'],
   display: 'swap',
