@@ -180,7 +180,7 @@ function InteractiveFeaturePreview({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-xs font-semibold text-emerald-300">
-              {isAr ? 'تقرير التدفق النقدي الشهري' : 'Monthly Cash Flow Report'}
+              {isAr ? 'تقرير صافي الربح الشهري' : 'Monthly Net Profit Report'}
             </p>
             <p className="font-mono text-2xl font-bold text-white tabular-nums">
               {isAr ? '+114,200 ج.م' : '+114,200 EGP'}
@@ -245,11 +245,11 @@ function InteractiveFeaturePreview({
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-xs bg-amber-400" />
-                {isAr ? 'مصروفات الصيانة' : 'Expenses'}
+                {isAr ? 'مصاريف الصيانة' : 'Expenses'}
               </span>
             </div>
             <span className="font-mono font-semibold text-emerald-300">
-              {isAr ? 'التأمين معزول' : 'Deposits Isolated'}
+              {isAr ? 'التأمين منفصل' : 'Deposits Separate'}
             </span>
           </div>
         </div>
@@ -264,7 +264,7 @@ function InteractiveFeaturePreview({
           <div className="flex items-center justify-between border-b border-white/10 pb-3">
             <div>
               <p className="text-[11px] font-semibold text-emerald-300">
-                {isAr ? 'سند تحصيل رسمي #RCP-1042' : 'Official Receipt #RCP-1042'}
+                {isAr ? 'إيصال دفع إيجار #RCP-1042' : 'Rent Receipt #RCP-1042'}
               </p>
               <p className="mt-0.5 font-display text-sm font-bold text-white">
                 {isAr ? 'عمارة النيل • شقة 4B' : 'Nile Residence • Unit 4B'}
@@ -277,13 +277,13 @@ function InteractiveFeaturePreview({
 
           <div className="mt-3.5 space-y-2 text-xs">
             <div className="flex items-center justify-between text-emerald-100/80">
-              <span>{isAr ? 'قسط مارس (متأخر)' : 'March Arrears'}</span>
+              <span>{isAr ? 'متأخر شهر مارس' : 'March Late Rent'}</span>
               <span className="font-mono font-semibold text-white">
                 {isAr ? '4,000 ج.م' : '4,000 EGP'}
               </span>
             </div>
             <div className="flex items-center justify-between text-emerald-100/80">
-              <span>{isAr ? 'قسط أبريل (الحالي)' : 'April Rent'}</span>
+              <span>{isAr ? 'إيجار شهر أبريل' : 'April Rent'}</span>
               <span className="font-mono font-semibold text-white">
                 {isAr ? '12,000 ج.م' : '12,000 EGP'}
               </span>
@@ -393,20 +393,20 @@ function InteractiveFeaturePreview({
   // alerts
   const units = isAr
     ? [
-        { num: '101', status: 'paid', label: 'مسدد' },
-        { num: '102', status: 'paid', label: 'مسدد' },
-        { num: '201', status: 'due', label: 'مستحق قريباً' },
+        { num: '101', status: 'paid', label: 'مدفوع' },
+        { num: '102', status: 'paid', label: 'مدفوع' },
+        { num: '201', status: 'due', label: 'ميعاده قريب' },
         { num: '202', status: 'overdue', label: 'متأخر 4 أيام' },
-        { num: '301', status: 'paid', label: 'مسدد' },
-        { num: '302', status: 'vacant', label: 'شاغرة' },
+        { num: '301', status: 'paid', label: 'مدفوع' },
+        { num: '302', status: 'vacant', label: 'فاضية' },
       ]
     : [
         { num: '101', status: 'paid', label: 'Paid' },
         { num: '102', status: 'paid', label: 'Paid' },
         { num: '201', status: 'due', label: 'Due Soon' },
-        { num: '202', status: 'overdue', label: '4d Overdue' },
+        { num: '202', status: 'overdue', label: '4d Late' },
         { num: '301', status: 'paid', label: 'Paid' },
-        { num: '302', status: 'vacant', label: 'Vacant' },
+        { num: '302', status: 'vacant', label: 'Empty' },
       ];
 
   return (

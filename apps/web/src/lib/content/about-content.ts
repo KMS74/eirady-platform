@@ -53,18 +53,18 @@ export const ABOUT_CONTENT: Record<SupportedLocale, AboutCopy> = {
     storyParagraphs: [
       'سواء كنت تمتلك ثلاث شقق سكنية أو تدير عمارة عائلية أو محفظة مكاتب ومحلات تجارية، تتكرر نفس الأسئلة كل شهر: من سدّد بالكامل؟ من دفع جزءاً من الإيجار وتبقي عليه فرق؟ كم تبقى في عهدة التأمين؟ وكم هو صافي الدخل الفعلي بعد الصيانة والمرافق؟',
       'ملفات Excel تنكسر مع أول دفعة جزئية أو تعديل إيجار سنوي، وتطبيقات العقارات العالمية لا تفهم السياق المحلي — من العملة بالجنيه المصري والتحويلات عبر إنستاباي وحتى العقود العربية وإيصالات واتساب.',
-      'صُمّمت إيرادي لتعمل كدفتر مالي منضبط يولّد جداول الاستحقاق تلقائياً، يوزع الدفعات بذكاء على الأقدم أولاً، يفصل مبالغ التأمين في سجل مستقل، ويمنحك 6 تقارير مالية فورية جاهزة لك أو لمحاسبك.',
+      'صُمّمت إيرادي عشان تشتغل كسجل منظم يجهّز مواعيد الإيجار الشهرية تلقائياً، يوزّع الدفعات على الشهر الأقدم الأول، يفصل مبلغ التأمين لوحده، ويدّيك 6 تقارير واضحة جاهزة لك أو لمحاسبك.',
     ],
     stats: [
       {
         value: '6',
-        label: 'تقارير مالية فورية',
-        detail: 'التحصيل، الأرصدة، المتأخرات، المصروفات، ربحية العقار، والتدفق النقدي الشهري.',
+        label: 'تقارير جاهزة بضغطة',
+        detail: 'الإيجار المحصّل، المتبقي، المتأخرات، المصاريف، أرباح كل عقار، وصافي الربح الشهري.',
       },
       {
         value: '100%',
         label: 'فصل كامل للتأمين',
-        detail: 'سجل أمانات مستقل (تحصيل، خصم، رد) لا يختلط أبداً بإيراد الإيجار.',
+        detail: 'مبلغ التأمين منفصل لوحده (استلام، خصم، رجوع للمستأجر) وما بيختلطش أبداً بالإيجار.',
       },
       {
         value: `${TRIAL_DAYS}`,
@@ -77,23 +77,23 @@ export const ABOUT_CONTENT: Record<SupportedLocale, AboutCopy> = {
         detail: 'عربية أولاً بتوقيت القاهرة، إنستاباي، كاش، تحويل بنكي، وفوترة عبر Paymob.',
       },
     ],
-    principlesTitle: 'أربعة مبادئ محاسبية لا نتنازل عنها',
+    principlesTitle: 'أربعة مبادئ بسيطة تحمي حساباتك',
     principlesSubtitle:
-      'كل شاشة في إيرادي مبنية على قواعد دفترية واضحة تحمي أرقامك من الأخطاء الصامتة.',
+      'كل شاشة في إيرادي مبنية على قواعد واضحة تحمي أرقامك من الأخطاء أو اللخبطة.',
     principles: [
       {
         id: 'audit',
-        title: 'لا حذف صامت للسجلات المالية',
+        title: 'مفيش مسح مفاجئ للحسابات',
         description:
-          'المدفوعات والمصروفات المسجلة لا تُمسح فجأة. أي تصحيح يتم عبر قيد عكس موثّق بالسبب والتاريخ يعيد القسط مفتوحاً تلقائياً.',
-        proof: 'سجل مراجعة كامل وتاريخ تعديلات لكل قسط إيجار',
+          'الدفعات والمصاريف المسجلة ما بتتمسحش فجأة. لو غلطت في رقم تقدر تلغي الدفعة مع كتابة السبب، ويرجع الشهر غير مدفوع تلقائياً.',
+        proof: 'سجل تعديلات كامل وتاريخ واضح لكل شهر إيجار',
       },
       {
         id: 'deposits',
-        title: 'أمانات التأمين ليست إيراداً',
+        title: 'مبلغ التأمين مش من أرباحك',
         description:
-          'مبلغ التأمين أمانة للمستأجر حتى نهاية العقد. تحفظه إيرادي في خزنة مستقلة مع تتبع دقيق للتحصيل أو الخصم للصيانة أو الرد الكامل.',
-        proof: 'صافي الربح يعكس الإيجار والمصروفات الفعلية فقط',
+          'التأمين أمانة للمستأجر لحد نهاية العقد. إيرادي بتحسبه لوحده مع متابعة الاستلام أو أي خصم صيانة أو رجوعه بالكامل.',
+        proof: 'صافي الربح بيعرض الإيجار والمصاريف الفعلية فقط',
       },
       {
         id: 'ownership',
@@ -154,7 +154,7 @@ export const ABOUT_CONTENT: Record<SupportedLocale, AboutCopy> = {
     storyParagraphs: [
       'Whether you own three apartments, manage a family residential building, or oversee a mixed commercial portfolio, the same questions resurface every month: who paid in full, who left a partial remainder, how much security deposit is still held in trust, and what is the real net profit after maintenance?',
       'Spreadsheets break on the first partial transfer or mid-lease rent increase, while global property apps ignore Egyptian workflows — EGP pricing, Cairo timezone, InstaPay transfers, Arabic-first receipts, and Paymob billing.',
-      'Eirady works as a disciplined rental ledger: it generates monthly schedules automatically, allocates partial payments oldest-first, isolates security deposits in a separate vault, and produces six instant financial reports ready for you or your accountant.',
+      'Eirady works as a clear, organized record: it creates monthly rent dates automatically, applies partial payments to the oldest unpaid month first, keeps security deposits separate, and gives you six instant reports ready for you or your accountant.',
     ],
     stats: [
       {

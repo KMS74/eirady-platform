@@ -70,62 +70,62 @@ interface ShowcaseCopy {
 const COPY: Record<SupportedLocale, ShowcaseCopy> = {
   ar: {
     kicker: "نظرة من داخل المنصة",
-    title: "لوحة تحكم مالية مصمّمة لوضوح مالك العقار من أول نظرة",
+    title: "شاشة حسابات بسيطة تفهمها من أول نظرة",
     subtitle:
-      "تابع صافي التدفق النقدي، نسبة التحصيل والإشغال، والمتأخرات عبر جميع عقاراتك في شاشة واحدة منظّمة تدعم الوضع الفاتح والداكن.",
+      "تابع صافي ربحك، الإيجارات اللي اتدفعت، الشقق المؤجرة والفاضية، والمتأخرات في كل عقاراتك من شاشة واحدة واضحة.",
     lightLabel: "فاتح",
     darkLabel: "داكن",
     expandLabel: "عرض بالحجم الكامل",
-    modalTitle: "معاينة لوحة التحكم المالية في إيرادي",
+    modalTitle: "معاينة شاشة الحسابات في إيرادي",
     modalDescription:
-      "لقطة حقيقية من داخل حساب مالك العقار تعرض التدفق النقدي، نسب التحصيل والإشغال، والرسوم البيانية الشهرية.",
+      "لقطة حقيقية من داخل حساب المالك تعرض صافي الربح، نسبة السداد والتأجير، والرسوم البيانية الشهرية.",
     imageAlt:
-      "لقطة حقيقية للوحة التحكم المالية في منصة إيرادي تعرض صافي التدفق النقدي ونسبة التحصيل والإشغال والرسوم البيانية الشهرية",
-    ctaGuest: "جرّب لوحة التحكم مجاناً",
-    ctaAuth: "افتح لوحة التحكم الآن",
+      "لقطة حقيقية لشاشة الحسابات في منصة إيرادي تعرض صافي الربح ونسبة السداد والتأجير والرسوم البيانية الشهرية",
+    ctaGuest: "جرّب المنصة مجاناً",
+    ctaAuth: "افتح حسابك الآن",
     hotspots: [
       {
         id: "all",
         label: "نظرة شاملة",
         caption:
-          "واجهة موحّدة تربط القائمة الجانبية، أزرار التسجيل السريع، مؤشرات الأداء، والرسوم البيانية الشهرية في شاشة واحدة.",
+          "شاشة واحدة تجمع القائمة الجانبية، أزرار تسجيل الإيجار والمصاريف، ملخص أرباحك، والرسوم البيانية الشهرية.",
       },
       {
         id: "cashflow",
-        label: "صافي التدفق والإشغال",
+        label: "صافي الربح والتأجير",
         caption:
-          "بطاقة ملخص فوري تعرض صافي التدفق النقدي، نسبة التحصيل الفعلية، ونسبة إشغال الوحدات مع مقارنة الإيجار المتوقع والمصروفات.",
+          "ملخص فوري يوريك صافي ربحك بعد المصاريف، نسبة اللي اتسدد من الإيجار، وعدد الشقق المؤجرة والفاضية.",
         box: { top: "30%", height: "23.5%", left: "3%", width: "77.5%" },
       },
       {
         id: "kpis",
         label: "الإيجار والمتأخرات",
         caption:
-          "أربع بطاقات مالية واضحة تفصل بين الإيجار المتوقع، المحصّل فعلياً، المستحق غير المحصّل، والمتأخرات المستوجبة للمتابعة.",
+          "أربع بطاقات واضحة تفرّق بين الإيجار المطلوب، اللي اتحصّل فعلاً، المتبقي، والإيجارات المتأخرة اللي محتاجة متابعة.",
         box: { top: "55.5%", height: "16.5%", left: "3%", width: "77.5%" },
       },
       {
         id: "charts",
-        label: "الرسوم المالية الشهرية",
+        label: "الرسوم البيانية الشهرية",
         caption:
-          "رسوم بيانية تفاعلية تقارن الإيجار المحصّل بالمصروفات شهرياً وتوضح اتجاه صافي التدفق النقدي لمحفظتك.",
+          "رسوم واضحة تقارن الإيجار المحصّل بالمصاريف كل شهر وتوريك صافي ربحك بيزيد إزاي.",
         box: { top: "74%", height: "24.5%", left: "3%", width: "77.5%" },
       },
     ],
   },
   en: {
-    kicker: "Inside the Workspace",
-    title: "A financial dashboard built for instant landlord clarity",
+    kicker: "Inside the App",
+    title: "A simple dashboard built for instant clarity",
     subtitle:
-      "Track net cash flow, rent collection, occupancy rate, and overdue balances across every property in one calm, bilingual workspace.",
+      "See your net profit, paid rent, rented vs. empty units, and late payments across every property in one clean screen.",
     lightLabel: "Light",
     darkLabel: "Dark",
     expandLabel: "View fullscreen",
-    modalTitle: "Eirady Financial Dashboard Preview",
+    modalTitle: "Eirady Dashboard Preview",
     modalDescription:
-      "Live view of the property owner dashboard showing real-time net cash flow, collection and occupancy metrics, and monthly financial charts.",
+      "Real view inside a landlord account showing net profit, rent paid, rented units, and monthly charts.",
     imageAlt:
-      "Real screenshot of the Eirady property owner financial dashboard showing net cash flow, collection rate, occupancy rate, and monthly charts",
+      "Real screenshot of the Eirady property owner dashboard showing net profit, paid rate, occupancy, and monthly charts",
     ctaGuest: "Try the Dashboard Free",
     ctaAuth: "Open Your Dashboard",
     hotspots: [
@@ -133,27 +133,27 @@ const COPY: Record<SupportedLocale, ShowcaseCopy> = {
         id: "all",
         label: "Full Overview",
         caption:
-          "One unified screen connecting your portfolio sidebar, quick-record actions, real-time KPIs, and monthly cash-flow charts.",
+          "One clean screen connecting your sidebar menu, quick record buttons, key numbers, and monthly profit charts.",
       },
       {
         id: "cashflow",
-        label: "Net Cash Flow & Occupancy",
+        label: "Net Profit & Rented Units",
         caption:
-          "Instant executive summary showing real net cash flow, collection percentage, and live occupied vs. vacant unit ratios.",
+          "Instant summary showing your real net profit after expenses, percentage of rent paid, and rented vs. empty units.",
         box: { top: "30%", height: "23.5%", left: "19.5%", width: "77.5%" },
       },
       {
         id: "kpis",
-        label: "Rent & Arrears Breakdown",
+        label: "Rent & Late Payments",
         caption:
-          "Four clear ledger cards separating Expected Rent, Collected Rent, Outstanding balances, and Overdue rent needing follow-up.",
+          "Four simple cards showing Rent Due, Rent Collected, Unpaid Rent, and Late Rent that needs follow-up.",
         box: { top: "55.5%", height: "16.5%", left: "19.5%", width: "77.5%" },
       },
       {
         id: "charts",
-        label: "Monthly Financial Charts",
+        label: "Monthly Charts",
         caption:
-          "Interactive charts comparing monthly collected rent against posted expenses alongside your net cash-flow trend.",
+          "Clear monthly charts comparing the rent you collected against your property expenses and your net profit.",
         box: { top: "74%", height: "24.5%", left: "19.5%", width: "77.5%" },
       },
     ],

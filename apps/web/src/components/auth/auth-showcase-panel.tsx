@@ -43,45 +43,45 @@ const CAPABILITY_NODES: readonly CapabilityNode[] = [
     id: 'leases',
     num: '01',
     icon: Building2,
-    titleAr: 'العقارات والعقود',
-    descAr: 'إشغال تلقائي من العقود ومنع التداخل',
+    titleAr: 'الشقق والعقود',
+    descAr: 'اعرف المؤجر والفاضي تلقائياً من العقود',
     titleEn: 'Properties & Leases',
-    descEn: 'Lease-driven occupancy & zero overlaps',
-    pillAr: '12 وحدة نشطة',
+    descEn: 'See rented & empty units automatically',
+    pillAr: '12 شقة نشطة',
     pillEn: '12 active units',
   },
   {
     id: 'schedules',
     num: '02',
     icon: CalendarClock,
-    titleAr: 'جداول الاستحقاق',
-    descAr: 'توليد شهري تلقائي وتتبع المتأخرات',
-    titleEn: 'Auto Rent Schedules',
-    descEn: 'Monthly due dates & arrears tracking',
-    pillAr: 'توليد تلقائي شهرياً',
-    pillEn: 'Auto monthly dues',
+    titleAr: 'مواعيد الإيجار',
+    descAr: 'تجهيز الشهور تلقائياً وتنبيهات المتأخر',
+    titleEn: 'Monthly Rent',
+    descEn: 'Automatic due dates & late alerts',
+    pillAr: 'تجهيز تلقائي شهرياً',
+    pillEn: 'Auto monthly dates',
   },
   {
     id: 'collection',
     num: '03',
     icon: Wallet,
-    titleAr: 'التحصيل والتأمين',
-    descAr: 'توزيع FIFO تلقائي وعزل كامل للتأمين',
-    titleEn: 'Collection & Vault',
-    descEn: 'FIFO allocation & isolated deposit vault',
-    pillAr: 'تأمين معزول 100%',
-    pillEn: '100% isolated vault',
+    titleAr: 'الدفع والتأمين',
+    descAr: 'سداد الأقدم أولاً وفصل كامل للتأمين',
+    titleEn: 'Payments & Deposits',
+    descEn: 'Oldest-first split & separate deposits',
+    pillAr: 'تأمين منفصل 100%',
+    pillEn: '100% separate deposit',
   },
   {
     id: 'cashflow',
     num: '04',
     icon: BarChart3,
-    titleAr: 'التدفق النقدي والتقارير',
-    descAr: 'المصروفات، 6 تقارير، وتصدير Excel',
-    titleEn: 'Cash Flow & Reports',
+    titleAr: 'صافي الربح والتقارير',
+    descAr: 'المصاريف، 6 تقارير، وتصدير Excel',
+    titleEn: 'Net Profit & Reports',
     descEn: 'Expenses, 6 reports & Excel exports',
-    pillAr: '+90.2% نسبة تحصيل',
-    pillEn: '90.2% collected',
+    pillAr: '+90.2% نسبة سداد',
+    pillEn: '90.2% paid',
   },
 ] as const;
 
@@ -112,29 +112,29 @@ function InteractiveAuthIllustration({
 
   const labels = isArabic
     ? {
-        liveTag: 'تدفق مالي متصل لحظياً',
+        liveTag: 'حساباتك مترابطة تلقائياً',
         buildingTitle: 'عمارة النيل',
-        buildingSub: '12 وحدة • 3 أدوار',
-        leaseChip: 'عقد موثّق',
-        scheduleTitle: 'استحقاقات الشهر',
-        scheduleMeta: '5 مدفوع • 1 مستحق',
-        collectionTitle: 'توزيع FIFO + التأمين',
-        collectionMeta: 'التأمين معزول في خزنته',
-        profitLabel: 'صافي التدفق النقدي',
+        buildingSub: '12 شقة • 3 أدوار',
+        leaseChip: 'عقد مسجّل',
+        scheduleTitle: 'مواعيد الشهر',
+        scheduleMeta: '5 مدفوع • 1 قريب',
+        collectionTitle: 'دفع تلقائي + التأمين',
+        collectionMeta: 'التأمين منفصل عن الإيجار',
+        profitLabel: 'صافي الربح',
         profitAmount: '393,350 ج.م',
         profitDelta: '+90.2%',
-        profitSub: 'بعد خصم المصروفات',
+        profitSub: 'بعد خصم المصاريف',
       }
     : {
-        liveTag: 'Live Connected Financial Engine',
+        liveTag: 'Everything Connected Automatically',
         buildingTitle: 'Nile Residence',
         buildingSub: '12 units • 3 floors',
-        leaseChip: 'Lease Verified',
-        scheduleTitle: 'Monthly Schedules',
+        leaseChip: 'Lease Active',
+        scheduleTitle: 'Monthly Rent',
         scheduleMeta: '5 paid • 1 due soon',
-        collectionTitle: 'FIFO Split + Vault',
-        collectionMeta: 'Deposit strictly isolated',
-        profitLabel: 'Net Cash Flow',
+        collectionTitle: 'Auto Split + Deposit',
+        collectionMeta: 'Deposit kept separate',
+        profitLabel: 'Net Profit',
         profitAmount: 'EGP 393,350',
         profitDelta: '+90.2%',
         profitSub: 'After property expenses',
@@ -603,8 +603,8 @@ export function AuthShowcasePanel() {
   }, [isPaused]);
 
   const trustFacts = isArabic
-    ? ['تجربة Pro مجانية 14 يوماً', 'عزل كامل للتأمين', 'تشفير آمن للمرفقات']
-    : ['14-day free Pro trial', 'Isolated deposits', 'Encrypted vault'];
+    ? ['تجربة Pro مجانية 14 يوماً', 'التأمين منفصل عن الإيجار', 'حفظ آمن للعقود والإيصالات']
+    : ['14-day free Pro trial', 'Separate deposits', 'Safe contract storage'];
 
   return (
     <aside className="glass-sidebar relative hidden overflow-y-auto border-e border-white/10 text-sidebar-foreground lg:col-span-6 lg:flex">
@@ -649,7 +649,7 @@ export function AuthShowcasePanel() {
 
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/12 px-3 py-1 text-[11px] font-semibold text-emerald-200">
             <Sparkles className="h-3 w-3 text-emerald-300" aria-hidden="true" />
-            <span>{isArabic ? 'نسخة الملاك' : 'Landlord OS'}</span>
+            <span>{isArabic ? 'لملاك العقارات' : 'For Landlords'}</span>
           </span>
         </MotionReveal>
 
@@ -668,13 +668,13 @@ export function AuthShowcasePanel() {
               }
             >
               {isArabic
-                ? 'اعرف بدقة كم يجب تحصيله، وكم تم تحصيله، وما صافي عائد عقاراتك.'
-                : 'Know exactly what rent is due, what has been collected, and what your properties generate.'}
+                ? 'اعرف بالظبط كام إيجار مطلوب، كام اتحصّل، وكام صافي ربح عقاراتك.'
+                : 'Know exactly what rent is due, what has been paid, and your real profit.'}
             </h2>
             <p className="text-sm leading-relaxed text-emerald-100/65">
               {isArabic
-                ? 'منظومة مالية متكاملة تربط وحداتك وعقودك بتحصيل الإيجار والمصروفات والتقارير.'
-                : 'One connected financial workflow linking your units, leases, collections, expenses, and reports.'}
+                ? 'مكان واحد بسيط يجمع شققك وعقودك والإيجارات والمصاريف والتقارير.'
+                : 'One simple place connecting your units, leases, rent payments, expenses, and reports.'}
             </p>
           </MotionReveal>
 

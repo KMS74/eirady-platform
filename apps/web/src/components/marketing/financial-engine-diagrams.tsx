@@ -49,84 +49,83 @@ interface EngineCopy {
 
 const COPY: Record<SupportedLocale, EngineCopy> = {
   ar: {
-    title: 'الفكرة المالية التي تميّز إيرادي عن أي جدول عادي',
+    title: '3 مميزات تحميك من أخطاء الحسابات اليومية',
     subtitle:
-      'ثلاث قواعد محاسبية مدمجة داخل النظام تحميك من أخطاء الحسابات اليدوية وتبقي أرقامك مطابقة دائماً.',
-    tryAmountLabel: 'جرّب تسجيل دفعة وشاهد التوزيع التلقائي:',
+      'قواعد ذكية شغالة تلقائياً جوه إيرادي عشان أرقامك تفضل مظبوطة من غير ما تحتاج تكون محاسب.',
+    tryAmountLabel: 'جرّب تسجيل دفعة وشوف التوزيع التلقائي:',
     tabs: {
       split: {
-        label: 'توزيع الأقساط تلقائياً',
-        heading: 'أي دفعة تُسدد المتأخر الأقدم أولاً بدون حسابات يدوية',
+        label: 'توزيع الدفعة تلقائياً',
+        heading: 'أي دفعة بتسدّد الشهر الأقدم الأول من غير حسابات يدوية',
         summary:
-          'سواء دفع المستأجر مبلغاً جزئياً أو أكثر من شهر مرة واحدة، يوزّع إيرادي المبلغ تلقائياً على الأقساط المفتوحة بالترتيب ويحفظ أي فائض كرصيد مقدّم.',
+          'سواء المستأجر دفع جزء من الإيجار أو دفع أكتر من شهر مرة واحدة، إيرادي بيوزّع الفلوس تلقائياً على الشهور الأقدم الأول ويحفظ أي زيادة كرصيد مقدّم.',
         points: [
-          'إغلاق المتأخرات القديمة قبل القسط الحالي تلقائياً',
-          'دعم كامل للدفعات الجزئية وتعدد طرق السداد',
-          'حفظ أي فائض تلقائياً للشهر القادم بدون ضياع',
+          'يسدّد المتأخرات القديمة قبل الشهر الحالي تلقائياً',
+          'يدعم الدفع الجزئي وكل طرق الدفع (كاش، إنستاباي، تحويل)',
+          'يحفظ أي فلوس زيادة للشهر الجاي من غير ما تضيع',
         ],
       },
       deposits: {
-        label: 'خزنة التأمين المنفصلة',
-        heading: 'التأمين معزول تماماً عن إيرادات الإيجار وصافي الربح',
+        label: 'فصل مبلغ التأمين',
+        heading: 'فلوس التأمين منفصلة تماماً عن الإيجار وصافي الربح',
         summary:
-          'مبلغ التأمين أمانة للمستأجر وليس ربحاً — لذلك يحتفظ إيرادي بدفتر مستقل للتأمين يسجل التحصيل وخصومات الصيانة والمبلغ المسترد عند الإخلاء.',
+          'مبلغ التأمين أمانة للمستأجر مش ربح — عشان كده إيرادي بيحسب التأمين لوحده مع تسجيل أي خصم للصيانة والمبلغ اللي هيرجع للمستأجر عند الإخلاء.',
         points: [
-          'لا يضخّم أرباحك الشهرية أو تقارير التدفق النقدي',
-          'توثيق واضح لأي خصم صيانة مع المرفقات',
-          'رصيد مستحق الرد محسوب بدقة لحظة انتهاء العقد',
+          'ما بيخلطش التأمين بأرباحك الشهرية أبداً',
+          'توثيق واضح لأي خصم صيانة مع صورة الفاتورة',
+          'تعرف بالظبط كام هيرجع للمستأجر وقت انتهاء العقد',
         ],
       },
       corrections: {
-        label: 'عكس الأخطاء بأمان',
-        heading: 'أخطأت في رقم دفعة؟ اعكسها بسجل مراجعة واضح بدون حذف',
+        label: 'إلغاء الأخطاء بأمان',
+        heading: 'غلطت في رقم دفعة؟ الغيها بأمان من غير ما تمسح السجل',
         summary:
-          'بدلاً من الحذف الصامت الذي يفسد كشف الحساب، يتيح لك إيرادي عكس أي دفعة خاطئة مع تسجيل السبب وإعادة فتح الأقساط المتأثرة تلقائياً.',
+          'بدل المسح اللي بيلخبط الحسابات، إيرادي بيخليك تلغي أي دفعة غلط مع كتابة السبب ويرجّع الشهور غير مدفوعة تلقائياً.',
         points: [
-          'سجل مراجعة كامل يحفظ القيد الأصلي والعكس والسبب',
-          'إعادة احتساب حالة الأقساط المتأثرة في نفس اللحظة',
-          'مثالي عند مشاركة الحسابات مع شركاء أو محاسب',
+          'يحفظ الدفعة القديمة وسبب الإلغاء والتاريخ',
+          'يرجّع حالة الشهور تلقائياً في نفس اللحظة',
+          'مريح وواضح لو بتشارك الحسابات مع شركاء أو محاسب',
         ],
       },
     },
   },
   en: {
-    title: 'The financial engine that separates Eirady from spreadsheets',
+    title: '3 built-in rules that prevent everyday rent mistakes',
     subtitle:
-      'Three built-in accounting safeguards prevent manual errors and keep every unit balance accurate.',
-    tryAmountLabel: 'Try recording a payment to see automatic splitting:',
+      'Simple automatic checks keep every tenant balance clear without needing any accounting background.',
+    tryAmountLabel: 'Try recording a payment to see how it splits automatically:',
     tabs: {
       split: {
-        label: 'Oldest-First Split',
-        heading: 'Every payment clears oldest arrears first — automatically',
+        label: 'Auto Payment Split',
+        heading: 'Every payment pays the oldest unpaid month first — automatically',
         summary:
-          'Whether a tenant pays partially or covers multiple months at once, Eirady allocates the payment across open schedules in order and keeps any surplus as advance credit.',
+          'Whether a tenant pays part of a month or pays for several months at once, Eirady applies the money in order and saves any extra as an advance balance.',
         points: [
-          'Closes overdue balances before applying to current rent',
-          'Handles partial payments, transfers, and cash effortlessly',
-          'Preserves overpayments safely for the upcoming month',
+          'Pays off late months before covering the current month',
+          'Works smoothly for partial payments, cash, and transfers',
+          'Saves any extra payment safely for next month',
         ],
       },
       deposits: {
-        label: 'Isolated Deposit Vault',
-        heading: 'Security deposits never mix with your monthly rent revenue',
+        label: 'Separate Deposit',
+        heading: 'Security deposits never mix with your monthly rent profit',
         summary:
-          'A tenant deposit is a liability, not income — Eirady tracks collections, repair deductions, and move-out refunds in an isolated vault separate from profit reports.',
+          'A security deposit belongs to the tenant, not your profit — Eirady tracks deposits, repair deductions, and move-out refunds separately from your rent.',
         points: [
-          'Zero distortion in monthly income or net cash flow',
-          'Itemized repair deductions backed by attached receipts',
-          'Exact refundable balance ready on move-out day',
+          'Never makes your monthly profit look artificially high',
+          'Clear record of repair deductions with attached receipts',
+          'Know the exact refund amount on move-out day',
         ],
       },
       corrections: {
-        label: 'Safe Reversal Trail',
-        heading:
-          'Entered the wrong amount? Reverse it cleanly without deleting history',
+        label: 'Safe Undo',
+        heading: 'Typed the wrong amount? Cancel it safely without losing history',
         summary:
-          'Instead of silent deletes that break reconciliation, Eirady records a documented reversal entry and automatically restores the linked rent schedule balances.',
+          'Instead of deleting records and breaking balances, Eirady cancels the wrong payment with a short note and automatically re-opens the affected months.',
         points: [
-          'Preserves original entry, reversal reason, and timestamp',
-          'Instantly restores unpaid or partial installment states',
-          'Built for clean transparency with co-owners and accountants',
+          'Keeps the original payment, cancel reason, and date',
+          'Automatically updates unpaid month balances right away',
+          'Clear transparency when sharing records with co-owners',
         ],
       },
     },
@@ -237,7 +236,7 @@ function HighCraftFifoVisual({
           </AnimatedValue>
           <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300 ring-1 ring-emerald-400/25">
             <GitBranch className="h-3 w-3" />
-            <span>{isAr ? 'توزيع FIFO تلقائي' : 'Auto Oldest-First'}</span>
+            <span>{isAr ? 'توزيع تلقائي (الأقدم أولاً)' : 'Auto (Oldest First)'}</span>
           </span>
         </div>
 
@@ -247,7 +246,7 @@ function HighCraftFifoVisual({
           <div className="rounded-xl border border-emerald-400/40 bg-white/[0.045] p-3 backdrop-blur-md">
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-bold text-white">
-                {isAr ? '1. متبقي مارس (4,000)' : '1. March Arrears (4,000)'}
+                {isAr ? '1. متبقي مارس (4,000)' : '1. March Late Rent (4,000)'}
               </span>
               <span className="font-mono font-bold text-emerald-300 tabular-nums">
                 {formatAmount(marchApplied, locale)}
@@ -279,7 +278,7 @@ function HighCraftFifoVisual({
           >
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-bold text-white">
-                {isAr ? '2. قسط أبريل (12,000)' : '2. April Rent (12,000)'}
+                {isAr ? '2. إيجار أبريل (12,000)' : '2. April Rent (12,000)'}
               </span>
               <span
                 className={cn(
@@ -334,7 +333,7 @@ function HighCraftFifoVisual({
           >
             <div className="flex items-center justify-between gap-2 text-xs">
               <span className="font-bold text-white">
-                {isAr ? '3. رصيد مقدّم لمايو' : '3. Advance Credit for May'}
+                {isAr ? '3. رصيد مقدّم لمايو' : '3. Advance Balance for May'}
               </span>
               <span
                 className={cn(
@@ -387,28 +386,28 @@ function HighCraftDepositVaultVisual({ locale }: { locale: SupportedLocale }) {
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
               <TrendingUp className="h-4 w-4" />
-              <span>{isAr ? 'دفتر الإيراد والأرباح' : 'Operating Profit Ledger'}</span>
+              <span>{isAr ? 'حساب الإيجار والأرباح' : 'Your Monthly Profit'}</span>
             </span>
             <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
-              {isAr ? 'دخل فعلي' : 'Revenue'}
+              {isAr ? 'دخلك الفعلي' : 'Your Income'}
             </span>
           </div>
 
           <div className="my-4 space-y-2 text-xs">
             <div className="flex items-center justify-between text-emerald-100/80">
-              <span>{isAr ? 'إيجار محصّل' : 'Collected Rent'}</span>
+              <span>{isAr ? 'إيجار محصّل' : 'Rent Collected'}</span>
               <span className="font-mono font-semibold text-white">
                 {formatAmount(20000, locale)}
               </span>
             </div>
             <div className="flex items-center justify-between text-emerald-100/80">
-              <span>{isAr ? 'مصروفات صيانة' : 'Maintenance Expenses'}</span>
+              <span>{isAr ? 'مصاريف صيانة' : 'Repair Expenses'}</span>
               <span className="font-mono font-semibold text-rose-300">
                 − {formatAmount(1450, locale)}
               </span>
             </div>
             <div className="flex items-center justify-between border-t border-white/10 pt-2.5 text-sm font-bold text-emerald-300">
-              <span>{isAr ? 'صافي الربح' : 'True Net Profit'}</span>
+              <span>{isAr ? 'صافي الربح' : 'Real Net Profit'}</span>
               <span className="font-mono">{formatAmount(18550, locale)}</span>
             </div>
           </div>
@@ -416,7 +415,7 @@ function HighCraftDepositVaultVisual({ locale }: { locale: SupportedLocale }) {
           <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-200/80">
             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
             <span>
-              {isAr ? 'لا يتأثر أبداً بمبلغ التأمين' : 'Never inflated by deposits'}
+              {isAr ? 'ما بيتأثرش بمبلغ التأمين أبداً' : 'Never mixed with deposits'}
             </span>
           </p>
         </div>
@@ -426,28 +425,28 @@ function HighCraftDepositVaultVisual({ locale }: { locale: SupportedLocale }) {
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-300">
               <Lock className="h-4 w-4" />
-              <span>{isAr ? 'خزنة التأمين المنفصلة' : 'Isolated Deposit Vault'}</span>
+              <span>{isAr ? 'مبلغ التأمين (لوحده)' : 'Security Deposit'}</span>
             </span>
             <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-200">
-              {isAr ? 'أمانة معزولة' : 'Liability'}
+              {isAr ? 'أمانة منفصلة' : 'Not Profit'}
             </span>
           </div>
 
           <div className="my-4 space-y-2 text-xs">
             <div className="flex items-center justify-between text-amber-100/85">
-              <span>{isAr ? 'تأمين مستلم' : 'Deposit Held'}</span>
+              <span>{isAr ? 'التأمين اللي استلمته' : 'Deposit Received'}</span>
               <span className="font-mono font-semibold text-white">
                 {formatAmount(24000, locale)}
               </span>
             </div>
             <div className="flex items-center justify-between text-amber-100/85">
-              <span>{isAr ? 'خصم إصلاح موثّق' : 'Documented Repair'}</span>
+              <span>{isAr ? 'خصم صيانة موثّق' : 'Repair Deduction'}</span>
               <span className="font-mono font-semibold text-amber-300">
                 − {formatAmount(1500, locale)}
               </span>
             </div>
             <div className="flex items-center justify-between border-t border-dashed border-amber-400/35 pt-2.5 text-sm font-bold text-amber-300">
-              <span>{isAr ? 'مستحق الرد للمستأجر' : 'Refundable Balance'}</span>
+              <span>{isAr ? 'الباقي اللي هيرجع للمستأجر' : 'Amount to Return'}</span>
               <span className="font-mono">{formatAmount(22500, locale)}</span>
             </div>
           </div>
@@ -455,7 +454,7 @@ function HighCraftDepositVaultVisual({ locale }: { locale: SupportedLocale }) {
           <p className="inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-200/85">
             <ShieldCheck className="h-3.5 w-3.5 text-amber-400" />
             <span>
-              {isAr ? 'معزول محاسبياً بوضوح كامل' : 'Strict accounting firewall'}
+              {isAr ? 'منفصل تماماً عن الإيجار والأرباح' : 'Kept completely separate'}
             </span>
           </p>
         </div>
@@ -471,22 +470,22 @@ function HighCraftAuditReversalVisual({ locale }: { locale: SupportedLocale }) {
     ? [
         {
           id: '#PAY-412',
-          title: 'القيد الأصلي (محفوظ في السجل)',
+          title: 'الدفعة الأصلية (محفوظة في السجل)',
           amount: '+15,000 ج.م',
-          badge: 'محفوظ',
+          badge: 'محفوظة',
           tone: 'neutral' as const,
         },
         {
           id: '#REV-412',
-          title: 'قيد عكسي موثّق — السبب: إدخال مكرر',
+          title: 'إلغاء الدفعة — السبب: اتسجلت مرتين بالغلط',
           amount: '−15,000 ج.م',
-          badge: 'عكس آمن',
+          badge: 'تم الإلغاء',
           tone: 'amber' as const,
         },
         {
           id: 'SYNC',
-          title: 'إعادة فتح الأقساط المتأثرة وتحديث الرصيد تلقائياً',
-          amount: 'رصيد مطابق 100%',
+          title: 'رجوع الشهور غير مدفوعة وتحديث الحسابات تلقائياً',
+          amount: 'الحساب مظبوط 100%',
           badge: 'تم التحديث',
           tone: 'emerald' as const,
         },
@@ -494,24 +493,24 @@ function HighCraftAuditReversalVisual({ locale }: { locale: SupportedLocale }) {
     : [
         {
           id: '#PAY-412',
-          title: 'Original Entry (Preserved in Ledger)',
+          title: 'Original Payment (Kept in History)',
           amount: '+15,000 EGP',
-          badge: 'Intact',
+          badge: 'Saved',
           tone: 'neutral' as const,
         },
         {
           id: '#REV-412',
-          title: 'Documented Reversal — Reason: Duplicate entry',
+          title: 'Canceled Payment — Reason: Entered twice by mistake',
           amount: '−15,000 EGP',
-          badge: 'Reversed',
+          badge: 'Canceled',
           tone: 'amber' as const,
         },
         {
           id: 'SYNC',
-          title: 'Linked rent schedules restored & reconciled instantly',
-          amount: '100% Reconciled',
-          badge: 'Restored',
+          title: 'Linked rent months re-opened & balances updated automatically',
+          amount: 'Balances Updated',
           tone: 'emerald' as const,
+          badge: 'Synced',
         },
       ];
 

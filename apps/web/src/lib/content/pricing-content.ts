@@ -87,9 +87,9 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
         ctaGuest: 'ابدأ مجاناً',
         ctaAuth: 'الباقة الأساسية المجانية',
         highlights: [
-          'عقار واحد وحتى 3 وحدات إيجارية',
-          'جداول الأقساط وتوزيع الدفعات (الأقدم أولاً)',
-          'عزل حساب التأمين وإيصالات PDF وواتساب',
+          'عقار واحد وحتى 3 شقق أو وحدات',
+          'مواعيد الإيجار وتوزيع الدفعات تلقائياً (الأقدم أولاً)',
+          'فصل مبلغ التأمين وإيصالات PDF وواتساب',
           '3 تقارير مالية أساسية عبر المتصفح',
           'مساحة تخزين مرفقات 200 ميجابايت',
         ],
@@ -158,18 +158,18 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
         ],
       },
       {
-        title: 'المحرك المالي والتقارير والإيصالات (متاح الآن)',
+        title: 'الإيجارات والتقارير والإيصالات (متاح الآن)',
         rows: [
           {
-            label: 'توليد الأقساط وتوزيع الدفعات التلقائي (FIFO)',
+            label: 'تجهيز مواعيد الإيجار وتوزيع الدفعات تلقائياً (الأقدم أولاً)',
             values: { FREE: true, STARTER: true, PRO: true, BUSINESS: true },
           },
           {
-            label: 'دفتر التأمينات المنفصل وعكس القيود بسجل مراجعة',
+            label: 'حساب منفصل للتأمين وإلغاء الأخطاء بأمان مع حفظ السجل',
             values: { FREE: true, STARTER: true, PRO: true, BUSINESS: true },
           },
           {
-            label: 'التقارير المالية المتاحة',
+            label: 'التقارير المتاحة',
             values: {
               FREE: '3 تقارير أساسية',
               STARTER: '6 تقارير كاملة',
@@ -182,11 +182,11 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
             values: { FREE: false, STARTER: true, PRO: true, BUSINESS: true },
           },
           {
-            label: 'تخصيص الإيصالات باسمك التجاري وإزالة شعار المنصة',
+            label: 'إيصالات باسمك أو اسم مكتبك بدون شعار إيرادي',
             values: { FREE: false, STARTER: true, PRO: true, BUSINESS: true },
           },
           {
-            label: 'تنبيهات الاستحقاق والمتأخرات داخل المنصة',
+            label: 'تنبيهات مواعيد الدفع والمتأخرات داخل المنصة',
             values: { FREE: true, STARTER: true, PRO: true, BUSINESS: true },
           },
         ],
@@ -274,7 +274,7 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
     headerBadge: `${TRIAL_DAYS}-day free Pro trial on every new account — no card required`,
     title: 'Clear EGP plans built to match the size of your portfolio',
     subtitle:
-      'Start free in under a minute. Every tier keeps your rent ledger and security deposits accurate — pay easily via Egyptian cards, mobile wallets, or Fawry.',
+      'Start free in under a minute. Every plan keeps your rent records and security deposits clear and accurate — pay easily via Egyptian cards, mobile wallets, or Fawry.',
     monthlyLabel: 'Monthly',
     annualLabel: 'Annual',
     annualSaveBadge: '2 months free',
@@ -289,19 +289,19 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
       'Fawry & Aman kiosks',
     ],
     trialGuarantee:
-      'Your ledger always stays yours: if a trial or subscription ends, all existing leases and payment history remain readable and existing leases can still collect payments.',
+      'Your records always stay yours: if a trial or subscription ends, all existing leases and payment history stay safe and you can still record payments on active leases.',
     plans: {
       FREE: {
         name: 'Free',
         audience: 'For individual landlords with 1–3 units replacing spreadsheets',
         ctaGuest: 'Start for free',
-        ctaAuth: 'Included baseline plan',
+        ctaAuth: 'Included free plan',
         highlights: [
           '1 property and up to 3 active units',
-          'Automated rent schedules & FIFO payment splitting',
-          'Separate deposit ledger & PDF / WhatsApp receipts',
-          '3 core financial reports online',
-          '200 MB attachment storage',
+          'Automatic monthly rent dates & oldest-first payment split',
+          'Separate security deposits & PDF / WhatsApp receipts',
+          '3 basic reports online',
+          '200 MB file storage',
         ],
       },
       STARTER: {
@@ -368,14 +368,14 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
         ],
       },
       {
-        title: 'Financial Engine, Reports & Receipts (Live Today)',
+        title: 'Rent Tracking, Reports & Receipts (Live Today)',
         rows: [
           {
-            label: 'Automated rent schedules & FIFO payment allocation',
+            label: 'Automatic monthly rent dates & oldest-first payment split',
             values: { FREE: true, STARTER: true, PRO: true, BUSINESS: true },
           },
           {
-            label: 'Isolated security deposit vault & auditable reversals',
+            label: 'Separate security deposit tracking & safe payment undo',
             values: { FREE: true, STARTER: true, PRO: true, BUSINESS: true },
           },
           {
