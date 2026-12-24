@@ -219,16 +219,16 @@ export function buildWebSiteJsonLd(locale: SupportedLocale) {
 
 const PLAN_LABELS: Record<SupportedLocale, Record<PlanCode, string>> = {
   ar: {
-    FREE: 'الباقة المجانية (حتى 3 وحدات)',
-    STARTER: 'الباقة الأساسية Starter (حتى 15 وحدة)',
-    PRO: 'الباقة الاحترافية Pro (حتى 50 وحدة)',
-    BUSINESS: 'باقة الأعمال Business (حتى 200 وحدة)',
+    FREE: 'الباقة المجانية (حتى وحدتين)',
+    STARTER: 'الباقة الأساسية Starter (حتى 6 وحدات)',
+    PRO: 'الباقة الاحترافية Pro (حتى 25 وحدة)',
+    BUSINESS: 'باقة الأعمال Business (حتى 100 وحدة)',
   },
   en: {
-    FREE: 'Free Plan (up to 3 units)',
-    STARTER: 'Starter Plan (up to 15 units)',
-    PRO: 'Pro Plan (up to 50 units)',
-    BUSINESS: 'Business Plan (up to 200 units)',
+    FREE: 'Free Plan (up to 2 units)',
+    STARTER: 'Starter Plan (up to 6 units)',
+    PRO: 'Pro Plan (up to 25 units)',
+    BUSINESS: 'Business Plan (up to 100 units)',
   },
 };
 

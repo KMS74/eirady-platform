@@ -156,10 +156,12 @@ function normalizeSupportEmail(): { display: string; href: string } | null {
 function normalizeSupportWhatsapp(): { href: string } | null {
   const raw = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP?.trim();
   if (!raw) return null;
-  const href = /^https?:\/\//i.test(raw)
-    ? raw
-    : `https://wa.me/${raw.replace(/[^\d]/g, '')}`;
-  return { href };
+  if (/^https?:\/\//i.test(raw)) {
+    return { href: raw };
+  }
+  const digits = raw.replace(/[^\d]/g, '');
+  const normalized = /^01\d{9}$/.test(digits) ? `2${digits}` : digits;
+  return { href: `https://wa.me/${normalized}` };
 }
 
 export interface ContactFormSectionProps {

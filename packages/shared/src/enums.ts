@@ -197,3 +197,29 @@ export const ContactInquiryStatus = {
 } as const;
 export type ContactInquiryStatus =
   (typeof ContactInquiryStatus)[keyof typeof ContactInquiryStatus];
+
+export const TrialExtensionRequestStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  DECLINED: 'DECLINED',
+} as const;
+export type TrialExtensionRequestStatus =
+  (typeof TrialExtensionRequestStatus)[keyof typeof TrialExtensionRequestStatus];
+
+export const TrialExtensionFeatureKey = {
+  AUTO_ALLOCATION: 'AUTO_ALLOCATION',
+  DEPOSIT_ISOLATION: 'DEPOSIT_ISOLATION',
+  PDF_WHATSAPP_RECEIPTS: 'PDF_WHATSAPP_RECEIPTS',
+  REPORTS_EXCEL: 'REPORTS_EXCEL',
+  OVERDUE_ALERTS: 'OVERDUE_ALERTS',
+} as const;
+export type TrialExtensionFeatureKey =
+  (typeof TrialExtensionFeatureKey)[keyof typeof TrialExtensionFeatureKey];
+
+export const TrialExtensionPurchaseIntent = {
+  YES_READY: 'YES_READY',
+  NEED_MORE_TIME: 'NEED_MORE_TIME',
+  HAVE_QUESTIONS: 'HAVE_QUESTIONS',
+} as const;
+export type TrialExtensionPurchaseIntent =
+  (typeof TrialExtensionPurchaseIntent)[keyof typeof TrialExtensionPurchaseIntent];

@@ -35,7 +35,7 @@ describe('EntitlementsService', () => {
     service = new EntitlementsService(mockPrisma as unknown as PrismaService);
   });
 
-  it('enforces FREE unit cap (3 units) and recommends STARTER with HTTP 402 payload', async () => {
+  it('enforces FREE unit cap (2 units) and recommends STARTER with HTTP 402 payload', async () => {
     mockPrisma.subscription.findUnique.mockResolvedValue({
       id: 'sub-1',
       ownerId: 'owner-1',
@@ -47,7 +47,7 @@ describe('EntitlementsService', () => {
       currentPeriodEnd: null,
       cancelAtPeriodEnd: false,
     });
-    mockPrisma.unit.count.mockResolvedValue(3);
+    mockPrisma.unit.count.mockResolvedValue(2);
     mockPrisma.property.count.mockResolvedValue(1);
     mockPrisma.attachment.aggregate.mockResolvedValue({
       _sum: { sizeBytes: 1024 },
@@ -70,8 +70,8 @@ describe('EntitlementsService', () => {
       expect(body['code']).toBe(BillingErrorCode.PLAN_LIMIT_REACHED);
       expect(body['entitlement']).toEqual({
         resource: 'units',
-        limit: 3,
-        current: 3,
+        limit: 2,
+        current: 2,
         requested: 1,
         currentPlan: PlanCode.FREE,
         requiredPlan: PlanCode.STARTER,
@@ -131,7 +131,7 @@ describe('EntitlementsService', () => {
       currentPeriodEnd: null,
       cancelAtPeriodEnd: false,
     });
-    // 2 active properties with 1 active unit each (total units = 2 <= 3, but properties = 2 > 1)
+    // 2 active properties with 1 active unit each (total units = 2 <= 2, but properties = 2 > 1)
     mockPrisma.unit.count.mockResolvedValue(2);
     mockPrisma.property.count.mockResolvedValue(2);
     mockPrisma.attachment.aggregate.mockResolvedValue({
@@ -150,7 +150,7 @@ describe('EntitlementsService', () => {
     expect(ent.isOverUnitLimit).toBe(false);
     expect(ent.isOverAnyLimit).toBe(true);
 
-    // Even though units (2) < 3, creating another unit or lease must reject with resource='properties'
+    // Even though units (2) <= 2, creating another unit or lease must reject with resource='properties'
     await expect(service.assertCanCreateUnits('owner-4', 1)).rejects.toMatchObject({
       status: HttpStatus.PAYMENT_REQUIRED,
     });
@@ -275,7 +275,7 @@ describe('EntitlementsService', () => {
         expect(ent.status).toBe(SubscriptionStatus.TRIALING);
         expect(ent.daysRemainingInTrial).toBe(configuredDays - elapsed);
         expect(ent.features.reportsExport).toBe(true);
-        expect(ent.limits.units).toBe(50);
+        expect(ent.limits.units).toBe(25);
       }
 
       // Immediately after configuredDays have passed (even before cron updates DB status):
@@ -287,7 +287,7 @@ describe('EntitlementsService', () => {
       expect(expiredEnt.effectivePlan).toBe(PlanCode.FREE);
       expect(expiredEnt.status).toBe(SubscriptionStatus.EXPIRED);
       expect(expiredEnt.daysRemainingInTrial).toBeNull();
-      expect(expiredEnt.limits.units).toBe(3);
+      expect(expiredEnt.limits.units).toBe(2);
       expect(expiredEnt.limits.properties).toBe(1);
       expect(expiredEnt.features.reportsExport).toBe(false);
     },

@@ -4,10 +4,14 @@ import type {
   BillingInterval,
   BillingInvoiceDto,
   CheckoutSessionResponseDto,
+  CreateTrialExtensionRequestPayload,
+  DecideTrialExtensionPayload,
   EntitlementsDto,
   PlanCode,
   PlansCatalogResponseDto,
   SubscriptionDto,
+  TrialExtensionRequestDto,
+  TrialExtensionReviewSummaryDto,
 } from '@pms/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api/client';
@@ -18,6 +22,9 @@ export const BILLING_KEYS = {
   subscription: ['billing', 'subscription'] as const,
   invoices: ['billing', 'invoices'] as const,
   invoice: (id: string) => ['billing', 'invoices', id] as const,
+  latestTrialExtension: ['billing', 'trial-extension', 'latest'] as const,
+  trialExtensionReview: (token: string) =>
+    ['billing', 'trial-extension', 'review', token] as const,
 };
 
 export function usePlansCatalog() {
@@ -166,6 +173,68 @@ export function useSimulateExpiry() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: BILLING_KEYS.subscription });
       void queryClient.invalidateQueries({ queryKey: BILLING_KEYS.entitlements });
+      void queryClient.invalidateQueries({
+        queryKey: BILLING_KEYS.latestTrialExtension,
+      });
+    },
+  });
+}
+
+export function useLatestTrialExtensionRequest(enabled = true) {
+  return useQuery({
+    queryKey: BILLING_KEYS.latestTrialExtension,
+    enabled,
+    queryFn: () =>
+      apiFetch<TrialExtensionRequestDto | null>(
+        '/billing/trial-extension-request/latest',
+      ),
+  });
+}
+
+export function useRequestTrialExtension() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: CreateTrialExtensionRequestPayload) =>
+      apiFetch<TrialExtensionRequestDto>('/billing/trial-extension-request', {
+        method: 'POST',
+        body: payload,
+      }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: BILLING_KEYS.latestTrialExtension,
+      });
+    },
+  });
+}
+
+export function useTrialExtensionReview(token: string | null) {
+  return useQuery({
+    queryKey: BILLING_KEYS.trialExtensionReview(token ?? ''),
+    enabled: Boolean(token),
+    retry: false,
+    queryFn: () =>
+      apiFetch<TrialExtensionReviewSummaryDto>(
+        `/billing/trial-extension-requests/review?token=${encodeURIComponent(token ?? '')}`,
+      ),
+  });
+}
+
+export function useDecideTrialExtension() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: DecideTrialExtensionPayload) =>
+      apiFetch<TrialExtensionReviewSummaryDto>(
+        '/billing/trial-extension-requests/review',
+        {
+          method: 'POST',
+          body: payload,
+        },
+      ),
+    onSuccess: (data, variables) => {
+      queryClient.setQueryData(
+        BILLING_KEYS.trialExtensionReview(variables.token),
+        data,
+      );
     },
   });
 }

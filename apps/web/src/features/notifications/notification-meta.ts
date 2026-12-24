@@ -130,6 +130,14 @@ export function getNotificationMeta(
         ? META_BY_TYPE[NotificationType.SUBSCRIPTION_RENEWAL_DUE]
         : META_BY_TYPE[NotificationType.RENT_DUE_SOON]);
 
+  if (item.entityType === 'TRIAL_EXTENSION_REQUEST') {
+    return {
+      ...base,
+      href: '/settings?tab=billing',
+      actionKey: 'manageBilling',
+    };
+  }
+
   if (
     (item.type === NotificationType.SUBSCRIPTION_PAYMENT_SUCCEEDED ||
       item.entityType === 'BILLING_INVOICE') &&

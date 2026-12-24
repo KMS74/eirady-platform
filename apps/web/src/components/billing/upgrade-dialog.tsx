@@ -104,7 +104,7 @@ export function UpgradeDialog() {
     if (meta?.resource === 'units') {
       return tBill('upgradeDialog.limitUnits', {
         current: meta.current ?? 0,
-        limit: meta.limit ?? 3,
+        limit: meta.limit ?? 2,
         plan: currentPlanLabel,
       });
     }
@@ -351,7 +351,7 @@ export function UpgradeDialog() {
                         <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />
                         <span>
                           {tBill('upgradeDialog.upToUnits', {
-                            count: def.limits.units ?? 200,
+                            count: def.limits.units ?? 100,
                           })}
                         </span>
                       </li>

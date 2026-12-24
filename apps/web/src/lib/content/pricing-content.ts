@@ -71,7 +71,7 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
     perMonthSuffix: 'ج.م / شهرياً',
     perYearSuffix: 'ج.م / سنوياً',
     billedAnnuallyNote: 'يُدفع سنوياً (توفير شهرين كاملين)',
-    freeForeverNote: 'مجانية دائماً حتى 3 وحدات',
+    freeForeverNote: 'مجانية دائماً حتى وحدتين',
     paymentMethodsLabel: 'وسائل الدفع المتاحة عبر Paymob مصر:',
     paymentMethods: [
       'بطاقات فيزا وماستركارد وميزة',
@@ -83,11 +83,11 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
     plans: {
       FREE: {
         name: 'المجانية',
-        audience: 'للمالك الفردي (1 إلى 3 وحدات) لتنظيم الحسابات بعيداً عن الدفاتر',
+        audience: 'للمالك الفردي (1 إلى 2 وحدة) لتنظيم الحسابات بعيداً عن الدفاتر',
         ctaGuest: 'ابدأ مجاناً',
         ctaAuth: 'الباقة الأساسية المجانية',
         highlights: [
-          'عقار واحد وحتى 3 شقق أو وحدات',
+          'عقار واحد وحتى وحدتين نشطتين',
           'مواعيد الإيجار وتوزيع الدفعات تلقائياً (الأقدم أولاً)',
           'فصل مبلغ التأمين وإيصالات PDF وواتساب',
           '3 تقارير مالية أساسية عبر المتصفح',
@@ -96,11 +96,11 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
       },
       STARTER: {
         name: 'الأساسية (Starter)',
-        audience: 'لملاك الشقق والعمارات الصغيرة حتى 15 وحدة و5 عقارات',
+        audience: 'لملاك الشقق والبيوت العائلية الصغيرة حتى 6 وحدات و3 عقارات',
         ctaGuest: 'ابدأ تجربة 14 يوماً مجاناً',
         ctaAuth: 'اختر الباقة الأساسية',
         highlights: [
-          'حتى 15 وحدة إيجارية عبر 5 عقارات',
+          'حتى 6 وحدات إيجارية عبر 3 عقارات',
           'التقارير المالية الستة كاملة + تصدير Excel و CSV',
           'إيصالات باسمك أو اسم مكتبك بدون شعار إيرادي',
           'مساحة تخزين عقود وإيصالات 2 جيجابايت',
@@ -109,12 +109,12 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
       },
       PRO: {
         name: 'الاحترافية (Pro)',
-        audience: 'الخيار الأنسب لملاك العمارات والمحافظ النشطة حتى 50 وحدة',
+        audience: 'الخيار الأنسب لملاك العمارات العائلية والمحافظ النشطة حتى 25 وحدة',
         badge: 'الأكثر اختياراً',
         ctaGuest: 'ابدأ تجربة Pro مجاناً',
         ctaAuth: 'ترقية إلى الباقة الاحترافية',
         highlights: [
-          'حتى 50 وحدة إيجارية وعدد غير محدود من العقارات',
+          'حتى 25 وحدة إيجارية وعدد غير محدود من العقارات',
           'جميع التقارير وتصدير Excel وإيصالات باسمك التجاري',
           'مساحة تخزين مرفقات 10 جيجابايت + دعم أولوية عبر واتساب',
           'قريباً: 300 رسالة تذكير واتساب/SMS شهرياً للمستأجرين',
@@ -123,11 +123,11 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
       },
       BUSINESS: {
         name: 'الأعمال (Business)',
-        audience: 'لمكاتب إدارة الأملاك والمحافظ العقارية الكبيرة حتى 200 وحدة',
+        audience: 'لمكاتب إدارة الأملاك والأبراج والمحافظ الكبيرة حتى 100 وحدة',
         ctaGuest: 'ابدأ تجربة 14 يوماً مجاناً',
         ctaAuth: 'ترقية إلى باقة الأعمال',
         highlights: [
-          'حتى 200 وحدة إيجارية وعقارات غير محدودة',
+          'حتى 100 وحدة إيجارية وعقارات غير محدودة',
           'مساحة تخزين ضخمة 50 جيجابايت للأرشيف التعاقدي',
           'دعم مخصص عبر واتساب وجلسة تهيئة للمحفظة',
           'قريباً: 1,500 رسالة تذكير واتساب/SMS شهرياً',
@@ -145,11 +145,11 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
         rows: [
           {
             label: 'عدد الوحدات النشطة',
-            values: { FREE: '3 وحدات', STARTER: '15 وحدة', PRO: '50 وحدة', BUSINESS: '200 وحدة' },
+            values: { FREE: 'وحدتان', STARTER: '6 وحدات', PRO: '25 وحدة', BUSINESS: '100 وحدة' },
           },
           {
             label: 'عدد العقارات النشطة',
-            values: { FREE: 'عقار واحد', STARTER: '5 عقارات', PRO: 'غير محدود', BUSINESS: 'غير محدود' },
+            values: { FREE: 'عقار واحد', STARTER: '3 عقارات', PRO: 'غير محدود', BUSINESS: 'غير محدود' },
           },
           {
             label: 'مساحة حفظ العقود وصور التحويلات',
@@ -246,9 +246,9 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
           'لا نحذف أي سجل ولا نغلق حسابك أبداً. تبقى جميع عقاراتك (حتى لو كانت أكثر من عقار واحد) ووحداتك وعقودك السابقة متاحة للقراءة بالكامل، ويمكنك الاستمرار في تحصيل الإيجار وتسجيل المصروفات والتأمينات وتمديد مدة العقود النشطة القائمة. ما يتوقف مؤقتاً فقط هو إضافة عقارات أو وحدات جديدة، أو إنشاء/تفعيل عقود جديدة، أو رفع مرفقات فوق 200 ميجابايت، وتصدير Excel وتخصيص شعار الإيصالات حتى الترقية.',
       },
       {
-        question: 'لدي أكثر من عقار أو أكثر من 3 وحدات — كيف أعود لاستخدام حدود الباقة المجانية؟',
+        question: 'لدي أكثر من عقار أو أكثر من وحدتين — كيف أعود لاستخدام حدود الباقة المجانية؟',
         answer:
-          'تتيح الباقة المجانية عقاراً واحداً نشطاً وحتى 3 وحدات نشطة. إذا كنت تدير أكثر من ذلك بعد إلغاء الاشتراك، يمكنك ببساطة أرشفة العقارات أو الوحدات الشاغرة الإضافية (مع احتفاظك بكامل سجلها المالي). بمجرد الأرشفة تُستبعد وحداتها تلقائياً من حد الباقة، وتتمكن فوراً من إضافة عقود جديدة على عقارك النشط — ويمكنك استعادة العقارات المؤرشفة في أي وقت عند الترقية مجدداً.',
+          'تتيح الباقة المجانية عقاراً واحداً نشطاً وحتى وحدتين نشطتين. إذا كنت تدير أكثر من ذلك بعد إلغاء الاشتراك، يمكنك ببساطة أرشفة العقارات أو الوحدات الشاغرة الإضافية (مع احتفاظك بكامل سجلها المالي). بمجرد الأرشفة تُستبعد وحداتها تلقائياً من حد الباقة، وتتمكن فوراً من إضافة عقود جديدة على عقارك النشط — ويمكنك استعادة العقارات المؤرشفة في أي وقت عند الترقية مجدداً.',
       },
       {
         question: 'ما هي طرق الدفع المتاحة داخل مصر؟',
@@ -281,7 +281,7 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
     perMonthSuffix: 'EGP / month',
     perYearSuffix: 'EGP / year',
     billedAnnuallyNote: 'Billed annually (2 months free)',
-    freeForeverNote: 'Free forever up to 3 units',
+    freeForeverNote: 'Free forever up to 2 units',
     paymentMethodsLabel: 'Supported payment methods via Paymob Egypt:',
     paymentMethods: [
       'Visa, Mastercard & Meeza cards',
@@ -293,11 +293,11 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
     plans: {
       FREE: {
         name: 'Free',
-        audience: 'For individual landlords with 1–3 units replacing spreadsheets',
+        audience: 'For individual landlords with 1–2 units replacing spreadsheets',
         ctaGuest: 'Start for free',
         ctaAuth: 'Included free plan',
         highlights: [
-          '1 property and up to 3 active units',
+          '1 property and up to 2 active units',
           'Automatic monthly rent dates & oldest-first payment split',
           'Separate security deposits & PDF / WhatsApp receipts',
           '3 basic reports online',
@@ -306,11 +306,11 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
       },
       STARTER: {
         name: 'Starter',
-        audience: 'For growing landlords managing up to 15 units across 5 properties',
+        audience: 'For growing landlords & small houses managing up to 6 units across 3 properties',
         ctaGuest: 'Start 14-day free trial',
         ctaAuth: 'Choose Starter',
         highlights: [
-          'Up to 15 active units across 5 properties',
+          'Up to 6 active units across 3 properties',
           'All 6 financial reports + Excel (.xlsx) & CSV exports',
           'Custom business name on receipts (no Eirady badge)',
           '2 GB contract & receipt storage',
@@ -319,12 +319,12 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
       },
       PRO: {
         name: 'Pro',
-        audience: 'Best for active building owners & portfolios up to 50 units',
+        audience: 'Best for family buildings & active portfolios up to 25 units',
         badge: 'Most Popular',
         ctaGuest: 'Start free Pro trial',
         ctaAuth: 'Upgrade to Pro',
         highlights: [
-          'Up to 50 active units & unlimited properties',
+          'Up to 25 active units & unlimited properties',
           'All 6 financial reports, Excel exports & custom receipt branding',
           '10 GB storage + priority WhatsApp support',
           'Roadmap: 300 WhatsApp / SMS tenant reminders per month',
@@ -333,11 +333,11 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
       },
       BUSINESS: {
         name: 'Business',
-        audience: 'For property management offices & larger portfolios up to 200 units',
+        audience: 'For property management offices, towers & larger portfolios up to 100 units',
         ctaGuest: 'Start 14-day free trial',
         ctaAuth: 'Upgrade to Business',
         highlights: [
-          'Up to 200 active units & unlimited properties',
+          'Up to 100 active units & unlimited properties',
           '50 GB storage for full contract & receipt archives',
           'Priority WhatsApp support + portfolio onboarding call',
           'Roadmap: 1,500 WhatsApp / SMS reminders per month',
@@ -355,11 +355,11 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
         rows: [
           {
             label: 'Active rental units',
-            values: { FREE: '3 units', STARTER: '15 units', PRO: '50 units', BUSINESS: '200 units' },
+            values: { FREE: '2 units', STARTER: '6 units', PRO: '25 units', BUSINESS: '100 units' },
           },
           {
             label: 'Active properties',
-            values: { FREE: '1 property', STARTER: '5 properties', PRO: 'Unlimited', BUSINESS: 'Unlimited' },
+            values: { FREE: '1 property', STARTER: '3 properties', PRO: 'Unlimited', BUSINESS: 'Unlimited' },
           },
           {
             label: 'Contract & receipt storage',
@@ -458,7 +458,7 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
       {
         question: 'I have more than one property — how can I fit back inside the Free plan limits?',
         answer:
-          'The Free plan covers 1 active property and up to 3 active units. If your portfolio is larger after canceling, you can archive any extra properties or vacant units (when they have no active leases). Archiving removes a building and its units from your active plan quota while keeping its entire financial ledger intact — once you are back within 1 property and 3 units, you can create new leases again or restore archived properties anytime you upgrade.',
+          'The Free plan covers 1 active property and up to 2 active units. If your portfolio is larger after canceling, you can archive any extra properties or vacant units (when they have no active leases). Archiving removes a building and its units from your active plan quota while keeping its entire financial ledger intact — once you are back within 1 property and 2 units, you can create new leases again or restore archived properties anytime you upgrade.',
       },
       {
         question: 'Which payment methods do you accept in Egypt?',

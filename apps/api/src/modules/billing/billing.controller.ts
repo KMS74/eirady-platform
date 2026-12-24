@@ -17,6 +17,8 @@ import type {
   EntitlementsDto,
   PlansCatalogResponseDto,
   SubscriptionDto,
+  TrialExtensionRequestDto,
+  TrialExtensionReviewSummaryDto,
 } from '@pms/shared';
 import {
   type AuthenticatedUser,
@@ -26,6 +28,10 @@ import { Public } from '../../common/decorators/public.decorator';
 import { BillingService } from './billing.service';
 import { CreateCheckoutDto } from './dto/create-checkout.dto';
 import { MockCompleteCheckoutDto } from './dto/mock-complete.dto';
+import {
+  CreateTrialExtensionRequestDto,
+  DecideTrialExtensionDto,
+} from './dto/trial-extension.dto';
 import { EntitlementsService } from './entitlements.service';
 
 @ApiTags('Billing & Subscriptions')
@@ -170,5 +176,52 @@ export class BillingController {
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<SubscriptionDto> {
     return this.billingService.simulateExpiryForDev(user.userId);
+  }
+
+  @Get('trial-extension-request/latest')
+  @ApiOperation({
+    summary: 'Get the authenticated landlord latest sandbox trial extension request',
+  })
+  async getLatestTrialExtensionRequest(
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<TrialExtensionRequestDto | null> {
+    return this.billingService.getLatestTrialExtensionRequest(user.userId);
+  }
+
+  @Throttle({ default: { ttl: 60000, limit: 5 } })
+  @Post('trial-extension-request')
+  @ApiOperation({
+    summary: 'Submit a sandbox-only trial extension request for founder email review',
+  })
+  async requestTrialExtension(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: CreateTrialExtensionRequestDto,
+  ): Promise<TrialExtensionRequestDto> {
+    return this.billingService.requestTrialExtension(user.userId, dto);
+  }
+
+  @Public()
+  @Throttle({ default: { ttl: 60000, limit: 30 } })
+  @Get('trial-extension-requests/review')
+  @ApiOperation({
+    summary: 'Founder review: inspect a trial extension request via signed single-use token',
+  })
+  async getTrialExtensionReview(
+    @Query('token') token: string,
+  ): Promise<TrialExtensionReviewSummaryDto> {
+    return this.billingService.getTrialExtensionReview(token);
+  }
+
+  @Public()
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { ttl: 60000, limit: 15 } })
+  @Post('trial-extension-requests/review')
+  @ApiOperation({
+    summary: 'Founder review: approve or decline a pending trial extension request and email landlord',
+  })
+  async decideTrialExtension(
+    @Body() dto: DecideTrialExtensionDto,
+  ): Promise<TrialExtensionReviewSummaryDto> {
+    return this.billingService.decideTrialExtension(dto);
   }
 }

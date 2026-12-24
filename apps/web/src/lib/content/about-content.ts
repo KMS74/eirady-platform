@@ -69,7 +69,7 @@ export const ABOUT_CONTENT: Record<SupportedLocale, AboutCopy> = {
       {
         value: `${TRIAL_DAYS}`,
         label: 'يوماً تجربة Pro مجانية',
-        detail: 'تجربة كاملة لجميع المزايا والتقارير بدون بطاقة بنكية، وباقة مجانية دائمة حتى 3 وحدات.',
+        detail: 'تجربة كاملة لجميع المزايا والتقارير بدون بطاقة بنكية، وباقة مجانية دائمة حتى وحدتين.',
       },
       {
         value: 'EGP',
@@ -115,20 +115,20 @@ export const ABOUT_CONTENT: Record<SupportedLocale, AboutCopy> = {
       'من المالك الفردي الذي يريد راحة البال إلى مكاتب إدارة الأملاك التي تدير عشرات الوحدات.',
     audiences: [
       {
-        range: '1 – 3 وحدات',
+        range: '1 – 2 وحدة',
         title: 'المالك الفردي',
         description:
           'ابدأ مجاناً للأبد لتنظيم شققك ومواعيد الزيادة السنوية والتأمين دون الاعتماد على الذاكرة أو الدفاتر.',
       },
       {
-        range: '4 – 15 وحدة',
-        title: 'ملاك العمارات والعائلات',
+        range: '3 – 6 وحدات',
+        title: 'ملاك الشقق والبيوت العائلية الصغيرة',
         description:
           'تابع تحصيل كل طابق وكل شقة بوضوح، وصدّر كشف حساب شهري جاهز للمشاركة مع الشركاء أو الورثة.',
       },
       {
-        range: '16 – 200+ وحدة',
-        title: 'المحافظ النشطة ومديرو الأملاك',
+        range: '7 – 100+ وحدة',
+        title: 'ملاك العمارات ومديرو الأملاك',
         description:
           'رؤية صباحية فورية للمتأخرات، إيصالات احترافية باسم مكتبك، وأرشيف عقود ومرفقات محمي ومفهرس.',
       },
@@ -170,7 +170,7 @@ export const ABOUT_CONTENT: Record<SupportedLocale, AboutCopy> = {
       {
         value: `${TRIAL_DAYS}`,
         label: 'Days free Pro trial',
-        detail: 'Full access with no credit card required, plus a free-forever tier for up to 3 units.',
+        detail: 'Full access with no credit card required, plus a free-forever tier for up to 2 units.',
       },
       {
         value: 'EGP',
@@ -216,20 +216,20 @@ export const ABOUT_CONTENT: Record<SupportedLocale, AboutCopy> = {
       'Designed to stay simple for individual apartment owners while scaling cleanly to multi-building portfolios.',
     audiences: [
       {
-        range: '1 – 3 units',
+        range: '1 – 2 units',
         title: 'Individual apartment owners',
         description:
           'Stay free forever to organize tenants, annual rent increases, and security deposits without paper notebooks.',
       },
       {
-        range: '4 – 15 units',
-        title: 'Family buildings & growing landlords',
+        range: '3 – 6 units',
+        title: 'Small family houses & growing landlords',
         description:
           'Track every floor and unit clearly, and export monthly statements ready for family co-owners or accountants.',
       },
       {
-        range: '16 – 200+ units',
-        title: 'Active portfolios & property managers',
+        range: '7 – 100+ units',
+        title: 'Building owners & property managers',
         description:
           'Get morning arrears visibility, branded printable receipts, and an immutable audit log across every collection.',
       },
