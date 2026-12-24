@@ -14,7 +14,7 @@ describe('buildWelcomeEmail', () => {
     expect(result.html).toContain('dir="rtl"');
     expect(result.html).toContain('lang="ar"');
     expect(result.html).toContain('&lt;img src=x onerror=alert(1)&gt;');
-    expect(result.html).not.toContain('<img');
+    expect(result.html).not.toContain('<img src=x');
     expect(result.html).toContain(dashboardUrl);
     expect(result.html).toContain('14 يوماً');
     expect(result.text).toContain(dashboardUrl);

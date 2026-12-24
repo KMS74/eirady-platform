@@ -400,31 +400,34 @@ export function HeroEcosystemIllustration({
           transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
         />
 
-        {/* Eirady Emblem Bars + Roof */}
+        {/* Eirady Refined Emblem Bars + Roof */}
         <g transform="translate(23, 24)">
           <path
-            d="M 4 21 L 26 8 L 48 21 V 25 L 26 12 L 4 25 V 21 Z"
-            fill="#F4F7F6"
+            d="M 4 21.5 L 26 8.5 L 48 21.5"
+            stroke="#F4F7F6"
+            strokeWidth="4.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
           <motion.rect
             x="8"
-            y="34"
-            width="10"
-            height="15"
-            rx="1.5"
+            y="35"
+            width="9.5"
+            height="14"
+            rx="2.5"
             fill="#10B981"
-            animate={{ scaleY: [1, 0.78, 1] }}
+            animate={{ scaleY: [1, 0.82, 1] }}
             transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
             style={{ transformBox: 'fill-box', transformOrigin: 'bottom center' }}
           />
           <motion.rect
-            x="21"
-            y="29"
-            width="10"
-            height="20"
-            rx="1.5"
-            fill="#22C58E"
-            animate={{ scaleY: [1, 1.12, 0.88, 1] }}
+            x="21.25"
+            y="29.5"
+            width="9.5"
+            height="19.5"
+            rx="2.5"
+            fill="#34D399"
+            animate={{ scaleY: [1, 1.1, 0.9, 1] }}
             transition={{
               duration: 2.8,
               repeat: Infinity,
@@ -434,13 +437,13 @@ export function HeroEcosystemIllustration({
             style={{ transformBox: 'fill-box', transformOrigin: 'bottom center' }}
           />
           <motion.rect
-            x="34"
-            y="23"
-            width="10"
-            height="26"
-            rx="1.5"
-            fill="#34D399"
-            animate={{ scaleY: [1, 0.84, 1.08, 1] }}
+            x="34.5"
+            y="23.5"
+            width="9.5"
+            height="25.5"
+            rx="2.5"
+            fill="#6EE7B7"
+            animate={{ scaleY: [1, 0.86, 1.06, 1] }}
             transition={{
               duration: 2.6,
               repeat: Infinity,
@@ -1643,98 +1646,182 @@ export function AuditReversalDiagramSvg({
  * 4 High-Craft Spot SVG Illustrations for the Interactive Capabilities Explorer.
  */
 export function ReportsSpotSvg({ className }: { className?: string }) {
+  const uid = React.useId().replace(/:/g, '');
   return (
-    <svg viewBox="0 0 112 76" fill="none" aria-hidden="true" className={cn('h-16 w-auto shrink-0 drop-shadow-sm', className)}>
+    <svg
+      viewBox="0 0 112 76"
+      fill="none"
+      aria-hidden="true"
+      className={cn('h-16 w-auto shrink-0 drop-shadow-sm', className)}
+    >
       <defs>
-        <linearGradient id="spot-bg-1" x1="0" y1="0" x2="112" y2="76" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#12342B" />
+        <linearGradient id={`${uid}-bg`} x1="4" y1="0" x2="108" y2="76" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#164238" />
+          <stop offset="55%" stopColor="#0E2B25" />
           <stop offset="100%" stopColor="#071612" />
         </linearGradient>
-        <linearGradient id="spot-bar-1" x1="0" y1="18" x2="0" y2="62" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#6EE7B7" />
+        <radialGradient id={`${uid}-glow`} cx="36" cy="24" r="46" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#34D399" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${uid}-bar1`} x1="0" y1="42" x2="0" y2="62" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#10B981" />
           <stop offset="100%" stopColor="#059669" />
         </linearGradient>
+        <linearGradient id={`${uid}-bar2`} x1="0" y1="30" x2="0" y2="62" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#34D399" />
+          <stop offset="100%" stopColor="#0D9F6E" />
+        </linearGradient>
+        <linearGradient id={`${uid}-bar3`} x1="0" y1="18" x2="0" y2="62" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#6EE7B7" />
+          <stop offset="100%" stopColor="#10B981" />
+        </linearGradient>
       </defs>
-      <rect width="112" height="76" rx="13" fill="url(#spot-bg-1)" />
-      <rect x="0.75" y="0.75" width="110.5" height="74.5" rx="12.25" stroke="#34D399" strokeOpacity="0.28" strokeWidth="1.2" />
-      <rect x="14" y="42" width="12" height="20" rx="3.5" fill="#10B981" fillOpacity="0.5" />
-      <rect x="31" y="31" width="12" height="31" rx="3.5" fill="#10B981" fillOpacity="0.82" />
-      <rect x="48" y="18" width="12" height="44" rx="3.5" fill="url(#spot-bar-1)" />
-      <rect x="70" y="15" width="28" height="47" rx="7" fill="#081A16" stroke="#34D399" strokeOpacity="0.45" strokeWidth="1.2" />
-      <line x1="77" y1="25" x2="91" y2="25" stroke="#A7F3D0" strokeWidth="2.2" strokeLinecap="round" />
-      <line x1="77" y1="33" x2="87" y2="33" stroke="#6EE7B7" strokeOpacity="0.65" strokeWidth="2" strokeLinecap="round" />
-      <rect x="76" y="43" width="16" height="11" rx="3.5" fill="#10B981" />
-      <path d="M 81 48.5 L 83.5 51 L 87.5 46.5" stroke="#062019" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <rect width="112" height="76" rx="13" fill={`url(#${uid}-bg)`} />
+      <rect width="112" height="76" rx="13" fill={`url(#${uid}-glow)`} />
+      <rect x="0.75" y="0.75" width="110.5" height="74.5" rx="12.25" stroke="#6EE7B7" strokeOpacity="0.24" strokeWidth="1.2" />
+      {/* Precision baseline & chart guide hairlines */}
+      <line x1="12" y1="32" x2="62" y2="32" stroke="#A7F3D0" strokeOpacity="0.1" strokeWidth="1" strokeDasharray="2 3" />
+      <line x1="12" y1="47" x2="62" y2="47" stroke="#A7F3D0" strokeOpacity="0.1" strokeWidth="1" strokeDasharray="2 3" />
+      <line x1="12" y1="62" x2="62" y2="62" stroke="#6EE7B7" strokeOpacity="0.28" strokeWidth="1" />
+      {/* Ascending financial bars */}
+      <rect x="14" y="44" width="11" height="18" rx="3" fill={`url(#${uid}-bar1)`} />
+      <rect x="30" y="33" width="11" height="29" rx="3" fill={`url(#${uid}-bar2)`} />
+      <rect x="46" y="21" width="11" height="41" rx="3" fill={`url(#${uid}-bar3)`} />
+      {/* Rising cash-flow sparkline */}
+      <path d="M 19.5 39 L 35.5 27.5 L 51.5 16" stroke="#A7F3D0" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="51.5" cy="16" r="2.6" fill="#6EE7B7" stroke="#0B221D" strokeWidth="1.1" />
+      {/* Exportable Spreadsheet Card */}
+      <rect x="68" y="13" width="32" height="50" rx="7.5" fill="#081C17" stroke="#34D399" strokeOpacity="0.45" strokeWidth="1.2" />
+      <rect x="74" y="20" width="20" height="4" rx="2" fill="#A7F3D0" />
+      <rect x="74" y="28" width="13" height="3" rx="1.5" fill="#6EE7B7" fillOpacity="0.55" />
+      <rect x="74" y="34" width="17" height="3" rx="1.5" fill="#34D399" fillOpacity="0.35" />
+      <rect x="74" y="43" width="20" height="13" rx="4" fill="#10B981" />
+      <path d="M 80.5 49.5 L 83.2 52.2 L 88 47" stroke="#062019" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
 export function ReceiptSpotSvg({ className }: { className?: string }) {
+  const uid = React.useId().replace(/:/g, '');
   return (
-    <svg viewBox="0 0 112 76" fill="none" aria-hidden="true" className={cn('h-16 w-auto shrink-0 drop-shadow-sm', className)}>
+    <svg
+      viewBox="0 0 112 76"
+      fill="none"
+      aria-hidden="true"
+      className={cn('h-16 w-auto shrink-0 drop-shadow-sm', className)}
+    >
       <defs>
-        <linearGradient id="spot-bg-2" x1="0" y1="0" x2="112" y2="76" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#12342B" />
+        <linearGradient id={`${uid}-bg`} x1="4" y1="0" x2="108" y2="76" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#164238" />
+          <stop offset="55%" stopColor="#0E2B25" />
           <stop offset="100%" stopColor="#071612" />
         </linearGradient>
-        <linearGradient id="spot-badge-2" x1="60" y1="26" x2="96" y2="62" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#34D399" />
+        <radialGradient id={`${uid}-glow`} cx="80" cy="44" r="38" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#34D399" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={`${uid}-badge`} x1="64" y1="26" x2="96" y2="60" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#6EE7B7" />
           <stop offset="100%" stopColor="#059669" />
         </linearGradient>
       </defs>
-      <rect width="112" height="76" rx="13" fill="url(#spot-bg-2)" />
-      <rect x="0.75" y="0.75" width="110.5" height="74.5" rx="12.25" stroke="#34D399" strokeOpacity="0.28" strokeWidth="1.2" />
-      <rect x="16" y="12" width="48" height="52" rx="8" fill="#F8FAFC" />
-      <rect x="24" y="21" width="32" height="5" rx="2.5" fill="#0F2D27" />
-      <rect x="24" y="31" width="22" height="4" rx="2" fill="#94A3B8" />
-      <rect x="24" y="41" width="28" height="4.5" rx="2.25" fill="#10B981" />
-      <rect x="24" y="50" width="18" height="3.5" rx="1.75" fill="#CBD5E1" />
-      <circle cx="79" cy="44" r="18" fill="url(#spot-badge-2)" stroke="#A7F3D0" strokeOpacity="0.45" strokeWidth="1.2" />
-      <path d="M 72 44 L 76.5 48.5 L 86.5 38.5" stroke="#062019" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <rect width="112" height="76" rx="13" fill={`url(#${uid}-bg)`} />
+      <rect width="112" height="76" rx="13" fill={`url(#${uid}-glow)`} />
+      <rect x="0.75" y="0.75" width="110.5" height="74.5" rx="12.25" stroke="#6EE7B7" strokeOpacity="0.24" strokeWidth="1.2" />
+      {/* Back receipt sheet shadow */}
+      <rect x="20" y="15" width="48" height="50" rx="8" fill="#10B981" fillOpacity="0.16" />
+      {/* Crisp Receipt Document */}
+      <rect x="15" y="11" width="50" height="54" rx="8" fill="#F8FAFC" />
+      <rect x="15" y="11" width="50" height="12" rx="8" fill="#0F2D27" />
+      <rect x="15" y="18" width="50" height="5" fill="#0F2D27" />
+      <rect x="22" y="15.5" width="22" height="3.5" rx="1.75" fill="#6EE7B7" />
+      <rect x="22" y="29" width="34" height="4" rx="2" fill="#0F2D27" fillOpacity="0.85" />
+      <rect x="22" y="37" width="24" height="3.5" rx="1.75" fill="#94A3B8" />
+      <line x1="22" y1="45.5" x2="58" y2="45.5" stroke="#CBD5E1" strokeWidth="1" strokeDasharray="2 2" />
+      <rect x="22" y="50.5" width="26" height="5" rx="2.5" fill="#10B981" />
+      {/* Verified Check Seal */}
+      <circle cx="80" cy="44" r="18" fill={`url(#${uid}-badge)`} stroke="#ECFDF5" strokeOpacity="0.45" strokeWidth="1.4" />
+      <path d="M 72.5 44 L 77.5 49 L 87.5 38.5" stroke="#062019" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
 export function VaultSpotSvg({ className }: { className?: string }) {
+  const uid = React.useId().replace(/:/g, '');
   return (
-    <svg viewBox="0 0 112 76" fill="none" aria-hidden="true" className={cn('h-16 w-auto shrink-0 drop-shadow-sm', className)}>
+    <svg
+      viewBox="0 0 112 76"
+      fill="none"
+      aria-hidden="true"
+      className={cn('h-16 w-auto shrink-0 drop-shadow-sm', className)}
+    >
       <defs>
-        <linearGradient id="spot-bg-3" x1="0" y1="0" x2="112" y2="76" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#12342B" />
+        <linearGradient id={`${uid}-bg`} x1="4" y1="0" x2="108" y2="76" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#164238" />
+          <stop offset="55%" stopColor="#0E2B25" />
           <stop offset="100%" stopColor="#071612" />
         </linearGradient>
+        <radialGradient id={`${uid}-amber`} cx="80" cy="40" r="34" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.24" />
+          <stop offset="100%" stopColor="#F59E0B" stopOpacity="0" />
+        </radialGradient>
       </defs>
-      <rect width="112" height="76" rx="13" fill="url(#spot-bg-3)" />
-      <rect x="0.75" y="0.75" width="110.5" height="74.5" rx="12.25" stroke="#34D399" strokeOpacity="0.28" strokeWidth="1.2" />
-      <rect x="15" y="18" width="52" height="40" rx="8" fill="#0C2922" stroke="#34D399" strokeOpacity="0.45" strokeWidth="1.2" />
-      <rect x="23" y="28" width="26" height="4.5" rx="2.25" fill="#A7F3D0" />
-      <rect x="23" y="38" width="18" height="4" rx="2" fill="#6EE7B7" fillOpacity="0.6" />
-      <rect x="23" y="47" width="32" height="3" rx="1.5" fill="#34D399" fillOpacity="0.35" />
-      <circle cx="79" cy="40" r="18" fill="#171E16" stroke="#F59E0B" strokeOpacity="0.85" strokeWidth="1.8" />
-      <rect x="72" y="39" width="14" height="10.5" rx="2.5" stroke="#FBBF24" strokeWidth="2" />
-      <path d="M 75 39 V 35.5 C 75 33.5 76.8 32 79 32 C 81.2 32 83 33.5 83 35.5 V 39" stroke="#FBBF24" strokeWidth="2" strokeLinecap="round" />
+      <rect width="112" height="76" rx="13" fill={`url(#${uid}-bg)`} />
+      <rect width="112" height="76" rx="13" fill={`url(#${uid}-amber)`} />
+      <rect x="0.75" y="0.75" width="110.5" height="74.5" rx="12.25" stroke="#6EE7B7" strokeOpacity="0.24" strokeWidth="1.2" />
+      {/* Layered Archived Files */}
+      <rect x="19" y="13" width="46" height="36" rx="7" fill="#10362D" stroke="#34D399" strokeOpacity="0.28" strokeWidth="1.1" />
+      <rect x="14" y="21" width="52" height="41" rx="8" fill="#0A231D" stroke="#34D399" strokeOpacity="0.52" strokeWidth="1.2" />
+      <rect x="22" y="30" width="26" height="4.5" rx="2.25" fill="#A7F3D0" />
+      <rect x="22" y="39" width="18" height="3.5" rx="1.75" fill="#6EE7B7" fillOpacity="0.65" />
+      <rect x="22" y="47" width="32" height="3" rx="1.5" fill="#34D399" fillOpacity="0.35" />
+      {/* Security Vault Lock Badge */}
+      <circle cx="80" cy="40" r="18" fill="#182018" stroke="#F59E0B" strokeOpacity="0.9" strokeWidth="1.6" />
+      <circle cx="80" cy="40" r="14" stroke="#FBBF24" strokeOpacity="0.28" strokeWidth="1" strokeDasharray="2 2.5" />
+      <rect x="73" y="39" width="14" height="10.5" rx="2.8" fill="#F59E0B" fillOpacity="0.18" stroke="#FBBF24" strokeWidth="1.9" />
+      <path d="M 76 39 V 35.5 C 76 33.4 77.8 31.8 80 31.8 C 82.2 31.8 84 33.4 84 35.5 V 39" stroke="#FBBF24" strokeWidth="1.9" strokeLinecap="round" />
+      <circle cx="80" cy="44" r="1.4" fill="#FDE68A" />
     </svg>
   );
 }
 
 export function AlertsUnitsSpotSvg({ className }: { className?: string }) {
+  const uid = React.useId().replace(/:/g, '');
   return (
-    <svg viewBox="0 0 112 76" fill="none" aria-hidden="true" className={cn('h-16 w-auto shrink-0 drop-shadow-sm', className)}>
+    <svg
+      viewBox="0 0 112 76"
+      fill="none"
+      aria-hidden="true"
+      className={cn('h-16 w-auto shrink-0 drop-shadow-sm', className)}
+    >
       <defs>
-        <linearGradient id="spot-bg-4" x1="0" y1="0" x2="112" y2="76" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#12342B" />
+        <linearGradient id={`${uid}-bg`} x1="4" y1="0" x2="108" y2="76" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#164238" />
+          <stop offset="55%" stopColor="#0E2B25" />
           <stop offset="100%" stopColor="#071612" />
         </linearGradient>
+        <radialGradient id={`${uid}-glow`} cx="84" cy="38" r="32" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#34D399" stopOpacity="0.24" />
+          <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+        </radialGradient>
       </defs>
-      <rect width="112" height="76" rx="13" fill="url(#spot-bg-4)" />
-      <rect x="0.75" y="0.75" width="110.5" height="74.5" rx="12.25" stroke="#34D399" strokeOpacity="0.28" strokeWidth="1.2" />
-      <rect x="15" y="16" width="24" height="18" rx="4.5" fill="#10B981" />
-      <rect x="43" y="16" width="24" height="18" rx="4.5" fill="#22C58E" fillOpacity="0.58" />
-      <rect x="15" y="40" width="24" height="18" rx="4.5" fill="#34D399" fillOpacity="0.82" />
-      <rect x="43" y="40" width="24" height="18" rx="4.5" fill="#081A16" stroke="#34D399" strokeOpacity="0.5" strokeWidth="1.2" />
-      <circle cx="84" cy="38" r="16.5" fill="#10B981" fillOpacity="0.16" stroke="#34D399" strokeOpacity="0.6" strokeWidth="1.4" />
-      <path d="M 84 29 C 80.5 29 78 31.5 78 35 V 40 L 76 43 H 92 L 90 40 V 35 C 90 31.5 87.5 29 84 29 Z" fill="#34D399" />
-      <circle cx="92" cy="27.5" r="4.2" fill="#F59E0B" stroke="#071612" strokeWidth="1.5" />
+      <rect width="112" height="76" rx="13" fill={`url(#${uid}-bg)`} />
+      <rect width="112" height="76" rx="13" fill={`url(#${uid}-glow)`} />
+      <rect x="0.75" y="0.75" width="110.5" height="74.5" rx="12.25" stroke="#6EE7B7" strokeOpacity="0.24" strokeWidth="1.2" />
+      {/* Multi-floor unit matrix */}
+      <rect x="14" y="15" width="23" height="19" rx="5" fill="#10B981" />
+      <rect x="19" y="22.5" width="13" height="3.5" rx="1.75" fill="#062019" fillOpacity="0.45" />
+      <rect x="41" y="15" width="23" height="19" rx="5" fill="#34D399" fillOpacity="0.75" />
+      <rect x="46" y="22.5" width="13" height="3.5" rx="1.75" fill="#062019" fillOpacity="0.35" />
+      <rect x="14" y="39" width="23" height="19" rx="5" fill="#6EE7B7" fillOpacity="0.82" />
+      <rect x="19" y="46.5" width="13" height="3.5" rx="1.75" fill="#062019" fillOpacity="0.35" />
+      <rect x="41" y="39" width="23" height="19" rx="5" fill="#081C17" stroke="#34D399" strokeOpacity="0.5" strokeWidth="1.2" strokeDasharray="3 2.5" />
+      {/* Smart Alert Bell */}
+      <circle cx="84" cy="38" r="17" fill="#0D2C24" stroke="#34D399" strokeOpacity="0.65" strokeWidth="1.4" />
+      <path d="M 84 28.5 C 80.2 28.5 77.5 31.2 77.5 35 V 40 L 75.5 43.2 H 92.5 L 90.5 40 V 35 C 90.5 31.2 87.8 28.5 84 28.5 Z" fill="#34D399" />
+      <path d="M 81.5 45.2 C 82 46.5 82.9 47.2 84 47.2 C 85.1 47.2 86 46.5 86.5 45.2" stroke="#6EE7B7" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="93" cy="27" r="4.6" fill="#F59E0B" stroke="#081A16" strokeWidth="1.6" />
     </svg>
   );
 }

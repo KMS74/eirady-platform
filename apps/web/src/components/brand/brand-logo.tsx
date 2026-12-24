@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 
 export interface BrandLogoMarkProps {
   size?: 'sm' | 'md' | 'lg';
+  variant?: 'badge' | 'mark';
   className?: string;
 }
 
@@ -14,17 +15,24 @@ const SIZE_CLASSES: Record<NonNullable<BrandLogoMarkProps['size']>, string> = {
 
 /**
  * Eirady geometric architectural emblem:
- * Deep Nile spruce (#0F2D27) field, warm alabaster gabled roofline,
- * three rising luminous emerald financial ledger bars, and integrated doorway arch.
+ * Deep Nile Spruce (#0F2D27) field with subtle top-left luminance,
+ * precision warm alabaster gabled roofline, and three ascending
+ * luminous emerald financial ledger bars.
  */
 export function BrandLogoMark({
   size = 'md',
+  variant = 'badge',
   className,
 }: BrandLogoMarkProps) {
+  const uid = React.useId().replace(/:/g, '');
+  const isBadge = variant === 'badge';
+
   return (
     <div
       className={cn(
-        'relative flex shrink-0 items-center justify-center overflow-hidden bg-[#0F2D27] ring-1 ring-emerald-400/40 shadow-[0_4px_14px_-3px_rgba(16,185,129,0.35),inset_0_1px_0_0_rgba(255,255,255,0.18)]',
+        'relative flex shrink-0 items-center justify-center overflow-hidden',
+        isBadge &&
+          'bg-[#0F2D27] ring-1 ring-emerald-400/35 shadow-[0_4px_14px_-3px_rgba(16,185,129,0.35),inset_0_1px_0_0_rgba(255,255,255,0.18)]',
         SIZE_CLASSES[size],
         className,
       )}
@@ -35,19 +43,116 @@ export function BrandLogoMark({
         className="h-full w-full"
         aria-hidden="true"
       >
-        <rect width="64" height="64" fill="#0F2D27" />
+        <defs>
+          {isBadge ? (
+            <>
+              <linearGradient
+                id={`${uid}-bg`}
+                x1="8"
+                y1="4"
+                x2="56"
+                y2="60"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stopColor="#154238" />
+                <stop offset="52%" stopColor="#0F2D27" />
+                <stop offset="100%" stopColor="#091E1A" />
+              </linearGradient>
+              <radialGradient
+                id={`${uid}-glow`}
+                cx="32"
+                cy="14"
+                r="36"
+                gradientUnits="userSpaceOnUse"
+              >
+                <stop offset="0%" stopColor="#34D399" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+              </radialGradient>
+            </>
+          ) : null}
+          <linearGradient
+            id={`${uid}-roof`}
+            x1="32"
+            y1="11"
+            x2="32"
+            y2="27"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="100%" stopColor="#DCEAE5" />
+          </linearGradient>
+          <linearGradient
+            id={`${uid}-bar1`}
+            x1="19"
+            y1="40.5"
+            x2="19"
+            y2="52"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#10B981" />
+            <stop offset="100%" stopColor="#059669" />
+          </linearGradient>
+          <linearGradient
+            id={`${uid}-bar2`}
+            x1="32"
+            y1="35"
+            x2="32"
+            y2="52"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#34D399" />
+            <stop offset="100%" stopColor="#0D9F6E" />
+          </linearGradient>
+          <linearGradient
+            id={`${uid}-bar3`}
+            x1="45"
+            y1="29.5"
+            x2="45"
+            y2="52"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop offset="0%" stopColor="#6EE7B7" />
+            <stop offset="100%" stopColor="#10B981" />
+          </linearGradient>
+        </defs>
+
+        {isBadge ? (
+          <>
+            <rect width="64" height="64" fill={`url(#${uid}-bg)`} />
+            <rect width="64" height="64" fill={`url(#${uid}-glow)`} />
+          </>
+        ) : null}
+
         <path
-          d="M12.5 24.5L32 12.5L51.5 24.5V28.6L32 16.6L12.5 28.6V24.5Z"
-          fill="#F4F7F6"
+          d="M12 25.5L32 13L52 25.5"
+          stroke={`url(#${uid}-roof)`}
+          strokeWidth="4.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
-        <rect x="15.5" y="38" width="9.2" height="13.5" rx="1" fill="#10B981" />
-        <rect x="27.4" y="33.5" width="9.2" height="18" rx="1" fill="#10B981" />
-        <rect x="39.3" y="29" width="9.2" height="22.5" rx="1" fill="#10B981" />
-        <path
-          d="M29.7 51.5V46.6C29.7 45.3 30.73 44.3 32 44.3C33.27 44.3 34.3 45.3 34.3 46.6V51.5H29.7Z"
-          fill="#0F2D27"
-          stroke="#34D399"
-          strokeWidth="0.9"
+        <rect
+          x="14.5"
+          y="40.5"
+          width="9"
+          height="11.5"
+          rx="2.5"
+          fill={`url(#${uid}-bar1)`}
+        />
+        <rect
+          x="27.5"
+          y="35"
+          width="9"
+          height="17"
+          rx="2.5"
+          fill={`url(#${uid}-bar2)`}
+        />
+        <rect
+          x="40.5"
+          y="29.5"
+          width="9"
+          height="22.5"
+          rx="2.5"
+          fill={`url(#${uid}-bar3)`}
         />
       </svg>
     </div>
