@@ -71,7 +71,7 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
     perMonthSuffix: 'ج.م / شهرياً',
     perYearSuffix: 'ج.م / سنوياً',
     billedAnnuallyNote: 'يُدفع سنوياً (توفير شهرين كاملين)',
-    freeForeverNote: 'مجانية دائماً حتى وحدتين',
+    freeForeverNote: 'مجانية دائماً حتى 3 وحدات',
     paymentMethodsLabel: 'وسائل الدفع المتاحة عبر Paymob مصر:',
     paymentMethods: [
       'بطاقات فيزا وماستركارد وميزة',
@@ -83,11 +83,11 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
     plans: {
       FREE: {
         name: 'المجانية',
-        audience: 'للمالك الفردي (1 إلى 2 وحدة) لتنظيم الحسابات بعيداً عن الدفاتر',
+        audience: 'للمالك الفردي (1 إلى 3 وحدات) لتنظيم الحسابات بعيداً عن الدفاتر',
         ctaGuest: 'ابدأ مجاناً',
         ctaAuth: 'الباقة الأساسية المجانية',
         highlights: [
-          'عقار واحد وحتى وحدتين نشطتين',
+          'عقار واحد وحتى 3 شقق أو وحدات',
           'مواعيد الإيجار وتوزيع الدفعات تلقائياً (الأقدم أولاً)',
           'فصل مبلغ التأمين وإيصالات PDF وواتساب',
           '3 تقارير مالية أساسية عبر المتصفح',
@@ -145,7 +145,7 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
         rows: [
           {
             label: 'عدد الوحدات النشطة',
-            values: { FREE: 'وحدتان', STARTER: '6 وحدات', PRO: '25 وحدة', BUSINESS: '100 وحدة' },
+            values: { FREE: '3 وحدات', STARTER: '6 وحدات', PRO: '25 وحدة', BUSINESS: '100 وحدة' },
           },
           {
             label: 'عدد العقارات النشطة',
@@ -246,9 +246,9 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
           'لا نحذف أي سجل ولا نغلق حسابك أبداً. تبقى جميع عقاراتك (حتى لو كانت أكثر من عقار واحد) ووحداتك وعقودك السابقة متاحة للقراءة بالكامل، ويمكنك الاستمرار في تحصيل الإيجار وتسجيل المصروفات والتأمينات وتمديد مدة العقود النشطة القائمة. ما يتوقف مؤقتاً فقط هو إضافة عقارات أو وحدات جديدة، أو إنشاء/تفعيل عقود جديدة، أو رفع مرفقات فوق 200 ميجابايت، وتصدير Excel وتخصيص شعار الإيصالات حتى الترقية.',
       },
       {
-        question: 'لدي أكثر من عقار أو أكثر من وحدتين — كيف أعود لاستخدام حدود الباقة المجانية؟',
+        question: 'لدي أكثر من عقار أو أكثر من 3 وحدات — كيف أعود لاستخدام حدود الباقة المجانية؟',
         answer:
-          'تتيح الباقة المجانية عقاراً واحداً نشطاً وحتى وحدتين نشطتين. إذا كنت تدير أكثر من ذلك بعد إلغاء الاشتراك، يمكنك ببساطة أرشفة العقارات أو الوحدات الشاغرة الإضافية (مع احتفاظك بكامل سجلها المالي). بمجرد الأرشفة تُستبعد وحداتها تلقائياً من حد الباقة، وتتمكن فوراً من إضافة عقود جديدة على عقارك النشط — ويمكنك استعادة العقارات المؤرشفة في أي وقت عند الترقية مجدداً.',
+          'تتيح الباقة المجانية عقاراً واحداً نشطاً وحتى 3 وحدات نشطة. إذا كنت تدير أكثر من ذلك بعد إلغاء الاشتراك، يمكنك ببساطة أرشفة العقارات أو الوحدات الشاغرة الإضافية (مع احتفاظك بكامل سجلها المالي). بمجرد الأرشفة تُستبعد وحداتها تلقائياً من حد الباقة، وتتمكن فوراً من إضافة عقود جديدة على عقارك النشط — ويمكنك استعادة العقارات المؤرشفة في أي وقت عند الترقية مجدداً.',
       },
       {
         question: 'ما هي طرق الدفع المتاحة داخل مصر؟',
@@ -281,7 +281,7 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
     perMonthSuffix: 'EGP / month',
     perYearSuffix: 'EGP / year',
     billedAnnuallyNote: 'Billed annually (2 months free)',
-    freeForeverNote: 'Free forever up to 2 units',
+    freeForeverNote: 'Free forever up to 3 units',
     paymentMethodsLabel: 'Supported payment methods via Paymob Egypt:',
     paymentMethods: [
       'Visa, Mastercard & Meeza cards',
@@ -293,11 +293,11 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
     plans: {
       FREE: {
         name: 'Free',
-        audience: 'For individual landlords with 1–2 units replacing spreadsheets',
+        audience: 'For individual landlords with 1–3 units replacing spreadsheets',
         ctaGuest: 'Start for free',
         ctaAuth: 'Included free plan',
         highlights: [
-          '1 property and up to 2 active units',
+          '1 property and up to 3 active units',
           'Automatic monthly rent dates & oldest-first payment split',
           'Separate security deposits & PDF / WhatsApp receipts',
           '3 basic reports online',
@@ -355,7 +355,7 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
         rows: [
           {
             label: 'Active rental units',
-            values: { FREE: '2 units', STARTER: '6 units', PRO: '25 units', BUSINESS: '100 units' },
+            values: { FREE: '3 units', STARTER: '6 units', PRO: '25 units', BUSINESS: '100 units' },
           },
           {
             label: 'Active properties',
@@ -458,7 +458,7 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
       {
         question: 'I have more than one property — how can I fit back inside the Free plan limits?',
         answer:
-          'The Free plan covers 1 active property and up to 2 active units. If your portfolio is larger after canceling, you can archive any extra properties or vacant units (when they have no active leases). Archiving removes a building and its units from your active plan quota while keeping its entire financial ledger intact — once you are back within 1 property and 2 units, you can create new leases again or restore archived properties anytime you upgrade.',
+          'The Free plan covers 1 active property and up to 3 active units. If your portfolio is larger after canceling, you can archive any extra properties or vacant units (when they have no active leases). Archiving removes a building and its units from your active plan quota while keeping its entire financial ledger intact — once you are back within 1 property and 3 units, you can create new leases again or restore archived properties anytime you upgrade.',
       },
       {
         question: 'Which payment methods do you accept in Egypt?',

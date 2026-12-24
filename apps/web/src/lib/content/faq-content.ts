@@ -168,7 +168,7 @@ export const FAQ_CONTENT: Record<SupportedLocale, FaqPageCopy> = {
         featuredOnHome: true,
         question: 'كيف تعمل الفترة التجريبية المجانية وهل أحتاج إلى بطاقة بنكية؟',
         answer:
-          `بمجرد إنشاء حسابك تحصل تلقائياً على تجربة مجانية كاملة لباقة Pro لمدة ${TRIAL_DAYS} يوماً بدون إدخال أي بطاقة بنكية. بعد انتهاء التجربة يمكنك الترقية للباقة المناسبة لحجم محفظتك أو الاستمرار مجاناً للأبد على الباقة المجانية (حتى وحدتين).`,
+          `بمجرد إنشاء حسابك تحصل تلقائياً على تجربة مجانية كاملة لباقة Pro لمدة ${TRIAL_DAYS} يوماً بدون إدخال أي بطاقة بنكية. بعد انتهاء التجربة يمكنك الترقية للباقة المناسبة لحجم محفظتك أو الاستمرار مجاناً للأبد على الباقة المجانية (حتى 3 وحدات).`,
       },
       {
         id: 'payment-methods-paymob',
@@ -325,7 +325,7 @@ export const FAQ_CONTENT: Record<SupportedLocale, FaqPageCopy> = {
         featuredOnHome: true,
         question: 'How does the free trial work, and do I need a credit card?',
         answer:
-          `Every new account starts with a full ${TRIAL_DAYS}-day Pro trial with no credit card required. After the trial, you can subscribe to the plan that fits your unit count or stay free forever on up to 2 units.`,
+          `Every new account starts with a full ${TRIAL_DAYS}-day Pro trial with no credit card required. After the trial, you can subscribe to the plan that fits your unit count or stay free forever on up to 3 units.`,
       },
       {
         id: 'payment-methods-paymob',

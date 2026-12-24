@@ -104,7 +104,7 @@ export function UpgradeDialog() {
     if (meta?.resource === 'units') {
       return tBill('upgradeDialog.limitUnits', {
         current: meta.current ?? 0,
-        limit: meta.limit ?? 2,
+        limit: meta.limit ?? 3,
         plan: currentPlanLabel,
       });
     }

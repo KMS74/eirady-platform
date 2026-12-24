@@ -157,7 +157,7 @@ This document tracks incremental delivery across **Phase 0** through **Phase 8**
 ## Phase 6 — Micro-SaaS Subscriptions, Paymob Billing & Entitlements
 
 ### 6.1 Shared Plan Catalog & Database Layer
-- [x] Single-source-of-truth plan catalog (`packages/shared/src/plans.ts`) defining `FREE` (0 EGP, 2 units, 1 property, 200 MB), `STARTER` (149/1,490 EGP, 6 units, 3 properties, 2 GB), `PRO` (349/3,490 EGP, 25 units, unlimited properties, 10 GB), and `BUSINESS` (799/7,990 EGP, 100 units, unlimited properties, 50 GB), plus 14-day Pro trial and 3-day grace window.
+- [x] Single-source-of-truth plan catalog (`packages/shared/src/plans.ts`) defining `FREE` (0 EGP, 3 units, 1 property, 200 MB), `STARTER` (149/1,490 EGP, 6 units, 3 properties, 2 GB), `PRO` (349/3,490 EGP, 25 units, unlimited properties, 10 GB), and `BUSINESS` (799/7,990 EGP, 100 units, unlimited properties, 50 GB), plus 14-day Pro trial and 3-day grace window.
 - [x] Prisma models (`Subscription`, `BillingInvoice`, `BillingWebhookEvent`, and `User.businessName`) with composite `(id, owner_id)` tenant constraints, financial positivity checks, and migration backfill granting existing users a 14-day Pro trial.
 
 ### 6.2 Billing Engine, Paymob Gateway & Entitlement Enforcement (`BillingModule`)

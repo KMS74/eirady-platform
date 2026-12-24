@@ -166,7 +166,7 @@ describe('Phase 6 SaaS Monetization — Subscriptions, Entitlements, Paymob HMAC
     expect(trialEnt.body.features.reportsExport).toBe(true);
     expect(trialEnt.body.features.receiptBranding).toBe(true);
 
-    // 3. Create 1 property, 2 units, 1 tenant, 1 active lease, and 1 payment during trial
+    // 3. Create 1 property, 3 units, 1 tenant, 1 active lease, and 1 payment during trial
     const propRes = await request(server)
       .post('/api/v1/properties')
       .set('Authorization', `Bearer ${tokenA}`)
@@ -180,7 +180,7 @@ describe('Phase 6 SaaS Monetization — Subscriptions, Entitlements, Paymob HMAC
     const propertyId = propRes.body.id as string;
 
     let firstUnitId = '';
-    for (const num of ['101', '102']) {
+    for (const num of ['101', '102', '103']) {
       const uRes = await request(server)
         .post('/api/v1/units')
         .set('Authorization', `Bearer ${tokenA}`)
@@ -247,23 +247,23 @@ describe('Phase 6 SaaS Monetization — Subscriptions, Entitlements, Paymob HMAC
       .set('Authorization', `Bearer ${tokenA}`)
       .expect(200);
     expect(freeEnt.body.effectivePlan).toBe(PlanCode.FREE);
-    expect(freeEnt.body.usage.units).toBe(2);
+    expect(freeEnt.body.usage.units).toBe(3);
 
-    // 3rd unit blocked with HTTP 402
+    // 4th unit blocked with HTTP 402
     const blockedUnit = await request(server)
       .post('/api/v1/units')
       .set('Authorization', `Bearer ${tokenA}`)
       .send({
         propertyId,
-        unitNumber: '103',
+        unitNumber: '104',
         unitType: 'APARTMENT',
       })
       .expect(402);
     expect(blockedUnit.body.code).toBe(BillingErrorCode.PLAN_LIMIT_REACHED);
     expect(blockedUnit.body.entitlement).toMatchObject({
       resource: 'units',
-      limit: 2,
-      current: 2,
+      limit: 3,
+      current: 3,
       currentPlan: PlanCode.FREE,
       requiredPlan: PlanCode.STARTER,
     });
@@ -409,13 +409,13 @@ describe('Phase 6 SaaS Monetization — Subscriptions, Entitlements, Paymob HMAC
       periodEndAfterFirstSettle,
     );
 
-    // 3rd unit & Excel export now succeed on STARTER!
+    // 4th unit & Excel export now succeed on STARTER!
     await request(server)
       .post('/api/v1/units')
       .set('Authorization', `Bearer ${tokenA}`)
       .send({
         propertyId,
-        unitNumber: '103',
+        unitNumber: '104',
         unitType: 'APARTMENT',
       })
       .expect(201);
@@ -569,7 +569,7 @@ describe('Phase 6 SaaS Monetization — Subscriptions, Entitlements, Paymob HMAC
       })
       .expect(201);
 
-    // Simulate expiry -> Free tier (1 property / 2 units)
+    // Simulate expiry -> Free tier (1 property / 3 units)
     await request(server)
       .post('/api/v1/billing/mock/simulate-expiry')
       .set('Authorization', `Bearer ${token}`)
@@ -638,7 +638,7 @@ describe('Phase 6 SaaS Monetization — Subscriptions, Entitlements, Paymob HMAC
     expect(fitEnt.body.usage.units).toBe(1);
     expect(fitEnt.body.isOverAnyLimit).toBe(false);
 
-    // Creating a unit on Property One now succeeds under Free (2/2 units, 1/1 property)
+    // Creating a unit on Property One now succeeds under Free (2/3 units, 1/1 property)
     const unitA2 = await request(server)
       .post('/api/v1/units')
       .set('Authorization', `Bearer ${token}`)

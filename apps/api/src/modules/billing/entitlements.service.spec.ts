@@ -35,7 +35,7 @@ describe('EntitlementsService', () => {
     service = new EntitlementsService(mockPrisma as unknown as PrismaService);
   });
 
-  it('enforces FREE unit cap (2 units) and recommends STARTER with HTTP 402 payload', async () => {
+  it('enforces FREE unit cap (3 units) and recommends STARTER with HTTP 402 payload', async () => {
     mockPrisma.subscription.findUnique.mockResolvedValue({
       id: 'sub-1',
       ownerId: 'owner-1',
@@ -47,7 +47,7 @@ describe('EntitlementsService', () => {
       currentPeriodEnd: null,
       cancelAtPeriodEnd: false,
     });
-    mockPrisma.unit.count.mockResolvedValue(2);
+    mockPrisma.unit.count.mockResolvedValue(3);
     mockPrisma.property.count.mockResolvedValue(1);
     mockPrisma.attachment.aggregate.mockResolvedValue({
       _sum: { sizeBytes: 1024 },
@@ -70,8 +70,8 @@ describe('EntitlementsService', () => {
       expect(body['code']).toBe(BillingErrorCode.PLAN_LIMIT_REACHED);
       expect(body['entitlement']).toEqual({
         resource: 'units',
-        limit: 2,
-        current: 2,
+        limit: 3,
+        current: 3,
         requested: 1,
         currentPlan: PlanCode.FREE,
         requiredPlan: PlanCode.STARTER,
@@ -287,7 +287,7 @@ describe('EntitlementsService', () => {
       expect(expiredEnt.effectivePlan).toBe(PlanCode.FREE);
       expect(expiredEnt.status).toBe(SubscriptionStatus.EXPIRED);
       expect(expiredEnt.daysRemainingInTrial).toBeNull();
-      expect(expiredEnt.limits.units).toBe(2);
+      expect(expiredEnt.limits.units).toBe(3);
       expect(expiredEnt.limits.properties).toBe(1);
       expect(expiredEnt.features.reportsExport).toBe(false);
     },

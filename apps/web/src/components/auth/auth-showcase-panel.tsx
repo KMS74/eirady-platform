@@ -179,35 +179,38 @@ function InteractiveAuthIllustration({
             {labels.liveTag}
           </span>
         </div>
-        <span className="font-mono text-[10px] font-semibold text-emerald-300/80 tabular-nums">
+        <span
+          dir="ltr"
+          className="font-mono text-[10px] font-semibold text-emerald-300/80 tabular-nums"
+        >
           {STAGE_ORDER.indexOf(activeStage) + 1} / 4
         </span>
       </div>
 
-      {/* Animated SVG Energy Conduit Layer */}
+      {/* Animated SVG Energy Conduit Layer (sits strictly behind opaque glass cards) */}
       <svg
         aria-hidden="true"
         viewBox="0 0 520 220"
         preserveAspectRatio="none"
         fill="none"
-        className="pointer-events-none absolute inset-x-0 bottom-0 top-10 h-[calc(100%-2.5rem)] w-full"
+        className="pointer-events-none absolute inset-x-0 bottom-0 top-10 z-0 h-[calc(100%-2.5rem)] w-full"
       >
         {/* Building -> Middle Top (Schedules) */}
         <path
-          d="M 148 92 C 176 92, 176 62, 204 62"
+          d="M 158 92 C 172 92, 172 64, 188 64"
           stroke="#34D399"
-          strokeOpacity="0.18"
+          strokeOpacity="0.22"
           strokeWidth="1.75"
         />
         <motion.path
-          d="M 148 92 C 176 92, 176 62, 204 62"
+          d="M 158 92 C 172 92, 172 64, 188 64"
           stroke="#34D399"
-          strokeDasharray="5 5"
+          strokeDasharray="4 4"
           strokeLinecap="round"
           animate={{
-            strokeOpacity: isLeases || isSchedules ? 0.95 : 0.22,
-            strokeWidth: isLeases || isSchedules ? 2.4 : 1.4,
-            strokeDashoffset: isLeases || isSchedules ? [0, -20] : 0,
+            strokeOpacity: isLeases || isSchedules ? 0.95 : 0.24,
+            strokeWidth: isLeases || isSchedules ? 2.2 : 1.4,
+            strokeDashoffset: isLeases || isSchedules ? [0, -16] : 0,
           }}
           transition={{
             strokeDashoffset:
@@ -220,20 +223,20 @@ function InteractiveAuthIllustration({
 
         {/* Building -> Middle Bottom (Collection & Vault) */}
         <path
-          d="M 148 128 C 176 128, 176 158, 204 158"
+          d="M 158 128 C 172 128, 172 156, 188 156"
           stroke="#F59E0B"
-          strokeOpacity="0.18"
+          strokeOpacity="0.22"
           strokeWidth="1.75"
         />
         <motion.path
-          d="M 148 128 C 176 128, 176 158, 204 158"
+          d="M 158 128 C 172 128, 172 156, 188 156"
           stroke="#FBBF24"
-          strokeDasharray="5 5"
+          strokeDasharray="4 4"
           strokeLinecap="round"
           animate={{
             strokeOpacity: isCollection ? 0.95 : 0.24,
-            strokeWidth: isCollection ? 2.4 : 1.4,
-            strokeDashoffset: isCollection ? [0, -20] : 0,
+            strokeWidth: isCollection ? 2.2 : 1.4,
+            strokeDashoffset: isCollection ? [0, -16] : 0,
           }}
           transition={{
             strokeDashoffset: isCollection
@@ -245,20 +248,20 @@ function InteractiveAuthIllustration({
 
         {/* Middle Top -> Right Cash Flow */}
         <path
-          d="M 328 62 C 352 62, 354 96, 376 96"
+          d="M 332 64 C 346 64, 346 96, 362 96"
           stroke="#34D399"
-          strokeOpacity="0.18"
+          strokeOpacity="0.22"
           strokeWidth="1.75"
         />
         <motion.path
-          d="M 328 62 C 352 62, 354 96, 376 96"
+          d="M 332 64 C 346 64, 346 96, 362 96"
           stroke="#34D399"
-          strokeDasharray="5 5"
+          strokeDasharray="4 4"
           strokeLinecap="round"
           animate={{
-            strokeOpacity: isSchedules || isCashflow ? 0.95 : 0.22,
-            strokeWidth: isSchedules || isCashflow ? 2.4 : 1.4,
-            strokeDashoffset: isSchedules || isCashflow ? [0, -20] : 0,
+            strokeOpacity: isSchedules || isCashflow ? 0.95 : 0.24,
+            strokeWidth: isSchedules || isCashflow ? 2.2 : 1.4,
+            strokeDashoffset: isSchedules || isCashflow ? [0, -16] : 0,
           }}
           transition={{
             strokeDashoffset:
@@ -271,20 +274,20 @@ function InteractiveAuthIllustration({
 
         {/* Middle Bottom -> Right Cash Flow */}
         <path
-          d="M 328 158 C 352 158, 354 124, 376 124"
+          d="M 332 156 C 346 156, 346 124, 362 124"
           stroke="#34D399"
-          strokeOpacity="0.18"
+          strokeOpacity="0.22"
           strokeWidth="1.75"
         />
         <motion.path
-          d="M 328 158 C 352 158, 354 124, 376 124"
+          d="M 332 156 C 346 156, 346 124, 362 124"
           stroke="#34D399"
-          strokeDasharray="5 5"
+          strokeDasharray="4 4"
           strokeLinecap="round"
           animate={{
-            strokeOpacity: isCollection || isCashflow ? 0.95 : 0.22,
-            strokeWidth: isCollection || isCashflow ? 2.4 : 1.4,
-            strokeDashoffset: isCollection || isCashflow ? [0, -20] : 0,
+            strokeOpacity: isCollection || isCashflow ? 0.95 : 0.24,
+            strokeWidth: isCollection || isCashflow ? 2.2 : 1.4,
+            strokeDashoffset: isCollection || isCashflow ? [0, -16] : 0,
           }}
           transition={{
             strokeDashoffset:
@@ -297,19 +300,19 @@ function InteractiveAuthIllustration({
       </svg>
 
       {/* 3-Column Interactive Workflow Nodes */}
-      <div className="relative z-10 grid grid-cols-[1.02fr_1.08fr_1.18fr] items-center gap-3">
+      <div className="relative z-10 grid grid-cols-[1fr_1.08fr_1.15fr] items-center gap-3.5">
         {/* COL 1: Isometric Modern Building & Lease Node */}
         <motion.div
           animate={{
-            scale: isLeases ? 1.03 : 0.98,
-            opacity: isLeases ? 1 : 0.78,
+            scale: isLeases ? 1.02 : 0.985,
+            opacity: isLeases ? 1 : 0.88,
           }}
           transition={EIRADY_SPRING}
           className={cn(
             'relative flex flex-col items-center rounded-xl border p-3 text-center backdrop-blur-md transition-colors duration-300',
             isLeases
-              ? 'border-emerald-400/60 bg-emerald-950/65 shadow-[0_0_28px_-8px_rgba(52,211,153,0.4),inset_0_1px_0_0_rgba(255,255,255,0.12)]'
-              : 'border-white/10 bg-white/[0.035]',
+              ? 'border-emerald-400/60 bg-[#0A251F]/95 shadow-[0_0_28px_-8px_rgba(52,211,153,0.4),inset_0_1px_0_0_rgba(255,255,255,0.12)]'
+              : 'border-white/12 bg-[#0A211C]/92',
           )}
         >
           {/* Crisp Architectural Isometric Building SVG */}
@@ -401,15 +404,15 @@ function InteractiveAuthIllustration({
           <motion.div
             dir={textDir}
             animate={{
-              scale: isSchedules ? 1.03 : 0.985,
-              opacity: isSchedules ? 1 : 0.78,
+              scale: isSchedules ? 1.02 : 0.985,
+              opacity: isSchedules ? 1 : 0.88,
             }}
             transition={EIRADY_SPRING}
             className={cn(
               'rounded-xl border p-2.5 backdrop-blur-md transition-colors duration-300',
               isSchedules
-                ? 'border-emerald-400/60 bg-emerald-950/65 shadow-[0_0_24px_-8px_rgba(52,211,153,0.4),inset_0_1px_0_0_rgba(255,255,255,0.12)]'
-                : 'border-white/10 bg-white/[0.035]',
+                ? 'border-emerald-400/60 bg-[#0A251F]/95 shadow-[0_0_24px_-8px_rgba(52,211,153,0.4),inset_0_1px_0_0_rgba(255,255,255,0.12)]'
+                : 'border-white/12 bg-[#0A211C]/92',
             )}
           >
             <div className="flex items-center gap-2">
@@ -453,15 +456,15 @@ function InteractiveAuthIllustration({
           <motion.div
             dir={textDir}
             animate={{
-              scale: isCollection ? 1.03 : 0.985,
-              opacity: isCollection ? 1 : 0.8,
+              scale: isCollection ? 1.02 : 0.985,
+              opacity: isCollection ? 1 : 0.88,
             }}
             transition={EIRADY_SPRING}
             className={cn(
               'rounded-xl border p-2.5 backdrop-blur-md transition-colors duration-300',
               isCollection
-                ? 'border-amber-400/60 bg-amber-950/35 shadow-[0_0_24px_-8px_rgba(251,191,36,0.32),inset_0_1px_0_0_rgba(255,255,255,0.1)]'
-                : 'border-amber-400/20 bg-amber-950/15',
+                ? 'border-amber-400/60 bg-[#1B1D13]/95 shadow-[0_0_24px_-8px_rgba(251,191,36,0.32),inset_0_1px_0_0_rgba(255,255,255,0.1)]'
+                : 'border-amber-400/25 bg-[#151D17]/92',
             )}
           >
             <div className="flex items-center gap-2">
@@ -498,29 +501,32 @@ function InteractiveAuthIllustration({
         <motion.div
           dir={textDir}
           animate={{
-            scale: isCashflow ? 1.03 : 0.985,
-            opacity: isCashflow ? 1 : 0.8,
+            scale: isCashflow ? 1.02 : 0.985,
+            opacity: isCashflow ? 1 : 0.88,
           }}
           transition={EIRADY_SPRING}
           className={cn(
             'rounded-xl border p-3 backdrop-blur-md transition-colors duration-300',
             isCashflow
-              ? 'border-emerald-400/60 bg-emerald-950/65 shadow-[0_0_28px_-8px_rgba(52,211,153,0.42),inset_0_1px_0_0_rgba(255,255,255,0.12)]'
-              : 'border-white/10 bg-white/[0.035]',
+              ? 'border-emerald-400/60 bg-[#0A251F]/95 shadow-[0_0_28px_-8px_rgba(52,211,153,0.42),inset_0_1px_0_0_rgba(255,255,255,0.12)]'
+              : 'border-white/12 bg-[#0A211C]/92',
           )}
         >
-          <div className="flex items-start justify-between gap-1.5">
-            <div className="min-w-0">
+          <div className="space-y-1">
+            <div className="flex items-center justify-between gap-1.5">
               <p className="truncate text-[10px] font-medium text-emerald-200/80">
                 {labels.profitLabel}
               </p>
-              <p className="mt-0.5 truncate font-mono text-sm font-bold text-white tabular-nums">
-                {labels.profitAmount}
-              </p>
+              <span
+                dir="ltr"
+                className="shrink-0 rounded-full bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-emerald-300 tabular-nums"
+              >
+                {labels.profitDelta}
+              </span>
             </div>
-            <span className="shrink-0 rounded-full bg-emerald-500/20 px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-emerald-300 tabular-nums">
-              {labels.profitDelta}
-            </span>
+            <p className="truncate font-mono text-sm font-bold text-white tabular-nums">
+              {labels.profitAmount}
+            </p>
           </div>
 
           {/* Animated Bars + Glowing Trend Curve */}

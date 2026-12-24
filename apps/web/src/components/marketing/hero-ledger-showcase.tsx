@@ -577,11 +577,11 @@ export function HeroLedgerShowcase({
   const uiCopy = isArabic
     ? {
         exploreLabel: 'كيف يعمل إيرادي؟',
-        facts: ['تجربة Pro مجانية 14 يوماً', 'بدون بطاقة بنكية', 'مجاني حتى وحدتين'],
+        facts: ['تجربة Pro مجانية 14 يوماً', 'بدون بطاقة بنكية', 'مجاني حتى 3 وحدات'],
       }
     : {
         exploreLabel: 'See how it works',
-        facts: ['14-day free Pro trial', 'No credit card required', 'Free up to 2 units'],
+        facts: ['14-day free Pro trial', 'No credit card required', 'Free up to 3 units'],
       };
 
   return (

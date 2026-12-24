@@ -239,7 +239,7 @@ export function buildTrialExtensionDecisionEmail(
     const paragraphsHtml = [
       `شكراً لتواصلك معنا بخصوص طلب تمديد الفترة التجريبية رقم <strong>${ref}</strong>. نعتذر عن عدم تمكننا من الموافقة على التمديد في الوقت الحالي.`,
       ...(noteBlockHtml ? [noteBlockHtml] : []),
-      '<strong>بياناتك آمنة بالكامل:</strong> يمكنك الاستمرار مجاناً على الباقة المجانية (عقار واحد وحتى وحدتين نشطتين) مع الاحتفاظ بجميع سجلاتك المالية وعقودك الحالية، أو الترقية في أي وقت عند تفعيل الدفع.',
+      '<strong>بياناتك آمنة بالكامل:</strong> يمكنك الاستمرار مجاناً على الباقة المجانية (عقار واحد وحتى 3 وحدات نشطة) مع الاحتفاظ بجميع سجلاتك المالية وعقودك الحالية، أو الترقية في أي وقت عند تفعيل الدفع.',
     ];
     return {
       subject,
@@ -258,7 +258,7 @@ export function buildTrialExtensionDecisionEmail(
         '',
         `شكراً لتواصلك بخصوص طلب تمديد الفترة التجريبية (${input.referenceCode}). نعتذر عن عدم تمكننا من الموافقة على التمديد حالياً.`,
         input.decisionNote ? `رسالة الفريق: ${input.decisionNote}` : '',
-        'بياناتك آمنة بالكامل ويمكنك الاستمرار على الباقة المجانية (عقار واحد وحتى وحدتين).',
+        'بياناتك آمنة بالكامل ويمكنك الاستمرار على الباقة المجانية (عقار واحد وحتى 3 وحدات).',
         '',
         `إعدادات الاشتراك: ${input.billingUrl}`,
       ]
@@ -271,7 +271,7 @@ export function buildTrialExtensionDecisionEmail(
   const paragraphsHtml = [
     `Thank you for submitting trial extension request <strong>${ref}</strong>. Unfortunately, we are unable to approve an extension at this time.`,
     ...(noteBlockHtml ? [noteBlockHtml] : []),
-    '<strong>Your records stay completely safe:</strong> you can continue using the Free plan (1 active property and up to 2 active units) with full read access to your ledger and ongoing rent collection on existing leases.',
+    '<strong>Your records stay completely safe:</strong> you can continue using the Free plan (1 active property and up to 3 active units) with full read access to your ledger and ongoing rent collection on existing leases.',
   ];
   return {
     subject,
@@ -290,7 +290,7 @@ export function buildTrialExtensionDecisionEmail(
       '',
       `Thank you for submitting trial extension request (${input.referenceCode}). Unfortunately, we are unable to approve an extension at this time.`,
       input.decisionNote ? `Note from team: ${input.decisionNote}` : '',
-      'Your financial records stay safe and you can continue on the Free plan (1 property, up to 2 active units).',
+      'Your financial records stay safe and you can continue on the Free plan (1 property, up to 3 active units).',
       '',
       `Billing Settings: ${input.billingUrl}`,
     ]
