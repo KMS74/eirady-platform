@@ -487,14 +487,14 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
       segmentsTitle: 'مصمم لكل حجم محفظة إيجارية في مصر',
       segments: [
         {
-          unitsRange: '1 – 2 وحدة',
+          unitsRange: '1 – 3 وحدات',
           title: 'المالك الفردي',
           quote:
             'وداعاً لنسيان مواعيد الزيادة السنوية أو خلط مبلغ التأمين بمصروفات الشهر.',
           recommendedTier: 'الباقة المجانية',
         },
         {
-          unitsRange: '3 – 6 وحدات',
+          unitsRange: '4 – 6 وحدات',
           title: 'ملاك الشقق والبيوت العائلية الصغيرة',
           quote:
             'كشف حساب واضح لكل شقة وتقارير Excel جاهزة لتقسيم صافي الإيراد بين الورثة أو الشركاء.',
@@ -515,7 +515,7 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
     finalCta: {
       title: 'جاهز لتنظيم إيجارات عقاراتك بوضوح؟',
       subtitle:
-        'ابدأ تجربتك المجانية للباقة الاحترافية لمدة 14 يوماً بدون بطاقة بنكية — أو استمر على الباقة المجانية حتى وحدتين.',
+        'ابدأ تجربتك المجانية للباقة الاحترافية لمدة 14 يوماً بدون بطاقة بنكية — أو استمر على الباقة المجانية حتى 3 وحدات.',
       primaryGuest: 'ابدأ تجربة 14 يوماً مجاناً',
       primaryAuth: 'الذهاب للوحة التحكم',
       secondaryContact: 'تحدث مع فريق إيرادي',
@@ -855,14 +855,14 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
       segmentsTitle: 'Sized for every rental portfolio in Egypt',
       segments: [
         {
-          unitsRange: '1 – 2 units',
+          unitsRange: '1 – 3 units',
           title: 'Individual apartment owners',
           quote:
             'Never mix security deposits with monthly spend or forget an annual rent increase date again.',
           recommendedTier: 'Free Plan',
         },
         {
-          unitsRange: '3 – 6 units',
+          unitsRange: '4 – 6 units',
           title: 'Small family houses & growing landlords',
           quote:
             'Crystal-clear unit ledgers and one-click Excel statements ready to share with co-owners or accountants.',
@@ -883,7 +883,7 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
     finalCta: {
       title: 'Ready to bring financial clarity to your rental portfolio?',
       subtitle:
-        'Start your 14-day Pro trial with no credit card required — or stay free forever up to 2 units.',
+        'Start your 14-day Pro trial with no credit card required — or stay free forever up to 3 units.',
       primaryGuest: 'Start 14-day free trial',
       primaryAuth: 'Open Dashboard',
       secondaryContact: 'Talk to the Eirady team',

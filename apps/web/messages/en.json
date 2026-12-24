@@ -991,7 +991,7 @@
       "cancelAtPeriodEnd": "Cancel at Period End",
       "cancelConfirmTitle": "Cancel subscription at period end?",
       "cancelConfirmDesc": "Your paid features remain active until your current billing period ends. Afterwards, your account moves to the Free plan with all financial data preserved.",
-      "cancelConfirmOverFreeWarning": "Portfolio notice: You currently manage {properties} properties and {units} active units ({storage} MB), while the Free tier allows 1 property, 2 units, and 200 MB. After expiry, collecting rent and logging expenses on existing leases keeps working, while adding new properties/units, creating/activating new leases, and Excel exports pause until you upgrade or archive extra items.",
+      "cancelConfirmOverFreeWarning": "Portfolio notice: You currently manage {properties} properties and {units} active units ({storage} MB), while the Free tier allows 1 property, 3 units, and 200 MB. After expiry, collecting rent and logging expenses on existing leases keeps working, while adding new properties/units, creating/activating new leases, and Excel exports pause until you upgrade or archive extra items.",
       "cancelSuccess": "Subscription scheduled to end after current period",
       "resumeSubscription": "Resume Subscription",
       "resumeSuccess": "Subscription resumed successfully",

@@ -120,7 +120,7 @@ export const PLANS: Record<PlanCode, PlanDefinition> = {
       ANNUAL: 0,
     },
     limits: {
-      units: 2,
+      units: 3,
       properties: 1,
       storageMb: 200,
       monthlyMessages: 0,
