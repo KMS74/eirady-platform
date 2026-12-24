@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 160" fill="none">
+  <g transform="translate(28, 22) scale(1.812500)">
+    <defs>
+    <linearGradient id="eirady-en-light-bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#154238"/>
+      <stop offset="52%" stop-color="#0F2D27"/>
+      <stop offset="100%" stop-color="#091E1A"/>
+    </linearGradient>
+    <radialGradient id="eirady-en-light-glow" cx="32" cy="14" r="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="eirady-en-light-roof" x1="32" y1="11" x2="32" y2="27" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#DCEAE5"/>
+    </linearGradient>
+    <linearGradient id="eirady-en-light-bar1" x1="19" y1="40.5" x2="19" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="eirady-en-light-bar2" x1="32" y1="35" x2="32" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#0D9F6E"/>
+    </linearGradient>
+    <linearGradient id="eirady-en-light-bar3" x1="45" y1="29.5" x2="45" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#eirady-en-light-bg)"/>
+  <rect width="64" height="64" rx="14" fill="url(#eirady-en-light-glow)"/>
+  <rect x="0.5" y="0.5" width="63" height="63" rx="13.5" stroke="#6EE7B7" stroke-opacity="0.16" stroke-width="1"/>
+  <path d="M12 25.5L32 13L52 25.5" stroke="url(#eirady-en-light-roof)" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="14.5" y="40.5" width="9" height="11.5" rx="2.5" fill="url(#eirady-en-light-bar1)"/>
+  <rect x="27.5" y="35" width="9" height="17" rx="2.5" fill="url(#eirady-en-light-bar2)"/>
+  <rect x="40.5" y="29.5" width="9" height="22.5" rx="2.5" fill="url(#eirady-en-light-bar3)"/>
+  </g>
+  <text x="172" y="92" fill="#0F2D27" font-family="'Outfit', 'Segoe UI', system-ui, sans-serif" font-size="70" font-weight="700" letter-spacing="-2.2">Eirady</text>
+  <text x="175" y="125" fill="#059669" font-family="'Outfit', 'Segoe UI', system-ui, sans-serif" font-size="18.5" font-weight="600" letter-spacing="1.6">FINANCIAL PROPERTY OS</text>
+</svg>

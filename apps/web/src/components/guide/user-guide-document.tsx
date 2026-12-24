@@ -170,10 +170,10 @@ export function UserGuideDocument({
                   className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-linear-to-r from-transparent via-emerald-300/50 to-transparent print:hidden"
                 />
                 <Image
-                  src="/brand/guide-cover-illustration.jpg"
+                  src="/brand/guide-cover-illustration.png"
                   alt={content.cover.title}
-                  width={960}
-                  height={540}
+                  width={1920}
+                  height={1080}
                   unoptimized
                   priority
                   className="h-auto w-full object-cover"
