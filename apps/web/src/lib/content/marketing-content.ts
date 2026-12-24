@@ -487,22 +487,22 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
       segmentsTitle: 'مصمم لكل حجم محفظة إيجارية في مصر',
       segments: [
         {
-          unitsRange: '1 – 3 وحدات',
+          unitsRange: '1 – 2 وحدة',
           title: 'المالك الفردي',
           quote:
             'وداعاً لنسيان مواعيد الزيادة السنوية أو خلط مبلغ التأمين بمصروفات الشهر.',
           recommendedTier: 'الباقة المجانية',
         },
         {
-          unitsRange: '4 – 15 وحدة',
-          title: 'ملاك الشقق والعمارات العائلية',
+          unitsRange: '3 – 6 وحدات',
+          title: 'ملاك الشقق والبيوت العائلية الصغيرة',
           quote:
             'كشف حساب واضح لكل شقة وتقارير Excel جاهزة لتقسيم صافي الإيراد بين الورثة أو الشركاء.',
           recommendedTier: 'الباقة الأساسية (149 ج.م/شهر)',
         },
         {
-          unitsRange: '16 – 200 وحدة',
-          title: 'المحافظ النشطة ومكاتب إدارة الأملاك',
+          unitsRange: '7 – 100 وحدة',
+          title: 'ملاك العمارات ومكاتب إدارة الأملاك',
           quote:
             'متابعة يومية للمتأخرات، إيصالات رسمية باسم المكتب، وسجل مراجعة يحمي من أي خطأ إدخال.',
           recommendedTier: 'الاحترافية والأعمال (349 – 799 ج.م/شهر)',
@@ -515,7 +515,7 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
     finalCta: {
       title: 'جاهز لتنظيم إيجارات عقاراتك بوضوح؟',
       subtitle:
-        'ابدأ تجربتك المجانية للباقة الاحترافية لمدة 14 يوماً بدون بطاقة بنكية — أو استمر على الباقة المجانية حتى 3 وحدات.',
+        'ابدأ تجربتك المجانية للباقة الاحترافية لمدة 14 يوماً بدون بطاقة بنكية — أو استمر على الباقة المجانية حتى وحدتين.',
       primaryGuest: 'ابدأ تجربة 14 يوماً مجاناً',
       primaryAuth: 'الذهاب للوحة التحكم',
       secondaryContact: 'تحدث مع فريق إيرادي',
@@ -855,22 +855,22 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
       segmentsTitle: 'Sized for every rental portfolio in Egypt',
       segments: [
         {
-          unitsRange: '1 – 3 units',
+          unitsRange: '1 – 2 units',
           title: 'Individual apartment owners',
           quote:
             'Never mix security deposits with monthly spend or forget an annual rent increase date again.',
           recommendedTier: 'Free Plan',
         },
         {
-          unitsRange: '4 – 15 units',
-          title: 'Family buildings & growing landlords',
+          unitsRange: '3 – 6 units',
+          title: 'Small family houses & growing landlords',
           quote:
             'Crystal-clear unit ledgers and one-click Excel statements ready to share with co-owners or accountants.',
           recommendedTier: 'Starter (149 EGP / mo)',
         },
         {
-          unitsRange: '16 – 200 units',
-          title: 'Active portfolios & property managers',
+          unitsRange: '7 – 100 units',
+          title: 'Building owners & property managers',
           quote:
             'Morning arrears visibility, branded office receipts, and an immutable audit log across every collection.',
           recommendedTier: 'Pro & Business (349 – 799 EGP / mo)',
@@ -883,7 +883,7 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
     finalCta: {
       title: 'Ready to bring financial clarity to your rental portfolio?',
       subtitle:
-        'Start your 14-day Pro trial with no credit card required — or stay free forever up to 3 units.',
+        'Start your 14-day Pro trial with no credit card required — or stay free forever up to 2 units.',
       primaryGuest: 'Start 14-day free trial',
       primaryAuth: 'Open Dashboard',
       secondaryContact: 'Talk to the Eirady team',

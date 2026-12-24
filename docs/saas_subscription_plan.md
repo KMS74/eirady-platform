@@ -21,8 +21,8 @@ A separate go‑to‑market section covers how to promote the product.
 |---|---|---|---|---|
 | Monthly | 0 | **149 EGP** | **349 EGP** | **799 EGP** |
 | Annual (2 months free) | 0 | 1,490 EGP | 3,490 EGP | 7,990 EGP |
-| Units | 3 | 15 | 50 | 200 |
-| Properties | 1 | 5 | Unlimited | Unlimited |
+| Units | 2 | 6 | 25 | 100 |
+| Properties | 1 | 3 | Unlimited | Unlimited |
 | Storage (contracts/receipts) | 200 MB | 2 GB | 10 GB | 50 GB |
 | Core ledger, schedules, payments, receipts | ✅ | ✅ | ✅ | ✅ |
 | Reports | 3 basic (view only) | All 6 + Excel/CSV | All 6 + Excel/CSV | All 6 + Excel/CSV |
@@ -303,7 +303,7 @@ Returns `/billing/return?mock=1&invoice=…` and exposes a dev‑only endpoint t
 - **[NEW] `features/billing/billing-settings.tsx`**: a "Billing" tab in `/settings` showing the current plan, status badge, renewal date, usage meters (units, properties, storage), upgrade/renew/cancel actions and invoice history.
 - **[NEW] `app/(dashboard)/billing/return/page.tsx`**: polls the subscription after the Paymob redirect, then shows success or pending.
 - **[NEW] `app/(dashboard)/billing/invoices/[id]/page.tsx`**: a printable invoice.
-- **[NEW] `components/billing/upgrade-dialog.tsx` + `upgrade-gate.tsx`**: a contextual upsell such as "You've reached 3 units on Free — upgrade to Starter for 15".
+- **[NEW] `components/billing/upgrade-dialog.tsx` + `upgrade-gate.tsx`**: a contextual upsell such as "You've reached 2 units on Free — upgrade to Starter for 6".
 - **[MODIFY] `lib/api/client.ts` + `error-messages.ts`**: catch 402 `PLAN_LIMIT_REACHED` / `FEATURE_NOT_IN_PLAN` globally and open the upgrade dialog.
 - **[MODIFY] `dashboard-shell.tsx` / `top-header.tsx`**: show a trial countdown banner ("11 days left in your Pro trial") and a past‑due warning banner.
 - **[MODIFY] `app-sidebar.tsx`**: add a plan badge plus an "Upgrade" card in the footer for Free and trial users.

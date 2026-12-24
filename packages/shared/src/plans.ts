@@ -119,7 +119,7 @@ export const PLANS: Record<PlanCode, PlanDefinition> = {
       ANNUAL: 0,
     },
     limits: {
-      units: 3,
+      units: 2,
       properties: 1,
       storageMb: 200,
       monthlyMessages: 0,
@@ -145,8 +145,8 @@ export const PLANS: Record<PlanCode, PlanDefinition> = {
       ANNUAL: 1490,
     },
     limits: {
-      units: 15,
-      properties: 5,
+      units: 6,
+      properties: 3,
       storageMb: 2048,
       monthlyMessages: 0,
     },
@@ -172,7 +172,7 @@ export const PLANS: Record<PlanCode, PlanDefinition> = {
       ANNUAL: 3490,
     },
     limits: {
-      units: 50,
+      units: 25,
       properties: null,
       storageMb: 10240,
       monthlyMessages: 300,
@@ -198,7 +198,7 @@ export const PLANS: Record<PlanCode, PlanDefinition> = {
       ANNUAL: 7990,
     },
     limits: {
-      units: 200,
+      units: 100,
       properties: null,
       storageMb: 51200,
       monthlyMessages: 1500,

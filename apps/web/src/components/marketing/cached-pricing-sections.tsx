@@ -92,8 +92,8 @@ export async function CachedPricingSections({
               <div className="space-y-1">
                 <p className="font-display text-sm font-bold text-foreground sm:text-base">
                   {isArabic
-                    ? 'تدير أكثر من 50 وحدة أو لديك سؤال عن الفوترة؟'
-                    : 'Managing 50+ units or have a billing question?'}
+                    ? 'تدير أكثر من 100 وحدة أو لديك سؤال عن الفوترة؟'
+                    : 'Managing 100+ units or have a billing question?'}
                 </p>
                 <p className="text-xs text-muted-foreground sm:text-sm">
                   {isArabic

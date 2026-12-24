@@ -28,10 +28,10 @@ Before switching `BILLING_PROVIDER=paymob` in production:
 
 | Tier | Monthly | Annual (2 mo free) | Target Segment | Conversion Trigger |
 |---|---:|---:|---|---|
-| **Free** | 0 EGP | 0 EGP | 1–3 units (individual apartment owners) | Hits 4th unit, wants Excel export, or wants custom office branding |
-| **Starter** | 149 EGP | 1,490 EGP | 4–15 units (family building owners) | Outgrows 15 units / 5 properties, or wants upcoming WhatsApp reminders & tenant portal |
-| **Pro** ⭐ | 349 EGP | 3,490 EGP | 16–50 units (active multi-building landlords) | Outgrows 50 units, or needs 1,500 msgs/mo & utility meter re-billing |
-| **Business** | 799 EGP | 7,990 EGP | 51–200 units (property managers & family offices) | High-volume portfolio ceiling |
+| **Free** | 0 EGP | 0 EGP | 1–2 units (individual apartment owners) | Hits 3rd unit, wants Excel export, or wants custom office branding |
+| **Starter** | 149 EGP | 1,490 EGP | 3–6 units (small family houses & growing landlords) | Outgrows 6 units / 3 properties, or wants upcoming WhatsApp reminders & tenant portal |
+| **Pro** ⭐ | 349 EGP | 3,490 EGP | 7–25 units (family building owners & multi-building landlords) | Outgrows 25 units, or needs 1,500 msgs/mo & utility meter re-billing |
+| **Business** | 799 EGP | 7,990 EGP | 26–100 units (towers, property managers & family offices) | High-volume portfolio ceiling |
 
 - **Founding 100 Offer**: Offer the first 100 annual subscribers a locked-in founding rate ("سعر المؤسسين مدى الحياة") to generate upfront cash flow and loyal case-study landlords.
 

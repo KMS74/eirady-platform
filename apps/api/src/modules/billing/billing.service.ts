@@ -996,6 +996,15 @@ export class BillingService {
     return { received: true, status: 'PAID' };
   }
 
+  private assertNonProductionDevAllowed(): void {
+    const nodeEnv = this.configService.get('NODE_ENV', { infer: true });
+    if (nodeEnv === 'production') {
+      throw new ForbiddenException(
+        'Dev billing simulation is disabled in production',
+      );
+    }
+  }
+
   private assertMockModeAllowed(): void {
     const nodeEnv = this.configService.get('NODE_ENV', { infer: true });
     if (nodeEnv === 'production' || this.provider.name !== 'mock') {
@@ -1042,7 +1051,7 @@ export class BillingService {
   }
 
   async simulateExpiryForDev(ownerId: string): Promise<SubscriptionDto> {
-    this.assertMockModeAllowed();
+    this.assertNonProductionDevAllowed();
 
     const sub = await this.entitlementsService.ensureSubscriptionRecord(ownerId);
     const pastDate = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);

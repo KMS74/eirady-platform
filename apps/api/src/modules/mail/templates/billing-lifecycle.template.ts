@@ -59,7 +59,7 @@ export function buildBillingLifecycleEmail(
           days === 1
             ? 'تنتهي فترتك التجريبية المجانية للباقة الاحترافية (Pro) غداً.'
             : `يتبقى ${days} أيام فقط على انتهاء فترتك التجريبية المجانية للباقة الاحترافية (Pro).`,
-          'عند انتهاء التجربة دون اشتراك، سينتقل حسابك تلقائياً إلى الباقة المجانية (عقار واحد، 3 وحدات، 200 ميجابايت) مع الحفاظ الكامل على كافة سجلاتك المالية وعقودك الحالية.',
+          'عند انتهاء التجربة دون اشتراك، سينتقل حسابك تلقائياً إلى الباقة المجانية (عقار واحد، وحدتان، 200 ميجابايت) مع الحفاظ الكامل على كافة سجلاتك المالية وعقودك الحالية.',
         ];
         return {
           subject,
@@ -91,7 +91,7 @@ export function buildBillingLifecycleEmail(
         days === 1
           ? 'Your 14-day Pro free trial on Eirady ends tomorrow.'
           : `You have ${days} days left in your 14-day Pro free trial on Eirady.`,
-        'If you do not upgrade before it ends, your account moves automatically to the Free plan (1 property, 3 active units, 200 MB storage) while keeping all your existing records readable and active.',
+        'If you do not upgrade before it ends, your account moves automatically to the Free plan (1 property, 2 active units, 200 MB storage) while keeping all your existing records readable and active.',
       ];
       return {
         subject,
@@ -127,7 +127,7 @@ export function buildBillingLifecycleEmail(
             ? 'انتهت فترتك التجريبية للباقة الاحترافية وتم تحويل حسابك إلى الباقة المجانية.'
             : `انتهت فترة اشتراكك في باقة ${planName} وتم تحويل حسابك إلى الباقة المجانية.`,
           '<strong>بياناتك آمنة ولن يُحذف أي سجل:</strong> يمكنك الاستمرار في استعراض كافة العقارات والعقود وتسجيل مدفوعات الإيجار والمصروفات على عقودك النشطة الحالية وتصدير بياناتك.',
-          '<strong>ما يتوقف مؤقتاً إذا تجاوزت حد المجانية:</strong> إضافة عقارات أو وحدات جديدة، أو إنشاء/تفعيل عقود جديدة، أو تصدير تقارير Excel — حتى تقوم بالترقية أو أرشفة الوحدات الزائدة لتعود ضمن حد الباقة المجانية (عقار واحد و3 وحدات نشطة).',
+          '<strong>ما يتوقف مؤقتاً إذا تجاوزت حد المجانية:</strong> إضافة عقارات أو وحدات جديدة، أو إنشاء/تفعيل عقود جديدة، أو تصدير تقارير Excel — حتى تقوم بالترقية أو أرشفة الوحدات الزائدة لتعود ضمن حد الباقة المجانية (عقار واحد ووحدتين نشطتين).',
         ];
         return {
           subject,
@@ -161,7 +161,7 @@ export function buildBillingLifecycleEmail(
           ? 'Your 14-day Pro trial has ended and your account is now on the Free plan.'
           : `Your ${planName} billing period has ended and your account is now on the Free plan.`,
         '<strong>Your financial records stay safe and accessible:</strong> you can continue viewing all properties and leases, recording rent payments and expenses on existing active leases, and exporting your data.',
-        '<strong>What pauses if you exceed Free limits:</strong> creating new properties, units, or leases, and Excel report exports pause until you upgrade or archive extra items to fit within 1 active property and 3 active units.',
+        '<strong>What pauses if you exceed Free limits:</strong> creating new properties, units, or leases, and Excel report exports pause until you upgrade or archive extra items to fit within 1 active property and 2 active units.',
       ];
       return {
         subject,

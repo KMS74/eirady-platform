@@ -68,9 +68,14 @@ export function getPilotSupportLink(
 
   const rawWhatsapp = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP?.trim();
   if (rawWhatsapp) {
-    const baseHref = /^https?:\/\//i.test(rawWhatsapp)
-      ? rawWhatsapp
-      : `https://wa.me/${rawWhatsapp.replace(/[^\d]/g, '')}`;
+    let baseHref: string;
+    if (/^https?:\/\//i.test(rawWhatsapp)) {
+      baseHref = rawWhatsapp;
+    } else {
+      const digits = rawWhatsapp.replace(/[^\d]/g, '');
+      const normalized = /^01\d{9}$/.test(digits) ? `2${digits}` : digits;
+      baseHref = `https://wa.me/${normalized}`;
+    }
     const separator = baseHref.includes('?') ? '&' : '?';
     return {
       href: `${baseHref}${separator}text=${encodeURIComponent(message)}`,
