@@ -93,6 +93,7 @@ export interface PlanDefinition {
 }
 
 export const TRIAL_DAYS = 14;
+export const TRIAL_EXTENSION_ELIGIBLE_DAYS = 5;
 export const GRACE_DAYS = 3;
 export const TRIAL_PLAN: PlanCode = PlanCode.PRO;
 export const CHECKOUT_SESSION_TTL_MINUTES = 30;
@@ -246,4 +247,22 @@ export function getMinimumPlanForLimit(
     }
   }
   return PlanCode.BUSINESS;
+}
+
+export function isTrialExtensionEligible(input: {
+  billingMode?: 'live' | 'sandbox';
+  effectivePlan: PlanCode;
+  status: SubscriptionStatus;
+  daysRemainingInTrial: number | null;
+}): boolean {
+  if (input.billingMode !== 'sandbox') {
+    return false;
+  }
+  if (input.status === SubscriptionStatus.TRIALING) {
+    return (
+      input.daysRemainingInTrial !== null &&
+      input.daysRemainingInTrial <= TRIAL_EXTENSION_ELIGIBLE_DAYS
+    );
+  }
+  return input.effectivePlan === PlanCode.FREE;
 }

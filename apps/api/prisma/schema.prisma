@@ -142,7 +142,8 @@ model User {
   passwordResetTokens     PasswordResetToken[]
   emailDispatches         EmailDispatch[]
   subscription            Subscription?
-  billingInvoices     BillingInvoice[]
+  billingInvoices         BillingInvoice[]
+  trialExtensionRequests  TrialExtensionRequest[]
   properties          Property[]
   units               Unit[]
   tenants             Tenant[]
@@ -697,4 +698,39 @@ model ContactInquiry {
   @@index([email])
   @@index([status, createdAt])
   @@map("contact_inquiries")
+}
+
+enum TrialExtensionRequestStatus {
+  PENDING
+  APPROVED
+  DECLINED
+}
+
+model TrialExtensionRequest {
+  id                        String                      @id @default(uuid()) @db.Uuid
+  ownerId                   String                      @map("owner_id") @db.Uuid
+  referenceCode             String                      @unique @map("reference_code") @db.VarChar(32)
+  status                    TrialExtensionRequestStatus @default(PENDING)
+  rating                    Int?
+  favoriteFeatures          String[]                    @default([]) @map("favorite_features")
+  improvementFeedback       String?                     @map("improvement_feedback") @db.VarChar(1000)
+  purchaseIntent            String?                     @map("purchase_intent") @db.VarChar(32)
+  note                      String?                     @db.VarChar(1000)
+  contactPhone              String?                     @map("contact_phone") @db.VarChar(40)
+  activePropertiesAtRequest Int                         @default(0) @map("active_properties_at_request")
+  activeUnitsAtRequest      Int                         @default(0) @map("active_units_at_request")
+  reviewTokenHash           String                      @unique @map("review_token_hash") @db.VarChar(64)
+  reviewTokenExpiresAt      DateTime                    @map("review_token_expires_at") @db.Timestamptz(3)
+  grantedDays               Int?                        @map("granted_days")
+  grantedTrialEndsAt        DateTime?                   @map("granted_trial_ends_at") @db.Timestamptz(3)
+  decisionNote              String?                     @map("decision_note") @db.VarChar(500)
+  reviewedAt                DateTime?                   @map("reviewed_at") @db.Timestamptz(3)
+  createdAt                 DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                 DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, status])
+  @@index([ownerId, createdAt])
+  @@map("trial_extension_requests")
 }

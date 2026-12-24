@@ -4,8 +4,11 @@ import {
   ContactInquiryTopic,
   ContactPortfolioSize,
   PlanCode,
+  SubscriptionStatus,
   TRIAL_DAYS,
   type SupportedLocale,
+  type TrialExtensionFeatureKey,
+  type TrialExtensionPurchaseIntent,
 } from '@pms/shared';
 import type { EnvConfig } from '../../config/env.config';
 import { buildAccountDeletionEmail } from './templates/account-deletion.template';
@@ -19,6 +22,10 @@ import {
 } from './templates/contact-inquiry.template';
 import { buildPasswordChangedEmail } from './templates/password-changed.template';
 import { buildPasswordResetEmail } from './templates/password-reset.template';
+import {
+  buildTrialExtensionDecisionEmail,
+  buildTrialExtensionFounderEmail,
+} from './templates/trial-extension.template';
 import { buildVerificationEmail } from './templates/verification-email.template';
 import { buildWelcomeEmail } from './templates/welcome-email.template';
 import {
@@ -87,6 +94,35 @@ export interface SendContactOwnerNotificationParams {
   subject: string;
   message: string;
   locale: SupportedLocale;
+}
+
+export interface SendTrialExtensionFounderNotificationParams {
+  referenceCode: string;
+  landlordName: string;
+  landlordEmail: string;
+  contactPhone?: string | null;
+  activeProperties: number;
+  activeUnits: number;
+  currentPlan: PlanCode;
+  currentStatus: SubscriptionStatus;
+  currentTrialEndsAt?: string | null;
+  rating?: number | null;
+  favoriteFeatures?: TrialExtensionFeatureKey[];
+  improvementFeedback?: string | null;
+  purchaseIntent?: TrialExtensionPurchaseIntent | null;
+  note?: string | null;
+  rawToken: string;
+}
+
+export interface SendTrialExtensionDecisionEmailParams {
+  to: string;
+  referenceCode: string;
+  landlordName: string;
+  locale: SupportedLocale;
+  approved: boolean;
+  grantedDays?: number | null;
+  grantedTrialEndsAt?: string | null;
+  decisionNote?: string | null;
 }
 
 export interface SendContactConfirmationParams {
@@ -364,6 +400,72 @@ export class MailService {
       locale: params.locale,
       contactUrl: this.buildContactUrl(),
       faqUrl: this.buildFaqUrl(),
+    });
+
+    const result = await this.transport.sendMail({
+      to: params.to,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+
+    return {
+      messageId: result.messageId,
+    };
+  }
+
+  async sendTrialExtensionFounderNotification(
+    params: SendTrialExtensionFounderNotificationParams,
+  ): Promise<{ messageId: string; recipient: string }> {
+    const recipient = this.resolveContactRecipientEmail();
+    const appUrl = this.getAppPublicUrl();
+    const reviewUrl = `${appUrl}/billing/review-extension?token=${encodeURIComponent(params.rawToken)}`;
+    const rendered = buildTrialExtensionFounderEmail({
+      referenceCode: params.referenceCode,
+      landlordName: params.landlordName,
+      landlordEmail: params.landlordEmail,
+      contactPhone: params.contactPhone,
+      activeProperties: params.activeProperties,
+      activeUnits: params.activeUnits,
+      currentPlan: params.currentPlan,
+      currentStatus: params.currentStatus,
+      currentTrialEndsAt: params.currentTrialEndsAt,
+      rating: params.rating,
+      favoriteFeatures: params.favoriteFeatures,
+      improvementFeedback: params.improvementFeedback,
+      purchaseIntent: params.purchaseIntent,
+      note: params.note,
+      reviewUrl,
+    });
+
+    const result = await this.transport.sendMail({
+      to: recipient,
+      replyTo: params.landlordEmail,
+      subject: rendered.subject,
+      html: rendered.html,
+      text: rendered.text,
+    });
+
+    return {
+      messageId: result.messageId,
+      recipient,
+    };
+  }
+
+  async sendTrialExtensionDecisionEmail(
+    params: SendTrialExtensionDecisionEmailParams,
+  ): Promise<{ messageId: string }> {
+    const appUrl = this.getAppPublicUrl();
+    const rendered = buildTrialExtensionDecisionEmail({
+      referenceCode: params.referenceCode,
+      landlordName: params.landlordName,
+      locale: params.locale,
+      approved: params.approved,
+      grantedDays: params.grantedDays,
+      grantedTrialEndsAt: params.grantedTrialEndsAt,
+      decisionNote: params.decisionNote,
+      dashboardUrl: `${appUrl}/dashboard`,
+      billingUrl: `${appUrl}/settings?tab=billing`,
     });
 
     const result = await this.transport.sendMail({

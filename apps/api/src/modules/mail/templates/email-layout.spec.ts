@@ -61,4 +61,22 @@ describe('renderBrandedEmailShell', () => {
 
     expect(customLogoHtml).toContain('src="https://cdn.eirady.eg/logo.png"');
   });
+
+  it('falls back to public HTTPS logo origin when APP_PUBLIC_URL is localhost', () => {
+    process.env.APP_PUBLIC_URL = 'http://localhost:3000';
+    const html = renderBrandedEmailShell({
+      locale: 'en',
+      subject: 'Local Dev Test',
+      greeting: 'Hello,',
+      paragraphsHtml: ['Testing email logo in Gmail from localhost.'],
+      ctaLabel: 'Open App',
+      ctaUrl: 'http://localhost:3000/dashboard',
+      footerNote: 'Footer',
+    });
+
+    expect(html).toContain(
+      'src="https://eirady.vercel.app/brand/eirady-icon-192.png"',
+    );
+    expect(html).toContain('href="http://localhost:3000/dashboard"');
+  });
 });

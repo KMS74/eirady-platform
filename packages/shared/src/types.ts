@@ -14,6 +14,9 @@ import type {
   PropertyType,
   RentScheduleStatus,
   TransactionStatus,
+  TrialExtensionFeatureKey,
+  TrialExtensionPurchaseIntent,
+  TrialExtensionRequestStatus,
   UnitAdministrativeStatus,
   UnitOccupancyStatus,
   UnitType,
@@ -924,4 +927,62 @@ export interface CreateContactInquiryPayload {
 export interface CreateContactInquiryResponseDto {
   referenceCode: string;
   receivedAt: string;
+}
+
+export interface TrialExtensionRequestDto {
+  id: string;
+  referenceCode: string;
+  status: TrialExtensionRequestStatus;
+  rating: number | null;
+  favoriteFeatures: TrialExtensionFeatureKey[];
+  improvementFeedback: string | null;
+  purchaseIntent: TrialExtensionPurchaseIntent | null;
+  note: string | null;
+  contactPhone: string | null;
+  grantedDays: number | null;
+  grantedTrialEndsAt: string | null;
+  decisionNote: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+}
+
+export interface CreateTrialExtensionRequestPayload {
+  rating: number;
+  favoriteFeatures: TrialExtensionFeatureKey[];
+  improvementFeedback: string;
+  purchaseIntent: TrialExtensionPurchaseIntent;
+  note?: string;
+  contactPhone?: string;
+}
+
+export interface TrialExtensionReviewSummaryDto {
+  referenceCode: string;
+  status: TrialExtensionRequestStatus;
+  landlordName: string;
+  landlordEmail: string;
+  contactPhone: string | null;
+  preferredLanguage: SupportedLocale;
+  activeProperties: number;
+  activeUnits: number;
+  currentPlan: PlanCode;
+  currentStatus: SubscriptionStatus;
+  currentTrialEndsAt: string | null;
+  rating: number | null;
+  favoriteFeatures: TrialExtensionFeatureKey[];
+  improvementFeedback: string | null;
+  purchaseIntent: TrialExtensionPurchaseIntent | null;
+  note: string | null;
+  grantedDays: number | null;
+  grantedTrialEndsAt: string | null;
+  decisionNote: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  tokenExpired: boolean;
+}
+
+export interface DecideTrialExtensionPayload {
+  token: string;
+  decision: 'APPROVE' | 'DECLINE';
+  days?: number;
+  decisionNote?: string;
 }

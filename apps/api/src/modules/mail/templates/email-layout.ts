@@ -1,7 +1,22 @@
 import type { SupportedLocale } from '@pms/shared';
 
 const DEFAULT_BRAND_ORIGIN = 'https://eirady.eg';
+const PUBLIC_FALLBACK_LOGO_ORIGIN = 'https://eirady.vercel.app';
 const EMAIL_LOGO_PATH = '/brand/eirady-icon-192.png';
+
+function isLoopbackOrigin(origin: string): boolean {
+  try {
+    const { hostname } = new URL(origin);
+    return (
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '[::1]' ||
+      hostname === '::1'
+    );
+  } catch {
+    return false;
+  }
+}
 
 export function escapeHtml(value: string): string {
   return value
@@ -59,7 +74,10 @@ export function renderBrandedEmailShell(input: BrandedEmailShellInput): string {
   const logoPaddingSide = isArabic ? 'padding-left:14px;' : 'padding-right:14px;';
 
   const brandOrigin = resolveBrandOrigin(input.ctaUrl);
-  const resolvedLogoUrl = input.logoUrl ?? `${brandOrigin}${EMAIL_LOGO_PATH}`;
+  const logoOrigin = isLoopbackOrigin(brandOrigin)
+    ? PUBLIC_FALLBACK_LOGO_ORIGIN
+    : brandOrigin;
+  const resolvedLogoUrl = input.logoUrl ?? `${logoOrigin}${EMAIL_LOGO_PATH}`;
 
   const safeSubject = escapeHtml(input.subject);
   const safeGreeting = escapeHtml(input.greeting);

@@ -1,25 +1,28 @@
 'use client';
 
 import * as React from 'react';
-import type { BillingMode, SupportedLocale } from '@pms/shared';
+import {
+  type BillingMode,
+  isTrialExtensionEligible,
+} from '@pms/shared';
 import {
   Check,
+  Clock,
   Copy,
   FlaskConical,
-  Mail,
-  MessageCircle,
+  Send,
   ShieldAlert,
 } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { TrialExtensionDialog } from '@/components/billing/trial-extension-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { useCurrentUser } from '@/features/auth/hooks';
-import { useEntitlements } from '@/features/billing/hooks';
 import {
-  getPilotSupportLink,
-  PAYMOB_SANDBOX_TEST_CARD,
-} from '@/lib/billing/sandbox';
+  useEntitlements,
+  useLatestTrialExtensionRequest,
+} from '@/features/billing/hooks';
+import { PAYMOB_SANDBOX_TEST_CARD } from '@/lib/billing/sandbox';
 import { cn } from '@/lib/utils';
 
 export interface SandboxTestCardBoxProps {
@@ -125,86 +128,96 @@ export function SandboxBillingBanner({
   compact = false,
   className,
 }: SandboxBillingBannerProps) {
-  const locale = useLocale() as SupportedLocale;
   const tBill = useTranslations('billing');
-  const { data: user } = useCurrentUser();
+  const [extensionDialogOpen, setExtensionDialogOpen] = React.useState(false);
   const { data: ent } = useEntitlements(billingMode === 'sandbox');
-  const supportLink = getPilotSupportLink({
-    locale,
-    email: user?.email,
-    fullName: user?.fullName,
-    currentPlan: ent?.effectivePlan ? tBill(`plans.${ent.effectivePlan}`) : null,
-  });
+  const { data: latestRequest } = useLatestTrialExtensionRequest(
+    billingMode === 'sandbox',
+  );
 
   if (billingMode !== 'sandbox') {
     return null;
   }
 
+  const hasPendingRequest = latestRequest?.status === 'PENDING';
+  const canRequestExtension =
+    hasPendingRequest ||
+    (ent !== undefined && isTrialExtensionEligible(ent));
+
   return (
-    <div
-      role="status"
-      className={cn(
-        'rounded-2xl border border-amber-500/40 bg-amber-500/10 text-amber-950 dark:text-amber-100',
-        compact ? 'space-y-2.5 p-3.5 text-xs' : 'space-y-3 p-4 text-xs sm:p-5',
-        className,
-      )}
-    >
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="flex items-start gap-2.5">
-          <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300">
-            {checkoutEnabled ? (
-              <FlaskConical className="h-4 w-4" />
-            ) : (
-              <ShieldAlert className="h-4 w-4" />
-            )}
-          </div>
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="warning" className="text-[10px] font-bold">
-                {tBill('sandbox.badge')}
-              </Badge>
-              <p className="font-display text-xs font-bold sm:text-sm">
-                {tBill('sandbox.title')}
+    <>
+      <div
+        role="status"
+        className={cn(
+          'rounded-2xl border border-amber-500/40 bg-amber-500/10 text-amber-950 dark:text-amber-100',
+          compact ? 'space-y-2.5 p-3.5 text-xs' : 'space-y-3 p-4 text-xs sm:p-5',
+          className,
+        )}
+      >
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex items-start gap-2.5">
+            <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/20 text-amber-700 dark:text-amber-300">
+              {checkoutEnabled ? (
+                <FlaskConical className="h-4 w-4" />
+              ) : (
+                <ShieldAlert className="h-4 w-4" />
+              )}
+            </div>
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="warning" className="text-[10px] font-bold">
+                  {tBill('sandbox.badge')}
+                </Badge>
+                <p className="font-display text-xs font-bold sm:text-sm">
+                  {tBill('sandbox.title')}
+                </p>
+              </div>
+              <p className="leading-relaxed text-amber-900/90 dark:text-amber-200/90">
+                {checkoutEnabled
+                  ? showTestCard
+                    ? tBill('sandbox.descEnabled')
+                    : tBill('sandbox.descEnabledNoCard')
+                  : tBill('sandbox.descPaused')}
               </p>
             </div>
-            <p className="leading-relaxed text-amber-900/90 dark:text-amber-200/90">
-              {checkoutEnabled
-                ? showTestCard
-                  ? tBill('sandbox.descEnabled')
-                  : tBill('sandbox.descEnabledNoCard')
-                : tBill('sandbox.descPaused')}
-            </p>
           </div>
+
+          {canRequestExtension ? (
+            <div className="flex shrink-0 flex-col items-start gap-1 sm:items-end">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setExtensionDialogOpen(true)}
+                className="h-8 shrink-0 gap-1.5 border-amber-600/40 bg-background/80 text-xs hover:bg-background"
+              >
+                {hasPendingRequest ? (
+                  <Clock className="h-3.5 w-3.5 text-amber-600" />
+                ) : (
+                  <Send className="h-3.5 w-3.5 text-brand" />
+                )}
+                <span>
+                  {hasPendingRequest
+                    ? tBill('trialExtension.pendingBadgeCta')
+                    : tBill('sandbox.requestPilotCta')}
+                </span>
+              </Button>
+              <p className="max-w-xs text-[11px] leading-snug text-amber-900/80 dark:text-amber-200/80 sm:text-end">
+                {tBill('sandbox.requestPilotNote')}
+              </p>
+            </div>
+          ) : null}
         </div>
 
-        {supportLink ? (
-          <div className="flex shrink-0 flex-col items-start gap-1 sm:items-end">
-            <Button
-              render={
-                <a href={supportLink.href} target="_blank" rel="noreferrer" />
-              }
-              nativeButton={false}
-              size="sm"
-              variant="outline"
-              className="h-8 shrink-0 gap-1.5 border-amber-600/40 bg-background/80 text-xs hover:bg-background"
-            >
-              {supportLink.kind === 'whatsapp' ? (
-                <MessageCircle className="h-3.5 w-3.5 text-emerald-600" />
-              ) : (
-                <Mail className="h-3.5 w-3.5 text-brand" />
-              )}
-              <span>{tBill('sandbox.requestPilotCta')}</span>
-            </Button>
-            <p className="max-w-xs text-[11px] leading-snug text-amber-900/80 dark:text-amber-200/80 sm:text-end">
-              {tBill('sandbox.requestPilotNote')}
-            </p>
-          </div>
+        {checkoutEnabled && showTestCard ? (
+          <SandboxTestCardBox compact={compact} />
         ) : null}
       </div>
 
-      {checkoutEnabled && showTestCard ? (
-        <SandboxTestCardBox compact={compact} />
-      ) : null}
-    </div>
+      <TrialExtensionDialog
+        open={extensionDialogOpen}
+        onOpenChange={setExtensionDialogOpen}
+      />
+    </>
   );
 }
