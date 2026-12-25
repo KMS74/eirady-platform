@@ -488,6 +488,47 @@
       "BANK_TRANSFER": "تحويل بنكي",
       "OTHER": "طريقة أخرى"
     },
+    "escalation": {
+      "sectionTitle": "الزيادة السنوية التلقائية",
+      "sectionHint": "بتحسب الزيادة تلقائياً على مواعيد الإيجار الجاية في العقود متعددة السنوات.",
+      "typeLabel": "نوع الزيادة",
+      "types": {
+        "NONE": "بدون زيادة",
+        "PERCENT": "نسبة مئوية (%)",
+        "FIXED_AMOUNT": "مبلغ ثابت (ج.م)"
+      },
+      "percentValueLabel": "نسبة الزيادة (%)",
+      "fixedValueLabel": "قيمة الزيادة (ج.م)",
+      "intervalLabel": "تتكرر كل",
+      "monthsUnit": "شهر",
+      "everyMonthsShort": "كل {count} شهر",
+      "roundingLabel": "تقريب الإيجار الجديد",
+      "roundingModes": {
+        "NEAREST_1": "أقرب جنيه",
+        "NEAREST_5": "أقرب 5 جنيه",
+        "NEAREST_10": "أقرب 10 جنيه",
+        "NONE": "بدون تقريب (قروش)"
+      },
+      "previewTitle": "تدرّج الإيجار المتوقع خلال العقد",
+      "previewStepsCount": "{count} مراحل",
+      "stepBase": "الإيجار الأساسي",
+      "stepNumber": "الزيادة {number}",
+      "moreStepsCount": "+ {count} مراحل إضافية لاحقاً",
+      "shortTermHint": "مدة العقد الحالية أقل من فترة الزيادة — هتتطبق الزيادة تلقائياً لو مدّدت العقد لاحقاً.",
+      "badgePercent": "زيادة {value}% كل {months} شهر",
+      "badgeFixed": "زيادة {amount} كل {months} شهر",
+      "nextIncreaseBadge": "الزيادة الجاية {date} ← {amount}",
+      "timelineCardTitle": "جدول الزيادة السنوية وتدرّج الإيجار",
+      "timelineCardSubtitle": "مواعيد الزيادة التلقائية والملاحق اليدوية المطبّقة على العقد.",
+      "timelinePeriod": "الفترة",
+      "timelineSource": "المصدر",
+      "timelineMonthlyRent": "الإيجار الشهري",
+      "sources": {
+        "BASE": "الإيجار الأساسي",
+        "ESCALATION": "زيادة تلقائية",
+        "AMENDMENT": "تعديل يدوي"
+      }
+    },
     "form": {
       "subtitle": "اربط المستأجر بالوحدة، حدد الإيجار ويوم الدفع، وارفع صورة العقد.",
       "sectionParties": "العقار والوحدة والمستأجر",
@@ -922,6 +963,7 @@
       "openOverdue": "عرض المتأخرات",
       "openDueToday": "عرض استحقاقات اليوم",
       "openUpcoming": "عرض الاستحقاقات القادمة",
+      "openLease": "عرض تفاصيل العقد",
       "viewInvoice": "عرض الفاتورة",
       "manageBilling": "إدارة الاشتراك"
     }

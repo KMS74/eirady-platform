@@ -1,7 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import type { RentScheduleDto, SupportedLocale } from '@pms/shared';
+import {
+  RentEscalationType,
+  type RentScheduleDto,
+  type SupportedLocale,
+} from '@pms/shared';
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,6 +20,7 @@ import {
   RotateCcw,
   Shield,
   Trash2,
+  TrendingUp,
   Wallet,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -182,9 +187,46 @@ export default function LeaseDetailPage() {
             </span>{' '}
             —{' '}
             <span className="font-semibold text-foreground tabular-nums">
-              {formatEgp(lease.monthlyRent, locale)}
+              {formatEgp(
+                lease.escalationSummary?.currentRent ?? lease.monthlyRent,
+                locale,
+              )}
             </span>
           </p>
+          {lease.escalationType !== RentEscalationType.NONE &&
+          lease.escalationValue ? (
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <Badge
+                variant="neutral"
+                className="gap-1.5 border-brand/25 bg-brand-subtle/60 text-brand"
+              >
+                <TrendingUp className="h-3.5 w-3.5" />
+                <span>
+                  {lease.escalationType === RentEscalationType.PERCENT
+                    ? tLeases('escalation.badgePercent', {
+                        value: Number(lease.escalationValue),
+                        months: lease.escalationIntervalMonths,
+                      })
+                    : tLeases('escalation.badgeFixed', {
+                        amount: formatEgp(lease.escalationValue, locale),
+                        months: lease.escalationIntervalMonths,
+                      })}
+                </span>
+              </Badge>
+              {lease.escalationSummary?.nextIncreaseDate &&
+              lease.escalationSummary?.nextRent ? (
+                <Badge variant="neutral" className="tabular-nums">
+                  {tLeases('escalation.nextIncreaseBadge', {
+                    date: formatCairoDate(
+                      lease.escalationSummary.nextIncreaseDate,
+                      locale,
+                    ),
+                    amount: formatEgp(lease.escalationSummary.nextRent, locale),
+                  })}
+                </Badge>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -656,8 +698,78 @@ export default function LeaseDetailPage() {
           </Card>
         </TabsContent>
 
-        {/* Tab 3: Rent Amendments */}
-        <TabsContent value="amendments">
+        {/* Tab 3: Rent Amendments & Automatic Escalation Timeline */}
+        <TabsContent value="amendments" className="space-y-4">
+          {lease.escalationType !== RentEscalationType.NONE &&
+          lease.escalationSummary?.steps.length > 0 ? (
+            <Card className="overflow-hidden">
+              <CardHeader className="border-b border-border/60 pb-3">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="h-4 w-4 text-brand" />
+                  <CardTitle className="text-base">
+                    {tLeases('escalation.timelineCardTitle')}
+                  </CardTitle>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {tLeases('escalation.timelineCardSubtitle')}
+                </p>
+              </CardHeader>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>
+                        {tLeases('escalation.timelinePeriod')}
+                      </TableHead>
+                      <TableHead>
+                        {tLeases('escalation.timelineSource')}
+                      </TableHead>
+                      <TableHead>{tLeases('previousRent')}</TableHead>
+                      <TableHead>
+                        {tLeases('escalation.timelineMonthlyRent')}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {lease.escalationSummary.steps.map((step) => (
+                      <TableRow key={`${step.stepIndex}-${step.effectiveFrom}`}>
+                        <TableCell className="tabular-nums">
+                          {formatDateRange(
+                            step.effectiveFrom,
+                            step.periodEnd,
+                            locale,
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            variant="neutral"
+                            className={
+                              step.source === 'ESCALATION'
+                                ? 'border-brand/25 bg-brand-subtle/60 text-brand'
+                                : step.source === 'AMENDMENT'
+                                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                                  : undefined
+                            }
+                          >
+                            {tLeases(`escalation.sources.${step.source}`)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground tabular-nums">
+                          {step.previousRent
+                            ? formatEgp(step.previousRent, locale)
+                            : '—'}
+                        </TableCell>
+                        <TableCell className="font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                          {formatEgp(step.monthlyRent, locale)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          ) : null}
+
           <Card className="overflow-hidden">
             <CardContent className="p-0">
               {lease.rentAmendments.length === 0 ? (
