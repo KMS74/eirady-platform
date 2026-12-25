@@ -50,6 +50,23 @@ export const LeaseStatus = {
 } as const;
 export type LeaseStatus = (typeof LeaseStatus)[keyof typeof LeaseStatus];
 
+export const RentEscalationType = {
+  NONE: 'NONE',
+  PERCENT: 'PERCENT',
+  FIXED_AMOUNT: 'FIXED_AMOUNT',
+} as const;
+export type RentEscalationType =
+  (typeof RentEscalationType)[keyof typeof RentEscalationType];
+
+export const RentRoundingMode = {
+  NONE: 'NONE',
+  NEAREST_1: 'NEAREST_1',
+  NEAREST_5: 'NEAREST_5',
+  NEAREST_10: 'NEAREST_10',
+} as const;
+export type RentRoundingMode =
+  (typeof RentRoundingMode)[keyof typeof RentRoundingMode];
+
 export const RentScheduleStatus = {
   UPCOMING: 'UPCOMING',
   DUE: 'DUE',
@@ -140,6 +157,7 @@ export const NotificationType = {
   RENT_DUE_SOON: 'RENT_DUE_SOON',
   RENT_DUE_TODAY: 'RENT_DUE_TODAY',
   RENT_OVERDUE: 'RENT_OVERDUE',
+  RENT_ESCALATION_UPCOMING: 'RENT_ESCALATION_UPCOMING',
   SUBSCRIPTION_TRIAL_ENDING: 'SUBSCRIPTION_TRIAL_ENDING',
   SUBSCRIPTION_TRIAL_EXPIRED: 'SUBSCRIPTION_TRIAL_EXPIRED',
   SUBSCRIPTION_RENEWAL_DUE: 'SUBSCRIPTION_RENEWAL_DUE',

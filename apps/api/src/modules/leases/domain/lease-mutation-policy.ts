@@ -1,4 +1,9 @@
-import type { LeaseEditMode, LeaseStatus } from '@pms/shared';
+import type {
+  LeaseEditMode,
+  LeaseStatus,
+  RentEscalationType,
+  RentRoundingMode,
+} from '@pms/shared';
 import Decimal from 'decimal.js';
 import type { MonthlyScheduleSpec } from '../../rent-schedules/domain/rent-schedule-engine';
 
@@ -157,6 +162,10 @@ export interface LeaseChangeSet {
   monthlyRent?: number;
   dueDay?: number;
   securityDeposit?: number;
+  escalationType?: RentEscalationType;
+  escalationValue?: number | null;
+  escalationIntervalMonths?: number;
+  escalationRounding?: RentRoundingMode;
   contractAttachmentId?: string | null;
   notes?: string | null;
 }
@@ -191,12 +200,18 @@ export function classifyLeaseUpdate(params: {
 
   const hasUnitChange =
     changes.propertyId !== undefined || changes.unitId !== undefined;
+  const hasEscalationChange =
+    changes.escalationType !== undefined ||
+    changes.escalationValue !== undefined ||
+    changes.escalationIntervalMonths !== undefined ||
+    changes.escalationRounding !== undefined;
   const hasNonEndDateTermChange =
     changes.tenantId !== undefined ||
     changes.startDate !== undefined ||
     changes.monthlyRent !== undefined ||
     changes.dueDay !== undefined ||
-    changes.securityDeposit !== undefined;
+    changes.securityDeposit !== undefined ||
+    hasEscalationChange;
   const hasEndDateChange = changes.endDate !== undefined;
   const hasAnyContractMutation =
     hasUnitChange || hasNonEndDateTermChange || hasEndDateChange;

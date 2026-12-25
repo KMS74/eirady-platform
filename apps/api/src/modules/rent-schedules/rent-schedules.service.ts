@@ -10,6 +10,8 @@ import {
   type LeaseStatus,
   type PaginatedResponseWithSummary,
   type PaymentMethod,
+  type RentEscalationType,
+  type RentRoundingMode,
   type RentScheduleActiveAllocationDto,
   type RentScheduleAllocationsResponseDto,
   type RentScheduleDto,
@@ -175,6 +177,12 @@ export class RentSchedulesService {
       endDateIso: effectiveEndIso,
       dueDay: lease.dueDay,
       baseMonthlyRent,
+      escalation: {
+        type: lease.escalationType as RentEscalationType,
+        value: lease.escalationValue ? lease.escalationValue.toFixed(2) : null,
+        intervalMonths: lease.escalationIntervalMonths,
+        rounding: lease.escalationRounding as RentRoundingMode,
+      },
       amendments: lease.rentAmendments.map((a) => ({
         effectiveFromPeriodStartIso: toIsoDateString(
           a.effectiveFromPeriodStart,

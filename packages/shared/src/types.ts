@@ -12,6 +12,8 @@ import type {
   PaymentMethod,
   PropertyStatus,
   PropertyType,
+  RentEscalationType,
+  RentRoundingMode,
   RentScheduleStatus,
   TransactionStatus,
   TrialExtensionFeatureKey,
@@ -405,6 +407,29 @@ export interface DepositSummaryDto {
   currency: SupportedCurrency;
 }
 
+export interface LeaseEscalationConfigDto {
+  type: RentEscalationType;
+  value: string | null;
+  intervalMonths: number;
+  rounding: RentRoundingMode;
+}
+
+export interface RentEscalationStepDto {
+  stepIndex: number;
+  effectiveFrom: string;
+  periodEnd: string;
+  monthlyRent: string;
+  previousRent: string | null;
+  source: 'BASE' | 'ESCALATION' | 'AMENDMENT';
+}
+
+export interface LeaseEscalationSummaryDto {
+  currentRent: string;
+  nextIncreaseDate: string | null;
+  nextRent: string | null;
+  steps: RentEscalationStepDto[];
+}
+
 export interface LeaseDto {
   id: string;
   propertyId: string;
@@ -420,6 +445,10 @@ export interface LeaseDto {
   dueDay: number;
   securityDeposit: string;
   currency: SupportedCurrency;
+  escalationType: RentEscalationType;
+  escalationValue: string | null;
+  escalationIntervalMonths: number;
+  escalationRounding: RentRoundingMode;
   status: LeaseStatus;
   terminatedAt: string | null;
   terminationReason: string | null;
@@ -453,6 +482,7 @@ export interface LeaseDetailDto extends LeaseDto {
   contractAttachment: AttachmentDto | null;
   rentSchedules: RentScheduleDto[];
   rentAmendments: RentAmendmentDto[];
+  escalationSummary: LeaseEscalationSummaryDto;
   depositSummary: DepositSummaryDto;
   depositTransactions: DepositTransactionDto[];
   policy: LeasePolicyDto;
