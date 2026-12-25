@@ -212,3 +212,19 @@ This document captures significant architectural and domain modeling decisions f
   3. Protect `POST /api/v1/contact` with `@Throttle({ default: { limit: 5, ttl: 600_000 } })`, strict `class-validator` + Zod validation, and an invisible honeypot field (`website`) that silently returns `201` with a dummy reference code while skipping DB writes and email dispatch.
 - **Consequences**:
   - Leads are never lost to transient SMTP hiccups, owners can reply directly from Gmail/email clients via `Reply-To`, and automated spam submissions are absorbed quietly without burning SMTP quota.
+
+---
+
+## ADR-018: Deterministic Pre-Generated Periodic Rent Escalation with Shared Integer-Piaster Math
+
+- **Status**: Accepted
+- **Context**: Multi-year residential and commercial leases in Egypt commonly include an annual rent escalation (typically 10% compounded yearly or a fixed EGP step). Computing increases via a scheduled cron job that mutates rent schedules mid-lease risks missed runs, drift between frontend previews and backend obligations, and fragile interaction with manual `RentAmendment` records.
+- **Decision**:
+  1. Persist escalation configuration directly on `Lease` (`escalationType`: `NONE | PERCENT | FIXED_AMOUNT`, `escalationValue`, `escalationIntervalMonths` default `12`, `escalationRounding` default `NEAREST_1`) available on all plans.
+  2. Implement the pure step-by-step escalation math (`applyEscalationPiasters`, `computeEscalationTimeline`) once in `packages/shared/src/rent-escalation.ts` using exact `BigInt` integer piasters and `HALF_UP` rounding (`NEAREST_1`, `NEAREST_5`, `NEAREST_10`, `NONE`), iteratively applying each step to the previous step's rounded rent.
+  3. Invoke this shared engine inside `buildMonthlyScheduleSpecs` whenever schedules are generated, corrected (`FULL_ACTIVE`), extended (`ACTIVE_EXTENSION`), or amended (`amendRent`). Manual `RentAmendment` records rebase subsequent escalation steps from the amended rent while leaving historical and payment-allocated schedules immutable.
+  4. Treat escalation changes under the existing `classifyLeaseUpdate` policy (editable freely on `DRAFT` and cleanly on `FULL_ACTIVE` with an audit reason; locked once payments/amendments/schedule edits exist).
+  5. Emit idempotent `RENT_ESCALATION_UPCOMING` in-app notifications (`entityType: 'LEASE'`, deduplicated per lease + step effective date) 30 days ahead of each scheduled escalation during `NotificationsService.scanAndGenerateForOwner`.
+- **Consequences**:
+  - Zero background mutation cron jobs are needed to enforce contractual rent increases; expected rent and cash-flow reports reflect multi-year escalations immediately upon activation.
+  - Web form live previews and backend `RentSchedule` generation are guaranteed to match to the exact piaster via shared logic and parity unit tests.
