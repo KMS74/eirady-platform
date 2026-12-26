@@ -168,6 +168,10 @@ export function buildPageMetadata({
 export function buildOrganizationJsonLd(locale: SupportedLocale) {
   const siteUrl = getSiteUrl();
   const isArabic = locale === 'ar';
+  const rawSupportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim();
+  const supportEmail = rawSupportEmail
+    ? rawSupportEmail.replace(/^mailto:/i, '').trim()
+    : undefined;
 
   return {
     '@context': 'https://schema.org',
@@ -193,6 +197,7 @@ export function buildOrganizationJsonLd(locale: SupportedLocale) {
         '@type': 'ContactPoint',
         contactType: 'customer support',
         url: `${siteUrl}/contact`,
+        ...(supportEmail ? { email: supportEmail } : {}),
         availableLanguage: ['Arabic', 'English'],
       },
     ],

@@ -96,4 +96,34 @@ describe('validateEnv production fail-fast checks', () => {
       validateEnv({ ...BASE_PROD_ENV, COOKIE_DOMAIN: 'eirady.onrender.com' }),
     ).toThrow(/COOKIE_DOMAIN/);
   });
+
+  it('validates CONTACT_RECIPIENT_EMAIL and treats blank strings as undefined', () => {
+    expect(
+      validateEnv({
+        ...BASE_PROD_ENV,
+        CONTACT_RECIPIENT_EMAIL: 'eirady.app@gmail.com',
+      }).CONTACT_RECIPIENT_EMAIL,
+    ).toBe('eirady.app@gmail.com');
+
+    expect(
+      validateEnv({
+        ...BASE_PROD_ENV,
+        CONTACT_RECIPIENT_EMAIL: '',
+      }).CONTACT_RECIPIENT_EMAIL,
+    ).toBeUndefined();
+
+    expect(
+      validateEnv({
+        ...BASE_PROD_ENV,
+        CONTACT_RECIPIENT_EMAIL: '   ',
+      }).CONTACT_RECIPIENT_EMAIL,
+    ).toBeUndefined();
+
+    expect(() =>
+      validateEnv({
+        ...BASE_PROD_ENV,
+        CONTACT_RECIPIENT_EMAIL: 'not-an-email',
+      }),
+    ).toThrow(/CONTACT_RECIPIENT_EMAIL/);
+  });
 });

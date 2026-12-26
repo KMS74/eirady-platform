@@ -15,6 +15,9 @@ const secure = process.env.SMTP_SECURE === 'true';
 const user = (process.env.SMTP_USER ?? '').trim();
 const pass = process.env.SMTP_PASS ?? '';
 const from = (process.env.MAIL_FROM ?? 'Eirady <noreply@eirady.local>').trim();
+const contactRecipient = (process.env.CONTACT_RECIPIENT_EMAIL ?? '').trim();
+const fromEmail = (/^.*<([^>]+)>$/.exec(from)?.[1] ?? from).trim();
+const effectiveNotificationInbox = contactRecipient || fromEmail;
 const recipientArg = process.argv.slice(2).find((arg) => arg.includes('@'));
 
 if (provider !== 'smtp') {
@@ -46,14 +49,16 @@ const transporter = nodemailer.createTransport({
 try {
   await transporter.verify();
   console.log(`SMTP connection and authentication verified (${host}:${port}).`);
+  console.log(`Active MAIL_FROM: ${from}`);
+  console.log(`Notification inbox (CONTACT_RECIPIENT_EMAIL / fallback): ${effectiveNotificationInbox}`);
 
-  const target = recipientArg || (user.includes('@') ? user : '');
+  const target = recipientArg || effectiveNotificationInbox || (user.includes('@') ? user : '');
   if (target) {
     const info = await transporter.sendMail({
       from,
       to: target,
       subject: 'Eirady SMTP Test — Email Delivery Ready',
-      text: 'Your Eirady SMTP configuration is working and ready to send account verification emails.',
+      text: 'Your Eirady SMTP configuration is working and ready to send account verification and notification emails.',
     });
     console.log(`Test email sent to ${target} (messageId=${info.messageId}).`);
   } else {
