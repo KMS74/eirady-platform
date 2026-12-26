@@ -362,16 +362,18 @@ export default function InspectionDetailPage() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="font-display text-xl font-bold tracking-tight sm:text-2xl">
-              {t(`types.${inspection.type}`)} — {inspection.unitNumber}
+              {t(`types.${inspection.type}`)} —{' '}
+              <bdi>{inspection.unitNumber}</bdi>
             </h1>
             <InspectionStatusBadge status={inspection.status} />
           </div>
 
           <p className="text-xs text-muted-foreground sm:text-sm">
-            {inspection.propertyName} • {inspection.tenantName} •{' '}
-            <span className="tabular-nums">
+            <bdi>{inspection.propertyName}</bdi> •{' '}
+            <bdi>{inspection.tenantName}</bdi> •{' '}
+            <bdi className="tabular-nums">
               {formatCairoDate(inspection.inspectedAt, locale)}
-            </span>
+            </bdi>
           </p>
         </div>
 

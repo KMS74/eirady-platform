@@ -253,22 +253,22 @@ export default function LeaseDetailPage() {
           </Link>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-display text-2xl font-bold tracking-tight">
-              {lease.tenantName} — {lease.unitNumber}
+              <bdi>{lease.tenantName}</bdi> — <bdi>{lease.unitNumber}</bdi>
             </h1>
             <LeaseStatusBadge status={lease.status} />
           </div>
           <p className="text-sm text-muted-foreground">
-            {lease.propertyName} —{' '}
-            <span className="tabular-nums">
+            <bdi>{lease.propertyName}</bdi> —{' '}
+            <bdi className="tabular-nums">
               {formatDateRange(lease.startDate, lease.endDate, locale)}
-            </span>{' '}
+            </bdi>{' '}
             —{' '}
-            <span className="font-semibold text-foreground tabular-nums">
+            <bdi className="font-semibold text-foreground tabular-nums">
               {formatEgp(
                 lease.escalationSummary?.currentRent ?? lease.monthlyRent,
                 locale,
               )}
-            </span>
+            </bdi>
           </p>
           {lease.escalationType !== RentEscalationType.NONE &&
           lease.escalationValue ? (

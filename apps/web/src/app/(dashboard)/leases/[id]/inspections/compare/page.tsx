@@ -115,7 +115,7 @@ export default function InspectionComparisonPage() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="font-display text-xl font-bold tracking-tight sm:text-2xl">
-              {t('comparisonTitle')} — {data.unitNumber}
+              {t('comparisonTitle')} — <bdi>{data.unitNumber}</bdi>
             </h1>
             {data.worsenedCount > 0 ? (
               <Badge variant="destructive">
@@ -133,7 +133,7 @@ export default function InspectionComparisonPage() {
           </div>
 
           <p className="text-xs text-muted-foreground sm:text-sm">
-            {data.propertyName} • {data.tenantName}
+            <bdi>{data.propertyName}</bdi> • <bdi>{data.tenantName}</bdi>
           </p>
         </div>
 
