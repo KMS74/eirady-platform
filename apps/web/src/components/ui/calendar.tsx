@@ -58,7 +58,7 @@ function CalendarDropdown({
     >
       <SelectTrigger
         aria-label={ariaLabel}
-        className="h-8 w-auto min-w-[4.5rem] gap-1.5 rounded-lg border border-input bg-card px-2.5 py-1 text-xs font-semibold tabular-nums text-foreground shadow-xs hover:border-brand/50 hover:bg-muted/50 focus:border-brand focus:ring-2 focus:ring-brand/25"
+        className="h-8 w-auto min-w-[4.5rem] gap-1.5 rounded-lg bg-card px-2.5 py-1 text-xs font-semibold tabular-nums text-foreground hover:bg-muted/50"
       >
         <SelectValue />
       </SelectTrigger>

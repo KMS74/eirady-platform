@@ -18,7 +18,6 @@ import {
   InputGroupInput,
   InputGroupText,
 } from '@/components/ui/input-group';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -299,7 +298,7 @@ export function LeaseEscalationFields({
                 {tLeases('escalation.intervalLabel')}
               </Label>
               <InputGroup>
-                <Input
+                <InputGroupInput
                   id={`${idPrefix}-esc-interval`}
                   type="number"
                   min={1}
@@ -312,7 +311,7 @@ export function LeaseEscalationFields({
                     onIntervalChange(Number.isFinite(parsed) ? parsed : 12);
                   }}
                   aria-invalid={Boolean(intervalError)}
-                  className="border-0 bg-transparent tabular-nums shadow-none focus-visible:ring-0 rtl:text-right"
+                  className="font-semibold tabular-nums rtl:text-right"
                 />
                 <InputGroupAddon align="inline-end">
                   <InputGroupText>

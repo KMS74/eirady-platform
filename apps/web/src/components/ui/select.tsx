@@ -30,7 +30,12 @@ function SelectTrigger({
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        'glass-input flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm ring-offset-background transition-all hover:border-brand/40 focus:border-brand focus:outline-hidden focus:ring-2 focus:ring-brand/25 disabled:cursor-not-allowed disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50 [&>span]:line-clamp-1',
+        'glass-input flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm ring-offset-background transition-[color,background-color,border-color,box-shadow] duration-150 [&>span]:line-clamp-1',
+        'hover:border-brand/50',
+        'focus-visible:border-brand focus-visible:hover:border-brand focus-visible:outline-hidden focus-visible:ring-[3px] focus-visible:ring-brand/20',
+        'data-popup-open:border-brand data-popup-open:hover:border-brand data-popup-open:ring-[3px] data-popup-open:ring-brand/20',
+        'aria-invalid:border-destructive aria-invalid:hover:border-destructive aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive/20',
+        'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-input data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:border-input',
         className,
       )}
       {...props}

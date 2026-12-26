@@ -6,7 +6,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-all duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-1 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-hidden focus-visible:ring-[3px] focus-visible:ring-ring/25 active:scale-[0.985] disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50',
   {
     variants: {
       variant: {
@@ -15,13 +15,13 @@ const buttonVariants = cva(
         destructive:
           'bg-destructive text-destructive-foreground shadow-[0_4px_14px_-4px_hsl(var(--destructive)/0.38)] hover:bg-destructive/90',
         outline:
-          'glass-input text-foreground hover:border-brand/40 hover:bg-muted/60 hover:text-foreground dark:hover:bg-white/[0.06]',
+          'glass-input text-foreground hover:border-brand/50 hover:bg-muted/60 hover:text-foreground dark:hover:bg-white/[0.06]',
         secondary:
           'bg-secondary text-secondary-foreground border border-border/60 hover:bg-secondary/80',
         ghost:
           'hover:bg-muted/80 hover:text-foreground dark:hover:bg-white/[0.06]',
         glass:
-          'glass-panel text-foreground hover:border-brand/40 hover:bg-card',
+          'glass-panel text-foreground hover:border-brand/50 hover:bg-card',
         link: 'text-brand underline-offset-4 hover:underline active:scale-100',
       },
       size: {

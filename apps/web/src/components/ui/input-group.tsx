@@ -13,10 +13,11 @@ const InputGroup = React.forwardRef<
     data-slot="input-group"
     role="group"
     className={cn(
-      'glass-input group/input-group flex h-10 w-full items-stretch overflow-hidden rounded-lg transition-all',
-      'hover:border-brand/40 focus-within:border-brand focus-within:outline-none focus-within:ring-2 focus-within:ring-brand/25',
-      'has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50',
-      'has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:focus-within:ring-destructive/35',
+      'glass-input group/input-group flex h-10 w-full items-stretch overflow-hidden rounded-lg transition-[color,background-color,border-color,box-shadow] duration-150',
+      'hover:border-brand/50',
+      'focus-within:border-brand focus-within:hover:border-brand focus-within:outline-hidden focus-within:ring-[3px] focus-within:ring-brand/20',
+      'has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 has-[:disabled]:hover:border-input',
+      'has-[[aria-invalid=true]]:border-destructive has-[[aria-invalid=true]]:hover:border-destructive has-[[aria-invalid=true]]:focus-within:border-destructive has-[[aria-invalid=true]]:focus-within:ring-destructive/20',
       className,
     )}
     {...props}
@@ -25,12 +26,12 @@ const InputGroup = React.forwardRef<
 InputGroup.displayName = 'InputGroup';
 
 const inputGroupAddonVariants = cva(
-  'flex shrink-0 select-none items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground',
+  'flex shrink-0 select-none items-center justify-center gap-1.5 bg-muted/50 px-3 text-xs font-medium text-muted-foreground',
   {
     variants: {
       align: {
-        'inline-start': 'border-e border-border/70 bg-muted/40 px-3 backdrop-blur-sm',
-        'inline-end': 'border-s border-border/70 bg-muted/40 px-3 backdrop-blur-sm',
+        'inline-start': 'border-e border-border/80',
+        'inline-end': 'border-s border-border/80',
       },
     },
     defaultVariants: {
@@ -86,7 +87,7 @@ const InputGroupInput = React.forwardRef<
     type={type}
     data-slot="input-group-control"
     className={cn(
-      'flex h-full min-w-0 flex-1 border-0 bg-transparent px-3 py-2 text-sm text-foreground shadow-none placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-0 disabled:cursor-not-allowed',
+      'flex h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-3 py-2 text-sm text-foreground shadow-none placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-0 disabled:cursor-not-allowed',
       type === 'number' &&
         '[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
       className,
