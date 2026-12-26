@@ -60,6 +60,8 @@ export class AccountService {
       paymentAllocations,
       depositTransactions,
       expenses,
+      unitInspections,
+      inspectionItems,
       billingInvoices,
       attachments,
     ] = await Promise.all([
@@ -98,6 +100,14 @@ export class AccountService {
       this.prisma.expense.findMany({
         where: { ownerId },
         orderBy: { expenseDate: 'asc' },
+      }),
+      this.prisma.unitInspection.findMany({
+        where: { ownerId },
+        orderBy: { inspectedAt: 'asc' },
+      }),
+      this.prisma.inspectionItem.findMany({
+        where: { ownerId },
+        orderBy: [{ inspectionId: 'asc' }, { sortOrder: 'asc' }],
       }),
       this.prisma.billingInvoice.findMany({
         where: { ownerId },
@@ -318,6 +328,44 @@ export class AccountService {
         ]),
       ),
       { name: 'expenses.csv' },
+    );
+
+    archive.append(
+      serializeToCsv(
+        ['id', 'leaseId', 'unitId', 'type', 'status', 'inspectedAt', 'electricityMeter', 'waterMeter', 'gasMeter', 'keysCount', 'generalNotes', 'finalizedAt', 'createdAt'],
+        unitInspections.map((ins) => [
+          ins.id,
+          ins.leaseId,
+          ins.unitId,
+          ins.type,
+          ins.status,
+          ins.inspectedAt,
+          ins.electricityMeter,
+          ins.waterMeter,
+          ins.gasMeter,
+          ins.keysCount,
+          ins.generalNotes,
+          ins.finalizedAt,
+          ins.createdAt,
+        ]),
+      ),
+      { name: 'unit-inspections.csv' },
+    );
+
+    archive.append(
+      serializeToCsv(
+        ['id', 'inspectionId', 'areaKey', 'label', 'condition', 'notes', 'sortOrder'],
+        inspectionItems.map((item) => [
+          item.id,
+          item.inspectionId,
+          item.areaKey,
+          item.label,
+          item.condition,
+          item.notes,
+          item.sortOrder,
+        ]),
+      ),
+      { name: 'inspection-items.csv' },
     );
 
     archive.append(
@@ -544,6 +592,8 @@ export class AccountService {
           await tx.paymentAllocation.deleteMany({ where: { ownerId: user.id } });
           await tx.payment.deleteMany({ where: { ownerId: user.id } });
           await tx.depositTransaction.deleteMany({ where: { ownerId: user.id } });
+          await tx.inspectionItem.deleteMany({ where: { ownerId: user.id } });
+          await tx.unitInspection.deleteMany({ where: { ownerId: user.id } });
           await tx.rentSchedule.deleteMany({ where: { ownerId: user.id } });
           await tx.rentAmendment.deleteMany({ where: { ownerId: user.id } });
           await tx.expense.deleteMany({ where: { ownerId: user.id } });

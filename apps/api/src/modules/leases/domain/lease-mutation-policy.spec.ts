@@ -53,6 +53,7 @@ describe('evaluateLeaseDeletion', () => {
       [{ depositTransactionsCount: 1 }, 'HAS_DEPOSITS'],
       [{ rentAmendmentsCount: 1 }, 'HAS_AMENDMENTS'],
       [{ scheduleAuditEntriesCount: 1 }, 'HAS_SCHEDULE_EDITS'],
+      [{ finalizedInspectionsCount: 1 }, 'HAS_FINALIZED_INSPECTIONS'],
     ] as const) {
       const res = evaluateLeaseDeletion('ACTIVE', makeDeps(patch));
       expect(res.allowed).toBe(false);

@@ -617,6 +617,7 @@ export class LeasesService {
         referenceNumber: dt.referenceNumber,
         reason: dt.reason,
         attachmentId: dt.attachmentId,
+        sourceInspectionId: dt.sourceInspectionId,
         status: dt.status as TransactionStatus,
         reversedAt: dt.reversedAt ? dt.reversedAt.toISOString() : null,
         reversalReason: dt.reversalReason,
@@ -1199,6 +1200,10 @@ export class LeasesService {
         where: { leaseId, ownerId },
       });
 
+      await tx.unitInspection.deleteMany({
+        where: { leaseId, ownerId, status: 'DRAFT' },
+      });
+
       await tx.lease.delete({
         where: { id: leaseId },
       });
@@ -1644,6 +1649,32 @@ export class LeasesService {
       );
     }
 
+    if (dto.sourceInspectionId) {
+      if (dto.type !== 'DEDUCTION') {
+        throw new BadRequestException(
+          'sourceInspectionId can only be linked to a security deposit DEDUCTION',
+        );
+      }
+      const inspection = await this.prisma.unitInspection.findFirst({
+        where: {
+          id: dto.sourceInspectionId,
+          ownerId,
+          leaseId: lease.id,
+        },
+        select: { id: true, type: true, status: true },
+      });
+      if (!inspection) {
+        throw new NotFoundException(
+          'Source inspection not found for this lease',
+        );
+      }
+      if (inspection.type !== 'MOVE_OUT' || inspection.status !== 'FINALIZED') {
+        throw new ConflictException(
+          'Security deposit deductions can only be linked to a FINALIZED MOVE_OUT inspection',
+        );
+      }
+    }
+
     const currentSummary = calculateDepositSummary(
       lease.securityDeposit,
       lease.depositTransactions,
@@ -1681,6 +1712,7 @@ export class LeasesService {
               ? dto.reason.trim()
               : null,
           attachmentId: dto.attachmentId ?? null,
+          sourceInspectionId: dto.sourceInspectionId ?? null,
           status: 'POSTED',
         },
       });
@@ -1697,6 +1729,9 @@ export class LeasesService {
             type: created.type,
             amount: created.amount.toFixed(2),
             transactionDate: dto.transactionDate,
+            ...(created.sourceInspectionId
+              ? { sourceInspectionId: created.sourceInspectionId }
+              : {}),
           },
           reason: created.reason,
         },
@@ -1798,15 +1833,22 @@ export class LeasesService {
       status: string;
     }>,
   ): Promise<LeaseActivityDeps> {
-    const [paymentsCount, rentAmendmentsCount, scheduleRows] =
-      await Promise.all([
-        client.payment.count({ where: { ownerId, leaseId } }),
-        client.rentAmendment.count({ where: { ownerId, leaseId } }),
-        client.rentSchedule.findMany({
-          where: { ownerId, leaseId },
-          select: { id: true },
-        }),
-      ]);
+    const [
+      paymentsCount,
+      rentAmendmentsCount,
+      scheduleRows,
+      finalizedInspectionsCount,
+    ] = await Promise.all([
+      client.payment.count({ where: { ownerId, leaseId } }),
+      client.rentAmendment.count({ where: { ownerId, leaseId } }),
+      client.rentSchedule.findMany({
+        where: { ownerId, leaseId },
+        select: { id: true },
+      }),
+      client.unitInspection.count({
+        where: { ownerId, leaseId, status: 'FINALIZED' },
+      }),
+    ]);
 
     const scheduleIds = scheduleRows.map((s) => s.id);
     const scheduleAuditEntriesCount =
@@ -1832,6 +1874,7 @@ export class LeasesService {
       scheduleAuditEntriesCount,
       scheduleCount: scheduleIds.length,
       heldDepositBalance: depositSummary.heldBalance,
+      finalizedInspectionsCount,
     };
   }
 

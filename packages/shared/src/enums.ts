@@ -118,9 +118,33 @@ export const AttachmentEntityType = {
   PAYMENT: 'PAYMENT',
   DEPOSIT_TRANSACTION: 'DEPOSIT_TRANSACTION',
   EXPENSE: 'EXPENSE',
+  INSPECTION: 'INSPECTION',
 } as const;
 export type AttachmentEntityType =
   (typeof AttachmentEntityType)[keyof typeof AttachmentEntityType];
+
+export const InspectionType = {
+  MOVE_IN: 'MOVE_IN',
+  MOVE_OUT: 'MOVE_OUT',
+} as const;
+export type InspectionType =
+  (typeof InspectionType)[keyof typeof InspectionType];
+
+export const InspectionStatus = {
+  DRAFT: 'DRAFT',
+  FINALIZED: 'FINALIZED',
+} as const;
+export type InspectionStatus =
+  (typeof InspectionStatus)[keyof typeof InspectionStatus];
+
+export const ItemCondition = {
+  GOOD: 'GOOD',
+  FAIR: 'FAIR',
+  DAMAGED: 'DAMAGED',
+  MISSING: 'MISSING',
+  NOT_APPLICABLE: 'NOT_APPLICABLE',
+} as const;
+export type ItemCondition = (typeof ItemCondition)[keyof typeof ItemCondition];
 
 export const AuditAction = {
   CREATE: 'CREATE',

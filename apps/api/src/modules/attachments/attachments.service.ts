@@ -192,6 +192,13 @@ export class AttachmentsService {
         payments: { select: { id: true } },
         depositTransactions: { select: { id: true } },
         expenses: { select: { id: true } },
+        inspection: { select: { id: true, status: true } },
+        inspectionItem: {
+          select: {
+            id: true,
+            inspection: { select: { status: true } },
+          },
+        },
       },
     });
 
@@ -202,14 +209,18 @@ export class AttachmentsService {
     const hasNonDraftLease = attachment.leases.some(
       (lease) => lease.status !== 'DRAFT',
     );
+    const hasFinalizedInspection =
+      attachment.inspection?.status === 'FINALIZED' ||
+      attachment.inspectionItem?.inspection.status === 'FINALIZED';
     if (
       hasNonDraftLease ||
+      hasFinalizedInspection ||
       attachment.payments.length > 0 ||
       attachment.depositTransactions.length > 0 ||
       attachment.expenses.length > 0
     ) {
       throw new ConflictException(
-        'Cannot delete an attachment linked to a posted financial record or non-draft lease',
+        'Cannot delete an attachment linked to a posted financial record, finalized inspection, or non-draft lease',
       );
     }
 

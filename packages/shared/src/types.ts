@@ -7,6 +7,9 @@ import type {
   ContactPortfolioSize,
   DepositTransactionType,
   ExpenseCategory,
+  InspectionStatus,
+  InspectionType,
+  ItemCondition,
   LeaseStatus,
   NotificationType,
   PaymentMethod,
@@ -391,6 +394,7 @@ export interface DepositTransactionDto {
   referenceNumber: string | null;
   reason: string | null;
   attachmentId: string | null;
+  sourceInspectionId: string | null;
   status: TransactionStatus;
   reversedAt: string | null;
   reversalReason: string | null;
@@ -1015,4 +1019,112 @@ export interface DecideTrialExtensionPayload {
   decision: 'APPROVE' | 'DECLINE';
   days?: number;
   decisionNote?: string;
+}
+
+export interface InspectionPhotoDto {
+  id: string;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+  downloadUrl: string;
+  inspectionItemId: string | null;
+  createdAt: string;
+}
+
+export interface InspectionItemDto {
+  id: string;
+  areaKey: string;
+  label: string;
+  condition: ItemCondition;
+  notes: string | null;
+  sortOrder: number;
+  photos: InspectionPhotoDto[];
+}
+
+export interface UnitInspectionSummaryDto {
+  id: string;
+  leaseId: string;
+  unitId: string;
+  type: InspectionType;
+  status: InspectionStatus;
+  inspectedAt: string;
+  electricityMeter: string | null;
+  waterMeter: string | null;
+  gasMeter: string | null;
+  keysCount: number | null;
+  generalNotes: string | null;
+  finalizedAt: string | null;
+  itemsCount: number;
+  damagedOrMissingCount: number;
+  photosCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UnitInspectionDetailDto extends UnitInspectionSummaryDto {
+  propertyId: string;
+  propertyName: string;
+  unitNumber: string;
+  tenantName: string;
+  leaseStatus: LeaseStatus;
+  items: InspectionItemDto[];
+  generalPhotos: InspectionPhotoDto[];
+}
+
+export interface InspectionMeterDeltaDto {
+  moveIn: string | null;
+  moveOut: string | null;
+  delta: string | null;
+  isNegative: boolean;
+}
+
+export interface InspectionComparisonRowDto {
+  areaKey: string;
+  label: string;
+  sortOrder: number;
+  moveInCondition: ItemCondition | null;
+  moveOutCondition: ItemCondition | null;
+  moveInNotes: string | null;
+  moveOutNotes: string | null;
+  moveInPhotos: InspectionPhotoDto[];
+  moveOutPhotos: InspectionPhotoDto[];
+  worsened: boolean;
+}
+
+export interface InspectionComparisonResponseDto {
+  leaseId: string;
+  propertyName: string;
+  unitNumber: string;
+  tenantName: string;
+  heldDepositBalance: string;
+  currency: SupportedCurrency;
+  moveIn: UnitInspectionSummaryDto | null;
+  moveOut: UnitInspectionSummaryDto | null;
+  worsenedCount: number;
+  meters: {
+    electricity: InspectionMeterDeltaDto;
+    water: InspectionMeterDeltaDto;
+    gas: InspectionMeterDeltaDto;
+  };
+  keysDelta: {
+    moveIn: number | null;
+    moveOut: number | null;
+    delta: number | null;
+  };
+  rows: InspectionComparisonRowDto[];
+  suggestedDeductionReasonAr: string;
+  suggestedDeductionReasonEn: string;
+}
+
+export interface LeaseInspectionsResponseDto {
+  leaseId: string;
+  moveIn: UnitInspectionSummaryDto | null;
+  moveOut: UnitInspectionSummaryDto | null;
+  canCompare: boolean;
+  worsenedCount: number;
+}
+
+export interface DeleteInspectionResponseDto {
+  id: string;
+  deleted: true;
 }
