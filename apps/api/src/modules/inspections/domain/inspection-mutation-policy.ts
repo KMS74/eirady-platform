@@ -94,12 +94,22 @@ export function evaluateInspectionFinalize(params: {
 export function evaluateInspectionReopen(params: {
   status: InspectionStatusValue;
   postedDeductionsCount: number;
+  tenantSignedAt?: Date | null;
 }): InspectionPolicyResult {
   if (params.status !== InspectionStatus.FINALIZED) {
     return {
       allowed: false,
       code: 'INSPECTION_NOT_FINALIZED',
       message: 'Only finalized inspections can be reopened for correction',
+    };
+  }
+
+  if (params.tenantSignedAt) {
+    return {
+      allowed: false,
+      code: 'INSPECTION_TENANT_SIGNED',
+      message:
+        'Cannot reopen an inspection after the tenant has digitally signed it; add a post-finalization addendum instead',
     };
   }
 
@@ -113,6 +123,59 @@ export function evaluateInspectionReopen(params: {
   }
 
   return { allowed: true };
+}
+
+/**
+ * Pure policy checking whether a public read-only/sign-off share link can be created.
+ */
+export function evaluateInspectionShare(
+  status: InspectionStatusValue,
+): InspectionPolicyResult {
+  if (status !== InspectionStatus.FINALIZED) {
+    return {
+      allowed: false,
+      code: 'INSPECTION_NOT_FINALIZED',
+      message:
+        'Finalize the inspection first before generating a tenant share link',
+    };
+  }
+  return { allowed: true };
+}
+
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const MAX_SIGNATURE_BYTES = 250 * 1024;
+const MIN_SIGNATURE_BYTES = 64;
+
+/**
+ * Validates and decodes a PNG data URL from a signature canvas into a raw Buffer.
+ */
+export function parseSignaturePngDataUrl(
+  dataUrl: string,
+): { ok: true; buffer: Buffer } | { ok: false; message: string } {
+  const prefix = 'data:image/png;base64,';
+  if (!dataUrl.startsWith(prefix)) {
+    return { ok: false, message: 'Signature must be a valid PNG image' };
+  }
+  const base64 = dataUrl.slice(prefix.length).trim();
+  if (!base64 || !/^[A-Za-z0-9+/=\s]+$/.test(base64)) {
+    return { ok: false, message: 'Invalid signature image encoding' };
+  }
+
+  const buffer = Buffer.from(base64, 'base64');
+  if (buffer.length < MIN_SIGNATURE_BYTES) {
+    return { ok: false, message: 'Signature image is empty or too small' };
+  }
+  if (buffer.length > MAX_SIGNATURE_BYTES) {
+    return {
+      ok: false,
+      message: 'Signature image exceeds maximum size of 250 KB',
+    };
+  }
+  if (!buffer.subarray(0, 8).equals(PNG_MAGIC)) {
+    return { ok: false, message: 'Signature payload is not a valid PNG file' };
+  }
+
+  return { ok: true, buffer };
 }
 
 /**

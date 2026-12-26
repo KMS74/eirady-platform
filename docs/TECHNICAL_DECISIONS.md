@@ -256,3 +256,17 @@ This document captures significant architectural and domain modeling decisions f
   3. **Draft Flexibility & Itemized Settlement**: Support inline renaming, reordering, deleting any draft item (with 1-click restore of removed defaults), furnished-unit quick-add chips, optional `quantity`/`room`, and per-item `estimatedRepairCost` (`Decimal(14, 2)`). `buildInspectionComparison` computes exact `Decimal.js` repair totals, flags quantity drops as worsened, and auto-pre-fills both `suggestedDeductionAmount` (capped at held deposit) and itemized deduction notes in `RecordDepositDialog`.
 - **Consequences**:
   - Honest typos can be fixed safely without erasing history, post-handover notes remain chronologically verifiable even after financial settlement, and deposit deductions require zero manual math.
+
+---
+
+## ADR-021: Zero-Login Tenant Handover Sign-Off, Privacy-Scoped Share Links & Unit Checklist Memory
+
+- **Status**: Accepted
+- **Context**: In Egyptian residential rentals, tenants rarely create SaaS accounts, yet end-of-lease deposit disputes often hinge on proving the tenant actually reviewed and agreed to the move-in/move-out condition and meter readings. Additionally, furnished-apartment landlords repeatedly re-enter identical appliance lists whenever a unit turns over to a new tenant, and modern Egyptian compounds rely heavily on prepaid electricity/water/gas cards.
+- **Decision**:
+  1. **Privacy-Scoped Public Share Links (`POST /inspections/:id/share`, `DELETE /inspections/:id/share`, `GET /public/inspections/:token`)**: Generate 32-byte cryptographically random `base64url` tokens with configurable expiry (default 14 days, max 90 days) for `FINALIZED` inspections only. Public responses (`PublicInspectionViewDto`) strictly expose inspection readings, prepaid card state, checklist items, photos, and addendums — zero rent, deposit balance, or landlord financial/contact fields.
+  2. **Touch-Screen Tenant Digital Sign-Off (`POST /public/inspections/:token/acknowledge`)**: Validate the HTML5 `<canvas>` PNG data URL (PNG magic header + `<= 250 KB`), store the signature as an immutable S3 `Attachment` (`AttachmentsService.remove` permanently blocks deletion), record signer name, timestamp, optional comment, IP, and User-Agent, emit an in-app `INSPECTION_TENANT_SIGNED` notification, embed the signature PNG directly in `@media print` reports, and lock landlord reopen permanently (`INSPECTION_TENANT_SIGNED`).
+  3. **Reusable Unit Checklist Memory**: When a lease has no Move-In inspection yet, `GET /leases/:leaseId/inspections` surfaces `previousUnitTemplate` from the unit's most recent prior lease inspection. Creating Move-In with `cloneFromPreviousUnitInspection: true` clones only `areaKey`, `label`, `quantity`, `room`, and `sortOrder` — resetting all conditions to `GOOD` and omitting all prior tenant notes and photos.
+  4. **Prepaid Utility Cards**: Store optional EGP card balances and handover flags for electricity, water, and gas on `UnitInspection`, surfaced in a collapsible card section and side-by-side comparison.
+- **Consequences**:
+  - Landlords can share a 1-tap WhatsApp link and obtain legally verifiable tenant sign-off in seconds without tenant registration friction, while unit turnover setup takes one click.

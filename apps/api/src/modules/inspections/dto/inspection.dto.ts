@@ -10,6 +10,7 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsEnum,
   IsInt,
   IsNumber,
@@ -70,6 +71,50 @@ export class CreateInspectionDto {
   @IsString()
   @MaxLength(3000)
   generalNotes?: string | null;
+
+  @ApiPropertyOptional({ example: 150.0, nullable: true })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(99999999)
+  electricityCardBalance?: number | null;
+
+  @ApiPropertyOptional({ example: 80.0, nullable: true })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(99999999)
+  waterCardBalance?: number | null;
+
+  @ApiPropertyOptional({ example: 60.0, nullable: true })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(99999999)
+  gasCardBalance?: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  electricityCardHandedOver?: boolean | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  waterCardHandedOver?: boolean | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  gasCardHandedOver?: boolean | null;
+
+  @ApiPropertyOptional({
+    description:
+      'For MOVE_IN inspections: clone checklist structure (items, quantities, rooms — no prior notes or photos) from the previous lease inspection on this unit',
+  })
+  @IsOptional()
+  @IsBoolean()
+  cloneFromPreviousUnitInspection?: boolean;
 }
 
 export class UpdateInspectionDto {
@@ -98,6 +143,42 @@ export class UpdateInspectionDto {
   @Min(0)
   @Max(999999999)
   gasMeter?: number | null;
+
+  @ApiPropertyOptional({ example: 150.0, nullable: true })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(99999999)
+  electricityCardBalance?: number | null;
+
+  @ApiPropertyOptional({ example: 80.0, nullable: true })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(99999999)
+  waterCardBalance?: number | null;
+
+  @ApiPropertyOptional({ example: 60.0, nullable: true })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(99999999)
+  gasCardBalance?: number | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  electricityCardHandedOver?: boolean | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  waterCardHandedOver?: boolean | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  gasCardHandedOver?: boolean | null;
 
   @ApiPropertyOptional({ example: 3, nullable: true })
   @IsOptional()
@@ -217,4 +298,41 @@ export class CreateInspectionAddendumDto {
   @ArrayMaxSize(10)
   @IsUUID('4', { each: true })
   attachmentIds?: string[];
+}
+
+export class CreateShareLinkDto {
+  @ApiPropertyOptional({
+    example: 14,
+    description: 'Link validity in days (1–90). Defaults to 14 days.',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(90)
+  expiresInDays?: number;
+}
+
+export class AcknowledgeInspectionDto {
+  @ApiProperty({ example: 'أحمد محمد علي' })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
+  signerName: string;
+
+  @ApiPropertyOptional({
+    example: 'أقر باستلام الوحدة بالحالة المذكورة.',
+    nullable: true,
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  comment?: string | null;
+
+  @ApiProperty({
+    description: 'PNG data URL (data:image/png;base64,...) captured from the touch/mouse signature canvas',
+  })
+  @IsString()
+  @MinLength(30)
+  @MaxLength(400000)
+  signatureDataUrl: string;
 }

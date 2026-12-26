@@ -73,6 +73,16 @@ const META_BY_TYPE: Record<NotificationType, NotificationVisualMeta> = {
     href: '/leases',
     actionKey: 'openLease',
   },
+  [NotificationType.INSPECTION_TENANT_SIGNED]: {
+    category: NotificationCategory.RENT,
+    severity: 'success',
+    icon: CheckCircle2,
+    iconContainerClass:
+      'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+    accentBarClass: 'border-s-emerald-500',
+    href: '/leases',
+    actionKey: 'openLease',
+  },
   [NotificationType.SUBSCRIPTION_PAYMENT_SUCCEEDED]: {
     category: NotificationCategory.BILLING,
     severity: 'success',
@@ -146,6 +156,17 @@ export function getNotificationMeta(
       ...base,
       href: '/settings?tab=billing',
       actionKey: 'manageBilling',
+    };
+  }
+
+  if (
+    item.type === NotificationType.INSPECTION_TENANT_SIGNED &&
+    item.entityType === 'LEASE' &&
+    item.entityId
+  ) {
+    return {
+      ...base,
+      href: `/leases/${item.entityId}?tab=inspections`,
     };
   }
 

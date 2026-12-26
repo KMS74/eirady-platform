@@ -13,8 +13,9 @@ const VALID_PNG_BUFFER = Buffer.from(
 );
 
 test.describe('Phase 2 Browser E2E — Move-in / Move-out Unit Inspections', () => {
-  test('completes full handover workflow: move-in -> custom item -> photo -> finalize -> move-out -> compare -> linked deposit deduction + mobile viewport check', async ({
+  test('completes full handover workflow: move-in -> presets -> reopen & addendum -> public tenant sign-off -> move-out -> compare -> linked deposit deduction + mobile viewport check', async ({
     page,
+    browser,
   }) => {
     const uniqueTag = Date.now().toString(36).toUpperCase();
 
@@ -119,6 +120,13 @@ test.describe('Phase 2 Browser E2E — Move-in / Move-out Unit Inspections', () 
     await page.locator('#meter-water').fill('200');
     await page.locator('#meter-gas').fill('50');
     await page.locator('#keys-count').fill('3');
+
+    // Expand optional Prepaid Utility Cards and log Electricity Card balance + handed over
+    await page
+      .getByRole('button', { name: /كروت العدادات مسبقة الدفع|Prepaid Utility Cards/ })
+      .click();
+    await page.locator('#prepaid-electricity').fill('150');
+
     await page
       .locator('#general-notes')
       .fill('تم تسليم الشقة بحالة ممتازة ومفاتيح كاملة');
@@ -225,6 +233,69 @@ test.describe('Phase 2 Browser E2E — Move-in / Move-out Unit Inspections', () 
         'Tenant confirmed spare mailbox key handed over next day.',
       ),
     ).toBeVisible();
+
+    // 4c. Milestone 2D: Generate public share link -> open in UNAUTHENTICATED incognito context -> draw signature -> verify Tenant Signed banner on landlord page
+    await page
+      .getByRole('button', {
+        name: /مشاركة وتوقيع المستأجر|Share & Tenant Sign-Off/,
+      })
+      .click();
+    const shareDialog = page.getByRole('dialog');
+    await expect(shareDialog).toBeVisible();
+    await shareDialog
+      .getByRole('button', {
+        name: /إنشاء رابط مشاركة|Generate Share Link/,
+      })
+      .click();
+    const shareInput = shareDialog.getByTestId('share-link-input');
+    await expect(shareInput).toBeVisible();
+    const publicHandoverUrl = await shareInput.inputValue();
+    expect(publicHandoverUrl).toContain('/handover/');
+
+    // Open public handover URL in a fresh unauthenticated browser context (simulating tenant's phone!)
+    const tenantContext = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+    });
+    const tenantPage = await tenantContext.newPage();
+    try {
+      await tenantPage.goto(publicHandoverUrl, { waitUntil: 'networkidle' });
+      await expect(tenantPage.getByText(customLabel)).toBeVisible();
+      await tenantPage
+        .locator('#tenant-signoff-comment')
+        .fill('Reviewed photos and accepted unit.');
+
+      const canvas = tenantPage.getByTestId('signature-canvas');
+      await expect(canvas).toBeVisible();
+      const box = await canvas.boundingBox();
+      expect(box).not.toBeNull();
+      if (box) {
+        await tenantPage.mouse.move(box.x + 30, box.y + 50);
+        await tenantPage.mouse.down();
+        await tenantPage.mouse.move(box.x + 140, box.y + 80, { steps: 6 });
+        await tenantPage.mouse.move(box.x + 210, box.y + 55, { steps: 6 });
+        await tenantPage.mouse.up();
+      }
+
+      await tenantPage
+        .getByRole('button', {
+          name: /أقرّ بمراجعة المحضر|Confirm Review & Submit Signature/,
+        })
+        .click();
+      await expect(
+        tenantPage.getByText(/تم التوقيع والإقرار|Signed & acknowledged/),
+      ).toBeVisible();
+    } finally {
+      await tenantContext.close();
+    }
+
+    // Back in landlord's browser: reload Move-In page and verify Tenant Signed banner + Reopen button now disabled!
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(
+      page.getByText(/موقّع ومعتمد إلكترونياً من المستأجر|Digitally signed & acknowledged by tenant/),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: /إعادة فتح للتعديل|Reopen for Correction/ }),
+    ).toBeDisabled();
 
     // 5. Return to lease inspections tab and start Move-Out
     await page.goto(`/leases/${lease.id}?tab=inspections`);

@@ -243,8 +243,14 @@ export function AddInspectionAddendumDialog({
 
 export function PrintableSignatureBlock({
   tenantName,
+  tenantSignatureUrl,
+  tenantSignerName,
+  tenantSignedAt,
 }: {
   tenantName: string;
+  tenantSignatureUrl?: string | null;
+  tenantSignerName?: string | null;
+  tenantSignedAt?: string | null;
 }) {
   const t = useTranslations('inspections');
 
@@ -269,19 +275,38 @@ export function PrintableSignatureBlock({
 
       <div className="flex flex-col gap-5">
         <p className="text-sm font-semibold text-foreground">
-          {t('printSignatureTenant')} — <bdi>{tenantName}</bdi>
+          {t('printSignatureTenant')} —{' '}
+          <bdi>{tenantSignerName || tenantName}</bdi>
         </p>
-        <div className="space-y-3 text-xs text-muted-foreground">
-          <div className="border-b border-dashed border-muted-foreground/60 pb-5">
-            {t('printSignatureLine')}
+        {tenantSignatureUrl ? (
+          <div className="space-y-2 text-xs text-muted-foreground">
+            <div className="w-52 rounded-lg border border-border bg-white p-1.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={tenantSignatureUrl}
+                alt={tenantSignerName || tenantName}
+                className="h-16 w-full object-contain"
+              />
+            </div>
+            {tenantSignedAt ? (
+              <p className="tabular-nums">
+                {t('printDateLine')} {tenantSignedAt.slice(0, 10)}
+              </p>
+            ) : null}
           </div>
-          <div className="border-b border-dashed border-muted-foreground/60 pb-2">
-            {t('printNationalIdLine')}
+        ) : (
+          <div className="space-y-3 text-xs text-muted-foreground">
+            <div className="border-b border-dashed border-muted-foreground/60 pb-5">
+              {t('printSignatureLine')}
+            </div>
+            <div className="border-b border-dashed border-muted-foreground/60 pb-2">
+              {t('printNationalIdLine')}
+            </div>
+            <div className="border-b border-dashed border-muted-foreground/60 pb-2">
+              {t('printDateLine')}
+            </div>
           </div>
-          <div className="border-b border-dashed border-muted-foreground/60 pb-2">
-            {t('printDateLine')}
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );

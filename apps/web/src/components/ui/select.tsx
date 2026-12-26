@@ -87,7 +87,7 @@ function SelectContent({
         <SelectPrimitive.Popup
           data-slot="select-content"
           className={cn(
-            'glass-floating relative isolate z-50 max-h-[min(24rem,var(--available-height))] min-w-[max(8rem,var(--anchor-width))] max-w-[calc(100vw-1.5rem)] origin-(--transform-origin) overflow-hidden rounded-xl text-popover-foreground outline-none transition-[opacity,transform] duration-150 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0',
+            'relative isolate z-50 max-h-[min(24rem,var(--available-height))] min-w-[max(8rem,var(--anchor-width))] max-w-[calc(100vw-1.5rem)] origin-(--transform-origin) overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-lg outline-none transition-[opacity,transform] duration-150 data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0',
             className,
           )}
           {...props}

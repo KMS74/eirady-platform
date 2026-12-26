@@ -1062,6 +1062,12 @@ export interface UnitInspectionSummaryDto {
   electricityMeter: string | null;
   waterMeter: string | null;
   gasMeter: string | null;
+  electricityCardBalance: string | null;
+  waterCardBalance: string | null;
+  gasCardBalance: string | null;
+  electricityCardHandedOver: boolean | null;
+  waterCardHandedOver: boolean | null;
+  gasCardHandedOver: boolean | null;
   keysCount: number | null;
   generalNotes: string | null;
   finalizedAt: string | null;
@@ -1069,6 +1075,11 @@ export interface UnitInspectionSummaryDto {
   originalFinalizedAt: string | null;
   lastReopenedAt: string | null;
   lastReopenReason: string | null;
+  shareToken: string | null;
+  shareTokenExpiresAt: string | null;
+  tenantSignedAt: string | null;
+  tenantSignerName: string | null;
+  tenantSignoffComment: string | null;
   itemsCount: number;
   damagedOrMissingCount: number;
   photosCount: number;
@@ -1084,11 +1095,60 @@ export interface UnitInspectionDetailDto extends UnitInspectionSummaryDto {
   propertyName: string;
   unitNumber: string;
   tenantName: string;
+  tenantPhone: string | null;
   leaseStatus: LeaseStatus;
   canReopen: boolean;
+  tenantSignatureUrl: string | null;
   items: InspectionItemDto[];
   generalPhotos: InspectionPhotoDto[];
   addendums: InspectionAddendumDto[];
+}
+
+export interface PublicInspectionViewDto {
+  id: string;
+  type: InspectionType;
+  inspectedAt: string;
+  finalizedAt: string | null;
+  revisionNumber: number;
+  originalFinalizedAt: string | null;
+  lastReopenReason: string | null;
+  propertyName: string;
+  unitNumber: string;
+  tenantName: string;
+  landlordName: string;
+  electricityMeter: string | null;
+  waterMeter: string | null;
+  gasMeter: string | null;
+  electricityCardBalance: string | null;
+  waterCardBalance: string | null;
+  gasCardBalance: string | null;
+  electricityCardHandedOver: boolean | null;
+  waterCardHandedOver: boolean | null;
+  gasCardHandedOver: boolean | null;
+  keysCount: number | null;
+  generalNotes: string | null;
+  items: InspectionItemDto[];
+  generalPhotos: InspectionPhotoDto[];
+  addendums: InspectionAddendumDto[];
+  tenantSignedAt: string | null;
+  tenantSignerName: string | null;
+  tenantSignoffComment: string | null;
+  tenantSignatureUrl: string | null;
+  shareTokenExpiresAt: string | null;
+}
+
+export interface PreviousUnitTemplateSummaryDto {
+  sourceInspectionId: string;
+  sourceInspectedAt: string;
+  itemsCount: number;
+}
+
+export interface PrepaidCardComparisonDto {
+  moveInBalance: string | null;
+  moveOutBalance: string | null;
+  balanceDelta: string | null;
+  moveInHandedOver: boolean | null;
+  moveOutHandedOver: boolean | null;
 }
 
 export interface InspectionMeterDeltaDto {
@@ -1133,6 +1193,11 @@ export interface InspectionComparisonResponseDto {
     water: InspectionMeterDeltaDto;
     gas: InspectionMeterDeltaDto;
   };
+  prepaidCards: {
+    electricity: PrepaidCardComparisonDto;
+    water: PrepaidCardComparisonDto;
+    gas: PrepaidCardComparisonDto;
+  };
   keysDelta: {
     moveIn: number | null;
     moveOut: number | null;
@@ -1149,6 +1214,7 @@ export interface LeaseInspectionsResponseDto {
   moveOut: UnitInspectionSummaryDto | null;
   canCompare: boolean;
   worsenedCount: number;
+  previousUnitTemplate: PreviousUnitTemplateSummaryDto | null;
 }
 
 export interface DeleteInspectionResponseDto {

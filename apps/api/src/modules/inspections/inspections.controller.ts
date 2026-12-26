@@ -24,6 +24,7 @@ import {
   AttachInspectionPhotoDto,
   CreateInspectionAddendumDto,
   CreateInspectionDto,
+  CreateShareLinkDto,
   ReopenInspectionDto,
   UpdateInspectionDto,
   UpsertInspectionItemsDto,
@@ -171,6 +172,30 @@ export class InspectionsController {
     @Body() dto: CreateInspectionAddendumDto,
   ): Promise<UnitInspectionDetailDto> {
     return this.inspectionsService.createAddendum(user.userId, id, dto);
+  }
+
+  @Post('inspections/:id/share')
+  @ApiOperation({
+    summary:
+      'Generate or renew a secure read-only / tenant sign-off share link for a finalized inspection',
+  })
+  async createShareLink(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CreateShareLinkDto,
+  ): Promise<UnitInspectionDetailDto> {
+    return this.inspectionsService.createShareLink(user.userId, id, dto);
+  }
+
+  @Delete('inspections/:id/share')
+  @ApiOperation({
+    summary: 'Revoke the active public share link for an inspection',
+  })
+  async revokeShareLink(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<UnitInspectionDetailDto> {
+    return this.inspectionsService.revokeShareLink(user.userId, id);
   }
 
   @Delete('inspections/:id')

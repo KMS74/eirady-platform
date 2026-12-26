@@ -13,7 +13,9 @@ import {
   AlertTriangle,
   ArrowLeftRight,
   Camera,
+  CheckCircle2,
   ClipboardCheck,
+  CopyPlus,
   Gauge,
   KeyRound,
   Loader2,
@@ -55,7 +57,10 @@ export function LeaseInspectionsTab({ lease }: { lease: LeaseDetailDto }) {
   const moveOut = data?.moveOut ?? null;
   const hasAnyExisting = Boolean(moveIn || moveOut);
 
-  const handleStart = async (type: InspectionType) => {
+  const handleStart = async (
+    type: InspectionType,
+    cloneFromPreviousUnitInspection = false,
+  ) => {
     if (!canUseInspections) {
       openUpgradeDialog({
         entitlement: {
@@ -70,7 +75,12 @@ export function LeaseInspectionsTab({ lease }: { lease: LeaseDetailDto }) {
     try {
       const created = await createMutation.mutateAsync({
         leaseId: lease.id,
-        payload: { type },
+        payload: {
+          type,
+          ...(cloneFromPreviousUnitInspection
+            ? { cloneFromPreviousUnitInspection: true }
+            : {}),
+        },
       });
       router.push(`/leases/${lease.id}/inspections/${created.id}`);
     } catch (error) {
@@ -128,7 +138,18 @@ export function LeaseInspectionsTab({ lease }: { lease: LeaseDetailDto }) {
               </div>
             </div>
             {inspection ? (
-              <InspectionStatusBadge status={inspection.status} />
+              <div className="flex flex-wrap items-center justify-end gap-1.5">
+                {inspection.tenantSignedAt ? (
+                  <Badge
+                    variant="neutral"
+                    className="gap-1 border-emerald-500/35 bg-emerald-500/10 text-[11px] text-emerald-700 dark:text-emerald-300"
+                  >
+                    <CheckCircle2 className="size-3" />
+                    <span>{t('tenantSignedBadge')}</span>
+                  </Badge>
+                ) : null}
+                <InspectionStatusBadge status={inspection.status} />
+              </div>
             ) : null}
           </div>
         </CardHeader>
@@ -218,21 +239,48 @@ export function LeaseInspectionsTab({ lease }: { lease: LeaseDetailDto }) {
                   ? t('moveOutRequiresActiveLease')
                   : t(`emptyCardHint.${type}`)}
               </p>
-              <Button
-                type="button"
-                variant={isMoveIn ? 'default' : 'outline'}
-                size="sm"
-                className="w-full"
-                disabled={disabledCreate || createMutation.isPending}
-                onClick={() => void handleStart(type)}
-              >
-                {createMutation.isPending ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <Plus className="size-4" />
-                )}
-                <span>{t(`startCta.${type}`)}</span>
-              </Button>
+              <div className="flex flex-col gap-2">
+                {isMoveIn && data?.previousUnitTemplate ? (
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="sm"
+                    className="w-full"
+                    disabled={createMutation.isPending}
+                    onClick={() => void handleStart(type, true)}
+                  >
+                    {createMutation.isPending ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <CopyPlus className="size-4" />
+                    )}
+                    <span>
+                      {t('startFromPreviousTemplateCta', {
+                        count: data.previousUnitTemplate.itemsCount,
+                      })}
+                    </span>
+                  </Button>
+                ) : null}
+                <Button
+                  type="button"
+                  variant={
+                    isMoveIn && !data?.previousUnitTemplate
+                      ? 'default'
+                      : 'outline'
+                  }
+                  size="sm"
+                  className="w-full"
+                  disabled={disabledCreate || createMutation.isPending}
+                  onClick={() => void handleStart(type, false)}
+                >
+                  {createMutation.isPending ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <Plus className="size-4" />
+                  )}
+                  <span>{t(`startCta.${type}`)}</span>
+                </Button>
+              </div>
             </div>
           )}
         </CardContent>
