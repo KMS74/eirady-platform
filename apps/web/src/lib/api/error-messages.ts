@@ -199,6 +199,24 @@ const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
     message: 'يمكن إرفاق صور فقط (JPEG أو PNG أو WEBP) داخل محضر الحالة.',
   },
   {
+    pattern: /cannot reopen an inspection linked to a posted deposit deduction/i,
+    message:
+      'لا يمكن إعادة فتح محضر مرتبط بخصم تأمين مسجل بالفعل؛ يمكنك إضافة ملحق بعد الاعتماد بدلاً من ذلك.',
+  },
+  {
+    pattern: /previously finalized inspections cannot be deleted/i,
+    message:
+      'لا يمكن حذف محضر سبق اعتماده؛ استكمل تعديلك وأعد اعتماده للحفاظ على سجل المراجعة.',
+  },
+  {
+    pattern: /addendums can only be appended to finalized inspections/i,
+    message: 'يمكن إضافة الملاحق فقط على المحاضر المعتمدة.',
+  },
+  {
+    pattern: /correction reason of at least 5 characters/i,
+    message: 'يرجى كتابة سبب التعديل (5 أحرف على الأقل).',
+  },
+  {
     pattern: /cannot change the tenant on a lease that already has security deposit transactions/i,
     message: 'لا يمكن تغيير المستأجر على عقد يحتوي على حركات تأمين مسجلة.',
   },

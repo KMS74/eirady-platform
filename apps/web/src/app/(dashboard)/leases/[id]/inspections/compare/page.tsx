@@ -4,6 +4,7 @@ import * as React from 'react';
 import {
   DepositTransactionType,
   getInspectionItemLabel,
+  getInspectionRoomLabel,
   InspectionStatus,
   type InspectionPhotoDto,
   type SupportedLocale,
@@ -32,6 +33,7 @@ import {
   InspectionStatusBadge,
 } from '@/features/inspections/condition-badge';
 import { useInspectionComparison } from '@/features/inspections/hooks';
+import { PrintableSignatureBlock } from '@/features/inspections/inspection-audit-dialogs';
 import { RecordDepositDialog } from '@/features/leases/lease-action-dialogs';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { cn, formatCairoDate, formatEgp } from '@/lib/utils';
@@ -90,6 +92,13 @@ export default function InspectionComparisonPage() {
     locale === 'ar'
       ? data.suggestedDeductionReasonAr
       : data.suggestedDeductionReasonEn;
+  const totalEstimatedRepair = Number(data.totalEstimatedRepairCost);
+  const heldDeposit = Number(data.heldDepositBalance);
+  const suggestedAmount = Number(data.suggestedDeductionAmount);
+  const excessRepairDiff =
+    totalEstimatedRepair > heldDeposit
+      ? (totalEstimatedRepair - heldDeposit).toFixed(2)
+      : null;
 
   const meterCards = [
     { key: 'electricity', label: t('electricityMeter'), unit: 'kWh', data: data.meters.electricity },
@@ -220,9 +229,29 @@ export default function InspectionComparisonPage() {
                 ? ` (${data.keysDelta.delta})`
                 : ''}
             </p>
+            {totalEstimatedRepair > 0 ? (
+              <p className="text-[11px] font-semibold text-destructive tabular-nums">
+                {t('estimatedRepairTotalBadge', {
+                  amount: formatEgp(data.totalEstimatedRepairCost, locale),
+                })}
+              </p>
+            ) : null}
           </CardContent>
         </Card>
       </div>
+
+      {excessRepairDiff ? (
+        <div className="flex items-center gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-200">
+          <AlertTriangle className="size-4 shrink-0" />
+          <span>
+            {t('exceedsDepositWarning', {
+              total: formatEgp(data.totalEstimatedRepairCost, locale),
+              held: formatEgp(data.heldDepositBalance, locale),
+              diff: formatEgp(excessRepairDiff, locale),
+            })}
+          </span>
+        </div>
+      ) : null}
 
       {/* Inspection Dates Header */}
       <div className="grid gap-3 sm:grid-cols-2">
@@ -274,7 +303,9 @@ export default function InspectionComparisonPage() {
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          {data.rows.map((row) => (
+          {data.rows.map((row) => {
+            const roomLabel = getInspectionRoomLabel(row.room, locale);
+            return (
             <div
               key={row.areaKey}
               className={cn(
@@ -285,15 +316,47 @@ export default function InspectionComparisonPage() {
               )}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-foreground">
-                  {getInspectionItemLabel(row.areaKey, row.label, locale)}
-                </span>
-                {row.worsened ? (
-                  <Badge variant="destructive" className="gap-1 text-[11px]">
-                    <AlertTriangle className="size-3" />
-                    <span>{t('worsenedItemBadge')}</span>
-                  </Badge>
-                ) : null}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-semibold text-foreground">
+                    {getInspectionItemLabel(row.areaKey, row.label, locale)}
+                  </span>
+                  {roomLabel ? (
+                    <Badge variant="neutral" className="text-[11px]">
+                      {roomLabel}
+                    </Badge>
+                  ) : null}
+                  {row.moveInQuantity !== null || row.moveOutQuantity !== null ? (
+                    <Badge
+                      variant={row.quantityDropped ? 'destructive' : 'neutral'}
+                      className="text-[11px] tabular-nums"
+                    >
+                      {row.quantityDropped
+                        ? t('quantityDroppedBadge', {
+                            before: row.moveInQuantity ?? '—',
+                            after: row.moveOutQuantity ?? '—',
+                          })
+                        : t('quantityShort', {
+                            count: row.moveOutQuantity ?? row.moveInQuantity ?? 0,
+                          })}
+                    </Badge>
+                  ) : null}
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {row.estimatedRepairCost && Number(row.estimatedRepairCost) > 0 ? (
+                    <Badge
+                      variant="neutral"
+                      className="border-amber-500/35 bg-amber-500/10 text-[11px] font-semibold text-amber-800 tabular-nums dark:text-amber-200"
+                    >
+                      {formatEgp(row.estimatedRepairCost, locale)}
+                    </Badge>
+                  ) : null}
+                  {row.worsened ? (
+                    <Badge variant="destructive" className="gap-1 text-[11px]">
+                      <AlertTriangle className="size-3" />
+                      <span>{t('worsenedItemBadge')}</span>
+                    </Badge>
+                  ) : null}
+                </div>
               </div>
 
               <div className="grid gap-3 md:grid-cols-2">
@@ -376,9 +439,12 @@ export default function InspectionComparisonPage() {
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </CardContent>
       </Card>
+
+      <PrintableSignatureBlock tenantName={data.tenantName} />
 
       <InspectionPhotoLightbox
         photo={lightboxPhoto}
@@ -391,6 +457,7 @@ export default function InspectionComparisonPage() {
           onOpenChange={setDeductDialogOpen}
           leaseId={leaseId}
           defaultType={DepositTransactionType.DEDUCTION}
+          defaultAmount={suggestedAmount > 0 ? suggestedAmount : 0}
           defaultReason={suggestedReason}
           sourceInspectionId={data.moveOut.id}
         />
