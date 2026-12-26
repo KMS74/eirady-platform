@@ -45,6 +45,20 @@ export class SmtpMailTransport
       return;
     }
 
+    const fromRaw = this.configService.get('MAIL_FROM', { infer: true }).trim();
+    const angleMatch = /<([^>]+)>/.exec(fromRaw);
+    const fromEmail = (angleMatch?.[1] ?? fromRaw).trim().toLowerCase();
+    if (
+      host?.toLowerCase() === 'smtp.gmail.com' &&
+      user &&
+      fromEmail &&
+      user.toLowerCase() !== fromEmail
+    ) {
+      this.logger.warn(
+        `Gmail SMTP detected with mismatched MAIL_FROM (${fromEmail}) and SMTP_USER (${user}). Gmail rewrites the sender address to SMTP_USER — align both to avoid sender mismatches.`,
+      );
+    }
+
     this.logger.log(`SMTP mail transport ready (${host}:${port})`);
   }
 

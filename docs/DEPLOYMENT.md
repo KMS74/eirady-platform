@@ -102,7 +102,7 @@ Run these steps in order:
 | `PAYMOB_INTEGRATION_IDS` | Comma-separated numeric IDs (Card, Wallet, Fawry) |
 | `MAIL_PROVIDER` | `smtp` (`mock` is blocked in production) |
 | `MAIL_FROM` | `Eirady <your-verified-sender@gmail.com>` |
-| `CONTACT_RECIPIENT_EMAIL` | *(Recommended)* Destination inbox for `/contact` inquiries (falls back to `MAIL_FROM`) |
+| `CONTACT_RECIPIENT_EMAIL` | *(Recommended)* Destination inbox for `/contact` inquiries and sandbox trial extension founder notifications (falls back to `MAIL_FROM`) |
 | `SMTP_HOST` / `SMTP_PORT` | Gmail: `smtp.gmail.com` / `465` (`SMTP_SECURE=true`); Brevo: `smtp-relay.brevo.com` / `587` (`SMTP_SECURE=false`); Resend: `smtp.resend.com` / `465` (`SMTP_SECURE=true`) |
 | `SMTP_USER` / `SMTP_PASS` | SMTP username & App Password / API key |
 | `BILLING_MODE` / `TRIAL_DAYS_OVERRIDE` | *(Optional)* `'sandbox' \| 'live'` and trial length override during early-access pilot |
@@ -115,8 +115,8 @@ Run these steps in order:
 | `NEXT_PUBLIC_API_URL` | `/api/v1` (relative URL hits the Vercel rewrite proxy) |
 | `API_PROXY_TARGET` | `https://<service>.onrender.com` |
 | `NEXT_PUBLIC_APP_URL` | `https://<project>.vercel.app` (used in `/sitemap.xml` and `/robots.txt`) |
-| `NEXT_PUBLIC_SUPPORT_EMAIL` | *(Optional)* Direct support email card on `/contact` and sandbox billing banner |
-| `NEXT_PUBLIC_SUPPORT_WHATSAPP` | *(Optional)* Direct WhatsApp link/number on `/contact` and sandbox billing banner |
+| `NEXT_PUBLIC_SUPPORT_EMAIL` | *(Optional)* Direct support email card on `/contact` and Organization SEO `contactPoint` metadata |
+| `NEXT_PUBLIC_SUPPORT_WHATSAPP` | *(Optional)* Direct WhatsApp link/number on `/contact` |
 | `NEXT_PUBLIC_SENTRY_DSN` | *(Optional)* Sentry Next.js project DSN |
 
 ---
@@ -187,7 +187,7 @@ If you don't have an international credit/debit card for Render, you can host **
    - `CORS_ORIGIN=https://<web-project>.vercel.app`, `APP_PUBLIC_URL=https://<web-project>.vercel.app`, `API_PUBLIC_URL=https://<api-project>.vercel.app`
    - `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`
    - `CRON_SECRET` (random 32+ char hex — automatically sent by Vercel Cron to `/api/v1/internal/cron/daily` at `04:30 UTC` daily via `apps/api/vercel.json`)
-   - Backblaze B2 `S3_*`, SMTP (`smtp.gmail.com:465` or Resend/Brevo), and Paymob `PAYMOB_*` variables.
+   - Backblaze B2 `S3_*`, SMTP (`MAIL_PROVIDER=smtp`, `MAIL_FROM`, `CONTACT_RECIPIENT_EMAIL`, `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_SECURE=true`, `SMTP_USER`, `SMTP_PASS` — or Resend/Brevo), and Paymob `PAYMOB_*` variables.
    - Omit `COOKIE_DOMAIN`.
 3. **Update the web project (`eirady`)** on Vercel:
    - Set `API_PROXY_TARGET=https://<api-project>.vercel.app` and `NEXT_PUBLIC_API_URL=/api/v1`, then redeploy.

@@ -56,7 +56,10 @@ export const envSchema = z
     PAYMOB_INTEGRATION_IDS: z.string().optional(),
     MAIL_PROVIDER: z.enum(['mock', 'smtp']).default('mock'),
     MAIL_FROM: z.string().min(3).default('Eirady <noreply@eirady.local>'),
-    CONTACT_RECIPIENT_EMAIL: z.string().email().optional(),
+    CONTACT_RECIPIENT_EMAIL: z.preprocess(
+      (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+      z.string().email().optional(),
+    ),
     SMTP_HOST: z.string().optional(),
     SMTP_PORT: z.coerce.number().int().positive().default(1025),
     SMTP_SECURE: z
