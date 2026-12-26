@@ -3,7 +3,6 @@
 import * as React from 'react';
 import {
   RentEscalationType,
-  type PaginationMeta,
   type RentScheduleDto,
   type SupportedLocale,
 } from '@pms/shared';
@@ -67,6 +66,7 @@ import {
 } from '@/features/leases/lease-action-dialogs';
 import { RecordPaymentDialog } from '@/features/payments/record-payment-dialog';
 import { EditScheduleDialog } from '@/features/rent-schedules/edit-schedule-dialog';
+import { useRentSchedules } from '@/features/rent-schedules/hooks';
 import { RollbackPaymentDialog } from '@/features/rent-schedules/rollback-payment-dialog';
 import { ScheduleHistoryDialog } from '@/features/rent-schedules/schedule-history-dialog';
 import { localizeApiError } from '@/lib/api/error-messages';
@@ -105,26 +105,19 @@ export default function LeaseDetailPage() {
   const [schedulesPage, setSchedulesPage] = React.useState(1);
   const [schedulesLimit, setSchedulesLimit] = React.useState(12);
 
-  const allSchedules = React.useMemo(
-    () => lease?.rentSchedules ?? [],
-    [lease?.rentSchedules],
-  );
-  const schedulesMeta: PaginationMeta = React.useMemo(() => {
-    const total = allSchedules.length;
-    const totalPages = Math.max(1, Math.ceil(total / schedulesLimit));
-    const safePage = Math.min(Math.max(1, schedulesPage), totalPages);
-    return {
-      page: safePage,
+  const schedulesQuery = useRentSchedules(
+    {
+      leaseId,
+      page: schedulesPage,
       limit: schedulesLimit,
-      total,
-      totalPages,
-    };
-  }, [allSchedules.length, schedulesLimit, schedulesPage]);
+    },
+    { enabled: Boolean(leaseId) },
+  );
 
-  const paginatedSchedules = React.useMemo(() => {
-    const startIdx = (schedulesMeta.page - 1) * schedulesLimit;
-    return allSchedules.slice(startIdx, startIdx + schedulesLimit);
-  }, [allSchedules, schedulesMeta.page, schedulesLimit]);
+  const paginatedSchedules = schedulesQuery.data?.data ?? [];
+  const schedulesMeta = schedulesQuery.data?.meta;
+  const totalSchedulesCount =
+    schedulesMeta?.total ?? lease?.policy.scheduleCount ?? 0;
   const [reversingDepositId, setReversingDepositId] = React.useState<
     string | null
   >(null);
@@ -410,7 +403,7 @@ export default function LeaseDetailPage() {
               <CalendarClock className="h-4 w-4" />
               <span>{tLeases('schedulesSection')}</span>
               <Badge variant="neutral" className="px-1.5 py-0 text-[11px]">
-                {lease.rentSchedules.length}
+                {totalSchedulesCount}
               </Badge>
             </TabsTrigger>
             <TabsTrigger value="deposits">
@@ -440,11 +433,18 @@ export default function LeaseDetailPage() {
           </Button>
         </div>
 
-        {/* Tab 1: Monthly Rent Schedules */}
+        {/* Tab 1: Monthly Rent Schedules (Server-Side Paginated) */}
         <TabsContent value="schedules">
           <Card className="overflow-hidden">
             <CardContent className="p-0">
-              {lease.rentSchedules.length === 0 ? (
+              {schedulesQuery.isLoading ? (
+                <div className="space-y-3 p-4">
+                  <Skeleton className="h-9 w-full" />
+                  <Skeleton className="h-9 w-full" />
+                  <Skeleton className="h-9 w-full" />
+                  <Skeleton className="h-9 w-full" />
+                </div>
+              ) : paginatedSchedules.length === 0 ? (
                 <div className="py-12 text-center text-sm text-muted-foreground">
                   {tSched('emptyDescription')}
                 </div>
@@ -569,11 +569,12 @@ export default function LeaseDetailPage() {
                   </TableBody>
                 </Table>
               )}
-              {lease.rentSchedules.length > 0 ? (
+              {schedulesMeta && schedulesMeta.total > 0 ? (
                 <DataTablePagination
                   meta={schedulesMeta}
-                  page={schedulesMeta.page}
+                  page={schedulesPage}
                   limit={schedulesLimit}
+                  isFetching={schedulesQuery.isFetching}
                   pageSizeOptions={SCHEDULE_PAGE_SIZE_OPTIONS}
                   onPageChange={setSchedulesPage}
                   onLimitChange={(nextLimit) => {
