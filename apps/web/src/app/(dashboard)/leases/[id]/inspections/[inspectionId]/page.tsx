@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import {
+  getInspectionItemLabel,
   InspectionStatus,
   ItemCondition,
   type InspectionPhotoDto,
@@ -677,6 +678,11 @@ export default function InspectionDetailPage() {
         <CardContent className="flex flex-col gap-3">
           {items.map((item, idx) => {
             const isCustom = item.areaKey.startsWith('CUSTOM_');
+            const displayLabel = getInspectionItemLabel(
+              item.areaKey,
+              item.label,
+              locale,
+            );
             const isItemUploading =
               Boolean(item.id) && uploadingTarget === item.id;
 
@@ -691,7 +697,7 @@ export default function InspectionDetailPage() {
                       {idx + 1}
                     </span>
                     <span className="text-sm font-semibold text-foreground">
-                      {item.label}
+                      {displayLabel}
                     </span>
                     {isCustom && isDraft ? (
                       <Button
@@ -711,7 +717,7 @@ export default function InspectionDetailPage() {
                   {isDraft ? (
                     <div
                       role="radiogroup"
-                      aria-label={item.label}
+                      aria-label={displayLabel}
                       className="flex flex-wrap gap-1 print:hidden"
                     >
                       {CONDITIONS.map((cond) => {

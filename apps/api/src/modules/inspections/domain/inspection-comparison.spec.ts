@@ -128,6 +128,7 @@ describe('inspection-comparison', () => {
     expect(result.suggestedDeductionReasonAr).toContain('الدهانات والحوائط');
     expect(result.suggestedDeductionReasonAr).toContain('خدوش بالريسبشن');
     expect(result.suggestedDeductionReasonAr).toContain('سخان غاز');
-    expect(result.suggestedDeductionReasonEn).toContain('الدهانات والحوائط');
+    expect(result.suggestedDeductionReasonEn).toContain('Walls & Paint');
+    expect(result.suggestedDeductionReasonEn).toContain('سخان غاز');
   });
 });

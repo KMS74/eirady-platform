@@ -1,4 +1,5 @@
 import {
+  getInspectionItemLabel,
   isConditionWorsened,
   type InspectionComparisonRowDto,
   type InspectionMeterDeltaDto,
@@ -138,18 +139,24 @@ export function buildInspectionComparison(
     delta: inKeys !== null && outKeys !== null ? outKeys - inKeys : null,
   };
 
-  const worsenedSummaryLabels = worsenedRows.map((r) =>
-    r.moveOutNotes ? `${r.label} (${r.moveOutNotes})` : r.label,
-  );
+  const worsenedSummaryAr = worsenedRows.map((r) => {
+    const label = getInspectionItemLabel(r.areaKey, r.label, 'ar');
+    return r.moveOutNotes ? `${label} (${r.moveOutNotes})` : label;
+  });
+
+  const worsenedSummaryEn = worsenedRows.map((r) => {
+    const label = getInspectionItemLabel(r.areaKey, r.label, 'en');
+    return r.moveOutNotes ? `${label} (${r.moveOutNotes})` : label;
+  });
 
   const suggestedDeductionReasonAr =
-    worsenedSummaryLabels.length > 0
-      ? `خصم تلفيات من محضر تسليم الوحدة: ${worsenedSummaryLabels.join('، ')}`
+    worsenedSummaryAr.length > 0
+      ? `خصم تلفيات من محضر تسليم الوحدة: ${worsenedSummaryAr.join('، ')}`
       : 'خصم من التأمين بناءً على محضر تسليم الوحدة';
 
   const suggestedDeductionReasonEn =
-    worsenedSummaryLabels.length > 0
-      ? `Move-out inspection damages: ${worsenedSummaryLabels.join(', ')}`
+    worsenedSummaryEn.length > 0
+      ? `Move-out inspection damages: ${worsenedSummaryEn.join(', ')}`
       : 'Security deposit deduction based on move-out inspection';
 
   return {

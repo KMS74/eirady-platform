@@ -3,6 +3,7 @@
 import * as React from 'react';
 import {
   DepositTransactionType,
+  getInspectionItemLabel,
   InspectionStatus,
   type InspectionPhotoDto,
   type SupportedLocale,
@@ -285,7 +286,7 @@ export default function InspectionComparisonPage() {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-foreground">
-                  {row.label}
+                  {getInspectionItemLabel(row.areaKey, row.label, locale)}
                 </span>
                 {row.worsened ? (
                   <Badge variant="destructive" className="gap-1 text-[11px]">

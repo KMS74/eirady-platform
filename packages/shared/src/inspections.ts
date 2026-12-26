@@ -68,6 +68,27 @@ export const DEFAULT_INSPECTION_ITEMS: readonly DefaultInspectionTemplateItem[] 
     },
   ] as const;
 
+const DEFAULT_INSPECTION_ITEM_BY_KEY = new Map<
+  string,
+  DefaultInspectionTemplateItem
+>(DEFAULT_INSPECTION_ITEMS.map((item) => [item.areaKey, item]));
+
+/**
+ * Resolves the display label of an inspection item for the active UI locale.
+ * Built-in template items dynamically follow the active locale (`ar` / `en`),
+ * even if the inspection was created while the account used the other language.
+ * User-created custom items (`CUSTOM_*`) return their stored `fallbackLabel`.
+ */
+export function getInspectionItemLabel(
+  areaKey: string,
+  fallbackLabel: string,
+  locale: 'ar' | 'en',
+): string {
+  const template = DEFAULT_INSPECTION_ITEM_BY_KEY.get(areaKey);
+  if (!template) return fallbackLabel;
+  return locale === 'ar' ? template.labelAr : template.labelEn;
+}
+
 /**
  * Condition severity rank (higher = worse). NOT_APPLICABLE is excluded from worsening checks.
  */
