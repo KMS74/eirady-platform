@@ -90,7 +90,7 @@ pnpm dev
 ```bash
 pnpm typecheck     # Strict TypeScript check across shared, api, web
 pnpm lint          # ESLint across all packages
-pnpm test          # Backend unit tests (40 suites, 198 tests)
+pnpm test          # Backend unit tests (40 suites, 202 tests)
 pnpm test:e2e      # Backend PostgreSQL + S3 E2E suites (8 suites incl. inspections, billing & concurrency)
 pnpm test:e2e:web  # Playwright Chromium browser E2E suite (Unit Inspections handover, comparison & deposit link)
 pnpm build         # Full production build across shared, api, web
@@ -137,7 +137,7 @@ All architecture, planning, decision records, and deployment guides live in [`do
 
 - [docs/PROJECT_CONTEXT.md](./docs/PROJECT_CONTEXT.md) — Product positioning, stack, monorepo structure, domain rules, and financial invariants
 - [docs/IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md) — Milestone delivery tracker (Phases 0–8)
-- [docs/TECHNICAL_DECISIONS.md](./docs/TECHNICAL_DECISIONS.md) — Architecture Decision Records (`ADR-001` through `ADR-019`)
+- [docs/TECHNICAL_DECISIONS.md](./docs/TECHNICAL_DECISIONS.md) — Architecture Decision Records (`ADR-001` through `ADR-020`)
 - [docs/owner_ops_features_plan.md](./docs/owner_ops_features_plan.md) — Phased spec for Annual Rent Escalation (implemented), Move-in/Move-out Inspections (implemented), and Maintenance Tickets
 - [docs/product_enhancements_backlog.md](./docs/product_enhancements_backlog.md) — Prioritized product backlog & Egyptian-market roadmap
 - [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) — Production deployment runbook, environment matrix, rollback, and zero-card serverless option

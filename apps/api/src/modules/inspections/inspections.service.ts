@@ -11,6 +11,7 @@ import {
   InspectionType,
   ItemCondition,
   type DeleteInspectionResponseDto,
+  type InspectionAddendumDto,
   type InspectionComparisonResponseDto,
   type InspectionItemDto,
   type InspectionPhotoDto,
@@ -23,7 +24,8 @@ import {
   type UnitInspectionDetailDto,
   type UnitInspectionSummaryDto,
 } from '@pms/shared';
-import { AuditAction, Prisma } from '@prisma/client';
+import { AuditAction, Prisma, TransactionStatus } from '@prisma/client';
+import Decimal from 'decimal.js';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
@@ -39,13 +41,18 @@ import {
   type ComparableInspectionSnapshot,
 } from './domain/inspection-comparison';
 import {
+  evaluateInspectionAddendum,
   evaluateInspectionCreation,
+  evaluateInspectionDelete,
   evaluateInspectionFinalize,
   evaluateInspectionMutation,
+  evaluateInspectionReopen,
 } from './domain/inspection-mutation-policy';
 import type {
   AttachInspectionPhotoDto,
+  CreateInspectionAddendumDto,
   CreateInspectionDto,
+  ReopenInspectionDto,
   UpdateInspectionDto,
   UpsertInspectionItemsDto,
 } from './dto/inspection.dto';
@@ -58,6 +65,7 @@ interface AttachmentRow {
   storageBucket: string;
   storageKey: string;
   inspectionItemId: string | null;
+  inspectionAddendumId: string | null;
   createdAt: Date;
 }
 
@@ -75,6 +83,10 @@ interface InspectionWithDetails {
   keysCount: number | null;
   generalNotes: string | null;
   finalizedAt: Date | null;
+  revisionNumber: number;
+  originalFinalizedAt: Date | null;
+  lastReopenedAt: Date | null;
+  lastReopenReason: string | null;
   createdAt: Date;
   updatedAt: Date;
   lease: {
@@ -90,7 +102,18 @@ interface InspectionWithDetails {
     label: string;
     condition: string;
     notes: string | null;
+    quantity: number | null;
+    room: string | null;
+    estimatedRepairCost: Prisma.Decimal | null;
     sortOrder: number;
+  }>;
+  addendums: Array<{
+    id: string;
+    note: string;
+    createdAt: Date;
+  }>;
+  deductions: Array<{
+    id: string;
   }>;
   photos: AttachmentRow[];
 }
@@ -108,6 +131,18 @@ const INSPECTION_DETAIL_INCLUDE = {
   items: {
     orderBy: [{ sortOrder: 'asc' as const }, { areaKey: 'asc' as const }],
   },
+  addendums: {
+    orderBy: { createdAt: 'asc' as const },
+    select: {
+      id: true,
+      note: true,
+      createdAt: true,
+    },
+  },
+  deductions: {
+    where: { status: TransactionStatus.POSTED },
+    select: { id: true },
+  },
   photos: {
     orderBy: { createdAt: 'asc' as const },
     select: {
@@ -118,6 +153,7 @@ const INSPECTION_DETAIL_INCLUDE = {
       storageBucket: true,
       storageKey: true,
       inspectionItemId: true,
+      inspectionAddendumId: true,
       createdAt: true,
     },
   },
@@ -151,9 +187,15 @@ export class InspectionsService {
       | 'keysCount'
       | 'generalNotes'
       | 'finalizedAt'
+      | 'revisionNumber'
+      | 'originalFinalizedAt'
+      | 'lastReopenedAt'
+      | 'lastReopenReason'
       | 'createdAt'
       | 'updatedAt'
       | 'items'
+      | 'addendums'
+      | 'deductions'
       | 'photos'
     >,
   ): UnitInspectionSummaryDto {
@@ -162,6 +204,16 @@ export class InspectionsService {
         i.condition === ItemCondition.DAMAGED ||
         i.condition === ItemCondition.MISSING,
     ).length;
+
+    let totalRepair = new Decimal(0);
+    for (const item of inspection.items) {
+      if (item.estimatedRepairCost !== null) {
+        const val = new Decimal(item.estimatedRepairCost.toString());
+        if (val.gt(0)) {
+          totalRepair = totalRepair.plus(val);
+        }
+      }
+    }
 
     return {
       id: inspection.id,
@@ -178,9 +230,20 @@ export class InspectionsService {
       finalizedAt: inspection.finalizedAt
         ? inspection.finalizedAt.toISOString()
         : null,
+      revisionNumber: inspection.revisionNumber,
+      originalFinalizedAt: inspection.originalFinalizedAt
+        ? inspection.originalFinalizedAt.toISOString()
+        : null,
+      lastReopenedAt: inspection.lastReopenedAt
+        ? inspection.lastReopenedAt.toISOString()
+        : null,
+      lastReopenReason: inspection.lastReopenReason,
       itemsCount: inspection.items.length,
       damagedOrMissingCount,
       photosCount: inspection.photos.length,
+      addendumsCount: inspection.addendums.length,
+      totalEstimatedRepairCost: totalRepair.toFixed(2),
+      postedDeductionsCount: inspection.deductions.length,
       createdAt: inspection.createdAt.toISOString(),
       updatedAt: inspection.updatedAt.toISOString(),
     };
@@ -203,6 +266,7 @@ export class InspectionsService {
           photo.storageBucket,
         ),
         inspectionItemId: photo.inspectionItemId,
+        inspectionAddendumId: photo.inspectionAddendumId,
         createdAt: photo.createdAt.toISOString(),
       })),
     );
@@ -213,10 +277,15 @@ export class InspectionsService {
   ): Promise<UnitInspectionDetailDto> {
     const hydratedPhotos = await this.hydratePhotos(inspection.photos);
     const photosByItemId = new Map<string, InspectionPhotoDto[]>();
+    const photosByAddendumId = new Map<string, InspectionPhotoDto[]>();
     const generalPhotos: InspectionPhotoDto[] = [];
 
     for (const photo of hydratedPhotos) {
-      if (photo.inspectionItemId) {
+      if (photo.inspectionAddendumId) {
+        const list = photosByAddendumId.get(photo.inspectionAddendumId) ?? [];
+        list.push(photo);
+        photosByAddendumId.set(photo.inspectionAddendumId, list);
+      } else if (photo.inspectionItemId) {
         const list = photosByItemId.get(photo.inspectionItemId) ?? [];
         list.push(photo);
         photosByItemId.set(photo.inspectionItemId, list);
@@ -231,9 +300,26 @@ export class InspectionsService {
       label: item.label,
       condition: item.condition as ItemConditionValue,
       notes: item.notes,
+      quantity: item.quantity,
+      room: item.room,
+      estimatedRepairCost: decimalToStringOrNull(item.estimatedRepairCost),
       sortOrder: item.sortOrder,
       photos: photosByItemId.get(item.id) ?? [],
     }));
+
+    const addendums: InspectionAddendumDto[] = inspection.addendums.map(
+      (add) => ({
+        id: add.id,
+        note: add.note,
+        photos: photosByAddendumId.get(add.id) ?? [],
+        createdAt: add.createdAt.toISOString(),
+      }),
+    );
+
+    const reopenPolicy = evaluateInspectionReopen({
+      status: inspection.status as InspectionStatusValue,
+      postedDeductionsCount: inspection.deductions.length,
+    });
 
     return {
       ...this.toSummaryDto(inspection),
@@ -242,8 +328,10 @@ export class InspectionsService {
       unitNumber: inspection.lease.unit.unitNumber,
       tenantName: inspection.lease.tenant.fullName,
       leaseStatus: inspection.lease.status as LeaseStatus,
+      canReopen: reopenPolicy.allowed,
       items,
       generalPhotos,
+      addendums,
     };
   }
 
@@ -291,7 +379,7 @@ export class InspectionsService {
         (i) => i.type === InspectionType.MOVE_IN,
       );
 
-      // Clone MOVE_IN checklist items (including custom items) when creating MOVE_OUT
+      // Clone MOVE_IN checklist items (including custom items, quantities & rooms) when creating MOVE_OUT
       // Note: Prisma automatically populates both `inspectionId` and `ownerId` on nested create
       // via the composite relation `(inspectionId, ownerId) -> UnitInspection(id, ownerId)`.
       const seededItems =
@@ -303,6 +391,9 @@ export class InspectionsService {
               label: item.label,
               condition: ItemCondition.GOOD,
               notes: null,
+              quantity: item.quantity,
+              room: item.room,
+              estimatedRepairCost: null,
               sortOrder: item.sortOrder ?? idx,
             }))
           : DEFAULT_INSPECTION_ITEMS.map((item) => ({
@@ -310,6 +401,9 @@ export class InspectionsService {
               label: preferredLanguage === 'en' ? item.labelEn : item.labelAr,
               condition: ItemCondition.GOOD,
               notes: null,
+              quantity: null,
+              room: null,
+              estimatedRepairCost: null,
               sortOrder: item.sortOrder,
             }));
 
@@ -420,6 +514,9 @@ export class InspectionsService {
         label: item.label,
         condition: item.condition as ItemConditionValue,
         notes: item.notes,
+        quantity: item.quantity,
+        room: item.room,
+        estimatedRepairCost: decimalToStringOrNull(item.estimatedRepairCost),
         sortOrder: item.sortOrder,
         photos: [],
       })),
@@ -528,6 +625,13 @@ export class InspectionsService {
       condition: item.condition,
       notes:
         item.notes && item.notes.trim().length > 0 ? item.notes.trim() : null,
+      quantity: item.quantity ?? null,
+      room: item.room && item.room.trim().length > 0 ? item.room.trim() : null,
+      estimatedRepairCost:
+        item.estimatedRepairCost !== undefined &&
+        item.estimatedRepairCost !== null
+          ? new Prisma.Decimal(item.estimatedRepairCost)
+          : null,
       sortOrder: item.sortOrder ?? idx,
     }));
 
@@ -586,6 +690,9 @@ export class InspectionsService {
               label: item.label,
               condition: item.condition,
               notes: item.notes,
+              quantity: item.quantity,
+              room: item.room,
+              estimatedRepairCost: item.estimatedRepairCost,
               sortOrder: item.sortOrder,
             },
           });
@@ -598,6 +705,9 @@ export class InspectionsService {
               label: item.label,
               condition: item.condition,
               notes: item.notes,
+              quantity: item.quantity,
+              room: item.room,
+              estimatedRepairCost: item.estimatedRepairCost,
               sortOrder: item.sortOrder,
             },
           });
@@ -754,6 +864,7 @@ export class InspectionsService {
         data: {
           status: InspectionStatus.FINALIZED,
           finalizedAt,
+          originalFinalizedAt: existing.originalFinalizedAt ?? finalizedAt,
         },
       });
 
@@ -764,14 +875,211 @@ export class InspectionsService {
           entityType: 'INSPECTION',
           entityId: existing.id,
           action: AuditAction.ACTIVATE,
-          beforeSnapshot: { status: existing.status },
+          beforeSnapshot: {
+            status: existing.status,
+            revisionNumber: existing.revisionNumber,
+          },
           afterSnapshot: {
             status: InspectionStatus.FINALIZED,
             finalizedAt: finalizedAt.toISOString(),
+            revisionNumber: existing.revisionNumber,
             itemsCount: existing._count.items,
             photosCount: existing._count.photos,
           },
           reason: 'INSPECTION_FINALIZED',
+        },
+        tx,
+      );
+    });
+
+    return this.findOne(ownerId, inspectionId);
+  }
+
+  async reopen(
+    ownerId: string,
+    inspectionId: string,
+    dto: ReopenInspectionDto,
+  ): Promise<UnitInspectionDetailDto> {
+    await this.entitlementsService.assertFeature(ownerId, 'unitInspections');
+
+    const reason = dto.reason.trim();
+    if (reason.length < 5) {
+      throw new BadRequestException(
+        'A correction reason of at least 5 characters is required',
+      );
+    }
+
+    const existing = await this.prisma.unitInspection.findFirst({
+      where: { id: inspectionId, ownerId },
+      include: {
+        items: {
+          orderBy: [{ sortOrder: 'asc' }, { areaKey: 'asc' }],
+        },
+        deductions: {
+          where: { status: TransactionStatus.POSTED },
+          select: { id: true },
+        },
+      },
+    });
+    if (!existing) {
+      throw new NotFoundException('Inspection not found');
+    }
+
+    const policy = evaluateInspectionReopen({
+      status: existing.status as InspectionStatusValue,
+      postedDeductionsCount: existing.deductions.length,
+    });
+    if (!policy.allowed) {
+      throw new ConflictException(policy.message);
+    }
+
+    const reopenedAt = new Date();
+    const nextRevision = existing.revisionNumber + 1;
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.unitInspection.update({
+        where: { id: existing.id },
+        data: {
+          status: InspectionStatus.DRAFT,
+          revisionNumber: nextRevision,
+          originalFinalizedAt:
+            existing.originalFinalizedAt ?? existing.finalizedAt,
+          lastReopenedAt: reopenedAt,
+          lastReopenReason: reason,
+        },
+      });
+
+      await this.auditLogs.record(
+        {
+          ownerId,
+          actorUserId: ownerId,
+          entityType: 'INSPECTION',
+          entityId: existing.id,
+          action: AuditAction.UPDATE,
+          beforeSnapshot: {
+            status: existing.status,
+            revisionNumber: existing.revisionNumber,
+            finalizedAt: existing.finalizedAt?.toISOString() ?? null,
+            electricityMeter: decimalToStringOrNull(existing.electricityMeter),
+            waterMeter: decimalToStringOrNull(existing.waterMeter),
+            gasMeter: decimalToStringOrNull(existing.gasMeter),
+            keysCount: existing.keysCount,
+            items: existing.items.map((item) => ({
+              areaKey: item.areaKey,
+              label: item.label,
+              condition: item.condition,
+              quantity: item.quantity,
+              room: item.room,
+              estimatedRepairCost: decimalToStringOrNull(
+                item.estimatedRepairCost,
+              ),
+              notes: item.notes,
+            })),
+          },
+          afterSnapshot: {
+            status: InspectionStatus.DRAFT,
+            revisionNumber: nextRevision,
+            lastReopenedAt: reopenedAt.toISOString(),
+          },
+          reason,
+        },
+        tx,
+      );
+    });
+
+    return this.findOne(ownerId, inspectionId);
+  }
+
+  async createAddendum(
+    ownerId: string,
+    inspectionId: string,
+    dto: CreateInspectionAddendumDto,
+  ): Promise<UnitInspectionDetailDto> {
+    await this.entitlementsService.assertFeature(ownerId, 'unitInspections');
+
+    const note = dto.note.trim();
+    if (note.length < 2) {
+      throw new BadRequestException('Addendum note cannot be empty');
+    }
+
+    const existing = await this.prisma.unitInspection.findFirst({
+      where: { id: inspectionId, ownerId },
+    });
+    if (!existing) {
+      throw new NotFoundException('Inspection not found');
+    }
+
+    const policy = evaluateInspectionAddendum(
+      existing.status as InspectionStatusValue,
+    );
+    if (!policy.allowed) {
+      throw new ConflictException(policy.message);
+    }
+
+    const uniqueAttachmentIds = Array.from(new Set(dto.attachmentIds ?? []));
+    for (const attachmentId of uniqueAttachmentIds) {
+      const attachment = await this.attachmentsService.assertOwnedAttachment(
+        ownerId,
+        attachmentId,
+      );
+      if (attachment.entityType !== 'INSPECTION') {
+        throw new BadRequestException(
+          'Attachment must be uploaded with entityType INSPECTION',
+        );
+      }
+      if (!attachment.mimeType.startsWith('image/')) {
+        throw new BadRequestException(
+          'Only image attachments (JPEG, PNG, WEBP) can be linked to an addendum',
+        );
+      }
+      if (
+        attachment.inspectionId &&
+        attachment.inspectionId !== existing.id
+      ) {
+        throw new ConflictException(
+          'Attachment is already linked to a different inspection',
+        );
+      }
+      if (attachment.inspectionAddendumId) {
+        throw new ConflictException(
+          'Attachment is already linked to an addendum',
+        );
+      }
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      const addendum = await tx.inspectionAddendum.create({
+        data: {
+          ownerId,
+          inspectionId: existing.id,
+          note,
+        },
+      });
+
+      if (uniqueAttachmentIds.length > 0) {
+        await tx.attachment.updateMany({
+          where: { id: { in: uniqueAttachmentIds }, ownerId },
+          data: {
+            inspectionId: existing.id,
+            inspectionItemId: null,
+            inspectionAddendumId: addendum.id,
+          },
+        });
+      }
+
+      await this.auditLogs.record(
+        {
+          ownerId,
+          actorUserId: ownerId,
+          entityType: 'INSPECTION',
+          entityId: existing.id,
+          action: AuditAction.UPDATE,
+          afterSnapshot: {
+            addendumId: addendum.id,
+            note,
+            photosCount: uniqueAttachmentIds.length,
+          },
+          reason: 'INSPECTION_ADDENDUM_ADDED',
         },
         tx,
       );
@@ -794,9 +1102,10 @@ export class InspectionsService {
       throw new NotFoundException('Inspection not found');
     }
 
-    const policy = evaluateInspectionMutation(
-      existing.status as InspectionStatusValue,
-    );
+    const policy = evaluateInspectionDelete({
+      status: existing.status as InspectionStatusValue,
+      originalFinalizedAt: existing.originalFinalizedAt,
+    });
     if (!policy.allowed) {
       throw new ConflictException(policy.message);
     }
@@ -867,12 +1176,16 @@ export class InspectionsService {
       moveOutRow ? this.toDetailDto(moveOutRow) : Promise.resolve(null),
     ]);
 
-    const comparison = buildInspectionComparison(moveInDetail, moveOutDetail);
-
     const depositSummary = calculateDepositSummary(
       lease.securityDeposit,
       lease.depositTransactions,
       (lease.currency as SupportedCurrency) || DEFAULT_CURRENCY,
+    );
+
+    const comparison = buildInspectionComparison(
+      moveInDetail,
+      moveOutDetail,
+      depositSummary.heldBalance,
     );
 
     return {

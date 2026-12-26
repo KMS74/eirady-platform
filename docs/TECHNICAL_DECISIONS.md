@@ -243,3 +243,16 @@ This document captures significant architectural and domain modeling decisions f
   5. Compress inspection photos client-side via `<canvas>` to ≤ 1600px (WebP/JPEG) before uploading through the existing S3 + storage-quota pipeline, and enforce `unitInspections` gating (`Starter+`) strictly on write endpoints while preserving full read-only access on downgrade (ADR-013).
 - **Consequences**:
   - Handover evidence remains tamper-resistant and audit-linked to deposit deductions, mobile photo uploads stay fast and lightweight, and landlords who downgrade never lose visibility into past inspection reports.
+
+---
+
+## ADR-020: Audit-Safe Inspection Revisions, Append-Only Addendums & Itemized Repair Settlement
+
+- **Status**: Accepted
+- **Context**: Real-world landlords occasionally discover a typo right after finalizing an inspection (e.g., an extra zero on a meter reading) or need to record follow-up notes after handover (e.g., a missing AC remote noticed within 48h). Allowing silent in-place edits would destroy legal credibility, while refusing any post-finalization correction creates friction.
+- **Decision**:
+  1. **Controlled Reopen (`POST /inspections/:id/reopen`)**: Allowed only on `FINALIZED` inspections with **zero `POSTED` deposit deductions** referencing `sourceInspectionId`. Requires a mandatory correction reason (5–500 chars), stores the full pre-reopen snapshot in `AuditLog`, preserves `originalFinalizedAt` permanently, increments `revisionNumber`, stamps the reason on UI & printed PDFs, and permanently blocks hard-deleting any previously finalized inspection (`evaluateInspectionDelete`).
+  2. **Append-Only Addendums (`InspectionAddendum` + `POST /inspections/:id/addendums`)**: Always allowed on any `FINALIZED` inspection (even after deposit deductions are posted). Appends immutable timestamped notes and optional S3 photos (`Attachment.inspectionAddendumId`, deletion blocked in `AttachmentsService.remove`) below the locked snapshot without altering original items or readings.
+  3. **Draft Flexibility & Itemized Settlement**: Support inline renaming, reordering, deleting any draft item (with 1-click restore of removed defaults), furnished-unit quick-add chips, optional `quantity`/`room`, and per-item `estimatedRepairCost` (`Decimal(14, 2)`). `buildInspectionComparison` computes exact `Decimal.js` repair totals, flags quantity drops as worsened, and auto-pre-fills both `suggestedDeductionAmount` (capped at held deposit) and itemized deduction notes in `RecordDepositDialog`.
+- **Consequences**:
+  - Honest typos can be fixed safely without erasing history, post-handover notes remain chronologically verifiable even after financial settlement, and deposit deductions require zero manual math.

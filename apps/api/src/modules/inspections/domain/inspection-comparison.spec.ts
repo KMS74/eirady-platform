@@ -131,4 +131,79 @@ describe('inspection-comparison', () => {
     expect(result.suggestedDeductionReasonEn).toContain('Walls & Paint');
     expect(result.suggestedDeductionReasonEn).toContain('سخان غاز');
   });
+
+  it('tracks quantity drops as worsened, sums itemized repair costs with Decimal precision, and caps suggested deduction at held deposit', () => {
+    const result = buildInspectionComparison(
+      {
+        electricityMeter: '100.00',
+        waterMeter: '50.00',
+        gasMeter: '10.00',
+        keysCount: 3,
+        items: [
+          {
+            areaKey: 'AIR_CONDITIONING',
+            label: '3 تكييفات شارب سبليت',
+            condition: ItemCondition.GOOD,
+            quantity: 3,
+            room: 'الريسبشن',
+            notes: null,
+            sortOrder: 0,
+            photos: [],
+          },
+          {
+            areaKey: 'WALLS_PAINT',
+            label: 'Walls & Paint',
+            condition: ItemCondition.GOOD,
+            quantity: null,
+            room: null,
+            notes: null,
+            sortOrder: 1,
+            photos: [],
+          },
+        ],
+      },
+      {
+        electricityMeter: '200.00',
+        waterMeter: '60.00',
+        gasMeter: '15.00',
+        keysCount: 3,
+        items: [
+          {
+            areaKey: 'AIR_CONDITIONING',
+            label: '3 تكييفات شارب سبليت',
+            condition: ItemCondition.GOOD,
+            quantity: 2,
+            room: 'الريسبشن',
+            estimatedRepairCost: '3500.50',
+            notes: 'ريموت ووحدة ناقصة',
+            sortOrder: 0,
+            photos: [],
+          },
+          {
+            areaKey: 'WALLS_PAINT',
+            label: 'Walls & Paint',
+            condition: ItemCondition.DAMAGED,
+            quantity: null,
+            room: null,
+            estimatedRepairCost: '2000.25',
+            notes: 'تلف دهانات',
+            sortOrder: 1,
+            photos: [],
+          },
+        ],
+      },
+      '4000.00',
+    );
+
+    expect(result.worsenedCount).toBe(2);
+    expect(result.rows[0]?.quantityDropped).toBe(true);
+    expect(result.rows[0]?.worsened).toBe(true);
+    expect(result.totalEstimatedRepairCost).toBe('5500.75');
+    expect(result.suggestedDeductionAmount).toBe('4000.00');
+    // Custom renamed built-in item keeps landlord's exact label in both locales
+    expect(result.suggestedDeductionReasonEn).toContain('3 تكييفات شارب سبليت');
+    expect(result.suggestedDeductionReasonEn).toContain('Walls & Paint');
+    expect(result.suggestedDeductionReasonAr).toContain('الدهانات والحوائط');
+    expect(result.suggestedDeductionReasonAr).toContain('2000.25 ج.م');
+  });
 });

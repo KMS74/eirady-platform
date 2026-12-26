@@ -313,7 +313,7 @@ describe('Phase 8 Unit Inspections — Move-In/Out, Photos, Finalize Lock, Compa
       ),
     ).toBe(true);
 
-    // Mark WALLS_PAINT as DAMAGED and CUSTOM_FRIDGE as MISSING
+    // Mark WALLS_PAINT as DAMAGED (with repair cost 1500) and CUSTOM_FRIDGE as MISSING (with repair cost 1000)
     await request(app.getHttpServer())
       .put(`/api/v1/inspections/${moveOutId}/items`)
       .set(auth1)
@@ -334,6 +334,14 @@ describe('Phase 8 Unit Inspections — Move-In/Out, Photos, Finalize Lock, Compa
                   ? 'MISSING'
                   : 'GOOD',
             notes: item.areaKey === 'WALLS_PAINT' ? 'تحتاج إعادة دهان' : null,
+            quantity: item.areaKey === 'CUSTOM_FRIDGE' ? 1 : null,
+            room: item.areaKey === 'CUSTOM_FRIDGE' ? 'المطبخ' : null,
+            estimatedRepairCost:
+              item.areaKey === 'WALLS_PAINT'
+                ? 1500
+                : item.areaKey === 'CUSTOM_FRIDGE'
+                  ? 1000
+                  : null,
             sortOrder: item.sortOrder,
           }),
         ),
@@ -359,12 +367,49 @@ describe('Phase 8 Unit Inspections — Move-In/Out, Photos, Finalize Lock, Compa
       .set(auth1)
       .expect(201);
 
-    // 5. Verify side-by-side comparison endpoint
+    // 4b. Reopen finalized MOVE_IN with audit reason -> verify revision 2, block delete, re-finalize, append addendum
+    const reopenedMoveIn = await request(app.getHttpServer())
+      .post(`/api/v1/inspections/${moveInId}/reopen`)
+      .set(auth1)
+      .send({ reason: 'Correction of water meter reading typo' })
+      .expect(201);
+    expect(reopenedMoveIn.body.status).toBe('DRAFT');
+    expect(reopenedMoveIn.body.revisionNumber).toBe(2);
+    expect(reopenedMoveIn.body.originalFinalizedAt).toBeTruthy();
+    expect(reopenedMoveIn.body.lastReopenReason).toBe(
+      'Correction of water meter reading typo',
+    );
+
+    // Previously finalized (reopened) inspection must NEVER be hard-deleted (409)
+    await request(app.getHttpServer())
+      .delete(`/api/v1/inspections/${moveInId}`)
+      .set(auth1)
+      .expect(409);
+
+    // Re-finalize MOVE_IN and append an immutable post-finalization addendum
+    await request(app.getHttpServer())
+      .post(`/api/v1/inspections/${moveInId}/finalize`)
+      .set(auth1)
+      .expect(201);
+
+    const addendumRes = await request(app.getHttpServer())
+      .post(`/api/v1/inspections/${moveInId}/addendums`)
+      .set(auth1)
+      .send({
+        note: 'Tenant reported bedroom AC remote missing within 48 hours of handover.',
+      })
+      .expect(201);
+    expect(addendumRes.body.addendums).toHaveLength(1);
+    expect(addendumRes.body.addendums[0].note).toContain('AC remote');
+
+    // 5. Verify side-by-side comparison endpoint including repair cost sum & suggested deduction amount
     const compareRes = await request(app.getHttpServer())
       .get(`/api/v1/leases/${leaseId}/inspections/comparison`)
       .set(auth1)
       .expect(200);
     expect(compareRes.body.worsenedCount).toBe(2);
+    expect(compareRes.body.totalEstimatedRepairCost).toBe('2500.00');
+    expect(compareRes.body.suggestedDeductionAmount).toBe('2500.00');
     expect(compareRes.body.meters.electricity.delta).toBe('450.50');
     expect(compareRes.body.keysDelta).toEqual({
       moveIn: 3,
@@ -392,6 +437,21 @@ describe('Phase 8 Unit Inspections — Move-In/Out, Photos, Finalize Lock, Compa
     );
     expect(linkedTx).toBeDefined();
     expect(deductRes.body.depositSummary.heldBalance).toBe('13500.00');
+
+    // Reopening MOVE_OUT after a posted deposit deduction is linked must fail with 409
+    await request(app.getHttpServer())
+      .post(`/api/v1/inspections/${moveOutId}/reopen`)
+      .set(auth1)
+      .send({ reason: 'Attempt reopen after posted deduction' })
+      .expect(409);
+
+    // Appending an addendum to MOVE_OUT is still allowed even after posted deduction
+    const moveOutAddendumRes = await request(app.getHttpServer())
+      .post(`/api/v1/inspections/${moveOutId}/addendums`)
+      .set(auth1)
+      .send({ note: 'Contractor invoice received for repainting.' })
+      .expect(201);
+    expect(moveOutAddendumRes.body.addendums).toHaveLength(1);
 
     // 7. Downgrade Owner 1 to FREE -> mutations blocked (402), reads stay accessible (200)
     await prisma.subscription.update({

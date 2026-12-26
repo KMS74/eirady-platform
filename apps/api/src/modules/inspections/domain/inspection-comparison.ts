@@ -13,6 +13,9 @@ export interface ComparableInspectionItem {
   label: string;
   condition: ItemCondition;
   notes: string | null;
+  quantity?: number | null;
+  room?: string | null;
+  estimatedRepairCost?: string | null;
   sortOrder: number;
   photos: InspectionPhotoDto[];
 }
@@ -27,6 +30,8 @@ export interface ComparableInspectionSnapshot {
 
 export interface InspectionComparisonComputation {
   worsenedCount: number;
+  totalEstimatedRepairCost: string;
+  suggestedDeductionAmount: string;
   meters: {
     electricity: InspectionMeterDeltaDto;
     water: InspectionMeterDeltaDto;
@@ -70,6 +75,7 @@ export function computeMeterDelta(
 export function buildInspectionComparison(
   moveIn: ComparableInspectionSnapshot | null,
   moveOut: ComparableInspectionSnapshot | null,
+  heldDepositBalance = '0.00',
 ): InspectionComparisonComputation {
   const moveInByKey = new Map<string, ComparableInspectionItem>();
   for (const item of moveIn?.items ?? []) {
@@ -93,21 +99,43 @@ export function buildInspectionComparison(
     }
   }
 
+  let totalRepairDecimal = new Decimal(0);
+
   const rows: InspectionComparisonRowDto[] = orderedKeys.map((areaKey, idx) => {
     const inItem = moveInByKey.get(areaKey) ?? null;
     const outItem = moveOutByKey.get(areaKey) ?? null;
     const moveInCondition = inItem?.condition ?? null;
     const moveOutCondition = outItem?.condition ?? null;
-    const worsened = isConditionWorsened(moveInCondition, moveOutCondition);
+    const moveInQuantity = inItem?.quantity ?? null;
+    const moveOutQuantity = outItem?.quantity ?? null;
+    const quantityDropped =
+      moveInQuantity !== null &&
+      moveOutQuantity !== null &&
+      moveOutQuantity < moveInQuantity;
+    const worsened =
+      isConditionWorsened(moveInCondition, moveOutCondition) || quantityDropped;
+
+    const estimatedRepairCost = outItem?.estimatedRepairCost ?? null;
+    if (estimatedRepairCost !== null) {
+      const costDec = new Decimal(estimatedRepairCost);
+      if (costDec.gt(0)) {
+        totalRepairDecimal = totalRepairDecimal.plus(costDec);
+      }
+    }
 
     return {
       areaKey,
       label: outItem?.label ?? inItem?.label ?? areaKey,
+      room: outItem?.room ?? inItem?.room ?? null,
       sortOrder: inItem?.sortOrder ?? outItem?.sortOrder ?? idx,
       moveInCondition,
       moveOutCondition,
+      moveInQuantity,
+      moveOutQuantity,
+      quantityDropped,
       moveInNotes: inItem?.notes ?? null,
       moveOutNotes: outItem?.notes ?? null,
+      estimatedRepairCost,
       moveInPhotos: inItem?.photos ?? [],
       moveOutPhotos: outItem?.photos ?? [],
       worsened,
@@ -115,6 +143,12 @@ export function buildInspectionComparison(
   });
 
   const worsenedRows = rows.filter((r) => r.worsened);
+
+  const heldDecimal = new Decimal(heldDepositBalance || '0');
+  const suggestedDeductionAmount =
+    totalRepairDecimal.gt(0) && heldDecimal.gt(0)
+      ? Decimal.min(totalRepairDecimal, heldDecimal).toFixed(2)
+      : totalRepairDecimal.toFixed(2);
 
   const meters = {
     electricity: computeMeterDelta(
@@ -139,15 +173,41 @@ export function buildInspectionComparison(
     delta: inKeys !== null && outKeys !== null ? outKeys - inKeys : null,
   };
 
-  const worsenedSummaryAr = worsenedRows.map((r) => {
-    const label = getInspectionItemLabel(r.areaKey, r.label, 'ar');
-    return r.moveOutNotes ? `${label} (${r.moveOutNotes})` : label;
-  });
+  const formatRowReason = (
+    row: InspectionComparisonRowDto,
+    locale: 'ar' | 'en',
+  ): string => {
+    const label = getInspectionItemLabel(row.areaKey, row.label, locale);
+    const parts: string[] = [];
+    if (row.quantityDropped) {
+      parts.push(
+        locale === 'ar'
+          ? `الكمية ${row.moveInQuantity} ← ${row.moveOutQuantity}`
+          : `Qty ${row.moveInQuantity} → ${row.moveOutQuantity}`,
+      );
+    }
+    if (row.moveOutNotes) {
+      parts.push(row.moveOutNotes);
+    }
+    if (row.estimatedRepairCost && new Decimal(row.estimatedRepairCost).gt(0)) {
+      parts.push(
+        locale === 'ar'
+          ? `${row.estimatedRepairCost} ج.م`
+          : `EGP ${row.estimatedRepairCost}`,
+      );
+    }
+    return parts.length > 0 ? `${label} (${parts.join(' - ')})` : label;
+  };
 
-  const worsenedSummaryEn = worsenedRows.map((r) => {
-    const label = getInspectionItemLabel(r.areaKey, r.label, 'en');
-    return r.moveOutNotes ? `${label} (${r.moveOutNotes})` : label;
-  });
+  const rowsForReason =
+    worsenedRows.length > 0
+      ? worsenedRows
+      : rows.filter(
+          (r) => r.estimatedRepairCost && new Decimal(r.estimatedRepairCost).gt(0),
+        );
+
+  const worsenedSummaryAr = rowsForReason.map((r) => formatRowReason(r, 'ar'));
+  const worsenedSummaryEn = rowsForReason.map((r) => formatRowReason(r, 'en'));
 
   const suggestedDeductionReasonAr =
     worsenedSummaryAr.length > 0
@@ -161,6 +221,8 @@ export function buildInspectionComparison(
 
   return {
     worsenedCount: worsenedRows.length,
+    totalEstimatedRepairCost: totalRepairDecimal.toFixed(2),
+    suggestedDeductionAmount,
     meters,
     keysDelta,
     rows,

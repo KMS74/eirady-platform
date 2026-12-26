@@ -2,24 +2,37 @@
 
 import * as React from 'react';
 import {
+  DEFAULT_INSPECTION_ITEMS,
+  FURNISHED_INSPECTION_PRESETS,
   getInspectionItemLabel,
+  getInspectionRoomLabel,
+  INSPECTION_ROOM_PRESETS,
   InspectionStatus,
+  InspectionType,
   ItemCondition,
+  type FurnishedInspectionPreset,
   type InspectionPhotoDto,
   type ItemCondition as ItemConditionValue,
   type SupportedLocale,
 } from '@pms/shared';
 import {
+  ArrowDown,
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
   Camera,
+  Check,
   CheckCircle2,
+  FilePlus2,
   Gauge,
+  History,
   KeyRound,
   Loader2,
   Lock,
+  Pencil,
   Plus,
   Printer,
+  RotateCcw,
   Save,
   Trash2,
   X,
@@ -28,6 +41,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConfirmActionDialog } from '@/components/ui/confirm-action-dialog';
@@ -40,6 +54,13 @@ import {
   InputGroupText,
 } from '@/components/ui/input-group';
 import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
@@ -57,8 +78,13 @@ import {
   useUploadInspectionPhotos,
   useUpsertInspectionItems,
 } from '@/features/inspections/hooks';
+import {
+  AddInspectionAddendumDialog,
+  PrintableSignatureBlock,
+  ReopenInspectionDialog,
+} from '@/features/inspections/inspection-audit-dialogs';
 import { localizeApiError } from '@/lib/api/error-messages';
-import { cn, formatCairoDate } from '@/lib/utils';
+import { cn, formatCairoDate, formatEgp } from '@/lib/utils';
 
 const CONDITIONS: readonly ItemConditionValue[] = [
   ItemCondition.GOOD,
@@ -74,6 +100,9 @@ interface EditableItemDraft {
   label: string;
   condition: ItemConditionValue;
   notes: string;
+  quantity: string;
+  room: string;
+  estimatedRepairCost: string;
   sortOrder: number;
   photos: InspectionPhotoDto[];
 }
@@ -84,6 +113,15 @@ function parseNullableNumber(raw: string): number | null {
   const parsed = Number(trimmed);
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
+
+function parseNullablePositiveInt(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  const parsed = Number.parseInt(trimmed, 10);
+  return Number.isFinite(parsed) && parsed >= 1 ? Math.min(999, parsed) : null;
+}
+
+const ROOM_NONE_VALUE = '__NONE__';
 
 export default function InspectionDetailPage() {
   const params = useParams<{ id: string; inspectionId: string }>();
@@ -104,6 +142,8 @@ export default function InspectionDetailPage() {
 
   const inspection = detailQuery.data;
   const isDraft = inspection?.status === InspectionStatus.DRAFT;
+  const isMoveOut = inspection?.type === InspectionType.MOVE_OUT;
+  const tApp = useTranslations('app');
 
   const [inspectedAt, setInspectedAt] = React.useState('');
   const [electricityMeter, setElectricityMeter] = React.useState('');
@@ -115,6 +155,9 @@ export default function InspectionDetailPage() {
   const [isDirty, setIsDirty] = React.useState(false);
 
   const [newCustomLabel, setNewCustomLabel] = React.useState('');
+  const [editingAreaKey, setEditingAreaKey] = React.useState<string | null>(
+    null,
+  );
   const [uploadingTarget, setUploadingTarget] = React.useState<string | null>(
     null,
   );
@@ -122,16 +165,50 @@ export default function InspectionDetailPage() {
     React.useState<InspectionPhotoDto | null>(null);
   const [finalizeOpen, setFinalizeOpen] = React.useState(false);
   const [deleteOpen, setDeleteOpen] = React.useState(false);
+  const [reopenOpen, setReopenOpen] = React.useState(false);
+  const [addendumOpen, setAddendumOpen] = React.useState(false);
 
   const hydratedSignatureRef = React.useRef<string | null>(null);
 
+  const toDraftItems = React.useCallback(
+    (sourceItems: NonNullable<typeof inspection>['items']): EditableItemDraft[] =>
+      sourceItems.map((item) => ({
+        id: item.id,
+        areaKey: item.areaKey,
+        label: item.label,
+        condition: item.condition,
+        notes: item.notes ?? '',
+        quantity: item.quantity !== null ? String(item.quantity) : '',
+        room: item.room ?? '',
+        estimatedRepairCost: item.estimatedRepairCost ?? '',
+        sortOrder: item.sortOrder,
+        photos: item.photos,
+      })),
+    [],
+  );
+
+  const toUpsertPayload = React.useCallback(
+    (drafts: EditableItemDraft[]) =>
+      drafts.map((item, idx) => ({
+        areaKey: item.areaKey,
+        label: item.label.trim() || item.areaKey,
+        condition: item.condition,
+        notes: item.notes.trim() || null,
+        quantity: parseNullablePositiveInt(item.quantity),
+        room: item.room.trim() || null,
+        estimatedRepairCost: parseNullableNumber(item.estimatedRepairCost),
+        sortOrder: idx,
+      })),
+    [],
+  );
+
   React.useEffect(() => {
     if (!inspection) return;
-    const signature = `${inspection.id}:${inspection.updatedAt}:${inspection.items.length}:${inspection.photosCount}`;
+    const signature = `${inspection.id}:${inspection.updatedAt}:${inspection.status}:${inspection.revisionNumber}:${inspection.items.length}:${inspection.photosCount}:${inspection.addendumsCount}`;
     if (hydratedSignatureRef.current === signature) return;
 
     // If user is mid-edit and only photos changed, merge fresh photos without wiping unsaved text
-    if (hydratedSignatureRef.current && isDirty) {
+    if (hydratedSignatureRef.current && isDirty && isDraft) {
       setItems((prev) =>
         prev.map((row) => {
           const fresh = inspection.items.find((i) => i.areaKey === row.areaKey);
@@ -150,20 +227,11 @@ export default function InspectionDetailPage() {
       inspection.keysCount !== null ? String(inspection.keysCount) : '',
     );
     setGeneralNotes(inspection.generalNotes ?? '');
-    setItems(
-      inspection.items.map((item) => ({
-        id: item.id,
-        areaKey: item.areaKey,
-        label: item.label,
-        condition: item.condition,
-        notes: item.notes ?? '',
-        sortOrder: item.sortOrder,
-        photos: item.photos,
-      })),
-    );
+    setItems(toDraftItems(inspection.items));
     setIsDirty(false);
+    setEditingAreaKey(null);
     hydratedSignatureRef.current = signature;
-  }, [inspection, isDirty]);
+  }, [inspection, isDirty, isDraft, toDraftItems]);
 
   const handleSave = async (): Promise<boolean> => {
     if (!inspection || !isDraft) return true;
@@ -183,15 +251,10 @@ export default function InspectionDetailPage() {
       });
       await upsertItemsMutation.mutateAsync({
         inspectionId: inspection.id,
-        items: items.map((item, idx) => ({
-          areaKey: item.areaKey,
-          label: item.label.trim() || item.areaKey,
-          condition: item.condition,
-          notes: item.notes.trim() || null,
-          sortOrder: idx,
-        })),
+        items: toUpsertPayload(items),
       });
       setIsDirty(false);
+      setEditingAreaKey(null);
       toast.success(t('savedToast'));
       return true;
     } catch (error) {
@@ -200,53 +263,93 @@ export default function InspectionDetailPage() {
     }
   };
 
-  const handleAddCustomItem = async () => {
-    const label = newCustomLabel.trim();
-    if (!label || !inspection || !isDraft) return;
-    const slug = `CUSTOM_${Date.now().toString(36).toUpperCase()}`;
-    const nextItems: EditableItemDraft[] = [
-      ...items,
-      {
-        areaKey: slug,
-        label,
-        condition: ItemCondition.GOOD,
-        notes: '',
-        sortOrder: items.length,
-        photos: [],
-      },
-    ];
+  const persistNewItem = async (draftItem: EditableItemDraft) => {
+    if (!inspection || !isDraft) return;
+    const nextItems: EditableItemDraft[] = [...items, draftItem];
     setItems(nextItems);
-    setNewCustomLabel('');
     try {
       const updated = await upsertItemsMutation.mutateAsync({
         inspectionId: inspection.id,
-        items: nextItems.map((item, idx) => ({
-          areaKey: item.areaKey,
-          label: item.label.trim() || item.areaKey,
-          condition: item.condition,
-          notes: item.notes.trim() || null,
-          sortOrder: idx,
-        })),
+        items: toUpsertPayload(nextItems),
       });
-      setItems(
-        updated.items.map((item) => ({
-          id: item.id,
-          areaKey: item.areaKey,
-          label: item.label,
-          condition: item.condition,
-          notes: item.notes ?? '',
-          sortOrder: item.sortOrder,
-          photos: item.photos,
-        })),
-      );
+      setItems(toDraftItems(updated.items));
       toast.success(t('customItemAdded'));
     } catch (error) {
       toast.error(localizeApiError(error, locale));
     }
   };
 
-  const handleRemoveCustomItem = (areaKey: string) => {
+  const handleAddCustomItem = async () => {
+    const label = newCustomLabel.trim();
+    if (!label || !inspection || !isDraft) return;
+    const slug = `CUSTOM_${Date.now().toString(36).toUpperCase()}`;
+    setNewCustomLabel('');
+    await persistNewItem({
+      areaKey: slug,
+      label,
+      condition: ItemCondition.GOOD,
+      notes: '',
+      quantity: '',
+      room: '',
+      estimatedRepairCost: '',
+      sortOrder: items.length,
+      photos: [],
+    });
+  };
+
+  const handleAddFurnishedPreset = async (preset: FurnishedInspectionPreset) => {
+    if (!inspection || !isDraft) return;
+    const areaKey = `CUSTOM_${preset.key}`;
+    if (items.some((i) => i.areaKey === areaKey)) return;
+    await persistNewItem({
+      areaKey,
+      label: locale === 'ar' ? preset.labelAr : preset.labelEn,
+      condition: ItemCondition.GOOD,
+      notes: '',
+      quantity: String(preset.defaultQuantity),
+      room: locale === 'ar' ? preset.roomAr : preset.roomEn,
+      estimatedRepairCost: '',
+      sortOrder: items.length,
+      photos: [],
+    });
+  };
+
+  const handleRestoreDefaultItem = async (areaKey: string) => {
+    const template = DEFAULT_INSPECTION_ITEMS.find((d) => d.areaKey === areaKey);
+    if (!template || !inspection || !isDraft) return;
+    if (items.some((i) => i.areaKey === areaKey)) return;
+    await persistNewItem({
+      areaKey: template.areaKey,
+      label: locale === 'ar' ? template.labelAr : template.labelEn,
+      condition: ItemCondition.GOOD,
+      notes: '',
+      quantity: '',
+      room: '',
+      estimatedRepairCost: '',
+      sortOrder: items.length,
+      photos: [],
+    });
+  };
+
+  const handleRemoveItem = (areaKey: string) => {
+    if (items.length <= 1) return;
     setItems((prev) => prev.filter((item) => item.areaKey !== areaKey));
+    if (editingAreaKey === areaKey) setEditingAreaKey(null);
+    setIsDirty(true);
+  };
+
+  const handleMoveItem = (index: number, direction: -1 | 1) => {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= items.length) return;
+    setItems((prev) => {
+      const next = [...prev];
+      const current = next[index];
+      const swapWith = next[targetIndex];
+      if (!current || !swapWith) return prev;
+      next[index] = swapWith;
+      next[targetIndex] = current;
+      return next;
+    });
     setIsDirty(true);
   };
 
@@ -416,20 +519,63 @@ export default function InspectionDetailPage() {
                 <span>{t('finalizeAction')}</span>
               </Button>
 
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                aria-label={t('deleteDraftAction')}
-                onClick={() => setDeleteOpen(true)}
-              >
-                <Trash2 className="size-4" />
-              </Button>
+              {inspection.originalFinalizedAt === null ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  aria-label={t('deleteDraftAction')}
+                  onClick={() => setDeleteOpen(true)}
+                >
+                  <Trash2 className="size-4" />
+                </Button>
+              ) : null}
             </>
-          ) : null}
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={!inspection.canReopen}
+              title={
+                !inspection.canReopen
+                  ? t('reopenBlockedByDeduction')
+                  : undefined
+              }
+              onClick={() => setReopenOpen(true)}
+            >
+              <RotateCcw className="size-4" />
+              <span>{t('reopenAction')}</span>
+            </Button>
+          )}
         </div>
       </div>
+
+      {/* Revision / Amendment Audit Stamp */}
+      {inspection.revisionNumber > 1 && inspection.lastReopenReason ? (
+        <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-900 dark:text-amber-200">
+          <History className="mt-0.5 size-4 shrink-0" />
+          <div className="space-y-0.5">
+            <p className="font-semibold">
+              {t('revisionBannerTitle', {
+                revision: inspection.revisionNumber,
+              })}
+            </p>
+            <p className="opacity-90">
+              {t('revisionBannerDesc', {
+                originalDate: inspection.originalFinalizedAt
+                  ? formatCairoDate(
+                      inspection.originalFinalizedAt.slice(0, 10),
+                      locale,
+                    )
+                  : formatCairoDate(inspection.inspectedAt, locale),
+                reason: inspection.lastReopenReason,
+              })}
+            </p>
+          </div>
+        </div>
+      ) : null}
 
       {/* Finalized Lock Banner */}
       {!isDraft ? (
@@ -660,6 +806,29 @@ export default function InspectionDetailPage() {
       </Card>
 
       {/* Card 2: Unit Condition Checklist */}
+      {(() => {
+        const presentKeys = new Set(items.map((i) => i.areaKey));
+        const removedDefaults = DEFAULT_INSPECTION_ITEMS.filter(
+          (d) => !presentKeys.has(d.areaKey),
+        );
+        const availablePresets = FURNISHED_INSPECTION_PRESETS.filter(
+          (p) => !presentKeys.has(`CUSTOM_${p.key}`),
+        );
+        const liveRepairTotal = items.reduce((sum, item) => {
+          const val = parseNullableNumber(item.estimatedRepairCost);
+          return val !== null ? sum + val : sum;
+        }, 0);
+        const roomSelectItems: Record<string, string> = {
+          [ROOM_NONE_VALUE]: t('roomNone'),
+          ...Object.fromEntries(
+            INSPECTION_ROOM_PRESETS.map((r) => [
+              locale === 'ar' ? r.labelAr : r.labelEn,
+              locale === 'ar' ? r.labelAr : r.labelEn,
+            ]),
+          ),
+        };
+
+        return (
       <Card>
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -669,22 +838,67 @@ export default function InspectionDetailPage() {
                 {t('checklistSubtitle')}
               </p>
             </div>
-            <span className="text-xs text-muted-foreground tabular-nums">
-              {t('itemsCountLabel', { count: items.length })}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {liveRepairTotal > 0 ? (
+                <Badge
+                  variant="neutral"
+                  className="border-amber-500/35 bg-amber-500/10 text-xs font-semibold text-amber-800 tabular-nums dark:text-amber-200"
+                >
+                  {t('estimatedRepairTotalBadge', {
+                    amount: formatEgp(liveRepairTotal.toFixed(2), locale),
+                  })}
+                </Badge>
+              ) : null}
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {t('itemsCountLabel', { count: items.length })}
+              </span>
+            </div>
           </div>
+
+          {isDraft && removedDefaults.length > 0 ? (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 print:hidden">
+              <span className="text-[11px] font-medium text-muted-foreground">
+                {t('restoreDefaultsLabel')}:
+              </span>
+              {removedDefaults.map((def) => (
+                <button
+                  key={def.areaKey}
+                  type="button"
+                  disabled={upsertItemsMutation.isPending}
+                  onClick={() => void handleRestoreDefaultItem(def.areaKey)}
+                  className="inline-flex items-center gap-1 rounded-full border border-dashed border-brand/40 bg-brand-subtle/30 px-2.5 py-0.5 text-[11px] font-medium text-brand transition-colors hover:bg-brand-subtle/60"
+                >
+                  <Plus className="size-3" />
+                  <span>{locale === 'ar' ? def.labelAr : def.labelEn}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
         </CardHeader>
 
         <CardContent className="flex flex-col gap-3">
           {items.map((item, idx) => {
-            const isCustom = item.areaKey.startsWith('CUSTOM_');
             const displayLabel = getInspectionItemLabel(
               item.areaKey,
               item.label,
               locale,
             );
+            const roomLabel = getInspectionRoomLabel(item.room, locale);
+            const isEditingTitle = isDraft && editingAreaKey === item.areaKey;
             const isItemUploading =
               Boolean(item.id) && uploadingTarget === item.id;
+            const showRepairCostInput =
+              isDraft &&
+              isMoveOut &&
+              (item.condition === ItemCondition.DAMAGED ||
+                item.condition === ItemCondition.MISSING ||
+                item.condition === ItemCondition.FAIR ||
+                item.estimatedRepairCost.trim().length > 0);
+            const normalizedRoomValue = item.room.trim()
+              ? roomSelectItems[item.room.trim()]
+                ? item.room.trim()
+                : (getInspectionRoomLabel(item.room, locale) ?? ROOM_NONE_VALUE)
+              : ROOM_NONE_VALUE;
 
             return (
               <div
@@ -692,24 +906,136 @@ export default function InspectionDetailPage() {
                 className="flex flex-col gap-3 rounded-xl border border-border/75 bg-card/70 p-3.5 print:break-inside-avoid"
               >
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-center gap-2">
+                  <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                     <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-muted text-[11px] font-semibold text-muted-foreground tabular-nums">
                       {idx + 1}
                     </span>
-                    <span className="text-sm font-semibold text-foreground">
-                      {displayLabel}
-                    </span>
-                    {isCustom && isDraft ? (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="size-6 text-muted-foreground hover:text-destructive print:hidden"
-                        aria-label={tCommon('delete')}
-                        onClick={() => handleRemoveCustomItem(item.areaKey)}
+                    {isEditingTitle ? (
+                      <div className="flex min-w-[180px] flex-1 items-center gap-1 print:hidden">
+                        <Input
+                          value={item.label}
+                          autoFocus
+                          maxLength={120}
+                          onChange={(e) => {
+                            const nextLabel = e.target.value;
+                            setItems((prev) =>
+                              prev.map((row) =>
+                                row.areaKey === item.areaKey
+                                  ? { ...row, label: nextLabel }
+                                  : row,
+                              ),
+                            );
+                            setIsDirty(true);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === 'Escape') {
+                              e.preventDefault();
+                              setEditingAreaKey(null);
+                            }
+                          }}
+                          onBlur={() => setEditingAreaKey(null)}
+                          className="h-7 text-xs font-semibold"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="size-7 shrink-0 text-brand"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => setEditingAreaKey(null)}
+                        >
+                          <Check className="size-3.5" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <span className="text-sm font-semibold text-foreground">
+                        {displayLabel}
+                      </span>
+                    )}
+
+                    {!isDraft && roomLabel ? (
+                      <Badge variant="neutral" className="text-[11px]">
+                        {roomLabel}
+                      </Badge>
+                    ) : null}
+                    {!isDraft && item.quantity ? (
+                      <Badge
+                        variant="neutral"
+                        className="text-[11px] tabular-nums"
                       >
-                        <X className="size-3.5" />
-                      </Button>
+                        {t('quantityShort', { count: item.quantity })}
+                      </Badge>
+                    ) : null}
+                    {!isDraft &&
+                    item.estimatedRepairCost &&
+                    Number(item.estimatedRepairCost) > 0 ? (
+                      <Badge
+                        variant="neutral"
+                        className="border-amber-500/35 bg-amber-500/10 text-[11px] font-semibold text-amber-800 tabular-nums dark:text-amber-200"
+                      >
+                        {formatEgp(item.estimatedRepairCost, locale)}
+                      </Badge>
+                    ) : null}
+
+                    {isDraft ? (
+                      <div className="flex items-center gap-0.5 print:hidden">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="size-6 text-muted-foreground hover:text-foreground"
+                          aria-label={t('renameItem')}
+                          title={t('renameItem')}
+                          onClick={() => {
+                            setItems((prev) =>
+                              prev.map((row) =>
+                                row.areaKey === item.areaKey
+                                  ? { ...row, label: displayLabel }
+                                  : row,
+                              ),
+                            );
+                            setEditingAreaKey(item.areaKey);
+                          }}
+                        >
+                          <Pencil className="size-3" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="size-6 text-muted-foreground hover:text-foreground"
+                          disabled={idx === 0}
+                          aria-label={t('moveItemUp')}
+                          title={t('moveItemUp')}
+                          onClick={() => handleMoveItem(idx, -1)}
+                        >
+                          <ArrowUp className="size-3" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="size-6 text-muted-foreground hover:text-foreground"
+                          disabled={idx === items.length - 1}
+                          aria-label={t('moveItemDown')}
+                          title={t('moveItemDown')}
+                          onClick={() => handleMoveItem(idx, 1)}
+                        >
+                          <ArrowDown className="size-3" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="size-6 text-muted-foreground hover:text-destructive"
+                          disabled={items.length <= 1}
+                          aria-label={t('deleteItem')}
+                          title={t('deleteItem')}
+                          onClick={() => handleRemoveItem(item.areaKey)}
+                        >
+                          <X className="size-3.5" />
+                        </Button>
+                      </div>
                     ) : null}
                   </div>
 
@@ -768,6 +1094,109 @@ export default function InspectionDetailPage() {
                     </div>
                   ) : null}
                 </div>
+
+                {/* Draft metadata row: Room, Quantity, Estimated Repair Cost (Move-Out) */}
+                {isDraft ? (
+                  <div className="flex flex-wrap items-center gap-2 print:hidden">
+                    <div className="w-36">
+                      <Select
+                        items={roomSelectItems}
+                        value={
+                          roomSelectItems[normalizedRoomValue]
+                            ? normalizedRoomValue
+                            : ROOM_NONE_VALUE
+                        }
+                        onValueChange={(val) => {
+                          setItems((prev) =>
+                            prev.map((row) =>
+                              row.areaKey === item.areaKey
+                                ? {
+                                    ...row,
+                                    room:
+                                      !val || val === ROOM_NONE_VALUE
+                                        ? ''
+                                        : val,
+                                  }
+                                : row,
+                            ),
+                          );
+                          setIsDirty(true);
+                        }}
+                      >
+                        <SelectTrigger className="h-8 text-xs">
+                          <SelectValue placeholder={t('roomLabel')} />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Object.entries(roomSelectItems).map(([k, v]) => (
+                            <SelectItem key={k} value={k}>
+                              {v}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <InputGroup className="h-8 w-28">
+                      <InputGroupAddon align="inline-start">
+                        <InputGroupText className="text-[11px]">
+                          {t('quantityLabel')}
+                        </InputGroupText>
+                      </InputGroupAddon>
+                      <InputGroupInput
+                        type="number"
+                        min="1"
+                        max="999"
+                        dir="ltr"
+                        aria-label={`${displayLabel} ${t('quantityLabel')}`}
+                        value={item.quantity}
+                        onChange={(e) => {
+                          const nextQty = e.target.value;
+                          setItems((prev) =>
+                            prev.map((row) =>
+                              row.areaKey === item.areaKey
+                                ? { ...row, quantity: nextQty }
+                                : row,
+                            ),
+                          );
+                          setIsDirty(true);
+                        }}
+                        placeholder="—"
+                        className="h-8 text-xs tabular-nums"
+                      />
+                    </InputGroup>
+
+                    {showRepairCostInput ? (
+                      <InputGroup className="h-8 w-44">
+                        <InputGroupInput
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          dir="ltr"
+                          aria-label={`${displayLabel} ${t('repairCostPlaceholder')}`}
+                          value={item.estimatedRepairCost}
+                          onChange={(e) => {
+                            const nextCost = e.target.value;
+                            setItems((prev) =>
+                              prev.map((row) =>
+                                row.areaKey === item.areaKey
+                                  ? { ...row, estimatedRepairCost: nextCost }
+                                  : row,
+                              ),
+                            );
+                            setIsDirty(true);
+                          }}
+                          placeholder={t('repairCostPlaceholder')}
+                          className="h-8 text-xs tabular-nums rtl:text-right"
+                        />
+                        <InputGroupAddon align="inline-end">
+                          <InputGroupText className="text-[11px]">
+                            {tApp('currencyCode')}
+                          </InputGroupText>
+                        </InputGroupAddon>
+                      </InputGroup>
+                    ) : null}
+                  </div>
+                ) : null}
 
                 {/* Item notes + item photo upload */}
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -866,10 +1295,34 @@ export default function InspectionDetailPage() {
             );
           })}
 
-          {/* Add Custom Item Row (DRAFT only) */}
+          {/* Add Custom Item + Furnished Presets (DRAFT only) */}
           {isDraft ? (
             <>
               <Separator className="my-1 print:hidden" />
+              {availablePresets.length > 0 ? (
+                <div className="flex flex-col gap-1.5 print:hidden">
+                  <span className="text-[11px] font-medium text-muted-foreground">
+                    {t('quickAddPresetsLabel')}
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {availablePresets.map((preset) => (
+                      <button
+                        key={preset.key}
+                        type="button"
+                        disabled={upsertItemsMutation.isPending}
+                        onClick={() => void handleAddFurnishedPreset(preset)}
+                        className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:border-brand/50 hover:bg-brand-subtle/40 hover:text-brand"
+                      >
+                        <Plus className="size-3 text-brand" />
+                        <span>
+                          {locale === 'ar' ? preset.labelAr : preset.labelEn}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center print:hidden">
                 <Input
                   value={newCustomLabel}
@@ -901,6 +1354,87 @@ export default function InspectionDetailPage() {
           ) : null}
         </CardContent>
       </Card>
+        );
+      })()}
+
+      {/* Card 3: Post-Finalization Addendums */}
+      {!isDraft || inspection.addendums.length > 0 ? (
+        <Card>
+          <CardHeader className="pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <FilePlus2 className="size-4 text-brand" />
+                  <span>{t('addendumsTitle')}</span>
+                </CardTitle>
+                <p className="text-xs text-muted-foreground">
+                  {t('addendumsSubtitle')}
+                </p>
+              </div>
+              {!isDraft ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="print:hidden"
+                  onClick={() => setAddendumOpen(true)}
+                >
+                  <FilePlus2 className="size-4" />
+                  <span>{t('addAddendumCta')}</span>
+                </Button>
+              ) : null}
+            </div>
+          </CardHeader>
+
+          <CardContent className="flex flex-col gap-3">
+            {inspection.addendums.length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                {t('addendumsEmpty')}
+              </p>
+            ) : (
+              inspection.addendums.map((addendum, idx) => (
+                <div
+                  key={addendum.id}
+                  className="flex flex-col gap-2 rounded-xl border border-border/75 bg-muted/25 p-3.5 print:break-inside-avoid"
+                >
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                    <span className="font-semibold text-foreground">
+                      #{idx + 1}
+                    </span>
+                    <span className="tabular-nums">
+                      {formatCairoDate(addendum.createdAt.slice(0, 10), locale)}
+                    </span>
+                  </div>
+                  <p className="whitespace-pre-wrap text-xs leading-relaxed text-foreground">
+                    {addendum.note}
+                  </p>
+                  {addendum.photos.length > 0 ? (
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {addendum.photos.map((photo) => (
+                        <button
+                          key={photo.id}
+                          type="button"
+                          onClick={() => setLightboxPhoto(photo)}
+                          className="size-16 overflow-hidden rounded-lg border border-border bg-muted/40"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={photo.downloadUrl}
+                            alt={photo.originalName}
+                            className="h-full w-full object-cover"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
+      ) : null}
+
+      <PrintableSignatureBlock tenantName={inspection.tenantName} />
 
       {/* Bottom Sticky Save Bar on Mobile when dirty */}
       {isDraft && isDirty ? (
@@ -927,6 +1461,18 @@ export default function InspectionDetailPage() {
       <InspectionPhotoLightbox
         photo={lightboxPhoto}
         onClose={() => setLightboxPhoto(null)}
+      />
+
+      <ReopenInspectionDialog
+        open={reopenOpen}
+        onOpenChange={setReopenOpen}
+        inspectionId={inspection.id}
+      />
+
+      <AddInspectionAddendumDialog
+        open={addendumOpen}
+        onOpenChange={setAddendumOpen}
+        inspectionId={inspection.id}
       />
 
       <ConfirmActionDialog

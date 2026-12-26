@@ -199,6 +199,7 @@ export class AttachmentsService {
             inspection: { select: { status: true } },
           },
         },
+        inspectionAddendum: { select: { id: true } },
       },
     });
 
@@ -211,7 +212,8 @@ export class AttachmentsService {
     );
     const hasFinalizedInspection =
       attachment.inspection?.status === 'FINALIZED' ||
-      attachment.inspectionItem?.inspection.status === 'FINALIZED';
+      attachment.inspectionItem?.inspection.status === 'FINALIZED' ||
+      Boolean(attachment.inspectionAddendum);
     if (
       hasNonDraftLease ||
       hasFinalizedInspection ||

@@ -38,6 +38,9 @@ export interface UpsertInspectionItemPayload {
   label: string;
   condition: ItemCondition;
   notes?: string | null;
+  quantity?: number | null;
+  room?: string | null;
+  estimatedRepairCost?: number | null;
   sortOrder: number;
 }
 
@@ -195,6 +198,60 @@ export function useFinalizeInspection() {
         `/inspections/${inspectionId}/finalize`,
         { method: 'POST' },
       ),
+    onSuccess: invalidate,
+  });
+}
+
+export function useReopenInspection() {
+  const invalidate = useInvalidateInspections();
+  return useMutation({
+    mutationFn: ({
+      inspectionId,
+      reason,
+    }: {
+      inspectionId: string;
+      reason: string;
+    }) =>
+      apiFetch<UnitInspectionDetailDto>(`/inspections/${inspectionId}/reopen`, {
+        method: 'POST',
+        body: { reason },
+      }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useCreateInspectionAddendum() {
+  const invalidate = useInvalidateInspections();
+  return useMutation({
+    mutationFn: async ({
+      inspectionId,
+      note,
+      files = [],
+    }: {
+      inspectionId: string;
+      note: string;
+      files?: File[];
+    }) => {
+      const attachmentIds: string[] = [];
+      for (const file of files) {
+        const prepared = await compressInspectionPhoto(file);
+        const uploaded = await uploadAttachmentFile(
+          AttachmentEntityType.INSPECTION,
+          prepared,
+        );
+        attachmentIds.push(uploaded.id);
+      }
+      return apiFetch<UnitInspectionDetailDto>(
+        `/inspections/${inspectionId}/addendums`,
+        {
+          method: 'POST',
+          body: {
+            note,
+            ...(attachmentIds.length > 0 ? { attachmentIds } : {}),
+          },
+        },
+      );
+    },
     onSuccess: invalidate,
   });
 }

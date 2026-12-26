@@ -123,6 +123,14 @@ test.describe('Phase 2 Browser E2E — Move-in / Move-out Unit Inspections', () 
       .locator('#general-notes')
       .fill('تم تسليم الشقة بحالة ممتازة ومفاتيح كاملة');
 
+    // Add a furnished quick-add preset chip (Water Heater / سخان مياه)
+    await page
+      .getByRole('button', { name: /سخان مياه|Water Heater/ })
+      .click();
+    await expect(
+      page.getByRole('radiogroup', { name: /سخان مياه|Water Heater/ }),
+    ).toBeVisible();
+
     // Add a custom appliance item
     const customLabel = 'ثلاجة شارب 18 قدم';
     await page
@@ -169,6 +177,55 @@ test.describe('Phase 2 Browser E2E — Move-in / Move-out Unit Inspections', () 
       page.getByRole('button', { name: /اعتماد وتثبيت المحضر|Finalize & Lock/ }),
     ).toHaveCount(0);
 
+    // 4b. Test Audit-Safe Reopen -> Revision #2 Stamp -> Re-finalize -> Post-Finalization Addendum
+    await page
+      .getByRole('button', { name: /إعادة فتح للتعديل|Reopen for Correction/ })
+      .click();
+    const reopenDialog = page.getByRole('dialog');
+    await expect(reopenDialog).toBeVisible();
+    await reopenDialog
+      .locator('#reopen-reason')
+      .fill('Verified exact gas reading');
+    await reopenDialog
+      .getByRole('button', { name: /إعادة فتح وتعديل|Reopen & Edit/ })
+      .click();
+    await expect(reopenDialog).toBeHidden();
+    await expect(
+      page.getByText(/نسخة معدّلة #2|Amended Revision #2/),
+    ).toBeVisible();
+
+    // Re-finalize Move-In after audit reopen
+    await page
+      .getByRole('button', { name: /اعتماد وتثبيت المحضر|Finalize & Lock/ })
+      .click();
+    const reFinalizeDialog = page.getByRole('dialog');
+    await expect(reFinalizeDialog).toBeVisible();
+    await reFinalizeDialog
+      .getByRole('button', { name: /اعتماد وتثبيت المحضر|Finalize & Lock/ })
+      .click();
+    await expect(
+      page.getByText(/محضر معتمد ومقفول|Finalized & locked/),
+    ).toBeVisible();
+
+    // Append an immutable Post-Finalization Addendum
+    await page
+      .getByRole('button', { name: /إضافة ملحق|Add Addendum/ })
+      .click();
+    const addendumDialog = page.getByRole('dialog');
+    await expect(addendumDialog).toBeVisible();
+    await addendumDialog
+      .locator('#addendum-note')
+      .fill('Tenant confirmed spare mailbox key handed over next day.');
+    await addendumDialog
+      .getByRole('button', { name: /حفظ الملحق|Append Addendum/ })
+      .click();
+    await expect(addendumDialog).toBeHidden();
+    await expect(
+      page.getByText(
+        'Tenant confirmed spare mailbox key handed over next day.',
+      ),
+    ).toBeVisible();
+
     // 5. Return to lease inspections tab and start Move-Out
     await page.goto(`/leases/${lease.id}?tab=inspections`);
     await expect(page.getByText(/معتمد ومثبّت|Finalized/)).toBeVisible();
@@ -188,15 +245,24 @@ test.describe('Phase 2 Browser E2E — Move-in / Move-out Unit Inspections', () 
     await page.locator('#meter-gas').fill('80');
     await page.locator('#keys-count').fill('2');
 
-    // Mark "الدهانات والحوائط" / "Walls & Paint" as DAMAGED and custom fridge as MISSING
+    // Mark "الدهانات والحوائط" / "Walls & Paint" as DAMAGED (1500 EGP) and custom fridge as MISSING (1000 EGP)
     await page
       .getByRole('radiogroup', { name: /الدهانات والحوائط|Walls & Paint/ })
       .getByRole('radio', { name: /تالف|Damaged/ })
       .click();
     await page
+      .getByLabel(/(الدهانات والحوائط|Walls & Paint) (تكلفة الإصلاح|Est\. repair cost)/)
+      .fill('1500');
+
+    await page
       .getByRole('radiogroup', { name: customLabel })
       .getByRole('radio', { name: /مفقود|Missing/ })
       .click();
+    await page
+      .getByLabel(
+        new RegExp(`${customLabel} (تكلفة الإصلاح|Est\\. repair cost)`),
+      )
+      .fill('1000');
 
     // Upload an after photo on Move-Out
     await page
@@ -256,11 +322,11 @@ test.describe('Phase 2 Browser E2E — Move-in / Move-out Unit Inspections', () 
       depositDialog.getByText(/سيتم ربط هذا الخصم رسمياً|officially linked/),
     ).toBeVisible();
 
-    // Verify pre-filled reason mentions the missing custom item
+    // Verify BOTH amount (2500) AND itemized reason were auto-pre-filled!
+    await expect(depositDialog.locator('#dep-amount')).toHaveValue('2500');
     const reasonField = depositDialog.locator('textarea');
     await expect(reasonField).toHaveValue(new RegExp(customLabel));
 
-    await depositDialog.locator('#dep-amount').fill('2500');
     await depositDialog.locator('button[type="submit"]').click();
     await expect(depositDialog).toBeHidden();
 

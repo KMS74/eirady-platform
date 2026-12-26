@@ -1028,6 +1028,7 @@ export interface InspectionPhotoDto {
   sizeBytes: number;
   downloadUrl: string;
   inspectionItemId: string | null;
+  inspectionAddendumId: string | null;
   createdAt: string;
 }
 
@@ -1037,8 +1038,18 @@ export interface InspectionItemDto {
   label: string;
   condition: ItemCondition;
   notes: string | null;
+  quantity: number | null;
+  room: string | null;
+  estimatedRepairCost: string | null;
   sortOrder: number;
   photos: InspectionPhotoDto[];
+}
+
+export interface InspectionAddendumDto {
+  id: string;
+  note: string;
+  photos: InspectionPhotoDto[];
+  createdAt: string;
 }
 
 export interface UnitInspectionSummaryDto {
@@ -1054,9 +1065,16 @@ export interface UnitInspectionSummaryDto {
   keysCount: number | null;
   generalNotes: string | null;
   finalizedAt: string | null;
+  revisionNumber: number;
+  originalFinalizedAt: string | null;
+  lastReopenedAt: string | null;
+  lastReopenReason: string | null;
   itemsCount: number;
   damagedOrMissingCount: number;
   photosCount: number;
+  addendumsCount: number;
+  totalEstimatedRepairCost: string;
+  postedDeductionsCount: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -1067,8 +1085,10 @@ export interface UnitInspectionDetailDto extends UnitInspectionSummaryDto {
   unitNumber: string;
   tenantName: string;
   leaseStatus: LeaseStatus;
+  canReopen: boolean;
   items: InspectionItemDto[];
   generalPhotos: InspectionPhotoDto[];
+  addendums: InspectionAddendumDto[];
 }
 
 export interface InspectionMeterDeltaDto {
@@ -1081,11 +1101,16 @@ export interface InspectionMeterDeltaDto {
 export interface InspectionComparisonRowDto {
   areaKey: string;
   label: string;
+  room: string | null;
   sortOrder: number;
   moveInCondition: ItemCondition | null;
   moveOutCondition: ItemCondition | null;
+  moveInQuantity: number | null;
+  moveOutQuantity: number | null;
+  quantityDropped: boolean;
   moveInNotes: string | null;
   moveOutNotes: string | null;
+  estimatedRepairCost: string | null;
   moveInPhotos: InspectionPhotoDto[];
   moveOutPhotos: InspectionPhotoDto[];
   worsened: boolean;
@@ -1101,6 +1126,8 @@ export interface InspectionComparisonResponseDto {
   moveIn: UnitInspectionSummaryDto | null;
   moveOut: UnitInspectionSummaryDto | null;
   worsenedCount: number;
+  totalEstimatedRepairCost: string;
+  suggestedDeductionAmount: string;
   meters: {
     electricity: InspectionMeterDeltaDto;
     water: InspectionMeterDeltaDto;

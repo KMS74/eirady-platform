@@ -136,6 +136,26 @@ export class InspectionItemInputDto {
   @MaxLength(1000)
   notes?: string | null;
 
+  @ApiPropertyOptional({ example: 2, nullable: true })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(999)
+  quantity?: number | null;
+
+  @ApiPropertyOptional({ example: 'المطبخ', nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  room?: string | null;
+
+  @ApiPropertyOptional({ example: 1500.0, nullable: true })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Max(99999999)
+  estimatedRepairCost?: number | null;
+
   @ApiProperty({ example: 0 })
   @IsInt()
   @Min(0)
@@ -167,4 +187,34 @@ export class AttachInspectionPhotoDto {
   @IsOptional()
   @IsUUID()
   inspectionItemId?: string | null;
+}
+
+export class ReopenInspectionDto {
+  @ApiProperty({
+    example: 'Correction of electricity meter reading typo (1250 instead of 12500)',
+  })
+  @IsString()
+  @MinLength(5)
+  @MaxLength(500)
+  reason: string;
+}
+
+export class CreateInspectionAddendumDto {
+  @ApiProperty({
+    example: 'Tenant reported bedroom AC remote missing within 48 hours of handover.',
+  })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(3000)
+  note: string;
+
+  @ApiPropertyOptional({
+    type: [String],
+    description: 'Optional uploaded INSPECTION image attachment IDs to link to this addendum',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @IsUUID('4', { each: true })
+  attachmentIds?: string[];
 }

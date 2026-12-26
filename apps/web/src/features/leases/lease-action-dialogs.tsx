@@ -396,6 +396,7 @@ export function RecordDepositDialog({
   onOpenChange,
   leaseId,
   defaultType = DepositTransactionType.COLLECTION,
+  defaultAmount = 0,
   defaultReason = '',
   sourceInspectionId,
 }: {
@@ -403,6 +404,7 @@ export function RecordDepositDialog({
   onOpenChange: (open: boolean) => void;
   leaseId: string;
   defaultType?: DepositTransactionType;
+  defaultAmount?: number;
   defaultReason?: string;
   sourceInspectionId?: string;
 }) {
@@ -423,7 +425,7 @@ export function RecordDepositDialog({
     resolver: zodResolver(depositSchema),
     defaultValues: {
       type: defaultType,
-      amount: 0,
+      amount: defaultAmount,
       transactionDate: new Date().toISOString().slice(0, 10),
       paymentMethod: PaymentMethod.INSTAPAY,
       referenceNumber: '',
@@ -435,14 +437,14 @@ export function RecordDepositDialog({
     if (open) {
       reset({
         type: defaultType,
-        amount: 0,
+        amount: defaultAmount,
         transactionDate: new Date().toISOString().slice(0, 10),
         paymentMethod: PaymentMethod.INSTAPAY,
         referenceNumber: '',
         reason: defaultReason,
       });
     }
-  }, [open, reset, defaultType, defaultReason]);
+  }, [open, reset, defaultType, defaultAmount, defaultReason]);
 
   const onSubmit = async (values: DepositFormValues) => {
     try {
