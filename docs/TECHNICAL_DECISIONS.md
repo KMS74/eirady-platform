@@ -228,3 +228,18 @@ This document captures significant architectural and domain modeling decisions f
 - **Consequences**:
   - Zero background mutation cron jobs are needed to enforce contractual rent increases; expected rent and cash-flow reports reflect multi-year escalations immediately upon activation.
   - Web form live previews and backend `RentSchedule` generation are guaranteed to match to the exact piaster via shared logic and parity unit tests.
+
+---
+
+## ADR-019: Immutable Finalized Unit Inspections, Client-Side Photo Compression & Deposit Evidence Linking
+
+- **Status**: Accepted
+- **Context**: Security deposit disputes at tenant move-out are one of the highest-friction pain points for Egyptian landlords. Storing scattered before/after photos in WhatsApp threads provides weak evidence, while unrestricted editing or deletion of historical handover reports undermines trust. Meanwhile, raw 5–8 MB phone photos can rapidly exhaust storage quotas and stall over mobile networks.
+- **Decision**:
+  1. Model unit handovers via `UnitInspection` (`UNIQUE (lease_id, type)` for one `MOVE_IN` and one `MOVE_OUT` per lease) and `InspectionItem` (`UNIQUE (inspection_id, area_key)`), backed by composite `(id, owner_id)` foreign keys and linked multi-photo rows in `Attachment` (`entityType = 'INSPECTION'`, nullable `inspectionId` / `inspectionItemId`).
+  2. Enforce a two-state lifecycle (`DRAFT` → `FINALIZED`): once finalized (`POST /inspections/:id/finalize`), the inspection, its items, and every attached photo become immutable (`AttachmentsService.remove` rejects deletion with `409 Conflict`, and `evaluateLeaseDeletion` blocks deleting leases with finalized inspections).
+  3. Seed new `MOVE_IN` drafts from the 9-item Egyptian rental template (`packages/shared/src/inspections.ts`), and clone existing `MOVE_IN` items (including custom items) when creating `MOVE_OUT` so side-by-side comparison aligns 1-to-1 by `areaKey`.
+  4. Allow `DepositTransaction` (`DEDUCTION`) records to reference a `FINALIZED` `MOVE_OUT` inspection on the same lease via `sourceInspectionId`, pre-filled directly from the before/after comparison view.
+  5. Compress inspection photos client-side via `<canvas>` to ≤ 1600px (WebP/JPEG) before uploading through the existing S3 + storage-quota pipeline, and enforce `unitInspections` gating (`Starter+`) strictly on write endpoints while preserving full read-only access on downgrade (ADR-013).
+- **Consequences**:
+  - Handover evidence remains tamper-resistant and audit-linked to deposit deductions, mobile photo uploads stay fast and lightweight, and landlords who downgrade never lose visibility into past inspection reports.

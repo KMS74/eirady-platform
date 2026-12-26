@@ -455,9 +455,15 @@
     "reason": "Reason for change (required)",
     "terminateTitle": "End Lease Early",
     "terminateDescription": "Past months stay saved while unpaid future months after the end date are automatically canceled.",
+    "terminateSuccessToast": "Lease ended successfully. You can record a move-out inspection now.",
+    "terminateInspectCta": "Record Move-Out",
     "terminatedAt": "Actual end date",
     "schedulesSection": "Monthly Rent Schedule",
     "amendmentsSection": "Rent Price Change History",
+    "inspectionsTab": "Handover & Inspections",
+    "linkedInspectionEvidence": "Linked to move-out inspection",
+    "depositRecordedToast": "Security deposit transaction recorded.",
+    "depositLinkedInspectionHint": "This deduction will be officially linked to the finalized move-out inspection as evidence.",
     "noAmendments": "No rent price changes recorded on this lease.",
     "previousRent": "Previous Rent",
     "depositsSection": "Security Deposit (Kept Separate from Rent)",
@@ -1095,6 +1101,7 @@
       "featureReportsExport": "Exporting reports to Excel (.xlsx) and CSV unlocks on Starter and higher plans.",
       "featureReportsAll": "Expenses, Profit by Property, and Monthly Net Profit reports unlock on Starter and higher plans.",
       "featureReceiptBranding": "Custom business branding on tenant receipts unlocks on paid plans.",
+      "featureUnitInspections": "Move-in & move-out unit inspections with photos and meter readings unlock starting on Starter.",
       "featureGeneric": "This feature is not included in your current {plan} plan.",
       "recommendedBadge": "Recommended",
       "upToUnits": "Up to {count} active units",
@@ -1252,6 +1259,93 @@
       "conflictReplace": "Cancel Pending & Switch Plan",
       "showExpiredToggle": "Show expired attempts ({count})",
       "hideExpiredToggle": "Hide expired attempts ({count})"
+    }
+  },
+  "inspections": {
+    "backToLease": "Back to lease details",
+    "types": {
+      "MOVE_IN": "Move-In Inspection",
+      "MOVE_OUT": "Move-Out Inspection"
+    },
+    "typeDescriptions": {
+      "MOVE_IN": "Document unit condition, meters, and photos at tenant move-in",
+      "MOVE_OUT": "Document unit condition, meters, and photos at tenant move-out"
+    },
+    "statuses": {
+      "DRAFT": "Draft",
+      "FINALIZED": "Finalized"
+    },
+    "conditions": {
+      "GOOD": "Good",
+      "FAIR": "Fair",
+      "DAMAGED": "Damaged",
+      "MISSING": "Missing",
+      "NOT_APPLICABLE": "N/A"
+    },
+    "startCta": {
+      "MOVE_IN": "Start Move-In Inspection",
+      "MOVE_OUT": "Start Move-Out Inspection"
+    },
+    "emptyCardHint": {
+      "MOVE_IN": "Record unit condition, utility meters, and photos at move-in to protect your property and prevent deposit disputes.",
+      "MOVE_OUT": "Document unit condition at move-out to compare before & after and justify any deposit deductions."
+    },
+    "moveOutRequiresActiveLease": "Activate the lease first before creating a move-out inspection.",
+    "continueDraft": "Continue Draft",
+    "viewReport": "View Report",
+    "inspectedAt": "Inspection Date",
+    "photosCountLabel": "Photos",
+    "metersShort": "Meters Logged",
+    "keysCount": "Keys",
+    "damagedOrMissingSummary": "{count} item(s) marked damaged or missing",
+    "comparisonBannerTitle": "Before & After Comparison Ready",
+    "comparisonBannerSubtitle": "Compare move-in vs. move-out conditions, photos, and utility consumption, and log deposit deductions in one click.",
+    "openComparison": "Compare Before & After",
+    "worsenedCountBadge": "{count} worsened",
+    "noWorsenedBadge": "No new damages",
+    "printReport": "Print / Save PDF",
+    "finalizeAction": "Finalize & Lock",
+    "deleteDraftAction": "Delete Draft",
+    "finalizedBannerTitle": "Finalized & locked as permanent handover evidence",
+    "finalizedBannerDesc": "Finalized on {date}. Checklist items and photos are permanently locked to preserve audit integrity.",
+    "metersAndKeysTitle": "Utility Meters, Keys & General Photos",
+    "electricityMeter": "Electricity Meter",
+    "waterMeter": "Water Meter",
+    "gasMeter": "Gas Meter",
+    "generalNotes": "General Notes",
+    "generalNotesPlaceholder": "Any overall handover notes or special agreements...",
+    "generalPhotosLabel": "General unit & meter photos",
+    "addPhotos": "Add Photos",
+    "checklistTitle": "Unit Condition Checklist",
+    "checklistSubtitle": "Mark each area's condition, add notes and photos, or add custom items for appliances and furniture.",
+    "itemsCountLabel": "{count} items",
+    "itemNotesPlaceholder": "Optional note (e.g., scratch on door, AC remote working...)",
+    "customItemPlaceholder": "Add custom item (e.g., Sharp Fridge, Gas Heater, Intercom...)",
+    "addCustomItem": "Add Item",
+    "customItemAdded": "Custom checklist item added.",
+    "unsavedChangesHint": "You have unsaved changes in this inspection.",
+    "savedToast": "Inspection saved successfully.",
+    "photosUploaded": "{count} photo(s) uploaded and attached.",
+    "photoDeleted": "Photo deleted.",
+    "finalizedToast": "Inspection finalized and locked.",
+    "deletedToast": "Inspection draft deleted.",
+    "finalizeConfirmTitle": "Finalize & permanently lock this inspection?",
+    "finalizeConfirmDesc": "Once finalized, checklist items and photos cannot be edited or deleted so this report stays trustworthy as deposit deduction evidence.",
+    "deleteDraftConfirmTitle": "Delete inspection draft?",
+    "deleteDraftConfirmDesc": "This draft and all its uploaded photos will be permanently deleted.",
+    "photoPreview": "Photo Preview",
+    "comparisonTitle": "Move-In vs. Move-Out Comparison",
+    "deductFromDepositCta": "Record Deposit Deduction",
+    "finalizeMoveOutForDeductionHint": "Finalize the move-out inspection first to link a security deposit deduction as official evidence.",
+    "beforeShort": "Before",
+    "afterShort": "After",
+    "keysAndDepositTitle": "Held Deposit & Keys",
+    "notRecordedYet": "Not recorded yet",
+    "sideBySideItemsTitle": "Side-by-Side Condition & Photo Comparison",
+    "worsenedItemBadge": "Worsened",
+    "upgradeGate": {
+      "title": "Move-In & Move-Out Unit Inspections",
+      "description": "Document unit condition, utility meters, and photos at handover, compare before & after, and back deposit deductions with immutable evidence — included starting on Starter."
     }
   }
 }

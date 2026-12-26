@@ -103,6 +103,7 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
           'حتى 6 وحدات إيجارية عبر 3 عقارات',
           'التقارير المالية الستة كاملة + تصدير Excel و CSV',
           'إيصالات باسمك أو اسم مكتبك بدون شعار إيرادي',
+          'توثيق حالة الوحدة بالصور والعدادات (استلام وتسليم) ومقارنة قبل وبعد',
           'مساحة تخزين عقود وإيصالات 2 جيجابايت',
           'قريباً: تنبيهات البريد وسير عمل تجديد العقود',
         ],
@@ -184,6 +185,14 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
           {
             label: 'إيصالات باسمك أو اسم مكتبك بدون شعار إيرادي',
             values: { FREE: false, STARTER: true, PRO: true, BUSINESS: true },
+          },
+          {
+            label: 'توثيق حالة الوحدة بالصور وقراءات العدادات (استلام وتسليم + قبل/بعد)',
+            values: { FREE: false, STARTER: true, PRO: true, BUSINESS: true },
+          },
+          {
+            label: 'الزيادة السنوية التلقائية للإيجار وتنبيهاتها',
+            values: { FREE: true, STARTER: true, PRO: true, BUSINESS: true },
           },
           {
             label: 'تنبيهات مواعيد الدفع والمتأخرات داخل المنصة',
@@ -313,6 +322,7 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
           'Up to 6 active units across 3 properties',
           'All 6 financial reports + Excel (.xlsx) & CSV exports',
           'Custom business name on receipts (no Eirady badge)',
+          'Move-in & move-out unit inspections with photos, meters & before/after comparison',
           '2 GB contract & receipt storage',
           'Roadmap: Email reminders & lease renewal workflow',
         ],
@@ -394,6 +404,14 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
           {
             label: 'Custom business branding on tenant receipts',
             values: { FREE: false, STARTER: true, PRO: true, BUSINESS: true },
+          },
+          {
+            label: 'Move-in / move-out unit inspections with photos & before/after comparison',
+            values: { FREE: false, STARTER: true, PRO: true, BUSINESS: true },
+          },
+          {
+            label: 'Automatic annual / periodic rent escalation & reminders',
+            values: { FREE: true, STARTER: true, PRO: true, BUSINESS: true },
           },
           {
             label: 'Daily in-app due & overdue alerts',

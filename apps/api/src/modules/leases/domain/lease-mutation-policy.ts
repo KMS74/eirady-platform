@@ -20,6 +20,8 @@ export interface LeaseActivityDeps {
   scheduleCount: number;
   /** Currently held security deposit balance (as fixed-2 string) */
   heldDepositBalance: string;
+  /** Finalized move-in/move-out inspections linked to this lease */
+  finalizedInspectionsCount?: number;
 }
 
 export type LeaseDeletionBlockCode =
@@ -27,7 +29,8 @@ export type LeaseDeletionBlockCode =
   | 'HAS_PAYMENTS'
   | 'HAS_DEPOSITS'
   | 'HAS_AMENDMENTS'
-  | 'HAS_SCHEDULE_EDITS';
+  | 'HAS_SCHEDULE_EDITS'
+  | 'HAS_FINALIZED_INSPECTIONS';
 
 export type LeaseDeletionEvaluation =
   | { allowed: true }
@@ -86,6 +89,15 @@ export function evaluateLeaseDeletion(
           'Cannot delete an active lease whose rent schedules have manual edits or voids. Use early termination instead.',
       };
     }
+  }
+
+  if ((deps.finalizedInspectionsCount ?? 0) > 0) {
+    return {
+      allowed: false,
+      code: 'HAS_FINALIZED_INSPECTIONS',
+      message:
+        'Cannot delete a lease that has finalized unit handover inspections attached. Historical inspection evidence must be preserved.',
+    };
   }
 
   return { allowed: true };

@@ -239,6 +239,15 @@ export class CreateDepositTransactionDto {
   @IsOptional()
   @IsUUID()
   attachmentId?: string;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'Optional FINALIZED MOVE_OUT unit inspection ID backing a DEDUCTION transaction',
+  })
+  @IsOptional()
+  @IsUUID()
+  sourceInspectionId?: string;
 }
 
 export class ReverseDepositTransactionDto {

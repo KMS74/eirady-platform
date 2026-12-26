@@ -35,8 +35,10 @@ flowchart LR
   - **Plan Gating:** Included on all plans (`FREE`, `STARTER`, `PRO`, `BUSINESS`).
   - **Rounding:** Per-lease `RentRoundingMode` defaulting to `NEAREST_1` (`NEAREST_1`, `NEAREST_5`, `NEAREST_10`, `NONE`).
   - **Shared Engine:** Exact `BigInt` integer-piaster math in `packages/shared/src/rent-escalation.ts` shared by API schedule generation, notifications, and Web live previews.
-- **Phase 2 (Move-in/Move-out Unit Inspections):** ⏳ Planned next (target plans: `STARTER+`).
-- **Phase 3 (Maintenance Tickets):** ⏳ Planned after Phase 2 (target plans: `STARTER+`).
+- **Phase 2 (Move-in/Move-out Unit Inspections):** ✅ **Implemented** on branch `feature/unit-inspections` (migration `20261226171549_add_unit_inspections`).
+  - **Plan Gating:** `unitInspections` enabled on `STARTER`, `PRO`, and `BUSINESS` for mutations; read-only access preserved on `FREE` (ADR-013).
+  - **Key Decisions:** `MOVE_OUT` allowed on `ACTIVE`, `EXPIRED`, and `TERMINATED` leases; `MOVE_OUT` clones `MOVE_IN` custom items for 1-to-1 comparison; client-side photo compression (`<= 1600px`); immutable `FINALIZED` evidence lock; printable `@media print` handover sheet; linked `DepositTransaction.sourceInspectionId`.
+- **Phase 3 (Maintenance Tickets):** ⏳ Planned next (target plans: `STARTER+`).
 
 ---
 

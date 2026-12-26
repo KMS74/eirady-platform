@@ -455,9 +455,15 @@
     "reason": "سبب التعديل (عشان يفضل محفوظ)",
     "terminateTitle": "إنهاء العقد قبل ميعاده",
     "terminateDescription": "كل الشهور القديمة هتفضل محفوظة، والشهور الجاية اللي لسه ماتدفعتش بعد تاريخ الإنهاء هتتلغي تلقائياً.",
+    "terminateSuccessToast": "تم إنهاء العقد بنجاح. تقدر تسجّل محضر تسليم الوحدة دلوقتي.",
+    "terminateInspectCta": "سجّل محضر التسليم",
     "terminatedAt": "تاريخ إنهاء العقد",
     "schedulesSection": "مواعيد الإيجار الشهرية للعقد",
     "amendmentsSection": "سجل تعديلات سعر الإيجار",
+    "inspectionsTab": "الاستلام والتسليم",
+    "linkedInspectionEvidence": "مرتبط بمحضر التسليم",
+    "depositRecordedToast": "تم تسجيل حركة التأمين بنجاح.",
+    "depositLinkedInspectionHint": "سيتم ربط هذا الخصم رسمياً بمحضر تسليم الوحدة المعتمد كدليل توثيق.",
     "noAmendments": "مفيش أي تعديلات على سعر الإيجار للعقد ده.",
     "previousRent": "السعر السابق",
     "depositsSection": "مبلغ التأمين (منفصل عن حساب الإيجار)",
@@ -1095,6 +1101,7 @@
       "featureReportsExport": "تصدير التقارير إلى Excel (.xlsx) و CSV متاح بدءاً من الباقة الأساسية (Starter).",
       "featureReportsAll": "تقارير المصاريف وأرباح كل عقار وصافي الربح الشهري متاحة بدءاً من الباقة الأساسية (Starter).",
       "featureReceiptBranding": "تخصيص الإيصالات بالاسم التجاري متاح في الباقات المدفوعة.",
+      "featureUnitInspections": "توثيق حالة الوحدة بالصور وقراءات العدادات (استلام وتسليم) متاح بدايةً من باقة Starter.",
       "featureGeneric": "هذه الميزة غير متاحة في باقتك الحالية ({plan}).",
       "recommendedBadge": "موصى بها",
       "upToUnits": "حتى {count} وحدة نشطة",
@@ -1252,6 +1259,93 @@
       "conflictReplace": "إلغاء المعلق والانتقال للباقة الجديدة",
       "showExpiredToggle": "عرض المحاولات المنتهية ({count})",
       "hideExpiredToggle": "إخفاء المحاولات المنتهية ({count})"
+    }
+  },
+  "inspections": {
+    "backToLease": "العودة لتفاصيل العقد",
+    "types": {
+      "MOVE_IN": "محضر استلام الوحدة",
+      "MOVE_OUT": "محضر تسليم الوحدة"
+    },
+    "typeDescriptions": {
+      "MOVE_IN": "توثيق حالة الشقة والعدادات وقت دخول المستأجر",
+      "MOVE_OUT": "توثيق حالة الشقة والعدادات وقت مغادرة المستأجر"
+    },
+    "statuses": {
+      "DRAFT": "مسودة",
+      "FINALIZED": "معتمد ومثبّت"
+    },
+    "conditions": {
+      "GOOD": "سليم",
+      "FAIR": "متوسط",
+      "DAMAGED": "تالف",
+      "MISSING": "مفقود",
+      "NOT_APPLICABLE": "لا ينطبق"
+    },
+    "startCta": {
+      "MOVE_IN": "ابدأ محضر الاستلام",
+      "MOVE_OUT": "ابدأ محضر التسليم"
+    },
+    "emptyCardHint": {
+      "MOVE_IN": "سجّل حالة الشقة والعدادات والصور وقت دخول المستأجر عشان تضمن حقك وتمنع أي خلاف على التأمين بعدين.",
+      "MOVE_OUT": "سجّل حالة الشقة وقت التسليم عشان تقارنها بمحضر الاستلام وتعرف أي تلفيات أو فرق عدادات بوضوح."
+    },
+    "moveOutRequiresActiveLease": "لازم تفعّل العقد الأول قبل ما تسجّل محضر تسليم الوحدة.",
+    "continueDraft": "استكمل المسودة",
+    "viewReport": "عرض المحضر",
+    "inspectedAt": "تاريخ الفحص",
+    "photosCountLabel": "الصور المرفقة",
+    "metersShort": "قراءات العدادات",
+    "keysCount": "عدد المفاتيح",
+    "damagedOrMissingSummary": "يوجد {count} بنود بحالة تالف أو مفقود",
+    "comparisonBannerTitle": "مقارنة حالة الوحدة (قبل وبعد المستأجر)",
+    "comparisonBannerSubtitle": "قارن الصور والبنود وقراءات العدادات جنب بعض، وسجّل خصم التأمين بضغطة واحدة.",
+    "openComparison": "مقارنة قبل وبعد",
+    "worsenedCountBadge": "{count} بنود تضررت",
+    "noWorsenedBadge": "لا توجد تلفيات جديدة",
+    "printReport": "طباعة / حفظ PDF",
+    "finalizeAction": "اعتماد وتثبيت المحضر",
+    "deleteDraftAction": "حذف المسودة",
+    "finalizedBannerTitle": "محضر معتمد ومقفول كدليل توثيق دائم",
+    "finalizedBannerDesc": "تم اعتماد هذا المحضر بتاريخ {date} ولا يمكن تعديله أو حذف صوره للحفاظ على مصداقيته.",
+    "metersAndKeysTitle": "قراءات العدادات والمفاتيح والصور العامة",
+    "electricityMeter": "عداد الكهرباء",
+    "waterMeter": "عداد المياه",
+    "gasMeter": "عداد الغاز",
+    "generalNotes": "ملاحظات عامة",
+    "generalNotesPlaceholder": "أي ملاحظات إضافية عن حالة الوحدة أو اتفاقات التسليم...",
+    "generalPhotosLabel": "صور عامة للوحدة أو العدادات",
+    "addPhotos": "إضافة صور",
+    "checklistTitle": "قائمة فحص حالة الوحدة",
+    "checklistSubtitle": "حدّد حالة كل بند وأضف ملاحظاتك وصورك، أو أضف بنود مخصصة للأجهزة والفرش.",
+    "itemsCountLabel": "{count} بنود",
+    "itemNotesPlaceholder": "ملاحظة اختيارية (مثال: خدش بالباب، ريموت التكييف سليم...)",
+    "customItemPlaceholder": "أضف بند مخصص (مثال: ثلاجة شارب، سخان غاز، إنتركوم...)",
+    "addCustomItem": "إضافة بند",
+    "customItemAdded": "تمت إضافة البند المخصص بنجاح.",
+    "unsavedChangesHint": "لديك تعديلات غير محفوظة في المحضر.",
+    "savedToast": "تم حفظ بيانات المحضر بنجاح.",
+    "photosUploaded": "تم رفع وإرفاق {count} صور بنجاح.",
+    "photoDeleted": "تم حذف الصورة.",
+    "finalizedToast": "تم اعتماد وتثبيت المحضر نهائياً.",
+    "deletedToast": "تم حذف المسودة بنجاح.",
+    "finalizeConfirmTitle": "اعتماد وتثبيت المحضر نهائياً؟",
+    "finalizeConfirmDesc": "بعد الاعتماد لن تتمكن من تعديل البنود أو حذف الصور، ليظل المحضر دليلاً موثقاً ومعتمداً لخصومات التأمين.",
+    "deleteDraftConfirmTitle": "حذف مسودة المحضر؟",
+    "deleteDraftConfirmDesc": "سيتم حذف المسودة وكل الصور المرفقة بها نهائياً. يمكنك إنشاء محضر جديد في أي وقت.",
+    "photoPreview": "معاينة الصورة",
+    "comparisonTitle": "مقارنة الاستلام والتسليم",
+    "deductFromDepositCta": "تسجيل خصم من التأمين",
+    "finalizeMoveOutForDeductionHint": "اعتمِد محضر التسليم أولاً عشان تقدر تربط خصم التأمين به كدليل رسمي.",
+    "beforeShort": "قبل",
+    "afterShort": "بعد",
+    "keysAndDepositTitle": "التأمين المحتجز والمفاتيح",
+    "notRecordedYet": "لم يُسجّل بعد",
+    "sideBySideItemsTitle": "مقارنة البنود والصور (قبل / بعد)",
+    "worsenedItemBadge": "تضررت حالته",
+    "upgradeGate": {
+      "title": "توثيق حالة الوحدة بالصور (استلام وتسليم)",
+      "description": "سجّل حالة الشقة والعدادات والصور وقت دخول وخروج المستأجر، وقارنها قبل وبعد لربط أي تلفيات بخصم التأمين — متاحة بداية من باقة Starter."
     }
   }
 }

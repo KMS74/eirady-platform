@@ -216,6 +216,7 @@ export interface RecordDepositPayload {
   referenceNumber?: string;
   reason?: string;
   attachmentId?: string;
+  sourceInspectionId?: string;
 }
 
 export function useRecordDeposit() {
@@ -234,6 +235,7 @@ export function useRecordDeposit() {
       }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['leases'] });
+      void queryClient.invalidateQueries({ queryKey: ['inspections'] });
     },
   });
 }

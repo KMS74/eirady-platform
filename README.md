@@ -29,6 +29,7 @@ docker/
 - **Row-Level Concurrency Locking**: Payment creation and lease-credit allocations acquire `SELECT ... FOR UPDATE` locks inside PostgreSQL transactions to prevent double-allocation races.
 - **Automatic Oldest-First (FIFO) & Manual Allocations**: Partial payments, lump-sum transfers, and advance overpayments split cleanly across open schedules while storing surplus as lease-scoped credit.
 - **Automatic Annual & Periodic Rent Escalation (`الزيادة السنوية`)**: Configurable percentage (`%`) or fixed EGP increases on multi-year leases with Egyptian rounding (`NEAREST_1`, `NEAREST_5`, `NEAREST_10`, or exact), live step previews powered by shared exact integer-piaster math (`@pms/shared`), clean rebasing on manual `RentAmendment` records, and 30-day advance `RENT_ESCALATION_UPCOMING` alerts.
+- **Move-in / Move-out Unit Inspections (`توثيق حالة الوحدة`)**: Mobile-friendly handover checklists (9 Egyptian rental areas + custom items), electricity/water/gas meter readings, client-side compressed multi-photo uploads (`INSPECTION`), immutable `FINALIZED` locking, side-by-side before/after comparison, printable PDF sheets, and 1-click evidence linking to `DepositTransaction` deductions (`Starter+`, with read-only soft-downgrade continuity).
 - **Isolated Security Deposits**: `DepositTransaction` records (`COLLECTION`, `DEDUCTION`, `REFUND`, `REVERSAL`) are strictly excluded from rental income, cash collection, and net profit reports.
 - **Lease-Derived Occupancy**: Unit occupancy (`OCCUPIED` / `VACANT`) is derived deterministically from active lease dates, backed by PostgreSQL `btree_gist` overlap exclusion constraints.
 - **Strict Owner Isolation**: Every query and mutation scopes to the authenticated landlord (`@CurrentOwner()`), reinforced by composite `(id, owner_id)` database foreign keys.
@@ -89,8 +90,9 @@ pnpm dev
 ```bash
 pnpm typecheck     # Strict TypeScript check across shared, api, web
 pnpm lint          # ESLint across all packages
-pnpm test          # Backend unit tests (37 suites, 185 tests)
-pnpm test:e2e      # PostgreSQL + S3 E2E suites (7 suites incl. billing, concurrency & launch readiness)
+pnpm test          # Backend unit tests (40 suites, 198 tests)
+pnpm test:e2e      # Backend PostgreSQL + S3 E2E suites (8 suites incl. inspections, billing & concurrency)
+pnpm test:e2e:web  # Playwright Chromium browser E2E suite (Unit Inspections handover, comparison & deposit link)
 pnpm build         # Full production build across shared, api, web
 ```
 
@@ -135,7 +137,7 @@ All architecture, planning, decision records, and deployment guides live in [`do
 
 - [docs/PROJECT_CONTEXT.md](./docs/PROJECT_CONTEXT.md) — Product positioning, stack, monorepo structure, domain rules, and financial invariants
 - [docs/IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md) — Milestone delivery tracker (Phases 0–8)
-- [docs/TECHNICAL_DECISIONS.md](./docs/TECHNICAL_DECISIONS.md) — Architecture Decision Records (`ADR-001` through `ADR-018`)
-- [docs/owner_ops_features_plan.md](./docs/owner_ops_features_plan.md) — Phased spec for Annual Rent Escalation (implemented), Move-in/Move-out Inspections, and Maintenance Tickets
+- [docs/TECHNICAL_DECISIONS.md](./docs/TECHNICAL_DECISIONS.md) — Architecture Decision Records (`ADR-001` through `ADR-019`)
+- [docs/owner_ops_features_plan.md](./docs/owner_ops_features_plan.md) — Phased spec for Annual Rent Escalation (implemented), Move-in/Move-out Inspections (implemented), and Maintenance Tickets
 - [docs/product_enhancements_backlog.md](./docs/product_enhancements_backlog.md) — Prioritized product backlog & Egyptian-market roadmap
 - [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) — Production deployment runbook, environment matrix, rollback, and zero-card serverless option
