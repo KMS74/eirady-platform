@@ -100,6 +100,7 @@ export default function InspectionComparisonPage() {
     totalEstimatedRepair > heldDeposit
       ? (totalEstimatedRepair - heldDeposit).toFixed(2)
       : null;
+  const flowArrow = locale === 'ar' ? '←' : '→';
 
   const meterCards = [
     { key: 'electricity', label: t('electricityMeter'), unit: 'kWh', data: data.meters.electricity },
@@ -224,7 +225,7 @@ export default function InspectionComparisonPage() {
               {formatEgp(data.heldDepositBalance, locale)}
             </div>
             <p className="text-[11px] text-muted-foreground tabular-nums">
-              {t('keysCount')}: {data.keysDelta.moveIn ?? '—'} →{' '}
+              {t('keysCount')}: {data.keysDelta.moveIn ?? '—'} {flowArrow}{' '}
               {data.keysDelta.moveOut ?? '—'}
               {data.keysDelta.delta !== null && data.keysDelta.delta < 0
                 ? ` (${data.keysDelta.delta})`
@@ -311,7 +312,7 @@ export default function InspectionComparisonPage() {
                       {card.moveInHandedOver
                         ? `✓ ${t('beforeShort')}`
                         : `✗ ${t('beforeShort')}`}{' '}
-                      →{' '}
+                      {flowArrow}{' '}
                       {card.moveOutHandedOver
                         ? `✓ ${t('afterShort')}`
                         : `✗ ${t('afterShort')}`}

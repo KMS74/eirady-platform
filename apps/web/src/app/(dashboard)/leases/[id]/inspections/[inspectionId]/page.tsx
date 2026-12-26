@@ -184,6 +184,7 @@ export default function InspectionDetailPage() {
   const [shareOpen, setShareOpen] = React.useState(false);
 
   const hydratedSignatureRef = React.useRef<string | null>(null);
+  const isSavingRef = React.useRef(false);
 
   const toDraftItems = React.useCallback(
     (sourceItems: NonNullable<typeof inspection>['items']): EditableItemDraft[] =>
@@ -218,7 +219,7 @@ export default function InspectionDetailPage() {
   );
 
   React.useEffect(() => {
-    if (!inspection) return;
+    if (!inspection || isSavingRef.current) return;
     const signature = `${inspection.id}:${inspection.updatedAt}:${inspection.status}:${inspection.revisionNumber}:${inspection.items.length}:${inspection.photosCount}:${inspection.addendumsCount}`;
     if (hydratedSignatureRef.current === signature) return;
 
@@ -265,39 +266,43 @@ export default function InspectionDetailPage() {
 
   const handleSave = async (): Promise<boolean> => {
     if (!inspection || !isDraft) return true;
+    const itemsSnapshot = toUpsertPayload(items);
+    isSavingRef.current = true;
     try {
-      await updateMutation.mutateAsync({
-        inspectionId: inspection.id,
-        payload: {
-          inspectedAt: inspectedAt || undefined,
-          electricityMeter: parseNullableNumber(electricityMeter),
-          waterMeter: parseNullableNumber(waterMeter),
-          gasMeter: parseNullableNumber(gasMeter),
-          electricityCardBalance: parseNullableNumber(electricityCardBalance),
-          waterCardBalance: parseNullableNumber(waterCardBalance),
-          gasCardBalance: parseNullableNumber(gasCardBalance),
-          electricityCardHandedOver:
-            electricityCardHandedOver || electricityCardBalance.trim()
-              ? electricityCardHandedOver
+      await Promise.all([
+        updateMutation.mutateAsync({
+          inspectionId: inspection.id,
+          payload: {
+            inspectedAt: inspectedAt || undefined,
+            electricityMeter: parseNullableNumber(electricityMeter),
+            waterMeter: parseNullableNumber(waterMeter),
+            gasMeter: parseNullableNumber(gasMeter),
+            electricityCardBalance: parseNullableNumber(electricityCardBalance),
+            waterCardBalance: parseNullableNumber(waterCardBalance),
+            gasCardBalance: parseNullableNumber(gasCardBalance),
+            electricityCardHandedOver:
+              electricityCardHandedOver || electricityCardBalance.trim()
+                ? electricityCardHandedOver
+                : null,
+            waterCardHandedOver:
+              waterCardHandedOver || waterCardBalance.trim()
+                ? waterCardHandedOver
+                : null,
+            gasCardHandedOver:
+              gasCardHandedOver || gasCardBalance.trim()
+                ? gasCardHandedOver
+                : null,
+            keysCount: keysCount.trim()
+              ? Math.max(0, Math.min(100, Number.parseInt(keysCount, 10) || 0))
               : null,
-          waterCardHandedOver:
-            waterCardHandedOver || waterCardBalance.trim()
-              ? waterCardHandedOver
-              : null,
-          gasCardHandedOver:
-            gasCardHandedOver || gasCardBalance.trim()
-              ? gasCardHandedOver
-              : null,
-          keysCount: keysCount.trim()
-            ? Math.max(0, Math.min(100, Number.parseInt(keysCount, 10) || 0))
-            : null,
-          generalNotes: generalNotes.trim() || null,
-        },
-      });
-      await upsertItemsMutation.mutateAsync({
-        inspectionId: inspection.id,
-        items: toUpsertPayload(items),
-      });
+            generalNotes: generalNotes.trim() || null,
+          },
+        }),
+        upsertItemsMutation.mutateAsync({
+          inspectionId: inspection.id,
+          items: itemsSnapshot,
+        }),
+      ]);
       setIsDirty(false);
       setEditingAreaKey(null);
       toast.success(t('savedToast'));
@@ -305,6 +310,8 @@ export default function InspectionDetailPage() {
     } catch (error) {
       toast.error(localizeApiError(error, locale));
       return false;
+    } finally {
+      isSavingRef.current = false;
     }
   };
 
