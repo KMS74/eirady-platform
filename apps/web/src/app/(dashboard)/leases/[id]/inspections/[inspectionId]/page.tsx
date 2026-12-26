@@ -23,6 +23,9 @@ import {
   Camera,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  CreditCard,
   FilePlus2,
   Gauge,
   History,
@@ -34,6 +37,7 @@ import {
   Printer,
   RotateCcw,
   Save,
+  Share2,
   Trash2,
   X,
 } from 'lucide-react';
@@ -83,6 +87,7 @@ import {
   PrintableSignatureBlock,
   ReopenInspectionDialog,
 } from '@/features/inspections/inspection-audit-dialogs';
+import { ShareInspectionDialog } from '@/features/inspections/share-inspection-dialog';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { cn, formatCairoDate, formatEgp } from '@/lib/utils';
 
@@ -149,6 +154,15 @@ export default function InspectionDetailPage() {
   const [electricityMeter, setElectricityMeter] = React.useState('');
   const [waterMeter, setWaterMeter] = React.useState('');
   const [gasMeter, setGasMeter] = React.useState('');
+  const [electricityCardBalance, setElectricityCardBalance] =
+    React.useState('');
+  const [waterCardBalance, setWaterCardBalance] = React.useState('');
+  const [gasCardBalance, setGasCardBalance] = React.useState('');
+  const [electricityCardHandedOver, setElectricityCardHandedOver] =
+    React.useState(false);
+  const [waterCardHandedOver, setWaterCardHandedOver] = React.useState(false);
+  const [gasCardHandedOver, setGasCardHandedOver] = React.useState(false);
+  const [prepaidOpen, setPrepaidOpen] = React.useState(false);
   const [keysCount, setKeysCount] = React.useState('');
   const [generalNotes, setGeneralNotes] = React.useState('');
   const [items, setItems] = React.useState<EditableItemDraft[]>([]);
@@ -167,6 +181,7 @@ export default function InspectionDetailPage() {
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [reopenOpen, setReopenOpen] = React.useState(false);
   const [addendumOpen, setAddendumOpen] = React.useState(false);
+  const [shareOpen, setShareOpen] = React.useState(false);
 
   const hydratedSignatureRef = React.useRef<string | null>(null);
 
@@ -223,6 +238,21 @@ export default function InspectionDetailPage() {
     setElectricityMeter(inspection.electricityMeter ?? '');
     setWaterMeter(inspection.waterMeter ?? '');
     setGasMeter(inspection.gasMeter ?? '');
+    setElectricityCardBalance(inspection.electricityCardBalance ?? '');
+    setWaterCardBalance(inspection.waterCardBalance ?? '');
+    setGasCardBalance(inspection.gasCardBalance ?? '');
+    setElectricityCardHandedOver(Boolean(inspection.electricityCardHandedOver));
+    setWaterCardHandedOver(Boolean(inspection.waterCardHandedOver));
+    setGasCardHandedOver(Boolean(inspection.gasCardHandedOver));
+    const hasAnyPrepaid = Boolean(
+      inspection.electricityCardBalance !== null ||
+        inspection.waterCardBalance !== null ||
+        inspection.gasCardBalance !== null ||
+        inspection.electricityCardHandedOver ||
+        inspection.waterCardHandedOver ||
+        inspection.gasCardHandedOver,
+    );
+    if (hasAnyPrepaid) setPrepaidOpen(true);
     setKeysCount(
       inspection.keysCount !== null ? String(inspection.keysCount) : '',
     );
@@ -243,6 +273,21 @@ export default function InspectionDetailPage() {
           electricityMeter: parseNullableNumber(electricityMeter),
           waterMeter: parseNullableNumber(waterMeter),
           gasMeter: parseNullableNumber(gasMeter),
+          electricityCardBalance: parseNullableNumber(electricityCardBalance),
+          waterCardBalance: parseNullableNumber(waterCardBalance),
+          gasCardBalance: parseNullableNumber(gasCardBalance),
+          electricityCardHandedOver:
+            electricityCardHandedOver || electricityCardBalance.trim()
+              ? electricityCardHandedOver
+              : null,
+          waterCardHandedOver:
+            waterCardHandedOver || waterCardBalance.trim()
+              ? waterCardHandedOver
+              : null,
+          gasCardHandedOver:
+            gasCardHandedOver || gasCardBalance.trim()
+              ? gasCardHandedOver
+              : null,
           keysCount: keysCount.trim()
             ? Math.max(0, Math.min(100, Number.parseInt(keysCount, 10) || 0))
             : null,
@@ -533,24 +578,75 @@ export default function InspectionDetailPage() {
               ) : null}
             </>
           ) : (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={!inspection.canReopen}
-              title={
-                !inspection.canReopen
-                  ? t('reopenBlockedByDeduction')
-                  : undefined
-              }
-              onClick={() => setReopenOpen(true)}
-            >
-              <RotateCcw className="size-4" />
-              <span>{t('reopenAction')}</span>
-            </Button>
+            <>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setShareOpen(true)}
+              >
+                <Share2 className="size-4" />
+                <span>{t('shareAction')}</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!inspection.canReopen}
+                title={
+                  !inspection.canReopen
+                    ? inspection.tenantSignedAt
+                      ? t('reopenBlockedByTenantSign')
+                      : t('reopenBlockedByDeduction')
+                    : undefined
+                }
+                onClick={() => setReopenOpen(true)}
+              >
+                <RotateCcw className="size-4" />
+                <span>{t('reopenAction')}</span>
+              </Button>
+            </>
           )}
         </div>
       </div>
+
+      {/* Tenant Digital Sign-Off Banner */}
+      {inspection.tenantSignedAt ? (
+        <div className="flex flex-col gap-2.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-900 sm:flex-row sm:items-center sm:justify-between dark:text-emerald-200">
+          <div className="flex items-start gap-2.5">
+            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            <div className="space-y-0.5">
+              <p className="font-semibold">
+                {t('tenantSignedBannerTitle', {
+                  name: inspection.tenantSignerName ?? inspection.tenantName,
+                })}
+              </p>
+              <p className="opacity-90">
+                {t('tenantSignedDateLabel', {
+                  date: formatCairoDate(
+                    inspection.tenantSignedAt.slice(0, 10),
+                    locale,
+                  ),
+                })}
+              </p>
+              {inspection.tenantSignoffComment ? (
+                <p className="pt-0.5 italic">
+                  “{inspection.tenantSignoffComment}”
+                </p>
+              ) : null}
+            </div>
+          </div>
+          {inspection.tenantSignatureUrl ? (
+            <div className="w-40 shrink-0 overflow-hidden rounded-lg border border-emerald-500/30 bg-white p-1.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={inspection.tenantSignatureUrl}
+                alt={inspection.tenantSignerName ?? inspection.tenantName}
+                className="h-12 w-full object-contain"
+              />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       {/* Revision / Amendment Audit Stamp */}
       {inspection.revisionNumber > 1 && inspection.lastReopenReason ? (
@@ -720,6 +816,108 @@ export default function InspectionDetailPage() {
               </InputGroup>
             </div>
           </div>
+
+          {/* Collapsible Prepaid Utility Cards (Optional — common in modern Egyptian compounds) */}
+          {isDraft ||
+          electricityCardBalance ||
+          waterCardBalance ||
+          gasCardBalance ||
+          electricityCardHandedOver ||
+          waterCardHandedOver ||
+          gasCardHandedOver ? (
+            <div className="rounded-xl border border-border/70 bg-muted/20 p-3">
+              <button
+                type="button"
+                onClick={() => setPrepaidOpen((v) => !v)}
+                className="flex w-full items-center justify-between gap-2 text-xs font-semibold text-foreground"
+              >
+                <span className="flex items-center gap-1.5">
+                  <CreditCard className="size-3.5 text-brand" />
+                  <span>{t('prepaidCardsToggle')}</span>
+                </span>
+                {prepaidOpen ? (
+                  <ChevronUp className="size-4 text-muted-foreground print:hidden" />
+                ) : (
+                  <ChevronDown className="size-4 text-muted-foreground print:hidden" />
+                )}
+              </button>
+
+              {prepaidOpen ? (
+                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                  {[
+                    {
+                      id: 'prepaid-electricity',
+                      label: t('electricityCardBalance'),
+                      balance: electricityCardBalance,
+                      setBalance: setElectricityCardBalance,
+                      handed: electricityCardHandedOver,
+                      setHanded: setElectricityCardHandedOver,
+                    },
+                    {
+                      id: 'prepaid-water',
+                      label: t('waterCardBalance'),
+                      balance: waterCardBalance,
+                      setBalance: setWaterCardBalance,
+                      handed: waterCardHandedOver,
+                      setHanded: setWaterCardHandedOver,
+                    },
+                    {
+                      id: 'prepaid-gas',
+                      label: t('gasCardBalance'),
+                      balance: gasCardBalance,
+                      setBalance: setGasCardBalance,
+                      handed: gasCardHandedOver,
+                      setHanded: setGasCardHandedOver,
+                    },
+                  ].map((card) => (
+                    <div
+                      key={card.id}
+                      className="flex flex-col gap-2 rounded-lg border border-border/60 bg-card/80 p-2.5"
+                    >
+                      <Label htmlFor={card.id} className="text-[11px]">
+                        {card.label}
+                      </Label>
+                      <InputGroup className="h-8">
+                        <InputGroupInput
+                          id={card.id}
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          dir="ltr"
+                          disabled={!isDraft}
+                          value={card.balance}
+                          onChange={(e) => {
+                            card.setBalance(e.target.value);
+                            setIsDirty(true);
+                          }}
+                          placeholder="0.00"
+                          className="h-8 text-xs tabular-nums rtl:text-right"
+                        />
+                        <InputGroupAddon align="inline-end">
+                          <InputGroupText className="text-[11px]">
+                            {tApp('currencyCode')}
+                          </InputGroupText>
+                        </InputGroupAddon>
+                      </InputGroup>
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-muted-foreground">
+                        <input
+                          type="checkbox"
+                          disabled={!isDraft}
+                          checked={card.handed}
+                          onChange={(e) => {
+                            card.setHanded(e.target.checked);
+                            setIsDirty(true);
+                          }}
+                          className="size-3.5 rounded border-input accent-brand"
+                        />
+                        <span>{t('cardHandedOver')}</span>
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="general-notes" className="text-xs">
@@ -1434,7 +1632,12 @@ export default function InspectionDetailPage() {
         </Card>
       ) : null}
 
-      <PrintableSignatureBlock tenantName={inspection.tenantName} />
+      <PrintableSignatureBlock
+        tenantName={inspection.tenantName}
+        tenantSignatureUrl={inspection.tenantSignatureUrl}
+        tenantSignerName={inspection.tenantSignerName}
+        tenantSignedAt={inspection.tenantSignedAt}
+      />
 
       {/* Bottom Sticky Save Bar on Mobile when dirty */}
       {isDraft && isDirty ? (
@@ -1473,6 +1676,12 @@ export default function InspectionDetailPage() {
         open={addendumOpen}
         onOpenChange={setAddendumOpen}
         inspectionId={inspection.id}
+      />
+
+      <ShareInspectionDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        inspection={inspection}
       />
 
       <ConfirmActionDialog

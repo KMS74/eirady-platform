@@ -20,8 +20,15 @@ export interface CreateInspectionPayload {
   electricityMeter?: number | null;
   waterMeter?: number | null;
   gasMeter?: number | null;
+  electricityCardBalance?: number | null;
+  waterCardBalance?: number | null;
+  gasCardBalance?: number | null;
+  electricityCardHandedOver?: boolean | null;
+  waterCardHandedOver?: boolean | null;
+  gasCardHandedOver?: boolean | null;
   keysCount?: number | null;
   generalNotes?: string | null;
+  cloneFromPreviousUnitInspection?: boolean;
 }
 
 export interface UpdateInspectionPayload {
@@ -29,6 +36,12 @@ export interface UpdateInspectionPayload {
   electricityMeter?: number | null;
   waterMeter?: number | null;
   gasMeter?: number | null;
+  electricityCardBalance?: number | null;
+  waterCardBalance?: number | null;
+  gasCardBalance?: number | null;
+  electricityCardHandedOver?: boolean | null;
+  waterCardHandedOver?: boolean | null;
+  gasCardHandedOver?: boolean | null;
   keysCount?: number | null;
   generalNotes?: string | null;
 }
@@ -252,6 +265,35 @@ export function useCreateInspectionAddendum() {
         },
       );
     },
+    onSuccess: invalidate,
+  });
+}
+
+export function useCreateInspectionShareLink() {
+  const invalidate = useInvalidateInspections();
+  return useMutation({
+    mutationFn: ({
+      inspectionId,
+      expiresInDays = 14,
+    }: {
+      inspectionId: string;
+      expiresInDays?: number;
+    }) =>
+      apiFetch<UnitInspectionDetailDto>(`/inspections/${inspectionId}/share`, {
+        method: 'POST',
+        body: { expiresInDays },
+      }),
+    onSuccess: invalidate,
+  });
+}
+
+export function useRevokeInspectionShareLink() {
+  const invalidate = useInvalidateInspections();
+  return useMutation({
+    mutationFn: (inspectionId: string) =>
+      apiFetch<UnitInspectionDetailDto>(`/inspections/${inspectionId}/share`, {
+        method: 'DELETE',
+      }),
     onSuccess: invalidate,
   });
 }

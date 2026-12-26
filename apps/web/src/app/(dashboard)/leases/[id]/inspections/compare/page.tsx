@@ -15,6 +15,7 @@ import {
   ArrowLeftRight,
   ArrowRight,
   CheckCircle2,
+  CreditCard,
   Gauge,
   KeyRound,
   Printer,
@@ -252,6 +253,76 @@ export default function InspectionComparisonPage() {
           </span>
         </div>
       ) : null}
+
+      {/* Prepaid Utility Cards Comparison (shown only if any prepaid card data logged) */}
+      {(() => {
+        const prepaidRows = [
+          {
+            key: 'electricity',
+            label: t('electricityCardBalance'),
+            card: data.prepaidCards.electricity,
+          },
+          {
+            key: 'water',
+            label: t('waterCardBalance'),
+            card: data.prepaidCards.water,
+          },
+          {
+            key: 'gas',
+            label: t('gasCardBalance'),
+            card: data.prepaidCards.gas,
+          },
+        ].filter(
+          (r) =>
+            r.card.moveInBalance !== null ||
+            r.card.moveOutBalance !== null ||
+            r.card.moveInHandedOver !== null ||
+            r.card.moveOutHandedOver !== null,
+        );
+        if (prepaidRows.length === 0) return null;
+        return (
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="flex items-center gap-2 text-sm">
+                <CreditCard className="size-4 text-brand" />
+                <span>{t('prepaidCardsTitle')}</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-3 sm:grid-cols-3">
+              {prepaidRows.map(({ key, label, card }) => (
+                <div
+                  key={key}
+                  className="flex flex-col gap-1 rounded-xl border border-border/70 bg-muted/25 p-3 text-xs"
+                >
+                  <span className="font-semibold text-foreground">{label}</span>
+                  <span className="text-muted-foreground tabular-nums">
+                    {t('beforeShort')}:{' '}
+                    {card.moveInBalance !== null
+                      ? formatEgp(card.moveInBalance, locale)
+                      : '—'}{' '}
+                    • {t('afterShort')}:{' '}
+                    {card.moveOutBalance !== null
+                      ? formatEgp(card.moveOutBalance, locale)
+                      : '—'}
+                  </span>
+                  {card.moveInHandedOver !== null ||
+                  card.moveOutHandedOver !== null ? (
+                    <span className="text-[11px] text-muted-foreground">
+                      {card.moveInHandedOver
+                        ? `✓ ${t('beforeShort')}`
+                        : `✗ ${t('beforeShort')}`}{' '}
+                      →{' '}
+                      {card.moveOutHandedOver
+                        ? `✓ ${t('afterShort')}`
+                        : `✗ ${t('afterShort')}`}
+                    </span>
+                  ) : null}
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        );
+      })()}
 
       {/* Inspection Dates Header */}
       <div className="grid gap-3 sm:grid-cols-2">

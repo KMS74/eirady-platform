@@ -217,6 +217,19 @@ const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
     message: 'يرجى كتابة سبب التعديل (5 أحرف على الأقل).',
   },
   {
+    pattern: /cannot reopen an inspection after the tenant has digitally signed/i,
+    message:
+      'لا يمكن إعادة فتح المحضر بعد توقيع المستأجر إلكترونياً؛ يمكنك إضافة ملحق بعد الاعتماد بدلاً من ذلك.',
+  },
+  {
+    pattern: /finalize the inspection first before generating a tenant share link/i,
+    message: 'اعتمِد المحضر أولاً قبل إنشاء رابط المشاركة للمستأجر.',
+  },
+  {
+    pattern: /already been signed by the tenant/i,
+    message: 'تم توقيع هذا المحضر من المستأجر بالفعل.',
+  },
+  {
     pattern: /cannot change the tenant on a lease that already has security deposit transactions/i,
     message: 'لا يمكن تغيير المستأجر على عقد يحتوي على حركات تأمين مسجلة.',
   },
