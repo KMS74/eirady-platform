@@ -510,26 +510,31 @@ model DepositTransaction {
 }
 
 model UnitInspection {
-  id               String           @id @default(uuid()) @db.Uuid
-  ownerId          String           @map("owner_id") @db.Uuid
-  unitId           String           @map("unit_id") @db.Uuid
-  leaseId          String           @map("lease_id") @db.Uuid
-  type             InspectionType
-  status           InspectionStatus @default(DRAFT)
-  inspectedAt      DateTime         @map("inspected_at") @db.Date
-  electricityMeter Decimal?         @map("electricity_meter") @db.Decimal(14, 2)
-  waterMeter       Decimal?         @map("water_meter") @db.Decimal(14, 2)
-  gasMeter         Decimal?         @map("gas_meter") @db.Decimal(14, 2)
-  keysCount        Int?             @map("keys_count")
-  generalNotes     String?          @map("general_notes") @db.Text
-  finalizedAt      DateTime?        @map("finalized_at") @db.Timestamptz(3)
-  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id                  String           @id @default(uuid()) @db.Uuid
+  ownerId             String           @map("owner_id") @db.Uuid
+  unitId              String           @map("unit_id") @db.Uuid
+  leaseId             String           @map("lease_id") @db.Uuid
+  type                InspectionType
+  status              InspectionStatus @default(DRAFT)
+  inspectedAt         DateTime         @map("inspected_at") @db.Date
+  electricityMeter    Decimal?         @map("electricity_meter") @db.Decimal(14, 2)
+  waterMeter          Decimal?         @map("water_meter") @db.Decimal(14, 2)
+  gasMeter            Decimal?         @map("gas_meter") @db.Decimal(14, 2)
+  keysCount           Int?             @map("keys_count")
+  generalNotes        String?          @map("general_notes") @db.Text
+  finalizedAt         DateTime?        @map("finalized_at") @db.Timestamptz(3)
+  revisionNumber      Int              @default(1) @map("revision_number")
+  originalFinalizedAt DateTime?        @map("original_finalized_at") @db.Timestamptz(3)
+  lastReopenedAt      DateTime?        @map("last_reopened_at") @db.Timestamptz(3)
+  lastReopenReason    String?          @map("last_reopen_reason") @db.Text
+  createdAt           DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   owner      User                 @relation(fields: [ownerId], references: [id], onDelete: Restrict)
   unit       Unit                 @relation(fields: [unitId, ownerId], references: [id, ownerId], onDelete: Restrict)
   lease      Lease                @relation(fields: [leaseId, ownerId], references: [id, ownerId], onDelete: Restrict)
   items      InspectionItem[]
+  addendums  InspectionAddendum[]
   photos     Attachment[]         @relation("InspectionPhotos")
   deductions DepositTransaction[] @relation("InspectionDeductions")
 
@@ -540,14 +545,17 @@ model UnitInspection {
 }
 
 model InspectionItem {
-  id           String        @id @default(uuid()) @db.Uuid
-  ownerId      String        @map("owner_id") @db.Uuid
-  inspectionId String        @map("inspection_id") @db.Uuid
-  areaKey      String        @map("area_key") @db.VarChar(60)
-  label        String        @map("label") @db.VarChar(120)
-  condition    ItemCondition @default(GOOD)
-  notes        String?       @db.Text
-  sortOrder    Int           @default(0) @map("sort_order")
+  id                  String        @id @default(uuid()) @db.Uuid
+  ownerId             String        @map("owner_id") @db.Uuid
+  inspectionId        String        @map("inspection_id") @db.Uuid
+  areaKey             String        @map("area_key") @db.VarChar(60)
+  label               String        @map("label") @db.VarChar(120)
+  condition           ItemCondition @default(GOOD)
+  notes               String?       @db.Text
+  quantity            Int?
+  room                String?       @db.VarChar(80)
+  estimatedRepairCost Decimal?      @map("estimated_repair_cost") @db.Decimal(14, 2)
+  sortOrder           Int           @default(0) @map("sort_order")
 
   inspection UnitInspection @relation(fields: [inspectionId, ownerId], references: [id, ownerId], onDelete: Cascade)
   photos     Attachment[]   @relation("InspectionItemPhotos")
@@ -556,6 +564,21 @@ model InspectionItem {
   @@unique([inspectionId, areaKey])
   @@index([inspectionId, sortOrder])
   @@map("inspection_items")
+}
+
+model InspectionAddendum {
+  id           String   @id @default(uuid()) @db.Uuid
+  ownerId      String   @map("owner_id") @db.Uuid
+  inspectionId String   @map("inspection_id") @db.Uuid
+  note         String   @db.Text
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  inspection UnitInspection @relation(fields: [inspectionId, ownerId], references: [id, ownerId], onDelete: Cascade)
+  photos     Attachment[]   @relation("InspectionAddendumPhotos")
+
+  @@unique([id, ownerId])
+  @@index([inspectionId, createdAt])
+  @@map("inspection_addendums")
 }
 
 model Expense {
@@ -602,15 +625,17 @@ model Attachment {
   sizeBytes        Int                  @map("size_bytes")
   storageBucket    String               @map("storage_bucket") @db.VarChar(120)
   storageKey       String               @map("storage_key") @db.VarChar(500)
-  checksumSha256   String?              @map("checksum_sha256") @db.VarChar(64)
-  inspectionId     String?              @map("inspection_id") @db.Uuid
-  inspectionItemId String?              @map("inspection_item_id") @db.Uuid
-  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  checksumSha256       String?              @map("checksum_sha256") @db.VarChar(64)
+  inspectionId         String?              @map("inspection_id") @db.Uuid
+  inspectionItemId     String?              @map("inspection_item_id") @db.Uuid
+  inspectionAddendumId String?              @map("inspection_addendum_id") @db.Uuid
+  createdAt            DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
 
   owner               User                 @relation("OwnerAttachments", fields: [ownerId], references: [id], onDelete: Restrict)
   uploadedBy          User                 @relation("UploadedByAttachments", fields: [uploadedByUserId], references: [id], onDelete: Restrict)
   inspection          UnitInspection?      @relation("InspectionPhotos", fields: [inspectionId], references: [id], onDelete: SetNull)
   inspectionItem      InspectionItem?      @relation("InspectionItemPhotos", fields: [inspectionItemId], references: [id], onDelete: SetNull)
+  inspectionAddendum  InspectionAddendum?  @relation("InspectionAddendumPhotos", fields: [inspectionAddendumId], references: [id], onDelete: SetNull)
   leases              Lease[]              @relation("LeaseContractAttachment")
   payments            Payment[]            @relation("PaymentReceiptAttachment")
   depositTransactions DepositTransaction[] @relation("DepositAttachment")
@@ -621,6 +646,7 @@ model Attachment {
   @@index([ownerId, entityType])
   @@index([inspectionId])
   @@index([inspectionItemId])
+  @@index([inspectionAddendumId])
   @@map("attachments")
 }
 

@@ -87,3 +87,75 @@ export function evaluateInspectionFinalize(params: {
 
   return { allowed: true };
 }
+
+/**
+ * Pure policy checking whether a finalized inspection can be reopened for a reason-stamped correction.
+ */
+export function evaluateInspectionReopen(params: {
+  status: InspectionStatusValue;
+  postedDeductionsCount: number;
+}): InspectionPolicyResult {
+  if (params.status !== InspectionStatus.FINALIZED) {
+    return {
+      allowed: false,
+      code: 'INSPECTION_NOT_FINALIZED',
+      message: 'Only finalized inspections can be reopened for correction',
+    };
+  }
+
+  if (params.postedDeductionsCount > 0) {
+    return {
+      allowed: false,
+      code: 'INSPECTION_HAS_LINKED_DEDUCTION',
+      message:
+        'Cannot reopen an inspection linked to a posted deposit deduction; add a post-finalization addendum instead',
+    };
+  }
+
+  return { allowed: true };
+}
+
+/**
+ * Pure policy checking whether a post-finalization append-only addendum can be added.
+ */
+export function evaluateInspectionAddendum(
+  status: InspectionStatusValue,
+): InspectionPolicyResult {
+  if (status !== InspectionStatus.FINALIZED) {
+    return {
+      allowed: false,
+      code: 'INSPECTION_NOT_FINALIZED',
+      message: 'Addendums can only be appended to finalized inspections',
+    };
+  }
+  return { allowed: true };
+}
+
+/**
+ * Pure policy checking whether an inspection can be hard-deleted.
+ * Previously finalized inspections (reopened for correction) cannot be erased from audit history.
+ */
+export function evaluateInspectionDelete(params: {
+  status: InspectionStatusValue;
+  originalFinalizedAt: Date | null;
+}): InspectionPolicyResult {
+  if (params.status === InspectionStatus.FINALIZED) {
+    return {
+      allowed: false,
+      code: 'INSPECTION_FINALIZED',
+      message:
+        'Finalized inspections are locked as permanent handover evidence and cannot be deleted',
+    };
+  }
+
+  if (params.originalFinalizedAt !== null) {
+    return {
+      allowed: false,
+      code: 'INSPECTION_PREVIOUSLY_FINALIZED',
+      message:
+        'Previously finalized inspections cannot be deleted; complete your correction and re-finalize instead',
+    };
+  }
+
+  return { allowed: true };
+}

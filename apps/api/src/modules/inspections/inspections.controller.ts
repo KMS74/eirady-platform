@@ -22,7 +22,9 @@ import {
 } from '../../common/decorators/current-user.decorator';
 import {
   AttachInspectionPhotoDto,
+  CreateInspectionAddendumDto,
   CreateInspectionDto,
+  ReopenInspectionDto,
   UpdateInspectionDto,
   UpsertInspectionItemsDto,
 } from './dto/inspection.dto';
@@ -143,6 +145,32 @@ export class InspectionsController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<UnitInspectionDetailDto> {
     return this.inspectionsService.finalize(user.userId, id);
+  }
+
+  @Post('inspections/:id/reopen')
+  @ApiOperation({
+    summary:
+      'Reopen a finalized inspection for a reason-stamped correction (blocked if linked to a posted deposit deduction)',
+  })
+  async reopen(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ReopenInspectionDto,
+  ): Promise<UnitInspectionDetailDto> {
+    return this.inspectionsService.reopen(user.userId, id, dto);
+  }
+
+  @Post('inspections/:id/addendums')
+  @ApiOperation({
+    summary:
+      'Append an immutable timestamped addendum note (and optional photos) to a finalized inspection',
+  })
+  async createAddendum(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CreateInspectionAddendumDto,
+  ): Promise<UnitInspectionDetailDto> {
+    return this.inspectionsService.createAddendum(user.userId, id, dto);
   }
 
   @Delete('inspections/:id')

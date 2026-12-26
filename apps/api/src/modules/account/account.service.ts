@@ -62,6 +62,7 @@ export class AccountService {
       expenses,
       unitInspections,
       inspectionItems,
+      inspectionAddendums,
       billingInvoices,
       attachments,
     ] = await Promise.all([
@@ -108,6 +109,10 @@ export class AccountService {
       this.prisma.inspectionItem.findMany({
         where: { ownerId },
         orderBy: [{ inspectionId: 'asc' }, { sortOrder: 'asc' }],
+      }),
+      this.prisma.inspectionAddendum.findMany({
+        where: { ownerId },
+        orderBy: [{ inspectionId: 'asc' }, { createdAt: 'asc' }],
       }),
       this.prisma.billingInvoice.findMany({
         where: { ownerId },
@@ -332,7 +337,7 @@ export class AccountService {
 
     archive.append(
       serializeToCsv(
-        ['id', 'leaseId', 'unitId', 'type', 'status', 'inspectedAt', 'electricityMeter', 'waterMeter', 'gasMeter', 'keysCount', 'generalNotes', 'finalizedAt', 'createdAt'],
+        ['id', 'leaseId', 'unitId', 'type', 'status', 'inspectedAt', 'electricityMeter', 'waterMeter', 'gasMeter', 'keysCount', 'generalNotes', 'finalizedAt', 'revisionNumber', 'originalFinalizedAt', 'lastReopenReason', 'createdAt'],
         unitInspections.map((ins) => [
           ins.id,
           ins.leaseId,
@@ -346,6 +351,9 @@ export class AccountService {
           ins.keysCount,
           ins.generalNotes,
           ins.finalizedAt,
+          ins.revisionNumber,
+          ins.originalFinalizedAt,
+          ins.lastReopenReason,
           ins.createdAt,
         ]),
       ),
@@ -354,18 +362,34 @@ export class AccountService {
 
     archive.append(
       serializeToCsv(
-        ['id', 'inspectionId', 'areaKey', 'label', 'condition', 'notes', 'sortOrder'],
+        ['id', 'inspectionId', 'areaKey', 'label', 'condition', 'quantity', 'room', 'estimatedRepairCost', 'notes', 'sortOrder'],
         inspectionItems.map((item) => [
           item.id,
           item.inspectionId,
           item.areaKey,
           item.label,
           item.condition,
+          item.quantity,
+          item.room,
+          item.estimatedRepairCost,
           item.notes,
           item.sortOrder,
         ]),
       ),
       { name: 'inspection-items.csv' },
+    );
+
+    archive.append(
+      serializeToCsv(
+        ['id', 'inspectionId', 'note', 'createdAt'],
+        inspectionAddendums.map((add) => [
+          add.id,
+          add.inspectionId,
+          add.note,
+          add.createdAt,
+        ]),
+      ),
+      { name: 'inspection-addendums.csv' },
     );
 
     archive.append(
@@ -592,6 +616,7 @@ export class AccountService {
           await tx.paymentAllocation.deleteMany({ where: { ownerId: user.id } });
           await tx.payment.deleteMany({ where: { ownerId: user.id } });
           await tx.depositTransaction.deleteMany({ where: { ownerId: user.id } });
+          await tx.inspectionAddendum.deleteMany({ where: { ownerId: user.id } });
           await tx.inspectionItem.deleteMany({ where: { ownerId: user.id } });
           await tx.unitInspection.deleteMany({ where: { ownerId: user.id } });
           await tx.rentSchedule.deleteMany({ where: { ownerId: user.id } });

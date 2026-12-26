@@ -1,8 +1,11 @@
 import { InspectionStatus, InspectionType, LeaseStatus } from '@pms/shared';
 import {
+  evaluateInspectionAddendum,
   evaluateInspectionCreation,
+  evaluateInspectionDelete,
   evaluateInspectionFinalize,
   evaluateInspectionMutation,
+  evaluateInspectionReopen,
 } from './inspection-mutation-policy';
 
 describe('inspection-mutation-policy', () => {
@@ -103,6 +106,67 @@ describe('inspection-mutation-policy', () => {
       expect(alreadyFinal.allowed).toBe(false);
       if (!alreadyFinal.allowed) {
         expect(alreadyFinal.code).toBe('INSPECTION_ALREADY_FINALIZED');
+      }
+    });
+  });
+
+  describe('evaluateInspectionReopen, evaluateInspectionAddendum & evaluateInspectionDelete', () => {
+    it('allows reopening a FINALIZED inspection when no posted deposit deductions exist', () => {
+      expect(
+        evaluateInspectionReopen({
+          status: InspectionStatus.FINALIZED,
+          postedDeductionsCount: 0,
+        }),
+      ).toEqual({ allowed: true });
+
+      const draftRes = evaluateInspectionReopen({
+        status: InspectionStatus.DRAFT,
+        postedDeductionsCount: 0,
+      });
+      expect(draftRes.allowed).toBe(false);
+      if (!draftRes.allowed) expect(draftRes.code).toBe('INSPECTION_NOT_FINALIZED');
+
+      const linkedRes = evaluateInspectionReopen({
+        status: InspectionStatus.FINALIZED,
+        postedDeductionsCount: 1,
+      });
+      expect(linkedRes.allowed).toBe(false);
+      if (!linkedRes.allowed) {
+        expect(linkedRes.code).toBe('INSPECTION_HAS_LINKED_DEDUCTION');
+      }
+    });
+
+    it('allows addendums only on FINALIZED inspections', () => {
+      expect(evaluateInspectionAddendum(InspectionStatus.FINALIZED)).toEqual({
+        allowed: true,
+      });
+      const draftRes = evaluateInspectionAddendum(InspectionStatus.DRAFT);
+      expect(draftRes.allowed).toBe(false);
+      if (!draftRes.allowed) expect(draftRes.code).toBe('INSPECTION_NOT_FINALIZED');
+    });
+
+    it('blocks deleting finalized or previously finalized (reopened) inspections', () => {
+      expect(
+        evaluateInspectionDelete({
+          status: InspectionStatus.DRAFT,
+          originalFinalizedAt: null,
+        }),
+      ).toEqual({ allowed: true });
+
+      const lockedRes = evaluateInspectionDelete({
+        status: InspectionStatus.FINALIZED,
+        originalFinalizedAt: new Date(),
+      });
+      expect(lockedRes.allowed).toBe(false);
+      if (!lockedRes.allowed) expect(lockedRes.code).toBe('INSPECTION_FINALIZED');
+
+      const reopenedRes = evaluateInspectionDelete({
+        status: InspectionStatus.DRAFT,
+        originalFinalizedAt: new Date(),
+      });
+      expect(reopenedRes.allowed).toBe(false);
+      if (!reopenedRes.allowed) {
+        expect(reopenedRes.code).toBe('INSPECTION_PREVIOUSLY_FINALIZED');
       }
     });
   });

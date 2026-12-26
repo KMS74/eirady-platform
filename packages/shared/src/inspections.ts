@@ -75,9 +75,9 @@ const DEFAULT_INSPECTION_ITEM_BY_KEY = new Map<
 
 /**
  * Resolves the display label of an inspection item for the active UI locale.
- * Built-in template items dynamically follow the active locale (`ar` / `en`),
- * even if the inspection was created while the account used the other language.
- * User-created custom items (`CUSTOM_*`) return their stored `fallbackLabel`.
+ * Built-in template items dynamically follow the active locale (`ar` / `en`)
+ * as long as the stored label is still one of the canonical default labels.
+ * Renamed items and user-created custom items (`CUSTOM_*`) return their stored `fallbackLabel`.
  */
 export function getInspectionItemLabel(
   areaKey: string,
@@ -86,7 +86,151 @@ export function getInspectionItemLabel(
 ): string {
   const template = DEFAULT_INSPECTION_ITEM_BY_KEY.get(areaKey);
   if (!template) return fallbackLabel;
+  const trimmed = fallbackLabel.trim();
+  if (
+    trimmed !== template.labelAr &&
+    trimmed !== template.labelEn &&
+    trimmed !== template.areaKey
+  ) {
+    return fallbackLabel;
+  }
   return locale === 'ar' ? template.labelAr : template.labelEn;
+}
+
+export interface FurnishedInspectionPreset {
+  key: string;
+  labelAr: string;
+  labelEn: string;
+  roomAr: string;
+  roomEn: string;
+  defaultQuantity: number;
+}
+
+/**
+ * 1-tap Egyptian furnished-unit & appliance quick-add presets for inspection drafts.
+ */
+export const FURNISHED_INSPECTION_PRESETS: readonly FurnishedInspectionPreset[] =
+  [
+    {
+      key: 'PRESET_FRIDGE',
+      labelAr: 'ثلاجة',
+      labelEn: 'Refrigerator',
+      roomAr: 'المطبخ',
+      roomEn: 'Kitchen',
+      defaultQuantity: 1,
+    },
+    {
+      key: 'PRESET_WASHER',
+      labelAr: 'غسالة ملابس',
+      labelEn: 'Washing Machine',
+      roomAr: 'الحمام',
+      roomEn: 'Bathroom',
+      defaultQuantity: 1,
+    },
+    {
+      key: 'PRESET_STOVE',
+      labelAr: 'بوتاجاز وفرن',
+      labelEn: 'Stove & Oven',
+      roomAr: 'المطبخ',
+      roomEn: 'Kitchen',
+      defaultQuantity: 1,
+    },
+    {
+      key: 'PRESET_WATER_HEATER',
+      labelAr: 'سخان مياه',
+      labelEn: 'Water Heater',
+      roomAr: 'الحمام',
+      roomEn: 'Bathroom',
+      defaultQuantity: 1,
+    },
+    {
+      key: 'PRESET_MICROWAVE',
+      labelAr: 'ميكروويف',
+      labelEn: 'Microwave',
+      roomAr: 'المطبخ',
+      roomEn: 'Kitchen',
+      defaultQuantity: 1,
+    },
+    {
+      key: 'PRESET_TV',
+      labelAr: 'شاشة تلفزيون',
+      labelEn: 'TV Screen',
+      roomAr: 'الريسبشن',
+      roomEn: 'Living Room',
+      defaultQuantity: 1,
+    },
+    {
+      key: 'PRESET_LIVING_SET',
+      labelAr: 'أنتريه / ركنة',
+      labelEn: 'Living Room Sofa Set',
+      roomAr: 'الريسبشن',
+      roomEn: 'Living Room',
+      defaultQuantity: 1,
+    },
+    {
+      key: 'PRESET_BEDROOM_SET',
+      labelAr: 'غرفة نوم كاملة',
+      labelEn: 'Bedroom Set',
+      roomAr: 'غرفة النوم 1',
+      roomEn: 'Bedroom 1',
+      defaultQuantity: 1,
+    },
+    {
+      key: 'PRESET_WATER_PUMP',
+      labelAr: 'موتور مياه',
+      labelEn: 'Water Pump',
+      roomAr: 'عام',
+      roomEn: 'General',
+      defaultQuantity: 1,
+    },
+    {
+      key: 'PRESET_PREPAID_CARD',
+      labelAr: 'كارت عداد الكهرباء',
+      labelEn: 'Prepaid Electricity Card',
+      roomAr: 'المدخل',
+      roomEn: 'Entrance',
+      defaultQuantity: 1,
+    },
+  ] as const;
+
+export interface InspectionRoomPreset {
+  key: string;
+  labelAr: string;
+  labelEn: string;
+}
+
+export const INSPECTION_ROOM_PRESETS: readonly InspectionRoomPreset[] = [
+  { key: 'GENERAL', labelAr: 'عام', labelEn: 'General' },
+  { key: 'LIVING_ROOM', labelAr: 'الريسبشن', labelEn: 'Living Room' },
+  { key: 'KITCHEN', labelAr: 'المطبخ', labelEn: 'Kitchen' },
+  { key: 'BATHROOM', labelAr: 'الحمام', labelEn: 'Bathroom' },
+  { key: 'BEDROOM_1', labelAr: 'غرفة النوم 1', labelEn: 'Bedroom 1' },
+  { key: 'BEDROOM_2', labelAr: 'غرفة النوم 2', labelEn: 'Bedroom 2' },
+  { key: 'BALCONY', labelAr: 'البلكونة', labelEn: 'Balcony' },
+  { key: 'ENTRANCE', labelAr: 'المدخل', labelEn: 'Entrance' },
+] as const;
+
+const ROOM_PRESET_LOOKUP = new Map<string, InspectionRoomPreset>();
+for (const room of INSPECTION_ROOM_PRESETS) {
+  ROOM_PRESET_LOOKUP.set(room.key, room);
+  ROOM_PRESET_LOOKUP.set(room.labelAr, room);
+  ROOM_PRESET_LOOKUP.set(room.labelEn, room);
+}
+
+/**
+ * Localizes a room tag if it matches one of the standard room presets;
+ * otherwise returns the landlord's custom room name as-is.
+ */
+export function getInspectionRoomLabel(
+  room: string | null | undefined,
+  locale: 'ar' | 'en',
+): string | null {
+  if (!room) return null;
+  const trimmed = room.trim();
+  if (!trimmed) return null;
+  const preset = ROOM_PRESET_LOOKUP.get(trimmed);
+  if (!preset) return trimmed;
+  return locale === 'ar' ? preset.labelAr : preset.labelEn;
 }
 
 /**
