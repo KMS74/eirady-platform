@@ -163,6 +163,42 @@ const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
     message: 'مدة تكرار الزيادة يجب أن تكون رقماً صحيحاً بين شهر و60 شهراً.',
   },
   {
+    pattern: /move-in inspection already exists/i,
+    message: 'يوجد محضر استلام مسجل بالفعل لهذا العقد.',
+  },
+  {
+    pattern: /move-out inspection already exists/i,
+    message: 'يوجد محضر تسليم مسجل بالفعل لهذا العقد.',
+  },
+  {
+    pattern: /move-out inspection can only be created on an active/i,
+    message: 'لا يمكن إنشاء محضر تسليم لعقد في حالة مسودة.',
+  },
+  {
+    pattern: /finalized inspections are locked/i,
+    message: 'المحضر المعتمد مقفول كدليل توثيق دائم ولا يمكن تعديله أو حذفه.',
+  },
+  {
+    pattern: /already finalized/i,
+    message: 'تم اعتماد وتثبيت هذا المحضر بالفعل.',
+  },
+  {
+    pattern: /at least one checklist item is required/i,
+    message: 'يجب وجود بند فحص واحد على الأقل قبل اعتماد المحضر.',
+  },
+  {
+    pattern: /cannot delete a lease that has finalized unit handover inspections/i,
+    message: 'لا يمكن حذف عقد يحتوي على محاضر استلام أو تسليم معتمدة.',
+  },
+  {
+    pattern: /security deposit deductions can only be linked to a finalized move_out/i,
+    message: 'يمكن ربط خصم التأمين بمحضر تسليم معتمد فقط.',
+  },
+  {
+    pattern: /only image attachments .* inspection photos/i,
+    message: 'يمكن إرفاق صور فقط (JPEG أو PNG أو WEBP) داخل محضر الحالة.',
+  },
+  {
     pattern: /cannot change the tenant on a lease that already has security deposit transactions/i,
     message: 'لا يمكن تغيير المستأجر على عقد يحتوي على حركات تأمين مسجلة.',
   },

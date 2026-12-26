@@ -15,6 +15,7 @@ import {
   Ban,
   CalendarClock,
   CheckCircle2,
+  ClipboardCheck,
   Eye,
   FilePenLine,
   History,
@@ -55,6 +56,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { LeaseInspectionsTab } from '@/features/inspections/lease-inspections-tab';
 import { DeleteLeaseDialog } from '@/features/leases/delete-lease-dialog';
 import { EditLeaseDialog } from '@/features/leases/edit-lease-dialog';
 import {
@@ -107,6 +109,20 @@ export default function LeaseDetailPage() {
   const [schedulesLimit, setSchedulesLimit] = React.useState<number>(
     RENT_SCHEDULE_DEFAULT_PAGE_SIZE,
   );
+  const [activeTab, setActiveTab] = React.useState<string>('schedules');
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const tabParam = new URLSearchParams(window.location.search).get('tab');
+    if (
+      tabParam === 'schedules' ||
+      tabParam === 'deposits' ||
+      tabParam === 'amendments' ||
+      tabParam === 'inspections'
+    ) {
+      setActiveTab(tabParam);
+    }
+  }, []);
   const [depositsPage, setDepositsPage] = React.useState(1);
   const [depositsLimit, setDepositsLimit] = React.useState<number>(
     RENT_SCHEDULE_DEFAULT_PAGE_SIZE,
@@ -437,7 +453,7 @@ export default function LeaseDetailPage() {
       </div>
 
       {/* Tabbed Contract Financial Workspace */}
-      <Tabs defaultValue="schedules" className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <TabsList className="w-full overflow-x-auto sm:w-auto">
             <TabsTrigger value="schedules">
@@ -460,6 +476,10 @@ export default function LeaseDetailPage() {
               <Badge variant="neutral" className="px-1.5 py-0 text-[11px]">
                 {lease.rentAmendments.length}
               </Badge>
+            </TabsTrigger>
+            <TabsTrigger value="inspections">
+              <ClipboardCheck className="h-4 w-4" />
+              <span>{tLeases('inspectionsTab')}</span>
             </TabsTrigger>
           </TabsList>
 
@@ -741,10 +761,23 @@ export default function LeaseDetailPage() {
                             ? tLeases(`paymentMethods.${dt.paymentMethod}`)
                             : '—'}
                         </TableCell>
-                        <TableCell className="max-w-[180px] truncate text-xs text-muted-foreground sm:max-w-xs">
-                          {dt.status === 'REVERSED'
-                            ? dt.reversalReason
-                            : (dt.reason ?? dt.referenceNumber ?? '—')}
+                        <TableCell className="max-w-[180px] text-xs text-muted-foreground sm:max-w-xs">
+                          <div className="flex flex-col gap-1">
+                            <span className="truncate">
+                              {dt.status === 'REVERSED'
+                                ? dt.reversalReason
+                                : (dt.reason ?? dt.referenceNumber ?? '—')}
+                            </span>
+                            {dt.sourceInspectionId ? (
+                              <Link
+                                href={`/leases/${lease.id}/inspections/${dt.sourceInspectionId}`}
+                                className="inline-flex w-fit items-center gap-1 text-[11px] font-medium text-brand hover:underline"
+                              >
+                                <ClipboardCheck className="size-3" />
+                                <span>{tLeases('linkedInspectionEvidence')}</span>
+                              </Link>
+                            ) : null}
+                          </div>
                         </TableCell>
                         <TableCell className="text-end">
                           {dt.status === 'POSTED' ? (
@@ -914,6 +947,11 @@ export default function LeaseDetailPage() {
               ) : null}
             </CardContent>
           </Card>
+        </TabsContent>
+
+        {/* Tab 4: Move-in / Move-out Unit Inspections */}
+        <TabsContent value="inspections">
+          <LeaseInspectionsTab lease={lease} />
         </TabsContent>
       </Tabs>
 
