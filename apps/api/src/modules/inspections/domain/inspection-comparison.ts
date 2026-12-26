@@ -5,6 +5,7 @@ import {
   type InspectionMeterDeltaDto,
   type InspectionPhotoDto,
   type ItemCondition,
+  type PrepaidCardComparisonDto,
 } from '@pms/shared';
 import Decimal from 'decimal.js';
 
@@ -24,6 +25,12 @@ export interface ComparableInspectionSnapshot {
   electricityMeter: string | null;
   waterMeter: string | null;
   gasMeter: string | null;
+  electricityCardBalance?: string | null;
+  waterCardBalance?: string | null;
+  gasCardBalance?: string | null;
+  electricityCardHandedOver?: boolean | null;
+  waterCardHandedOver?: boolean | null;
+  gasCardHandedOver?: boolean | null;
   keysCount: number | null;
   items: readonly ComparableInspectionItem[];
 }
@@ -37,6 +44,11 @@ export interface InspectionComparisonComputation {
     water: InspectionMeterDeltaDto;
     gas: InspectionMeterDeltaDto;
   };
+  prepaidCards: {
+    electricity: PrepaidCardComparisonDto;
+    water: PrepaidCardComparisonDto;
+    gas: PrepaidCardComparisonDto;
+  };
   keysDelta: {
     moveIn: number | null;
     moveOut: number | null;
@@ -45,6 +57,27 @@ export interface InspectionComparisonComputation {
   rows: InspectionComparisonRowDto[];
   suggestedDeductionReasonAr: string;
   suggestedDeductionReasonEn: string;
+}
+
+function computePrepaidCardDelta(
+  moveInBalance: string | null | undefined,
+  moveOutBalance: string | null | undefined,
+  moveInHandedOver: boolean | null | undefined,
+  moveOutHandedOver: boolean | null | undefined,
+): PrepaidCardComparisonDto {
+  const inBal = moveInBalance ?? null;
+  const outBal = moveOutBalance ?? null;
+  const delta =
+    inBal !== null && outBal !== null
+      ? new Decimal(outBal).minus(new Decimal(inBal)).toFixed(2)
+      : null;
+  return {
+    moveInBalance: inBal,
+    moveOutBalance: outBal,
+    balanceDelta: delta,
+    moveInHandedOver: moveInHandedOver ?? null,
+    moveOutHandedOver: moveOutHandedOver ?? null,
+  };
 }
 
 export function computeMeterDelta(
@@ -165,6 +198,27 @@ export function buildInspectionComparison(
     ),
   };
 
+  const prepaidCards = {
+    electricity: computePrepaidCardDelta(
+      moveIn?.electricityCardBalance,
+      moveOut?.electricityCardBalance,
+      moveIn?.electricityCardHandedOver,
+      moveOut?.electricityCardHandedOver,
+    ),
+    water: computePrepaidCardDelta(
+      moveIn?.waterCardBalance,
+      moveOut?.waterCardBalance,
+      moveIn?.waterCardHandedOver,
+      moveOut?.waterCardHandedOver,
+    ),
+    gas: computePrepaidCardDelta(
+      moveIn?.gasCardBalance,
+      moveOut?.gasCardBalance,
+      moveIn?.gasCardHandedOver,
+      moveOut?.gasCardHandedOver,
+    ),
+  };
+
   const inKeys = moveIn?.keysCount ?? null;
   const outKeys = moveOut?.keysCount ?? null;
   const keysDelta = {
@@ -224,6 +278,7 @@ export function buildInspectionComparison(
     totalEstimatedRepairCost: totalRepairDecimal.toFixed(2),
     suggestedDeductionAmount,
     meters,
+    prepaidCards,
     keysDelta,
     rows,
     suggestedDeductionReasonAr: suggestedDeductionReasonAr.slice(0, 1000),

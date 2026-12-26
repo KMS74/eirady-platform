@@ -6,6 +6,8 @@ import {
   evaluateInspectionFinalize,
   evaluateInspectionMutation,
   evaluateInspectionReopen,
+  evaluateInspectionShare,
+  parseSignaturePngDataUrl,
 } from './inspection-mutation-policy';
 
 describe('inspection-mutation-policy', () => {
@@ -168,6 +170,29 @@ describe('inspection-mutation-policy', () => {
       if (!reopenedRes.allowed) {
         expect(reopenedRes.code).toBe('INSPECTION_PREVIOUSLY_FINALIZED');
       }
+    });
+
+    it('blocks reopening once tenant has signed and validates share & signature PNG data URLs', () => {
+      const signedRes = evaluateInspectionReopen({
+        status: InspectionStatus.FINALIZED,
+        postedDeductionsCount: 0,
+        tenantSignedAt: new Date(),
+      });
+      expect(signedRes.allowed).toBe(false);
+      if (!signedRes.allowed) expect(signedRes.code).toBe('INSPECTION_TENANT_SIGNED');
+
+      expect(evaluateInspectionShare(InspectionStatus.FINALIZED)).toEqual({
+        allowed: true,
+      });
+      const draftShare = evaluateInspectionShare(InspectionStatus.DRAFT);
+      expect(draftShare.allowed).toBe(false);
+
+      expect(parseSignaturePngDataUrl('data:image/jpeg;base64,abc').ok).toBe(false);
+      const validPng =
+        'data:image/png;base64,' +
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+      const parsed = parseSignaturePngDataUrl(validPng);
+      expect(parsed.ok).toBe(true);
     });
   });
 });

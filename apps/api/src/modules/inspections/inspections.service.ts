@@ -1,15 +1,18 @@
 import {
   BadRequestException,
   ConflictException,
+  GoneException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import {
+  AttachmentEntityType,
   DEFAULT_CURRENCY,
   DEFAULT_INSPECTION_ITEMS,
   InspectionStatus,
   InspectionType,
   ItemCondition,
+  NotificationType,
   type DeleteInspectionResponseDto,
   type InspectionAddendumDto,
   type InspectionComparisonResponseDto,
@@ -20,11 +23,14 @@ import {
   type ItemCondition as ItemConditionValue,
   type LeaseInspectionsResponseDto,
   type LeaseStatus,
+  type PreviousUnitTemplateSummaryDto,
+  type PublicInspectionViewDto,
   type SupportedCurrency,
   type UnitInspectionDetailDto,
   type UnitInspectionSummaryDto,
 } from '@pms/shared';
 import { AuditAction, Prisma, TransactionStatus } from '@prisma/client';
+import { randomBytes } from 'crypto';
 import Decimal from 'decimal.js';
 import {
   getTodayIsoInTimezone,
@@ -47,11 +53,15 @@ import {
   evaluateInspectionFinalize,
   evaluateInspectionMutation,
   evaluateInspectionReopen,
+  evaluateInspectionShare,
+  parseSignaturePngDataUrl,
 } from './domain/inspection-mutation-policy';
 import type {
+  AcknowledgeInspectionDto,
   AttachInspectionPhotoDto,
   CreateInspectionAddendumDto,
   CreateInspectionDto,
+  CreateShareLinkDto,
   ReopenInspectionDto,
   UpdateInspectionDto,
   UpsertInspectionItemsDto,
@@ -80,6 +90,12 @@ interface InspectionWithDetails {
   electricityMeter: Prisma.Decimal | null;
   waterMeter: Prisma.Decimal | null;
   gasMeter: Prisma.Decimal | null;
+  electricityCardBalance: Prisma.Decimal | null;
+  waterCardBalance: Prisma.Decimal | null;
+  gasCardBalance: Prisma.Decimal | null;
+  electricityCardHandedOver: boolean | null;
+  waterCardHandedOver: boolean | null;
+  gasCardHandedOver: boolean | null;
   keysCount: number | null;
   generalNotes: string | null;
   finalizedAt: Date | null;
@@ -87,15 +103,31 @@ interface InspectionWithDetails {
   originalFinalizedAt: Date | null;
   lastReopenedAt: Date | null;
   lastReopenReason: string | null;
+  shareToken: string | null;
+  shareTokenExpiresAt: Date | null;
+  tenantSignedAt: Date | null;
+  tenantSignerName: string | null;
+  tenantSignoffComment: string | null;
   createdAt: Date;
   updatedAt: Date;
+  owner: {
+    fullName: string;
+    businessName: string | null;
+  };
   lease: {
     status: string;
     propertyId: string;
     property: { name: string };
     unit: { unitNumber: string };
-    tenant: { fullName: string };
+    tenant: { fullName: string; phone: string | null };
   };
+  tenantSignatureAttachment: {
+    id: string;
+    originalName: string;
+    mimeType: string;
+    storageBucket: string;
+    storageKey: string;
+  } | null;
   items: Array<{
     id: string;
     areaKey: string;
@@ -119,13 +151,28 @@ interface InspectionWithDetails {
 }
 
 const INSPECTION_DETAIL_INCLUDE = {
+  owner: {
+    select: {
+      fullName: true,
+      businessName: true,
+    },
+  },
   lease: {
     select: {
       status: true,
       propertyId: true,
       property: { select: { name: true } },
       unit: { select: { unitNumber: true } },
-      tenant: { select: { fullName: true } },
+      tenant: { select: { fullName: true, phone: true } },
+    },
+  },
+  tenantSignatureAttachment: {
+    select: {
+      id: true,
+      originalName: true,
+      mimeType: true,
+      storageBucket: true,
+      storageKey: true,
     },
   },
   items: {
@@ -184,6 +231,12 @@ export class InspectionsService {
       | 'electricityMeter'
       | 'waterMeter'
       | 'gasMeter'
+      | 'electricityCardBalance'
+      | 'waterCardBalance'
+      | 'gasCardBalance'
+      | 'electricityCardHandedOver'
+      | 'waterCardHandedOver'
+      | 'gasCardHandedOver'
       | 'keysCount'
       | 'generalNotes'
       | 'finalizedAt'
@@ -191,6 +244,11 @@ export class InspectionsService {
       | 'originalFinalizedAt'
       | 'lastReopenedAt'
       | 'lastReopenReason'
+      | 'shareToken'
+      | 'shareTokenExpiresAt'
+      | 'tenantSignedAt'
+      | 'tenantSignerName'
+      | 'tenantSignoffComment'
       | 'createdAt'
       | 'updatedAt'
       | 'items'
@@ -225,6 +283,14 @@ export class InspectionsService {
       electricityMeter: decimalToStringOrNull(inspection.electricityMeter),
       waterMeter: decimalToStringOrNull(inspection.waterMeter),
       gasMeter: decimalToStringOrNull(inspection.gasMeter),
+      electricityCardBalance: decimalToStringOrNull(
+        inspection.electricityCardBalance,
+      ),
+      waterCardBalance: decimalToStringOrNull(inspection.waterCardBalance),
+      gasCardBalance: decimalToStringOrNull(inspection.gasCardBalance),
+      electricityCardHandedOver: inspection.electricityCardHandedOver,
+      waterCardHandedOver: inspection.waterCardHandedOver,
+      gasCardHandedOver: inspection.gasCardHandedOver,
       keysCount: inspection.keysCount,
       generalNotes: inspection.generalNotes,
       finalizedAt: inspection.finalizedAt
@@ -238,6 +304,15 @@ export class InspectionsService {
         ? inspection.lastReopenedAt.toISOString()
         : null,
       lastReopenReason: inspection.lastReopenReason,
+      shareToken: inspection.shareToken,
+      shareTokenExpiresAt: inspection.shareTokenExpiresAt
+        ? inspection.shareTokenExpiresAt.toISOString()
+        : null,
+      tenantSignedAt: inspection.tenantSignedAt
+        ? inspection.tenantSignedAt.toISOString()
+        : null,
+      tenantSignerName: inspection.tenantSignerName,
+      tenantSignoffComment: inspection.tenantSignoffComment,
       itemsCount: inspection.items.length,
       damagedOrMissingCount,
       photosCount: inspection.photos.length,
@@ -319,7 +394,18 @@ export class InspectionsService {
     const reopenPolicy = evaluateInspectionReopen({
       status: inspection.status as InspectionStatusValue,
       postedDeductionsCount: inspection.deductions.length,
+      tenantSignedAt: inspection.tenantSignedAt,
     });
+
+    const tenantSignatureUrl = inspection.tenantSignatureAttachment
+      ? await this.attachmentsService.getPresignedUrlForKey(
+          inspection.tenantSignatureAttachment.storageKey,
+          inspection.tenantSignatureAttachment.originalName,
+          inspection.tenantSignatureAttachment.mimeType,
+          900,
+          inspection.tenantSignatureAttachment.storageBucket,
+        )
+      : null;
 
     return {
       ...this.toSummaryDto(inspection),
@@ -327,11 +413,52 @@ export class InspectionsService {
       propertyName: inspection.lease.property.name,
       unitNumber: inspection.lease.unit.unitNumber,
       tenantName: inspection.lease.tenant.fullName,
+      tenantPhone: inspection.lease.tenant.phone,
       leaseStatus: inspection.lease.status as LeaseStatus,
       canReopen: reopenPolicy.allowed,
+      tenantSignatureUrl,
       items,
       generalPhotos,
       addendums,
+    };
+  }
+
+  private async toPublicViewDto(
+    inspection: InspectionWithDetails,
+  ): Promise<PublicInspectionViewDto> {
+    const detail = await this.toDetailDto(inspection);
+    return {
+      id: detail.id,
+      type: detail.type,
+      inspectedAt: detail.inspectedAt,
+      finalizedAt: detail.finalizedAt,
+      revisionNumber: detail.revisionNumber,
+      originalFinalizedAt: detail.originalFinalizedAt,
+      lastReopenReason: detail.lastReopenReason,
+      propertyName: detail.propertyName,
+      unitNumber: detail.unitNumber,
+      tenantName: detail.tenantName,
+      landlordName:
+        inspection.owner.businessName?.trim() || inspection.owner.fullName,
+      electricityMeter: detail.electricityMeter,
+      waterMeter: detail.waterMeter,
+      gasMeter: detail.gasMeter,
+      electricityCardBalance: detail.electricityCardBalance,
+      waterCardBalance: detail.waterCardBalance,
+      gasCardBalance: detail.gasCardBalance,
+      electricityCardHandedOver: detail.electricityCardHandedOver,
+      waterCardHandedOver: detail.waterCardHandedOver,
+      gasCardHandedOver: detail.gasCardHandedOver,
+      keysCount: detail.keysCount,
+      generalNotes: detail.generalNotes,
+      items: detail.items,
+      generalPhotos: detail.generalPhotos,
+      addendums: detail.addendums,
+      tenantSignedAt: detail.tenantSignedAt,
+      tenantSignerName: detail.tenantSignerName,
+      tenantSignoffComment: detail.tenantSignoffComment,
+      tenantSignatureUrl: detail.tenantSignatureUrl,
+      shareTokenExpiresAt: detail.shareTokenExpiresAt,
     };
   }
 
@@ -379,6 +506,47 @@ export class InspectionsService {
         (i) => i.type === InspectionType.MOVE_IN,
       );
 
+      // Optional reusable unit checklist memory for MOVE_IN (clones items/quantities/rooms only; resets condition/notes/photos)
+      let previousUnitItems:
+        | Array<{
+            areaKey: string;
+            label: string;
+            quantity: number | null;
+            room: string | null;
+            sortOrder: number;
+          }>
+        | null = null;
+
+      if (
+        dto.type === InspectionType.MOVE_IN &&
+        dto.cloneFromPreviousUnitInspection
+      ) {
+        const previousUnitInspection = await tx.unitInspection.findFirst({
+          where: {
+            ownerId,
+            unitId: lease.unitId,
+            leaseId: { not: lease.id },
+            items: { some: {} },
+          },
+          orderBy: [{ inspectedAt: 'desc' }, { createdAt: 'desc' }],
+          include: {
+            items: {
+              orderBy: [{ sortOrder: 'asc' }, { areaKey: 'asc' }],
+              select: {
+                areaKey: true,
+                label: true,
+                quantity: true,
+                room: true,
+                sortOrder: true,
+              },
+            },
+          },
+        });
+        if (previousUnitInspection && previousUnitInspection.items.length > 0) {
+          previousUnitItems = previousUnitInspection.items;
+        }
+      }
+
       // Clone MOVE_IN checklist items (including custom items, quantities & rooms) when creating MOVE_OUT
       // Note: Prisma automatically populates both `inspectionId` and `ownerId` on nested create
       // via the composite relation `(inspectionId, ownerId) -> UnitInspection(id, ownerId)`.
@@ -396,16 +564,27 @@ export class InspectionsService {
               estimatedRepairCost: null,
               sortOrder: item.sortOrder ?? idx,
             }))
-          : DEFAULT_INSPECTION_ITEMS.map((item) => ({
-              areaKey: item.areaKey,
-              label: preferredLanguage === 'en' ? item.labelEn : item.labelAr,
-              condition: ItemCondition.GOOD,
-              notes: null,
-              quantity: null,
-              room: null,
-              estimatedRepairCost: null,
-              sortOrder: item.sortOrder,
-            }));
+          : previousUnitItems
+            ? previousUnitItems.map((item, idx) => ({
+                areaKey: item.areaKey,
+                label: item.label,
+                condition: ItemCondition.GOOD,
+                notes: null,
+                quantity: item.quantity,
+                room: item.room,
+                estimatedRepairCost: null,
+                sortOrder: item.sortOrder ?? idx,
+              }))
+            : DEFAULT_INSPECTION_ITEMS.map((item) => ({
+                areaKey: item.areaKey,
+                label: preferredLanguage === 'en' ? item.labelEn : item.labelAr,
+                condition: ItemCondition.GOOD,
+                notes: null,
+                quantity: null,
+                room: null,
+                estimatedRepairCost: null,
+                sortOrder: item.sortOrder,
+              }));
 
       const inspection = await tx.unitInspection.create({
         data: {
@@ -427,6 +606,22 @@ export class InspectionsService {
             dto.gasMeter !== undefined && dto.gasMeter !== null
               ? new Prisma.Decimal(dto.gasMeter)
               : null,
+          electricityCardBalance:
+            dto.electricityCardBalance !== undefined &&
+            dto.electricityCardBalance !== null
+              ? new Prisma.Decimal(dto.electricityCardBalance)
+              : null,
+          waterCardBalance:
+            dto.waterCardBalance !== undefined && dto.waterCardBalance !== null
+              ? new Prisma.Decimal(dto.waterCardBalance)
+              : null,
+          gasCardBalance:
+            dto.gasCardBalance !== undefined && dto.gasCardBalance !== null
+              ? new Prisma.Decimal(dto.gasCardBalance)
+              : null,
+          electricityCardHandedOver: dto.electricityCardHandedOver ?? null,
+          waterCardHandedOver: dto.waterCardHandedOver ?? null,
+          gasCardHandedOver: dto.gasCardHandedOver ?? null,
           keysCount: dto.keysCount ?? null,
           generalNotes:
             dto.generalNotes && dto.generalNotes.trim().length > 0
@@ -468,7 +663,7 @@ export class InspectionsService {
   ): Promise<LeaseInspectionsResponseDto> {
     const lease = await this.prisma.lease.findFirst({
       where: { id: leaseId, ownerId },
-      select: { id: true },
+      select: { id: true, unitId: true },
     });
     if (!lease) {
       throw new NotFoundException('Lease not found');
@@ -484,6 +679,31 @@ export class InspectionsService {
     const moveOutRow =
       inspections.find((i) => i.type === InspectionType.MOVE_OUT) ?? null;
 
+    let previousUnitTemplate: PreviousUnitTemplateSummaryDto | null = null;
+    if (!moveInRow) {
+      const prior = await this.prisma.unitInspection.findFirst({
+        where: {
+          ownerId,
+          unitId: lease.unitId,
+          leaseId: { not: leaseId },
+          items: { some: {} },
+        },
+        orderBy: [{ inspectedAt: 'desc' }, { createdAt: 'desc' }],
+        select: {
+          id: true,
+          inspectedAt: true,
+          _count: { select: { items: true } },
+        },
+      });
+      if (prior && prior._count.items > 0) {
+        previousUnitTemplate = {
+          sourceInspectionId: prior.id,
+          sourceInspectedAt: toIsoDateString(prior.inspectedAt),
+          itemsCount: prior._count.items,
+        };
+      }
+    }
+
     const comparison =
       moveInRow && moveOutRow
         ? buildInspectionComparison(
@@ -498,6 +718,7 @@ export class InspectionsService {
       moveOut: moveOutRow ? this.toSummaryDto(moveOutRow) : null,
       canCompare: Boolean(moveInRow && moveOutRow),
       worsenedCount: comparison?.worsenedCount ?? 0,
+      previousUnitTemplate,
     };
   }
 
@@ -508,6 +729,14 @@ export class InspectionsService {
       electricityMeter: decimalToStringOrNull(inspection.electricityMeter),
       waterMeter: decimalToStringOrNull(inspection.waterMeter),
       gasMeter: decimalToStringOrNull(inspection.gasMeter),
+      electricityCardBalance: decimalToStringOrNull(
+        inspection.electricityCardBalance,
+      ),
+      waterCardBalance: decimalToStringOrNull(inspection.waterCardBalance),
+      gasCardBalance: decimalToStringOrNull(inspection.gasCardBalance),
+      electricityCardHandedOver: inspection.electricityCardHandedOver,
+      waterCardHandedOver: inspection.waterCardHandedOver,
+      gasCardHandedOver: inspection.gasCardHandedOver,
       keysCount: inspection.keysCount,
       items: inspection.items.map((item) => ({
         areaKey: item.areaKey,
@@ -575,6 +804,33 @@ export class InspectionsService {
     if (dto.gasMeter !== undefined) {
       updateData.gasMeter =
         dto.gasMeter === null ? null : new Prisma.Decimal(dto.gasMeter);
+    }
+    if (dto.electricityCardBalance !== undefined) {
+      updateData.electricityCardBalance =
+        dto.electricityCardBalance === null
+          ? null
+          : new Prisma.Decimal(dto.electricityCardBalance);
+    }
+    if (dto.waterCardBalance !== undefined) {
+      updateData.waterCardBalance =
+        dto.waterCardBalance === null
+          ? null
+          : new Prisma.Decimal(dto.waterCardBalance);
+    }
+    if (dto.gasCardBalance !== undefined) {
+      updateData.gasCardBalance =
+        dto.gasCardBalance === null
+          ? null
+          : new Prisma.Decimal(dto.gasCardBalance);
+    }
+    if (dto.electricityCardHandedOver !== undefined) {
+      updateData.electricityCardHandedOver = dto.electricityCardHandedOver;
+    }
+    if (dto.waterCardHandedOver !== undefined) {
+      updateData.waterCardHandedOver = dto.waterCardHandedOver;
+    }
+    if (dto.gasCardHandedOver !== undefined) {
+      updateData.gasCardHandedOver = dto.gasCardHandedOver;
     }
     if (dto.keysCount !== undefined) {
       updateData.keysCount = dto.keysCount;
@@ -928,6 +1184,7 @@ export class InspectionsService {
     const policy = evaluateInspectionReopen({
       status: existing.status as InspectionStatusValue,
       postedDeductionsCount: existing.deductions.length,
+      tenantSignedAt: existing.tenantSignedAt,
     });
     if (!policy.allowed) {
       throw new ConflictException(policy.message);
@@ -1086,6 +1343,247 @@ export class InspectionsService {
     });
 
     return this.findOne(ownerId, inspectionId);
+  }
+
+  async createShareLink(
+    ownerId: string,
+    inspectionId: string,
+    dto: CreateShareLinkDto,
+  ): Promise<UnitInspectionDetailDto> {
+    await this.entitlementsService.assertFeature(ownerId, 'unitInspections');
+
+    const existing = await this.prisma.unitInspection.findFirst({
+      where: { id: inspectionId, ownerId },
+    });
+    if (!existing) {
+      throw new NotFoundException('Inspection not found');
+    }
+
+    const policy = evaluateInspectionShare(
+      existing.status as InspectionStatusValue,
+    );
+    if (!policy.allowed) {
+      throw new ConflictException(policy.message);
+    }
+
+    const expiresInDays = dto.expiresInDays ?? 14;
+    const shareToken = randomBytes(32).toString('base64url');
+    const shareTokenExpiresAt = new Date(
+      Date.now() + expiresInDays * 24 * 60 * 60 * 1000,
+    );
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.unitInspection.update({
+        where: { id: existing.id },
+        data: {
+          shareToken,
+          shareTokenExpiresAt,
+        },
+      });
+
+      await this.auditLogs.record(
+        {
+          ownerId,
+          actorUserId: ownerId,
+          entityType: 'INSPECTION',
+          entityId: existing.id,
+          action: AuditAction.UPDATE,
+          afterSnapshot: {
+            shareTokenExpiresAt: shareTokenExpiresAt.toISOString(),
+          },
+          reason: 'INSPECTION_SHARE_LINK_GENERATED',
+        },
+        tx,
+      );
+    });
+
+    return this.findOne(ownerId, inspectionId);
+  }
+
+  async revokeShareLink(
+    ownerId: string,
+    inspectionId: string,
+  ): Promise<UnitInspectionDetailDto> {
+    await this.entitlementsService.assertFeature(ownerId, 'unitInspections');
+
+    const existing = await this.prisma.unitInspection.findFirst({
+      where: { id: inspectionId, ownerId },
+    });
+    if (!existing) {
+      throw new NotFoundException('Inspection not found');
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.unitInspection.update({
+        where: { id: existing.id },
+        data: {
+          shareToken: null,
+          shareTokenExpiresAt: null,
+        },
+      });
+
+      await this.auditLogs.record(
+        {
+          ownerId,
+          actorUserId: ownerId,
+          entityType: 'INSPECTION',
+          entityId: existing.id,
+          action: AuditAction.UPDATE,
+          reason: 'INSPECTION_SHARE_LINK_REVOKED',
+        },
+        tx,
+      );
+    });
+
+    return this.findOne(ownerId, inspectionId);
+  }
+
+  async getPublicByToken(token: string): Promise<PublicInspectionViewDto> {
+    const trimmed = token.trim();
+    if (!trimmed) {
+      throw new NotFoundException('Handover link is invalid or has been revoked');
+    }
+
+    const inspection = await this.prisma.unitInspection.findUnique({
+      where: { shareToken: trimmed },
+      include: INSPECTION_DETAIL_INCLUDE,
+    });
+    if (!inspection || inspection.status !== InspectionStatus.FINALIZED) {
+      throw new NotFoundException('Handover link is invalid or has been revoked');
+    }
+
+    if (
+      inspection.shareTokenExpiresAt &&
+      inspection.shareTokenExpiresAt.getTime() < Date.now()
+    ) {
+      throw new GoneException(
+        'This handover link has expired; ask the landlord to generate a new link',
+      );
+    }
+
+    return this.toPublicViewDto(inspection);
+  }
+
+  async acknowledgePublic(
+    token: string,
+    dto: AcknowledgeInspectionDto,
+    meta: { ipAddress?: string; userAgent?: string },
+  ): Promise<PublicInspectionViewDto> {
+    const trimmed = token.trim();
+    if (!trimmed) {
+      throw new NotFoundException('Handover link is invalid or has been revoked');
+    }
+
+    const existing = await this.prisma.unitInspection.findUnique({
+      where: { shareToken: trimmed },
+      include: INSPECTION_DETAIL_INCLUDE,
+    });
+    if (!existing || existing.status !== InspectionStatus.FINALIZED) {
+      throw new NotFoundException('Handover link is invalid or has been revoked');
+    }
+
+    if (
+      existing.shareTokenExpiresAt &&
+      existing.shareTokenExpiresAt.getTime() < Date.now()
+    ) {
+      throw new GoneException(
+        'This handover link has expired; ask the landlord to generate a new link',
+      );
+    }
+
+    if (existing.tenantSignedAt) {
+      throw new ConflictException(
+        'This inspection has already been signed by the tenant',
+      );
+    }
+
+    const signerName = dto.signerName.trim();
+    if (signerName.length < 2) {
+      throw new BadRequestException('Signer full name is required');
+    }
+
+    const parsedSignature = parseSignaturePngDataUrl(dto.signatureDataUrl);
+    if (!parsedSignature.ok) {
+      throw new BadRequestException(parsedSignature.message);
+    }
+
+    const comment =
+      dto.comment && dto.comment.trim().length > 0 ? dto.comment.trim() : null;
+
+    const uploaded = await this.attachmentsService.upload(
+      existing.ownerId,
+      AttachmentEntityType.INSPECTION,
+      {
+        originalname: 'tenant-signature.png',
+        mimetype: 'image/png',
+        size: parsedSignature.buffer.length,
+        buffer: parsedSignature.buffer,
+      },
+    );
+
+    const signedAt = new Date();
+    const isMoveIn = existing.type === InspectionType.MOVE_IN;
+    const typeAr = isMoveIn ? 'محضر استلام' : 'محضر تسليم';
+    const typeEn = isMoveIn ? 'move-in inspection' : 'move-out inspection';
+
+    await this.prisma.$transaction(async (tx) => {
+      const updated = await tx.unitInspection.updateMany({
+        where: { id: existing.id, tenantSignedAt: null },
+        data: {
+          tenantSignedAt: signedAt,
+          tenantSignerName: signerName,
+          tenantSignoffComment: comment,
+          tenantSignatureAttachmentId: uploaded.id,
+          tenantSignerIp: meta.ipAddress?.slice(0, 64) ?? null,
+          tenantSignerUserAgent: meta.userAgent?.slice(0, 255) ?? null,
+        },
+      });
+      if (updated.count === 0) {
+        throw new ConflictException(
+          'This inspection has already been signed by the tenant',
+        );
+      }
+
+      await this.auditLogs.record(
+        {
+          ownerId: existing.ownerId,
+          actorUserId: null,
+          entityType: 'INSPECTION',
+          entityId: existing.id,
+          action: AuditAction.UPDATE,
+          afterSnapshot: {
+            tenantSignedAt: signedAt.toISOString(),
+            tenantSignerName: signerName,
+            tenantSignatureAttachmentId: uploaded.id,
+          },
+          reason: 'INSPECTION_TENANT_SIGNED',
+          ipAddress: meta.ipAddress?.slice(0, 64) ?? null,
+        },
+        tx,
+      );
+
+      await tx.notification.create({
+        data: {
+          ownerId: existing.ownerId,
+          type: NotificationType.INSPECTION_TENANT_SIGNED,
+          titleAr: `وقّع المستأجر على ${typeAr} الوحدة ${existing.lease.unit.unitNumber}`,
+          titleEn: `Tenant signed ${typeEn} for unit ${existing.lease.unit.unitNumber}`,
+          bodyAr: `أقرّ ${signerName} ووقّع إلكترونياً على ${typeAr} الوحدة ${existing.lease.unit.unitNumber} (${existing.lease.property.name}).`,
+          bodyEn: `${signerName} reviewed and digitally signed the ${typeEn} for unit ${existing.lease.unit.unitNumber} (${existing.lease.property.name}).`,
+          entityType: 'LEASE',
+          entityId: existing.leaseId,
+        },
+      });
+    });
+
+    const fresh = await this.prisma.unitInspection.findUnique({
+      where: { id: existing.id },
+      include: INSPECTION_DETAIL_INCLUDE,
+    });
+    if (!fresh) {
+      throw new NotFoundException('Inspection not found');
+    }
+    return this.toPublicViewDto(fresh);
   }
 
   async remove(

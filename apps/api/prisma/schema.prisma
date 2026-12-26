@@ -510,33 +510,48 @@ model DepositTransaction {
 }
 
 model UnitInspection {
-  id                  String           @id @default(uuid()) @db.Uuid
-  ownerId             String           @map("owner_id") @db.Uuid
-  unitId              String           @map("unit_id") @db.Uuid
-  leaseId             String           @map("lease_id") @db.Uuid
-  type                InspectionType
-  status              InspectionStatus @default(DRAFT)
-  inspectedAt         DateTime         @map("inspected_at") @db.Date
-  electricityMeter    Decimal?         @map("electricity_meter") @db.Decimal(14, 2)
-  waterMeter          Decimal?         @map("water_meter") @db.Decimal(14, 2)
-  gasMeter            Decimal?         @map("gas_meter") @db.Decimal(14, 2)
-  keysCount           Int?             @map("keys_count")
-  generalNotes        String?          @map("general_notes") @db.Text
-  finalizedAt         DateTime?        @map("finalized_at") @db.Timestamptz(3)
-  revisionNumber      Int              @default(1) @map("revision_number")
-  originalFinalizedAt DateTime?        @map("original_finalized_at") @db.Timestamptz(3)
-  lastReopenedAt      DateTime?        @map("last_reopened_at") @db.Timestamptz(3)
-  lastReopenReason    String?          @map("last_reopen_reason") @db.Text
-  createdAt           DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt           DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  id                          String           @id @default(uuid()) @db.Uuid
+  ownerId                     String           @map("owner_id") @db.Uuid
+  unitId                      String           @map("unit_id") @db.Uuid
+  leaseId                     String           @map("lease_id") @db.Uuid
+  type                        InspectionType
+  status                      InspectionStatus @default(DRAFT)
+  inspectedAt                 DateTime         @map("inspected_at") @db.Date
+  electricityMeter            Decimal?         @map("electricity_meter") @db.Decimal(14, 2)
+  waterMeter                  Decimal?         @map("water_meter") @db.Decimal(14, 2)
+  gasMeter                    Decimal?         @map("gas_meter") @db.Decimal(14, 2)
+  electricityCardBalance      Decimal?         @map("electricity_card_balance") @db.Decimal(14, 2)
+  waterCardBalance            Decimal?         @map("water_card_balance") @db.Decimal(14, 2)
+  gasCardBalance              Decimal?         @map("gas_card_balance") @db.Decimal(14, 2)
+  electricityCardHandedOver   Boolean?         @map("electricity_card_handed_over")
+  waterCardHandedOver         Boolean?         @map("water_card_handed_over")
+  gasCardHandedOver           Boolean?         @map("gas_card_handed_over")
+  keysCount                   Int?             @map("keys_count")
+  generalNotes                String?          @map("general_notes") @db.Text
+  finalizedAt                 DateTime?        @map("finalized_at") @db.Timestamptz(3)
+  revisionNumber              Int              @default(1) @map("revision_number")
+  originalFinalizedAt         DateTime?        @map("original_finalized_at") @db.Timestamptz(3)
+  lastReopenedAt              DateTime?        @map("last_reopened_at") @db.Timestamptz(3)
+  lastReopenReason            String?          @map("last_reopen_reason") @db.Text
+  shareToken                  String?          @unique @map("share_token") @db.VarChar(64)
+  shareTokenExpiresAt         DateTime?        @map("share_token_expires_at") @db.Timestamptz(3)
+  tenantSignedAt              DateTime?        @map("tenant_signed_at") @db.Timestamptz(3)
+  tenantSignerName            String?          @map("tenant_signer_name") @db.VarChar(120)
+  tenantSignoffComment        String?          @map("tenant_signoff_comment") @db.Text
+  tenantSignatureAttachmentId String?          @map("tenant_signature_attachment_id") @db.Uuid
+  tenantSignerIp              String?          @map("tenant_signer_ip") @db.VarChar(64)
+  tenantSignerUserAgent       String?          @map("tenant_signer_user_agent") @db.VarChar(255)
+  createdAt                   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  owner      User                 @relation(fields: [ownerId], references: [id], onDelete: Restrict)
-  unit       Unit                 @relation(fields: [unitId, ownerId], references: [id, ownerId], onDelete: Restrict)
-  lease      Lease                @relation(fields: [leaseId, ownerId], references: [id, ownerId], onDelete: Restrict)
-  items      InspectionItem[]
-  addendums  InspectionAddendum[]
-  photos     Attachment[]         @relation("InspectionPhotos")
-  deductions DepositTransaction[] @relation("InspectionDeductions")
+  owner                     User                 @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  unit                      Unit                 @relation(fields: [unitId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  lease                     Lease                @relation(fields: [leaseId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  tenantSignatureAttachment Attachment?          @relation("InspectionTenantSignature", fields: [tenantSignatureAttachmentId], references: [id], onDelete: SetNull)
+  items                     InspectionItem[]
+  addendums                 InspectionAddendum[]
+  photos                    Attachment[]         @relation("InspectionPhotos")
+  deductions                DepositTransaction[] @relation("InspectionDeductions")
 
   @@unique([id, ownerId])
   @@unique([leaseId, type])
@@ -636,6 +651,7 @@ model Attachment {
   inspection          UnitInspection?      @relation("InspectionPhotos", fields: [inspectionId], references: [id], onDelete: SetNull)
   inspectionItem      InspectionItem?      @relation("InspectionItemPhotos", fields: [inspectionItemId], references: [id], onDelete: SetNull)
   inspectionAddendum  InspectionAddendum?  @relation("InspectionAddendumPhotos", fields: [inspectionAddendumId], references: [id], onDelete: SetNull)
+  inspectionSignatures UnitInspection[]    @relation("InspectionTenantSignature")
   leases              Lease[]              @relation("LeaseContractAttachment")
   payments            Payment[]            @relation("PaymentReceiptAttachment")
   depositTransactions DepositTransaction[] @relation("DepositAttachment")

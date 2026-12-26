@@ -453,6 +453,130 @@ describe('Phase 8 Unit Inspections — Move-In/Out, Photos, Finalize Lock, Compa
       .expect(201);
     expect(moveOutAddendumRes.body.addendums).toHaveLength(1);
 
+    // 6b. Milestone 2D: Generate share link on finalized MOVE_IN -> public review -> tenant digital sign-off -> notification -> reopen blocked -> revoke link
+    const shareRes = await request(app.getHttpServer())
+      .post(`/api/v1/inspections/${moveInId}/share`)
+      .set(auth1)
+      .send({ expiresInDays: 14 })
+      .expect(201);
+    const shareToken = shareRes.body.shareToken as string;
+    expect(shareToken).toBeTruthy();
+
+    // Unauthenticated public GET must work and NEVER leak financial fields
+    const publicViewRes = await request(app.getHttpServer())
+      .get(`/api/v1/public/inspections/${shareToken}`)
+      .expect(200);
+    expect(publicViewRes.body.unitNumber).toBeTruthy();
+    expect(publicViewRes.body.items).toHaveLength(10);
+    expect(publicViewRes.body.heldDepositBalance).toBeUndefined();
+    expect(publicViewRes.body.monthlyRent).toBeUndefined();
+
+    // Tenant submits touch-screen PNG signature publicly (no auth cookie)
+    const validSigDataUrl = `data:image/png;base64,${VALID_PNG_BUFFER.toString('base64')}`;
+    const ackRes = await request(app.getHttpServer())
+      .post(`/api/v1/public/inspections/${shareToken}/acknowledge`)
+      .send({
+        signerName: 'محمود المستأجر',
+        comment: 'أقر باستلام الوحدة بالحالة الموضحة',
+        signatureDataUrl: validSigDataUrl,
+      })
+      .expect(200);
+    expect(ackRes.body.tenantSignedAt).toBeTruthy();
+    expect(ackRes.body.tenantSignerName).toBe('محمود المستأجر');
+    expect(ackRes.body.tenantSignatureUrl).toBeTruthy();
+
+    // Duplicate sign-off must be rejected (409)
+    await request(app.getHttpServer())
+      .post(`/api/v1/public/inspections/${shareToken}/acknowledge`)
+      .send({
+        signerName: 'محمود المستأجر',
+        signatureDataUrl: validSigDataUrl,
+      })
+      .expect(409);
+
+    // Reopening a tenant-signed inspection must be blocked (409)
+    await request(app.getHttpServer())
+      .post(`/api/v1/inspections/${moveInId}/reopen`)
+      .set(auth1)
+      .send({ reason: 'Attempt reopen after tenant signed' })
+      .expect(409);
+
+    // Landlord received an in-app INSPECTION_TENANT_SIGNED notification
+    const notif = await prisma.notification.findFirst({
+      where: {
+        ownerId: owner1.userId,
+        type: 'INSPECTION_TENANT_SIGNED',
+        entityId: leaseId,
+      },
+    });
+    expect(notif).not.toBeNull();
+
+    // Revoking share link returns 404 publicly while keeping tenantSignedAt intact
+    const revokedRes = await request(app.getHttpServer())
+      .delete(`/api/v1/inspections/${moveInId}/share`)
+      .set(auth1)
+      .expect(200);
+    expect(revokedRes.body.shareToken).toBeNull();
+    expect(revokedRes.body.tenantSignedAt).toBeTruthy();
+
+    await request(app.getHttpServer())
+      .get(`/api/v1/public/inspections/${shareToken}`)
+      .expect(404);
+
+    // 6c. Milestone 2E: Unit Checklist Memory on a subsequent lease for the same unit
+    await prisma.lease.update({
+      where: { id: leaseId },
+      data: { status: 'EXPIRED' },
+    });
+    const lease2Res = await request(app.getHttpServer())
+      .post('/api/v1/leases')
+      .set(auth1)
+      .send({
+        propertyId: propRes.body.id,
+        unitId: unitRes.body.id,
+        tenantId: tenantRes.body.id,
+        startDate: '2027-01-01',
+        endDate: '2027-12-31',
+        monthlyRent: 9000,
+        dueDay: 1,
+        securityDeposit: 18000,
+        status: 'ACTIVE',
+      })
+      .expect(201);
+    const lease2Id = lease2Res.body.id as string;
+
+    const lease2ListRes = await request(app.getHttpServer())
+      .get(`/api/v1/leases/${lease2Id}/inspections`)
+      .set(auth1)
+      .expect(200);
+    expect(lease2ListRes.body.previousUnitTemplate).not.toBeNull();
+    expect(lease2ListRes.body.previousUnitTemplate.itemsCount).toBe(10);
+
+    const clonedMoveInRes = await request(app.getHttpServer())
+      .post(`/api/v1/leases/${lease2Id}/inspections`)
+      .set(auth1)
+      .send({
+        type: 'MOVE_IN',
+        cloneFromPreviousUnitInspection: true,
+        electricityCardBalance: 185.5,
+        electricityCardHandedOver: true,
+      })
+      .expect(201);
+    expect(clonedMoveInRes.body.items).toHaveLength(10);
+    expect(
+      clonedMoveInRes.body.items.some(
+        (i: { areaKey: string }) => i.areaKey === 'CUSTOM_FRIDGE',
+      ),
+    ).toBe(true);
+    expect(
+      clonedMoveInRes.body.items.every(
+        (i: { condition: string; notes: string | null }) =>
+          i.condition === 'GOOD' && i.notes === null,
+      ),
+    ).toBe(true);
+    expect(clonedMoveInRes.body.electricityCardBalance).toBe('185.50');
+    expect(clonedMoveInRes.body.electricityCardHandedOver).toBe(true);
+
     // 7. Downgrade Owner 1 to FREE -> mutations blocked (402), reads stay accessible (200)
     await prisma.subscription.update({
       where: { ownerId: owner1.userId },
