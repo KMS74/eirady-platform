@@ -16,6 +16,7 @@
     "lint": "pnpm -r run lint",
     "test": "pnpm --filter @pms/api test",
     "test:e2e": "pnpm --filter @pms/api test:e2e",
+    "test:e2e:web": "pnpm --filter @pms/web test:e2e",
     "db:generate": "pnpm --filter @pms/api prisma:generate",
     "db:migrate": "pnpm --filter @pms/api prisma:migrate",
     "db:seed": "pnpm --filter @pms/api prisma:seed",

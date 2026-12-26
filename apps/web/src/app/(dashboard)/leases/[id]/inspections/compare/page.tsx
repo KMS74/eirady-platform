@@ -22,7 +22,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -71,14 +71,12 @@ export default function InspectionComparisonPage() {
           <p className="text-sm text-destructive">
             {localizeApiError(comparisonQuery.error, locale)}
           </p>
-          <Button
-            variant="outline"
-            size="sm"
-            nativeButton={false}
-            render={<Link href={`/leases/${leaseId}?tab=inspections`} />}
+          <Link
+            href={`/leases/${leaseId}?tab=inspections`}
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
             {tCommon('back')}
-          </Button>
+          </Link>
         </CardContent>
       </Card>
     );
@@ -167,18 +165,12 @@ export default function InspectionComparisonPage() {
       {data.moveOut && data.moveOut.status !== InspectionStatus.FINALIZED ? (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-200 print:hidden">
           <span>{t('finalizeMoveOutForDeductionHint')}</span>
-          <Button
-            variant="outline"
-            size="sm"
-            nativeButton={false}
-            render={
-              <Link
-                href={`/leases/${leaseId}/inspections/${data.moveOut.id}`}
-              />
-            }
+          <Link
+            href={`/leases/${leaseId}/inspections/${data.moveOut.id}`}
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
           >
             {t('continueDraft')}
-          </Button>
+          </Link>
         </div>
       ) : null}
 

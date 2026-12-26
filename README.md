@@ -91,7 +91,8 @@ pnpm dev
 pnpm typecheck     # Strict TypeScript check across shared, api, web
 pnpm lint          # ESLint across all packages
 pnpm test          # Backend unit tests (40 suites, 198 tests)
-pnpm test:e2e      # PostgreSQL + S3 E2E suites (7 suites incl. billing, concurrency & launch readiness)
+pnpm test:e2e      # Backend PostgreSQL + S3 E2E suites (8 suites incl. inspections, billing & concurrency)
+pnpm test:e2e:web  # Playwright Chromium browser E2E suite (Unit Inspections handover, comparison & deposit link)
 pnpm build         # Full production build across shared, api, web
 ```
 

@@ -27,13 +27,13 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { UpgradeGate } from '@/components/billing/upgrade-gate';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEntitlements } from '@/features/billing/hooks';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { openUpgradeDialog } from '@/lib/billing/upgrade-events';
-import { formatCairoDate } from '@/lib/utils';
+import { cn, formatCairoDate } from '@/lib/utils';
 import { InspectionStatusBadge } from './condition-badge';
 import { useCreateInspection, useLeaseInspections } from './hooks';
 
@@ -192,16 +192,16 @@ export function LeaseInspectionsTab({ lease }: { lease: LeaseDetailDto }) {
                 </div>
               ) : null}
 
-              <Button
-                variant={inspection.status === 'DRAFT' ? 'default' : 'outline'}
-                size="sm"
-                className="w-full"
-                nativeButton={false}
-                render={
-                  <Link
-                    href={`/leases/${lease.id}/inspections/${inspection.id}`}
-                  />
-                }
+              <Link
+                href={`/leases/${lease.id}/inspections/${inspection.id}`}
+                className={cn(
+                  buttonVariants({
+                    variant:
+                      inspection.status === 'DRAFT' ? 'default' : 'outline',
+                    size: 'sm',
+                  }),
+                  'w-full',
+                )}
               >
                 <ClipboardCheck className="size-4" />
                 <span>
@@ -209,7 +209,7 @@ export function LeaseInspectionsTab({ lease }: { lease: LeaseDetailDto }) {
                     ? t('continueDraft')
                     : t('viewReport')}
                 </span>
-              </Button>
+              </Link>
             </>
           ) : (
             <div className="flex flex-1 flex-col justify-between gap-4">
@@ -274,15 +274,13 @@ export function LeaseInspectionsTab({ lease }: { lease: LeaseDetailDto }) {
               </div>
             </div>
 
-            <Button
-              size="sm"
-              className="shrink-0"
-              nativeButton={false}
-              render={<Link href={`/leases/${lease.id}/inspections/compare`} />}
+            <Link
+              href={`/leases/${lease.id}/inspections/compare`}
+              className={cn(buttonVariants({ size: 'sm' }), 'shrink-0')}
             >
               <ArrowLeftRight className="size-4" />
               <span>{t('openComparison')}</span>
-            </Button>
+            </Link>
           </CardContent>
         </Card>
       ) : null}

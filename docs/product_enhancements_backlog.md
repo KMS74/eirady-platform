@@ -116,5 +116,5 @@ Because WhatsApp is the #1 communication channel between Egyptian landlords and 
 
 - [ ] **Regenerate Downloadable User Guide PDFs** — Rebuild `apps/web/public/docs/eirady-user-guide-ar.pdf` and `apps/web/public/docs/eirady-user-guide-en.pdf` from `/guide` so they match the new simplified Egyptian-friendly vocabulary and **Outfit** English typography.
 - [ ] **Sync `README.md` Typography Reference** — Update `Plus Jakarta Sans` → `Outfit` in `README.md`.
-- [ ] **Frontend Playwright E2E Smoke Suite** — Add automated browser tests for `apps/web` covering Login → Record Payment → Receipt → Dashboard KPIs in both `ar` (RTL) and `en` (LTR) to complement the existing backend unit (33 suites) and E2E (7 suites) coverage.
+- [ ] **Expand Frontend Playwright E2E Smoke Suite** — Playwright Chromium E2E is now set up in `apps/web` (`pnpm test:e2e:web`) covering the full Move-in / Move-out Unit Inspections workflow; expand it to cover Login → Record Payment → Receipt → Dashboard KPIs in both `ar` (RTL) and `en` (LTR) alongside the backend unit (40 suites) and API E2E (8 suites) coverage.
 - [ ] **Production Observability (Sentry + Structured Logging)** — Capture frontend/API exceptions and Paymob webhook anomalies with automated alerting.
