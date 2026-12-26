@@ -3,6 +3,7 @@
 import * as React from 'react';
 import {
   RentEscalationType,
+  type PaginationMeta,
   type RentScheduleDto,
   type SupportedLocale,
 } from '@pms/shared';
@@ -36,6 +37,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConfirmActionDialog } from '@/components/ui/confirm-action-dialog';
+import { DataTablePagination } from '@/components/ui/data-table-pagination';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -70,6 +72,8 @@ import { ScheduleHistoryDialog } from '@/features/rent-schedules/schedule-histor
 import { localizeApiError } from '@/lib/api/error-messages';
 import { formatCairoDate, formatDateRange, formatEgp } from '@/lib/utils';
 
+const SCHEDULE_PAGE_SIZE_OPTIONS = [12, 24, 36, 60] as const;
+
 export default function LeaseDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
@@ -98,6 +102,29 @@ export default function LeaseDetailPage() {
     React.useState<RentScheduleDto | null>(null);
   const [rollbackPaymentSchedule, setRollbackPaymentSchedule] =
     React.useState<RentScheduleDto | null>(null);
+  const [schedulesPage, setSchedulesPage] = React.useState(1);
+  const [schedulesLimit, setSchedulesLimit] = React.useState(12);
+
+  const allSchedules = React.useMemo(
+    () => lease?.rentSchedules ?? [],
+    [lease?.rentSchedules],
+  );
+  const schedulesMeta: PaginationMeta = React.useMemo(() => {
+    const total = allSchedules.length;
+    const totalPages = Math.max(1, Math.ceil(total / schedulesLimit));
+    const safePage = Math.min(Math.max(1, schedulesPage), totalPages);
+    return {
+      page: safePage,
+      limit: schedulesLimit,
+      total,
+      totalPages,
+    };
+  }, [allSchedules.length, schedulesLimit, schedulesPage]);
+
+  const paginatedSchedules = React.useMemo(() => {
+    const startIdx = (schedulesMeta.page - 1) * schedulesLimit;
+    return allSchedules.slice(startIdx, startIdx + schedulesLimit);
+  }, [allSchedules, schedulesMeta.page, schedulesLimit]);
   const [reversingDepositId, setReversingDepositId] = React.useState<
     string | null
   >(null);
@@ -437,7 +464,7 @@ export default function LeaseDetailPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {lease.rentSchedules.map((sched) => (
+                    {paginatedSchedules.map((sched) => (
                       <TableRow
                         key={sched.id}
                         className={sched.isVoided ? 'opacity-55' : undefined}
@@ -542,6 +569,19 @@ export default function LeaseDetailPage() {
                   </TableBody>
                 </Table>
               )}
+              {lease.rentSchedules.length > 0 ? (
+                <DataTablePagination
+                  meta={schedulesMeta}
+                  page={schedulesMeta.page}
+                  limit={schedulesLimit}
+                  pageSizeOptions={SCHEDULE_PAGE_SIZE_OPTIONS}
+                  onPageChange={setSchedulesPage}
+                  onLimitChange={(nextLimit) => {
+                    setSchedulesLimit(nextLimit);
+                    setSchedulesPage(1);
+                  }}
+                />
+              ) : null}
             </CardContent>
           </Card>
         </TabsContent>
