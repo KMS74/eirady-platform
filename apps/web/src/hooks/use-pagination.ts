@@ -1,15 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import {
-  DEFAULT_PAGE_SIZE,
-  PAGE_SIZE_OPTIONS,
-  type PageSizeOption,
-} from '@pms/shared';
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@pms/shared';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 export interface UsePaginationOptions {
-  defaultLimit?: PageSizeOption;
+  defaultLimit?: number;
   allowedLimits?: readonly number[];
 }
 

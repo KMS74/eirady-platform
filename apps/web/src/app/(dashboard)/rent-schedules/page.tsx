@@ -1,7 +1,13 @@
 'use client';
 
 import * as React from 'react';
-import { RentScheduleStatus, type RentScheduleDto, type SupportedLocale } from '@pms/shared';
+import {
+  RENT_SCHEDULE_DEFAULT_PAGE_SIZE,
+  RENT_SCHEDULE_PAGE_SIZE_OPTIONS,
+  RentScheduleStatus,
+  type RentScheduleDto,
+  type SupportedLocale,
+} from '@pms/shared';
 import { CalendarClock, History, Pencil, RotateCcw, Wallet } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -60,7 +66,10 @@ export default function RentSchedulesPage() {
       : '';
   const initialOverdueOnly = searchParams.get('overdueOnly') === 'true';
 
-  const { page, limit, setPage, setLimit, resetPage } = usePagination();
+  const { page, limit, setPage, setLimit, resetPage } = usePagination({
+    defaultLimit: RENT_SCHEDULE_DEFAULT_PAGE_SIZE,
+    allowedLimits: RENT_SCHEDULE_PAGE_SIZE_OPTIONS,
+  });
   const [propertyId, setPropertyId] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<
     RentScheduleStatus | ''
@@ -466,6 +475,7 @@ export default function RentSchedulesPage() {
             meta={meta}
             page={page}
             limit={limit}
+            pageSizeOptions={RENT_SCHEDULE_PAGE_SIZE_OPTIONS}
             onPageChange={setPage}
             onLimitChange={setLimit}
             isFetching={schedulesQuery.isFetching}

@@ -2,7 +2,10 @@
 
 import * as React from 'react';
 import {
+  RENT_SCHEDULE_DEFAULT_PAGE_SIZE,
+  RENT_SCHEDULE_PAGE_SIZE_OPTIONS,
   RentEscalationType,
+  type PaginationMeta,
   type RentScheduleDto,
   type SupportedLocale,
 } from '@pms/shared';
@@ -72,8 +75,6 @@ import { ScheduleHistoryDialog } from '@/features/rent-schedules/schedule-histor
 import { localizeApiError } from '@/lib/api/error-messages';
 import { formatCairoDate, formatDateRange, formatEgp } from '@/lib/utils';
 
-const SCHEDULE_PAGE_SIZE_OPTIONS = [12, 24, 36, 60] as const;
-
 export default function LeaseDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
@@ -103,7 +104,17 @@ export default function LeaseDetailPage() {
   const [rollbackPaymentSchedule, setRollbackPaymentSchedule] =
     React.useState<RentScheduleDto | null>(null);
   const [schedulesPage, setSchedulesPage] = React.useState(1);
-  const [schedulesLimit, setSchedulesLimit] = React.useState(12);
+  const [schedulesLimit, setSchedulesLimit] = React.useState<number>(
+    RENT_SCHEDULE_DEFAULT_PAGE_SIZE,
+  );
+  const [depositsPage, setDepositsPage] = React.useState(1);
+  const [depositsLimit, setDepositsLimit] = React.useState<number>(
+    RENT_SCHEDULE_DEFAULT_PAGE_SIZE,
+  );
+  const [amendmentsPage, setAmendmentsPage] = React.useState(1);
+  const [amendmentsLimit, setAmendmentsLimit] = React.useState<number>(
+    RENT_SCHEDULE_DEFAULT_PAGE_SIZE,
+  );
 
   const schedulesQuery = useRentSchedules(
     {
@@ -118,6 +129,36 @@ export default function LeaseDetailPage() {
   const schedulesMeta = schedulesQuery.data?.meta;
   const totalSchedulesCount =
     schedulesMeta?.total ?? lease?.policy.scheduleCount ?? 0;
+
+  const allDeposits = React.useMemo(
+    () => lease?.depositTransactions ?? [],
+    [lease?.depositTransactions],
+  );
+  const depositsMeta: PaginationMeta = React.useMemo(() => {
+    const total = allDeposits.length;
+    const totalPages = Math.max(1, Math.ceil(total / depositsLimit));
+    const safePage = Math.min(Math.max(1, depositsPage), totalPages);
+    return { page: safePage, limit: depositsLimit, total, totalPages };
+  }, [allDeposits.length, depositsLimit, depositsPage]);
+  const paginatedDeposits = React.useMemo(() => {
+    const start = (depositsMeta.page - 1) * depositsLimit;
+    return allDeposits.slice(start, start + depositsLimit);
+  }, [allDeposits, depositsMeta.page, depositsLimit]);
+
+  const allAmendments = React.useMemo(
+    () => lease?.rentAmendments ?? [],
+    [lease?.rentAmendments],
+  );
+  const amendmentsMeta: PaginationMeta = React.useMemo(() => {
+    const total = allAmendments.length;
+    const totalPages = Math.max(1, Math.ceil(total / amendmentsLimit));
+    const safePage = Math.min(Math.max(1, amendmentsPage), totalPages);
+    return { page: safePage, limit: amendmentsLimit, total, totalPages };
+  }, [allAmendments.length, amendmentsLimit, amendmentsPage]);
+  const paginatedAmendments = React.useMemo(() => {
+    const start = (amendmentsMeta.page - 1) * amendmentsLimit;
+    return allAmendments.slice(start, start + amendmentsLimit);
+  }, [allAmendments, amendmentsMeta.page, amendmentsLimit]);
   const [reversingDepositId, setReversingDepositId] = React.useState<
     string | null
   >(null);
@@ -575,7 +616,7 @@ export default function LeaseDetailPage() {
                   page={schedulesPage}
                   limit={schedulesLimit}
                   isFetching={schedulesQuery.isFetching}
-                  pageSizeOptions={SCHEDULE_PAGE_SIZE_OPTIONS}
+                  pageSizeOptions={RENT_SCHEDULE_PAGE_SIZE_OPTIONS}
                   onPageChange={setSchedulesPage}
                   onLimitChange={(nextLimit) => {
                     setSchedulesLimit(nextLimit);
@@ -667,7 +708,7 @@ export default function LeaseDetailPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {lease.depositTransactions.map((dt) => (
+                    {paginatedDeposits.map((dt) => (
                       <TableRow
                         key={dt.id}
                         className={
@@ -735,6 +776,19 @@ export default function LeaseDetailPage() {
                   </TableBody>
                 </Table>
               )}
+              {depositsMeta.total > 0 ? (
+                <DataTablePagination
+                  meta={depositsMeta}
+                  page={depositsMeta.page}
+                  limit={depositsLimit}
+                  pageSizeOptions={RENT_SCHEDULE_PAGE_SIZE_OPTIONS}
+                  onPageChange={setDepositsPage}
+                  onLimitChange={(nextLimit) => {
+                    setDepositsLimit(nextLimit);
+                    setDepositsPage(1);
+                  }}
+                />
+              ) : null}
             </CardContent>
           </Card>
         </TabsContent>
@@ -828,7 +882,7 @@ export default function LeaseDetailPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {lease.rentAmendments.map((a) => (
+                    {paginatedAmendments.map((a) => (
                       <TableRow key={a.id}>
                         <TableCell className="tabular-nums">
                           {formatCairoDate(a.effectiveFromPeriodStart, locale)}
@@ -845,6 +899,19 @@ export default function LeaseDetailPage() {
                   </TableBody>
                 </Table>
               )}
+              {amendmentsMeta.total > 0 ? (
+                <DataTablePagination
+                  meta={amendmentsMeta}
+                  page={amendmentsMeta.page}
+                  limit={amendmentsLimit}
+                  pageSizeOptions={RENT_SCHEDULE_PAGE_SIZE_OPTIONS}
+                  onPageChange={setAmendmentsPage}
+                  onLimitChange={(nextLimit) => {
+                    setAmendmentsLimit(nextLimit);
+                    setAmendmentsPage(1);
+                  }}
+                />
+              ) : null}
             </CardContent>
           </Card>
         </TabsContent>
