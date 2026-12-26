@@ -15,7 +15,7 @@ These five items deliver the highest immediate value for Egyptian landlords and 
 
 | Priority | Feature | Status | Effort | Target Plans |
 | :--- | :--- | :--- | :--- | :--- |
-| **1** | **Annual Rent Escalation (`الزيادة السنوية`)** — Phase 1 of [owner_ops_features_plan.md](./owner_ops_features_plan.md) | Planned (Spec Ready) | Low–Med | All Plans |
+| **1** | **Annual Rent Escalation (`الزيادة السنوية`)** — Phase 1 of [owner_ops_features_plan.md](./owner_ops_features_plan.md) | Implemented (Phase 1) | Low–Med | All Plans |
 | **2** | **1-Tap WhatsApp Rent Reminders + InstaPay / Vodafone Cash Details** *(with Phase 2 optional Meta WhatsApp Cloud API automation)* | Backlog | Low (1-Tap) / Med–High (API) | 1-Tap: All • Auto API: Pro / Business |
 | **3** | **One-Click Lease Renewal (`تجديد العقد`) & Expiring Lease Alerts (60 / 30 / 15 days)** | Backlog | Low–Med | All Plans |
 | **4** | **Move-in/Move-out Unit Inspections & Maintenance Tickets** — Phases 2–3 of [owner_ops_features_plan.md](./owner_ops_features_plan.md) | Planned (Spec Ready) | Medium | Starter+ |
@@ -76,7 +76,7 @@ Because WhatsApp is the #1 communication channel between Egyptian landlords and 
 
 ### 1. Egyptian-Market Landlord Features
 
-- [ ] **Annual Rent Escalation (`الزيادة السنوية`)** — See Phase 1 in [owner_ops_features_plan.md](./owner_ops_features_plan.md). Support `%` or fixed EGP periodic increases, Egyptian rounding modes (`NEAREST_1`, `NEAREST_5`, `NEAREST_10`), live preview table, and 30-day advance notification.
+- [x] **Annual Rent Escalation (`الزيادة السنوية`)** — Implemented in Phase 1 of [owner_ops_features_plan.md](./owner_ops_features_plan.md). Supports `%` or fixed EGP periodic increases, Egyptian rounding modes (`NEAREST_1` default, `NEAREST_5`, `NEAREST_10`, `NONE`), amendment rebasing, live preview table, and 30-day advance `RENT_ESCALATION_UPCOMING` notifications.
 - [ ] **1-Tap WhatsApp Rent Reminders + Saved Payout Details** — Save landlord InstaPay handle, Vodafone Cash number, and bank IBAN in Settings; generate polite bilingual reminder messages on Due Today / Late rows with optional reminder timestamp tracking.
 - [ ] **Automated WhatsApp Reminders (Meta Cloud API)** — Scheduled Utility template reminders (before due, due day, overdue) and automatic payment receipt dispatch for Pro/Business tiers with delivery/read webhooks.
 - [ ] **One-Click Lease Renewal (`تجديد العقد`) & Expiring Lease Alerts** — Automated 60 / 30 / 15-day expiry notifications; 1-click renew wizard that clones tenant/unit details, carries forward security deposit cleanly, and applies any updated rent or escalation rule.

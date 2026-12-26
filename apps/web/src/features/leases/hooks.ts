@@ -8,6 +8,8 @@ import type {
   LeaseStatus,
   PaginatedResponse,
   PaymentMethod,
+  RentEscalationType,
+  RentRoundingMode,
 } from '@pms/shared';
 import {
   keepPreviousData,
@@ -56,6 +58,10 @@ export interface CreateLeasePayload {
   monthlyRent: number;
   dueDay: number;
   securityDeposit?: number;
+  escalationType?: RentEscalationType;
+  escalationValue?: number | null;
+  escalationIntervalMonths?: number;
+  escalationRounding?: RentRoundingMode;
   contractAttachmentId?: string;
   status?: 'DRAFT' | 'ACTIVE';
   notes?: string;
@@ -86,6 +92,10 @@ export interface UpdateLeasePayload {
   monthlyRent?: number;
   dueDay?: number;
   securityDeposit?: number;
+  escalationType?: RentEscalationType;
+  escalationValue?: number | null;
+  escalationIntervalMonths?: number;
+  escalationRounding?: RentRoundingMode;
   contractAttachmentId?: string | null;
   notes?: string | null;
   reason?: string;

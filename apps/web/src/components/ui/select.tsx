@@ -30,7 +30,12 @@ function SelectTrigger({
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        'glass-input flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm ring-offset-background transition-all hover:border-brand/40 focus:border-brand focus:outline-hidden focus:ring-2 focus:ring-brand/25 disabled:cursor-not-allowed disabled:opacity-50 data-disabled:cursor-not-allowed data-disabled:opacity-50 [&>span]:line-clamp-1',
+        'glass-input flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm ring-offset-background transition-[color,background-color,border-color,box-shadow] duration-150 [&>span]:line-clamp-1',
+        'hover:border-brand/50',
+        'focus-visible:border-brand focus-visible:hover:border-brand focus-visible:outline-hidden focus-visible:ring-[3px] focus-visible:ring-brand/20',
+        'data-popup-open:border-brand data-popup-open:hover:border-brand data-popup-open:ring-[3px] data-popup-open:ring-brand/20',
+        'aria-invalid:border-destructive aria-invalid:hover:border-destructive aria-invalid:focus-visible:border-destructive aria-invalid:focus-visible:ring-destructive/20',
+        'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-input data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:border-input',
         className,
       )}
       {...props}
@@ -45,6 +50,8 @@ function SelectTrigger({
 
 function SelectContent({
   className,
+  positionerClassName,
+  listClassName,
   children,
   align = 'start',
   alignOffset = 0,
@@ -62,7 +69,10 @@ function SelectContent({
     | 'sideOffset'
     | 'collisionPadding'
     | 'alignItemWithTrigger'
-  >) {
+  > & {
+    positionerClassName?: string;
+    listClassName?: string;
+  }) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
@@ -72,7 +82,7 @@ function SelectContent({
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         alignItemWithTrigger={alignItemWithTrigger}
-        className="isolate z-50"
+        className={cn('isolate z-50', positionerClassName)}
       >
         <SelectPrimitive.Popup
           data-slot="select-content"
@@ -85,7 +95,12 @@ function SelectContent({
           <SelectPrimitive.ScrollUpArrow className="top-0 flex w-full cursor-default items-center justify-center py-1">
             <ChevronUp className="h-4 w-4" />
           </SelectPrimitive.ScrollUpArrow>
-          <SelectPrimitive.List className="max-h-[min(24rem,var(--available-height))] overflow-y-auto p-1">
+          <SelectPrimitive.List
+            className={cn(
+              'max-h-[min(24rem,var(--available-height))] overflow-y-auto p-1',
+              listClassName,
+            )}
+          >
             {children}
           </SelectPrimitive.List>
           <SelectPrimitive.ScrollDownArrow className="bottom-0 flex w-full cursor-default items-center justify-center py-1">

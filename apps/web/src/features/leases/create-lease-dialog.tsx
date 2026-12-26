@@ -4,7 +4,13 @@ import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   AttachmentEntityType,
+  DEFAULT_ESCALATION_INTERVAL_MONTHS,
+  RentEscalationType,
+  RentRoundingMode,
   UnitOccupancyStatus,
+  applyEscalationMoney,
+  type RentEscalationType as RentEscalationTypeValue,
+  type RentRoundingMode as RentRoundingModeValue,
   type SupportedLocale,
 } from '@pms/shared';
 import {
@@ -64,6 +70,7 @@ import {
   requiredUuidSchema,
 } from '@/lib/validations/schemas';
 import { useCreateLease } from './hooks';
+import { LeaseEscalationFields } from './lease-escalation-fields';
 
 const createLeaseSchema = z
   .object({
@@ -75,12 +82,47 @@ const createLeaseSchema = z
     monthlyRent: moneyAmountSchema(),
     dueDay: dueDaySchema,
     securityDeposit: moneyAmountSchema({ allowZero: true }),
+    escalationType: z.enum(['NONE', 'PERCENT', 'FIXED_AMOUNT']),
+    escalationValue: z.number().nullable(),
+    escalationIntervalMonths: z.coerce
+      .number()
+      .refine((v) => Number.isInteger(v) && v >= 1 && v <= 60, {
+        params: { i18nKey: 'escalationIntervalRange' },
+      }),
+    escalationRounding: z.enum([
+      'NONE',
+      'NEAREST_1',
+      'NEAREST_5',
+      'NEAREST_10',
+    ]),
     status: z.enum(['ACTIVE', 'DRAFT']),
     notes: z.string().max(3000).optional(),
   })
   .refine((data) => data.endDate >= data.startDate, {
     params: { i18nKey: 'endDateAfterStart' },
     path: ['endDate'],
+  })
+  .superRefine((data, ctx) => {
+    if (data.escalationType === 'NONE') return;
+    if (
+      data.escalationValue === null ||
+      !Number.isFinite(data.escalationValue) ||
+      data.escalationValue <= 0
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        params: { i18nKey: 'escalationValueRequired' },
+        path: ['escalationValue'],
+      });
+      return;
+    }
+    if (data.escalationType === 'PERCENT' && data.escalationValue > 100) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        params: { i18nKey: 'escalationPercentRange' },
+        path: ['escalationValue'],
+      });
+    }
   });
 
 type CreateLeaseFormValues = z.infer<typeof createLeaseSchema>;
@@ -178,6 +220,10 @@ export function CreateLeaseDialog({
       monthlyRent: 0,
       dueDay: 1,
       securityDeposit: 0,
+      escalationType: RentEscalationType.NONE,
+      escalationValue: null,
+      escalationIntervalMonths: DEFAULT_ESCALATION_INTERVAL_MONTHS,
+      escalationRounding: RentRoundingMode.NEAREST_1,
       status: 'ACTIVE',
       notes: '',
     },
@@ -190,6 +236,14 @@ export function CreateLeaseDialog({
   const monthlyRent = Number(watch('monthlyRent') || 0);
   const dueDay = Number(watch('dueDay') || 1);
   const securityDeposit = Number(watch('securityDeposit') || 0);
+  const escalationType = watch('escalationType') as RentEscalationTypeValue;
+  const escalationValue = watch('escalationValue');
+  const escalationIntervalMonths = Number(
+    watch('escalationIntervalMonths') || DEFAULT_ESCALATION_INTERVAL_MONTHS,
+  );
+  const escalationRounding = watch(
+    'escalationRounding',
+  ) as RentRoundingModeValue;
   const initialStatus = watch('status');
 
   const unitsQuery = useUnits({
@@ -210,6 +264,10 @@ export function CreateLeaseDialog({
         monthlyRent: 0,
         dueDay: 1,
         securityDeposit: 0,
+        escalationType: RentEscalationType.NONE,
+        escalationValue: null,
+        escalationIntervalMonths: DEFAULT_ESCALATION_INTERVAL_MONTHS,
+        escalationRounding: RentRoundingMode.NEAREST_1,
         status: 'ACTIVE',
         notes: '',
       });
@@ -224,6 +282,10 @@ export function CreateLeaseDialog({
     try {
       const created = await createLeaseMutation.mutateAsync({
         ...values,
+        escalationValue:
+          values.escalationType === RentEscalationType.NONE
+            ? null
+            : values.escalationValue,
         contractAttachmentId: uploadedAttachment?.id,
         notes: values.notes?.trim() || undefined,
       });
@@ -240,8 +302,38 @@ export function CreateLeaseDialog({
 
   const selectedUnit = units.find((u) => u.id === selectedUnitId);
   const termMonths = estimateTermMonths(startDate, endDate);
-  const estimatedContractValue =
-    termMonths && monthlyRent > 0 ? termMonths * monthlyRent : null;
+  const estimatedContractValue = React.useMemo(() => {
+    if (!termMonths || monthlyRent <= 0) return null;
+    if (
+      escalationType === RentEscalationType.NONE ||
+      !escalationValue ||
+      escalationValue <= 0 ||
+      (escalationType === RentEscalationType.PERCENT && escalationValue > 100) ||
+      !Number.isInteger(escalationIntervalMonths) ||
+      escalationIntervalMonths < 1
+    ) {
+      return termMonths * monthlyRent;
+    }
+    let total = 0;
+    const rule = {
+      type: escalationType,
+      value: escalationValue,
+      intervalMonths: escalationIntervalMonths,
+      rounding: escalationRounding,
+    };
+    for (let k = 0; k < termMonths; k += 1) {
+      const step = Math.floor(k / escalationIntervalMonths);
+      total += Number(applyEscalationMoney(monthlyRent, step, rule));
+    }
+    return total;
+  }, [
+    termMonths,
+    monthlyRent,
+    escalationType,
+    escalationValue,
+    escalationIntervalMonths,
+    escalationRounding,
+  ]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -630,6 +722,45 @@ export function CreateLeaseDialog({
                   ))}
                 </div>
               </div>
+
+              {/* Automatic Rent Escalation */}
+              <LeaseEscalationFields
+                idPrefix="create-lease"
+                escalationType={escalationType}
+                escalationValue={escalationValue}
+                escalationIntervalMonths={escalationIntervalMonths}
+                escalationRounding={escalationRounding}
+                onTypeChange={(val) =>
+                  setValue('escalationType', val, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+                onValueChange={(val) =>
+                  setValue('escalationValue', val, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+                onIntervalChange={(val) =>
+                  setValue('escalationIntervalMonths', val, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+                onRoundingChange={(val) =>
+                  setValue('escalationRounding', val, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+                startDate={startDate}
+                endDate={endDate}
+                monthlyRent={monthlyRent}
+                valueError={errors.escalationValue?.message}
+                intervalError={errors.escalationIntervalMonths?.message}
+                disabled={createLeaseMutation.isPending}
+              />
 
               {/* Initial Status Radio Cards */}
               <div className="space-y-2">

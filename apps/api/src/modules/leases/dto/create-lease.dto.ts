@@ -1,9 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  RentEscalationType,
+  RentRoundingMode,
   SUPPORTED_CURRENCIES,
+  type RentEscalationType as RentEscalationTypeValue,
+  type RentRoundingMode as RentRoundingModeValue,
   type SupportedCurrency,
 } from '@pms/shared';
 import {
+  IsEnum,
   IsIn,
   IsInt,
   IsNumber,
@@ -64,6 +69,48 @@ export class CreateLeaseDto {
   @IsOptional()
   @IsIn(SUPPORTED_CURRENCIES)
   currency?: SupportedCurrency;
+
+  @ApiPropertyOptional({
+    enum: RentEscalationType,
+    default: RentEscalationType.NONE,
+    description: 'Automatic periodic rent escalation strategy',
+  })
+  @IsOptional()
+  @IsEnum(RentEscalationType)
+  escalationType?: RentEscalationTypeValue;
+
+  @ApiPropertyOptional({
+    example: 10,
+    nullable: true,
+    description:
+      'Escalation value: percentage (0.01..100) for PERCENT or fixed EGP amount (>0) for FIXED_AMOUNT',
+  })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive()
+  @Max(999999999)
+  escalationValue?: number | null;
+
+  @ApiPropertyOptional({
+    minimum: 1,
+    maximum: 60,
+    default: 12,
+    description: 'Number of months between automatic rent escalation steps',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(60)
+  escalationIntervalMonths?: number;
+
+  @ApiPropertyOptional({
+    enum: RentRoundingMode,
+    default: RentRoundingMode.NEAREST_1,
+    description: 'Rounding mode applied to each escalated rent step',
+  })
+  @IsOptional()
+  @IsEnum(RentRoundingMode)
+  escalationRounding?: RentRoundingModeValue;
 
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()

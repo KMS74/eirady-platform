@@ -48,6 +48,19 @@ enum LeaseStatus {
   TERMINATED
 }
 
+enum RentEscalationType {
+  NONE
+  PERCENT
+  FIXED_AMOUNT
+}
+
+enum RentRoundingMode {
+  NONE
+  NEAREST_1
+  NEAREST_5
+  NEAREST_10
+}
+
 enum PaymentMethod {
   CASH
   INSTAPAY
@@ -302,10 +315,14 @@ model Lease {
   startDate            DateTime    @map("start_date") @db.Date
   endDate              DateTime    @map("end_date") @db.Date
   monthlyRent          Decimal     @map("monthly_rent") @db.Decimal(14, 2)
-  dueDay               Int         @map("due_day")
-  securityDeposit      Decimal     @default(0) @map("security_deposit") @db.Decimal(14, 2)
-  currency             String      @default("EGP") @db.VarChar(3)
-  contractAttachmentId String?     @map("contract_attachment_id") @db.Uuid
+  dueDay                   Int                @map("due_day")
+  securityDeposit          Decimal            @default(0) @map("security_deposit") @db.Decimal(14, 2)
+  currency                 String             @default("EGP") @db.VarChar(3)
+  escalationType           RentEscalationType @default(NONE) @map("escalation_type")
+  escalationValue          Decimal?           @map("escalation_value") @db.Decimal(14, 2)
+  escalationIntervalMonths Int                @default(12) @map("escalation_interval_months")
+  escalationRounding       RentRoundingMode   @default(NEAREST_1) @map("escalation_rounding")
+  contractAttachmentId     String?            @map("contract_attachment_id") @db.Uuid
   status               LeaseStatus @default(DRAFT)
   terminatedAt         DateTime?   @map("terminated_at") @db.Date
   terminationReason    String?     @map("termination_reason") @db.Text

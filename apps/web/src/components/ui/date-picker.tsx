@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import type { SupportedLocale } from '@pms/shared';
+import { format, isValid, parse } from 'date-fns';
 import { Calendar as CalendarIcon, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Matcher } from 'react-day-picker';
@@ -10,10 +11,10 @@ import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
   Popover,
-  PopoverClose,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { Separator } from '@/components/ui/separator';
 import {
   Tooltip,
   TooltipContent,
@@ -23,19 +24,16 @@ import { cn, formatCairoDate } from '@/lib/utils';
 
 const DEFAULT_START_MONTH = new Date(2020, 0, 1);
 const DEFAULT_END_MONTH = new Date(2040, 11, 31);
+const ISO_DATE_FORMAT = 'yyyy-MM-dd';
 
 function parseIsoDate(iso?: string): Date | undefined {
-  if (!iso) return undefined;
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  if (!match) return undefined;
-  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return undefined;
+  const parsed = parse(iso, ISO_DATE_FORMAT, new Date());
+  return isValid(parsed) ? parsed : undefined;
 }
 
 function toIsoDate(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+  return format(date, ISO_DATE_FORMAT);
 }
 
 export interface DatePickerProps {
@@ -80,11 +78,12 @@ export function DatePicker({
     () => selectedDate ?? new Date(),
   );
 
-  React.useEffect(() => {
-    if (open) {
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) {
       setDisplayMonth(selectedDate ?? minDate ?? new Date());
     }
-  }, [open, selectedDate, minDate]);
+    setOpen(nextOpen);
+  };
 
   const disabledMatchers = React.useMemo(() => {
     const matchers: Matcher[] = [];
@@ -106,7 +105,9 @@ export function DatePicker({
 
   const handleToday = () => {
     if (isTodayDisabled) return;
-    onChange(todayIso);
+    const now = new Date();
+    setDisplayMonth(now);
+    onChange(toIsoDate(now));
     setOpen(false);
   };
 
@@ -121,7 +122,7 @@ export function DatePicker({
     : (placeholder ?? tCommon('pickDate'));
 
   return (
-    <Popover modal open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <div className="relative flex w-full items-center">
         <PopoverTrigger
           render={
@@ -132,11 +133,13 @@ export function DatePicker({
               aria-label={ariaLabel}
               data-invalid={ariaInvalid ? 'true' : undefined}
               className={cn(
-                'glass-input flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm transition-all',
-                'hover:border-brand/45 focus-visible:border-brand focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand/25',
-                'disabled:cursor-not-allowed disabled:opacity-50',
+                'glass-input flex h-10 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-start text-sm transition-[color,background-color,border-color,box-shadow] duration-150',
+                'hover:border-brand/50',
+                'focus-visible:border-brand focus-visible:hover:border-brand focus-visible:outline-hidden focus-visible:ring-[3px] focus-visible:ring-brand/20',
+                'data-popup-open:border-brand data-popup-open:hover:border-brand data-popup-open:ring-[3px] data-popup-open:ring-brand/20',
+                'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-input',
                 ariaInvalid &&
-                  'border-destructive focus-visible:ring-destructive/35',
+                  'border-destructive hover:border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20 data-popup-open:border-destructive data-popup-open:ring-destructive/20',
                 className,
               )}
             />
@@ -151,7 +154,7 @@ export function DatePicker({
           >
             {displayLabel}
           </span>
-          <CalendarIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <CalendarIcon className="size-4 shrink-0 text-muted-foreground" />
         </PopoverTrigger>
 
         {clearable && value && !disabled ? (
@@ -162,11 +165,11 @@ export function DatePicker({
                   type="button"
                   onClick={handleClear}
                   aria-label={tCommon('clear')}
-                  className="absolute end-7 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  className="absolute end-8 flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 />
               }
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="size-3.5" />
             </TooltipTrigger>
             <TooltipContent>{tCommon('clear')}</TooltipContent>
           </Tooltip>
@@ -175,9 +178,8 @@ export function DatePicker({
 
       <PopoverContent
         align="start"
-        className="max-h-[85dvh] w-auto overflow-y-auto overflow-x-hidden"
+        className="w-auto overflow-hidden rounded-2xl border border-border bg-popover p-0 text-popover-foreground shadow-xl backdrop-blur-none"
       >
-        <PopoverClose className="sr-only">{tCommon('close')}</PopoverClose>
         <Calendar
           mode="single"
           dir={dir}
@@ -192,12 +194,14 @@ export function DatePicker({
           autoFocus
         />
 
-        <div className="flex items-center justify-between gap-2 border-t border-border/70 bg-muted/25 px-3 py-2">
+        <Separator />
+
+        <div className="flex items-center justify-between gap-2 bg-muted/30 px-3 py-2">
           <Button
             type="button"
             variant="ghost"
             size="sm"
-            className="h-7 px-2.5 text-xs font-medium text-brand hover:bg-brand-subtle/50 hover:text-brand"
+            className="h-7 px-2.5 text-xs font-semibold text-brand hover:bg-brand-subtle/60 hover:text-brand"
             disabled={isTodayDisabled}
             onClick={handleToday}
           >

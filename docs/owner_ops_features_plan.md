@@ -29,7 +29,18 @@ flowchart LR
 
 ---
 
-## Open Questions
+## Delivery Status & Resolved Decisions
+
+- **Phase 1 (Annual Rent Escalation):** ✅ **Implemented** on branch `feature/annual-rent-escalation` (migration `20261225122000_add_lease_rent_escalation`).
+  - **Plan Gating:** Included on all plans (`FREE`, `STARTER`, `PRO`, `BUSINESS`).
+  - **Rounding:** Per-lease `RentRoundingMode` defaulting to `NEAREST_1` (`NEAREST_1`, `NEAREST_5`, `NEAREST_10`, `NONE`).
+  - **Shared Engine:** Exact `BigInt` integer-piaster math in `packages/shared/src/rent-escalation.ts` shared by API schedule generation, notifications, and Web live previews.
+- **Phase 2 (Move-in/Move-out Unit Inspections):** ⏳ Planned next (target plans: `STARTER+`).
+- **Phase 3 (Maintenance Tickets):** ⏳ Planned after Phase 2 (target plans: `STARTER+`).
+
+---
+
+## Open Questions (Resolved for Phase 1)
 
 > [!IMPORTANT]
 > **1. Plan gating.** I recommend:

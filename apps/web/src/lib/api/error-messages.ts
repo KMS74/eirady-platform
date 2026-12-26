@@ -151,6 +151,18 @@ const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
     message: 'لا يمكن تغيير العقار أو الوحدة على عقد إيجار نشط.',
   },
   {
+    pattern: /escalationValue must be a positive number/i,
+    message: 'يرجى إدخال قيمة زيادة موجبة عند تفعيل الزيادة التلقائية.',
+  },
+  {
+    pattern: /percentage rent escalation cannot exceed 100%/i,
+    message: 'نسبة الزيادة السنوية لا يمكن أن تتجاوز 100%.',
+  },
+  {
+    pattern: /escalationIntervalMonths must be an integer between 1 and 60/i,
+    message: 'مدة تكرار الزيادة يجب أن تكون رقماً صحيحاً بين شهر و60 شهراً.',
+  },
+  {
     pattern: /cannot change the tenant on a lease that already has security deposit transactions/i,
     message: 'لا يمكن تغيير المستأجر على عقد يحتوي على حركات تأمين مسجلة.',
   },

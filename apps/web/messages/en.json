@@ -489,6 +489,47 @@
       "BANK_TRANSFER": "Bank Transfer",
       "OTHER": "Other"
     },
+    "escalation": {
+      "sectionTitle": "Automatic Rent Escalation",
+      "sectionHint": "Automatically increases rent on future monthly schedules for multi-year leases.",
+      "typeLabel": "Escalation Type",
+      "types": {
+        "NONE": "No increase",
+        "PERCENT": "Percentage (%)",
+        "FIXED_AMOUNT": "Fixed amount (EGP)"
+      },
+      "percentValueLabel": "Increase (%)",
+      "fixedValueLabel": "Increase Amount (EGP)",
+      "intervalLabel": "Repeats every",
+      "monthsUnit": "months",
+      "everyMonthsShort": "Every {count}m",
+      "roundingLabel": "Round new rent",
+      "roundingModes": {
+        "NEAREST_1": "Nearest 1 EGP",
+        "NEAREST_5": "Nearest 5 EGP",
+        "NEAREST_10": "Nearest 10 EGP",
+        "NONE": "Exact (2 decimals)"
+      },
+      "previewTitle": "Projected Rent Progression",
+      "previewStepsCount": "{count} tiers",
+      "stepBase": "Base rent",
+      "stepNumber": "Increase #{number}",
+      "moreStepsCount": "+ {count} more steps later",
+      "shortTermHint": "The current lease duration is shorter than the escalation interval. Escalation will apply automatically if you extend the lease.",
+      "badgePercent": "+{value}% every {months}m",
+      "badgeFixed": "+{amount} every {months}m",
+      "nextIncreaseBadge": "Next increase {date} -> {amount}",
+      "timelineCardTitle": "Automatic Escalation & Rent Progression",
+      "timelineCardSubtitle": "Scheduled automatic rent increases and manual amendments across this lease.",
+      "timelinePeriod": "Period",
+      "timelineSource": "Source",
+      "timelineMonthlyRent": "Monthly Rent",
+      "sources": {
+        "BASE": "Base rent",
+        "ESCALATION": "Auto escalation",
+        "AMENDMENT": "Manual amendment"
+      }
+    },
     "form": {
       "subtitle": "Link a tenant to a unit, set the monthly rent and payment day, and attach the signed contract.",
       "sectionParties": "Property, Unit & Tenant",
@@ -923,6 +964,7 @@
       "openOverdue": "View overdue",
       "openDueToday": "View due today",
       "openUpcoming": "View upcoming",
+      "openLease": "View lease details",
       "viewInvoice": "View invoice",
       "manageBilling": "Manage billing"
     }
