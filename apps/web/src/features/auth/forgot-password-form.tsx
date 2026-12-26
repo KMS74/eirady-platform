@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import type { SupportedLocale } from '@pms/shared';
-import { ArrowLeft, CheckCircle2, Loader2, Mail } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Info, Loader2, Mail } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
@@ -72,7 +72,7 @@ export function ForgotPasswordForm() {
     <Card className="relative overflow-hidden">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-linear-to-r from-transparent via-brand to-transparent opacity-80"
+        className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-transparent via-brand to-transparent opacity-80"
       />
       <CardHeader className="space-y-1.5">
         <CardTitle className="font-display text-2xl font-bold tracking-tight">
@@ -91,6 +91,10 @@ export function ForgotPasswordForm() {
                 {t('sentDescription', { email: submittedEmail })}
               </p>
             </div>
+          </div>
+          <div className="flex items-start gap-2 rounded-lg bg-muted/30 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
+            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground/80" />
+            <p>{t('spamHint')}</p>
           </div>
           <Button
             type="button"

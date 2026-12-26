@@ -111,6 +111,7 @@
       "sentToast": "If an account exists for this email, a reset link has been sent.",
       "sentTitle": "Check your email inbox",
       "sentDescription": "If an account matches {email}, we sent a password reset link valid for 30 minutes.",
+      "spamHint": "Can't find it? Check your spam or junk folder, or request another link below.",
       "resendButton": "Send another reset link",
       "resendCooldown": "Resend available in {seconds}s",
       "backToLogin": "Back to sign in"
@@ -154,7 +155,7 @@
       "invalidTitle": "Verification link invalid",
       "invalidSubtitle": "This verification link is invalid or was replaced by a newer request. Request a fresh link below.",
       "unverifiedBannerTitle": "Email verification required",
-      "unverifiedBannerDesc": "Your account must be verified via the link sent to your email before signing in.",
+      "unverifiedBannerDesc": "Your account must be verified via the link sent to your email before signing in. If you don't see it, check your spam or junk folder.",
       "resendFromLogin": "Resend verification link",
       "openVerificationPage": "Open verification page"
     }
