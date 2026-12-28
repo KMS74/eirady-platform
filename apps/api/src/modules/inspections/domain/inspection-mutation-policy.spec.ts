@@ -73,6 +73,32 @@ describe('inspection-mutation-policy', () => {
         ).toEqual({ allowed: true });
       }
     });
+
+    it('allows unlimited PERIODIC inspections on ACTIVE leases and blocks them on non-ACTIVE leases', () => {
+      expect(
+        evaluateInspectionCreation({
+          leaseStatus: LeaseStatus.ACTIVE,
+          type: InspectionType.PERIODIC,
+          existingTypes: [InspectionType.MOVE_IN, InspectionType.PERIODIC],
+        }),
+      ).toEqual({ allowed: true });
+
+      for (const status of [
+        LeaseStatus.DRAFT,
+        LeaseStatus.EXPIRED,
+        LeaseStatus.TERMINATED,
+      ]) {
+        const res = evaluateInspectionCreation({
+          leaseStatus: status,
+          type: InspectionType.PERIODIC,
+          existingTypes: [],
+        });
+        expect(res.allowed).toBe(false);
+        if (!res.allowed) {
+          expect(res.code).toBe('PERIODIC_REQUIRES_ACTIVE_LEASE');
+        }
+      }
+    });
   });
 
   describe('evaluateInspectionMutation & evaluateInspectionFinalize', () => {

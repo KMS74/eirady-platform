@@ -551,7 +551,8 @@ export class InspectionsService {
       // Note: Prisma automatically populates both `inspectionId` and `ownerId` on nested create
       // via the composite relation `(inspectionId, ownerId) -> UnitInspection(id, ownerId)`.
       const seededItems =
-        dto.type === InspectionType.MOVE_OUT &&
+        (dto.type === InspectionType.MOVE_OUT ||
+          dto.type === InspectionType.PERIODIC) &&
         existingMoveIn &&
         existingMoveIn.items.length > 0
           ? existingMoveIn.items.map((item, idx) => ({
@@ -678,6 +679,13 @@ export class InspectionsService {
       inspections.find((i) => i.type === InspectionType.MOVE_IN) ?? null;
     const moveOutRow =
       inspections.find((i) => i.type === InspectionType.MOVE_OUT) ?? null;
+    const periodicRows = inspections
+      .filter((i) => i.type === InspectionType.PERIODIC)
+      .sort(
+        (a, b) =>
+          b.inspectedAt.getTime() - a.inspectedAt.getTime() ||
+          b.createdAt.getTime() - a.createdAt.getTime(),
+      );
 
     let previousUnitTemplate: PreviousUnitTemplateSummaryDto | null = null;
     if (!moveInRow) {
@@ -716,6 +724,7 @@ export class InspectionsService {
       leaseId,
       moveIn: moveInRow ? this.toSummaryDto(moveInRow) : null,
       moveOut: moveOutRow ? this.toSummaryDto(moveOutRow) : null,
+      periodic: periodicRows.map((row) => this.toSummaryDto(row)),
       canCompare: Boolean(moveInRow && moveOutRow),
       worsenedCount: comparison?.worsenedCount ?? 0,
       previousUnitTemplate,
@@ -1522,9 +1531,18 @@ export class InspectionsService {
     );
 
     const signedAt = new Date();
-    const isMoveIn = existing.type === InspectionType.MOVE_IN;
-    const typeAr = isMoveIn ? 'محضر استلام' : 'محضر تسليم';
-    const typeEn = isMoveIn ? 'move-in inspection' : 'move-out inspection';
+    const typeAr =
+      existing.type === InspectionType.MOVE_IN
+        ? 'محضر استلام'
+        : existing.type === InspectionType.MOVE_OUT
+          ? 'محضر تسليم'
+          : 'فحص دوري';
+    const typeEn =
+      existing.type === InspectionType.MOVE_IN
+        ? 'move-in inspection'
+        : existing.type === InspectionType.MOVE_OUT
+          ? 'move-out inspection'
+          : 'periodic inspection';
 
     await this.prisma.$transaction(async (tx) => {
       const updated = await tx.unitInspection.updateMany({
@@ -1685,6 +1703,36 @@ export class InspectionsService {
       moveOutDetail,
       depositSummary.heldBalance,
     );
+
+    // Enrich Move-Out rows with any MaintenanceRequest already created from that inspection item
+    const moveOutItemIds = comparison.rows
+      .map((r) => r.moveOutItemId)
+      .filter((id): id is string => Boolean(id));
+    if (moveOutItemIds.length > 0) {
+      const linkedTickets = await this.prisma.maintenanceRequest.findMany({
+        where: {
+          ownerId,
+          sourceInspectionItemId: { in: moveOutItemIds },
+        },
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, sourceInspectionItemId: true },
+      });
+      const ticketByItemId = new Map<string, string>();
+      for (const ticket of linkedTickets) {
+        if (
+          ticket.sourceInspectionItemId &&
+          !ticketByItemId.has(ticket.sourceInspectionItemId)
+        ) {
+          ticketByItemId.set(ticket.sourceInspectionItemId, ticket.id);
+        }
+      }
+      for (const row of comparison.rows) {
+        if (row.moveOutItemId) {
+          row.linkedMaintenanceRequestId =
+            ticketByItemId.get(row.moveOutItemId) ?? null;
+        }
+      }
+    }
 
     return {
       leaseId: lease.id,

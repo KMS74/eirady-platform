@@ -1628,6 +1628,87 @@ export class LeasesService {
     return this.findOne(ownerId, timezone, leaseId);
   }
 
+  async recordDepositDeductionInTransaction(
+    tx: Prisma.TransactionClient,
+    ownerId: string,
+    leaseId: string,
+    params: {
+      amount: number;
+      transactionDate: string;
+      reason: string;
+      sourceInspectionId?: string | null;
+    },
+  ): Promise<{ id: string }> {
+    const lease = await tx.lease.findFirst({
+      where: { id: leaseId, ownerId },
+      include: { depositTransactions: true },
+    });
+    if (!lease) {
+      throw new NotFoundException('Lease not found');
+    }
+
+    const currentSummary = calculateDepositSummary(
+      lease.securityDeposit,
+      lease.depositTransactions,
+    );
+    const amountDecimal = new Decimal(params.amount);
+    const held = new Decimal(currentSummary.heldBalance);
+    if (amountDecimal.gt(held)) {
+      throw new ConflictException(
+        `Deposit deduction (${amountDecimal.toFixed(2)}) cannot exceed currently held deposit balance (${held.toFixed(2)})`,
+      );
+    }
+
+    const txDate = parseIsoDateToUtcMidnight(params.transactionDate);
+    const created = await tx.depositTransaction.create({
+      data: {
+        ownerId,
+        leaseId: lease.id,
+        tenantId: lease.tenantId,
+        type: 'DEDUCTION',
+        amount: new Prisma.Decimal(params.amount),
+        currency: lease.currency,
+        transactionDate: txDate,
+        paymentMethod: null,
+        referenceNumber: null,
+        reason: params.reason.trim() || null,
+        attachmentId: null,
+        sourceInspectionId: params.sourceInspectionId ?? null,
+        status: 'POSTED',
+      },
+      select: {
+        id: true,
+        type: true,
+        amount: true,
+        reason: true,
+        sourceInspectionId: true,
+      },
+    });
+
+    await this.auditLogs.record(
+      {
+        ownerId,
+        actorUserId: ownerId,
+        entityType: 'DEPOSIT_TRANSACTION',
+        entityId: created.id,
+        action: AuditAction.CREATE,
+        afterSnapshot: {
+          leaseId: lease.id,
+          type: created.type,
+          amount: created.amount.toFixed(2),
+          transactionDate: params.transactionDate,
+          ...(created.sourceInspectionId
+            ? { sourceInspectionId: created.sourceInspectionId }
+            : {}),
+        },
+        reason: created.reason,
+      },
+      tx,
+    );
+
+    return { id: created.id };
+  }
+
   async recordDepositTransaction(
     ownerId: string,
     timezone: string,
