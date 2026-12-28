@@ -119,6 +119,7 @@ export const AttachmentEntityType = {
   DEPOSIT_TRANSACTION: 'DEPOSIT_TRANSACTION',
   EXPENSE: 'EXPENSE',
   INSPECTION: 'INSPECTION',
+  MAINTENANCE: 'MAINTENANCE',
 } as const;
 export type AttachmentEntityType =
   (typeof AttachmentEntityType)[keyof typeof AttachmentEntityType];
@@ -126,6 +127,7 @@ export type AttachmentEntityType =
 export const InspectionType = {
   MOVE_IN: 'MOVE_IN',
   MOVE_OUT: 'MOVE_OUT',
+  PERIODIC: 'PERIODIC',
 } as const;
 export type InspectionType =
   (typeof InspectionType)[keyof typeof InspectionType];
@@ -145,6 +147,45 @@ export const ItemCondition = {
   NOT_APPLICABLE: 'NOT_APPLICABLE',
 } as const;
 export type ItemCondition = (typeof ItemCondition)[keyof typeof ItemCondition];
+
+export const MaintenanceStatus = {
+  OPEN: 'OPEN',
+  IN_PROGRESS: 'IN_PROGRESS',
+  RESOLVED: 'RESOLVED',
+  CANCELED: 'CANCELED',
+} as const;
+export type MaintenanceStatus =
+  (typeof MaintenanceStatus)[keyof typeof MaintenanceStatus];
+
+export const MaintenancePriority = {
+  LOW: 'LOW',
+  MEDIUM: 'MEDIUM',
+  HIGH: 'HIGH',
+  URGENT: 'URGENT',
+} as const;
+export type MaintenancePriority =
+  (typeof MaintenancePriority)[keyof typeof MaintenancePriority];
+
+export const MaintenanceCategory = {
+  PLUMBING: 'PLUMBING',
+  ELECTRICAL: 'ELECTRICAL',
+  AC: 'AC',
+  CARPENTRY: 'CARPENTRY',
+  PAINTING: 'PAINTING',
+  APPLIANCES: 'APPLIANCES',
+  CLEANING: 'CLEANING',
+  OTHER: 'OTHER',
+} as const;
+export type MaintenanceCategory =
+  (typeof MaintenanceCategory)[keyof typeof MaintenanceCategory];
+
+export const CostBearer = {
+  OWNER: 'OWNER',
+  TENANT: 'TENANT',
+  SHARED: 'SHARED',
+  UNDECIDED: 'UNDECIDED',
+} as const;
+export type CostBearer = (typeof CostBearer)[keyof typeof CostBearer];
 
 export const AuditAction = {
   CREATE: 'CREATE',
