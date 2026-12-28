@@ -139,6 +139,14 @@ export function MarketingFooter({
                     {footer.pricingLabel}
                   </Link>
                 </li>
+                <li>
+                  <Link
+                    href="/#mobile-app"
+                    className="transition-colors hover:text-foreground"
+                  >
+                    {footer.mobileAppLabel}
+                  </Link>
+                </li>
               </ul>
             </div>
 

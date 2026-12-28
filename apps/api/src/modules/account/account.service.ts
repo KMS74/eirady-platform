@@ -60,6 +60,10 @@ export class AccountService {
       paymentAllocations,
       depositTransactions,
       expenses,
+      unitInspections,
+      inspectionItems,
+      inspectionAddendums,
+      maintenanceRequests,
       billingInvoices,
       attachments,
     ] = await Promise.all([
@@ -98,6 +102,22 @@ export class AccountService {
       this.prisma.expense.findMany({
         where: { ownerId },
         orderBy: { expenseDate: 'asc' },
+      }),
+      this.prisma.unitInspection.findMany({
+        where: { ownerId },
+        orderBy: { inspectedAt: 'asc' },
+      }),
+      this.prisma.inspectionItem.findMany({
+        where: { ownerId },
+        orderBy: [{ inspectionId: 'asc' }, { sortOrder: 'asc' }],
+      }),
+      this.prisma.inspectionAddendum.findMany({
+        where: { ownerId },
+        orderBy: [{ inspectionId: 'asc' }, { createdAt: 'asc' }],
+      }),
+      this.prisma.maintenanceRequest.findMany({
+        where: { ownerId },
+        orderBy: { reportedAt: 'asc' },
       }),
       this.prisma.billingInvoice.findMany({
         where: { ownerId },
@@ -322,6 +342,146 @@ export class AccountService {
 
     archive.append(
       serializeToCsv(
+        [
+          'id',
+          'leaseId',
+          'unitId',
+          'type',
+          'status',
+          'inspectedAt',
+          'electricityMeter',
+          'waterMeter',
+          'gasMeter',
+          'electricityCardBalance',
+          'waterCardBalance',
+          'gasCardBalance',
+          'electricityCardHandedOver',
+          'waterCardHandedOver',
+          'gasCardHandedOver',
+          'keysCount',
+          'generalNotes',
+          'finalizedAt',
+          'revisionNumber',
+          'originalFinalizedAt',
+          'lastReopenReason',
+          'tenantSignedAt',
+          'tenantSignerName',
+          'tenantSignoffComment',
+          'createdAt',
+        ],
+        unitInspections.map((ins) => [
+          ins.id,
+          ins.leaseId,
+          ins.unitId,
+          ins.type,
+          ins.status,
+          ins.inspectedAt,
+          ins.electricityMeter,
+          ins.waterMeter,
+          ins.gasMeter,
+          ins.electricityCardBalance,
+          ins.waterCardBalance,
+          ins.gasCardBalance,
+          ins.electricityCardHandedOver,
+          ins.waterCardHandedOver,
+          ins.gasCardHandedOver,
+          ins.keysCount,
+          ins.generalNotes,
+          ins.finalizedAt,
+          ins.revisionNumber,
+          ins.originalFinalizedAt,
+          ins.lastReopenReason,
+          ins.tenantSignedAt,
+          ins.tenantSignerName,
+          ins.tenantSignoffComment,
+          ins.createdAt,
+        ]),
+      ),
+      { name: 'unit-inspections.csv' },
+    );
+
+    archive.append(
+      serializeToCsv(
+        ['id', 'inspectionId', 'areaKey', 'label', 'condition', 'quantity', 'room', 'estimatedRepairCost', 'notes', 'sortOrder'],
+        inspectionItems.map((item) => [
+          item.id,
+          item.inspectionId,
+          item.areaKey,
+          item.label,
+          item.condition,
+          item.quantity,
+          item.room,
+          item.estimatedRepairCost,
+          item.notes,
+          item.sortOrder,
+        ]),
+      ),
+      { name: 'inspection-items.csv' },
+    );
+
+    archive.append(
+      serializeToCsv(
+        ['id', 'inspectionId', 'note', 'createdAt'],
+        inspectionAddendums.map((add) => [
+          add.id,
+          add.inspectionId,
+          add.note,
+          add.createdAt,
+        ]),
+      ),
+      { name: 'inspection-addendums.csv' },
+    );
+
+    archive.append(
+      serializeToCsv(
+        [
+          'id',
+          'propertyId',
+          'unitId',
+          'leaseId',
+          'sourceInspectionItemId',
+          'title',
+          'category',
+          'priority',
+          'status',
+          'costBearer',
+          'estimatedCost',
+          'actualCost',
+          'vendor',
+          'reportedAt',
+          'resolvedAt',
+          'resolutionNotes',
+          'expenseId',
+          'depositTransactionId',
+          'createdAt',
+        ],
+        maintenanceRequests.map((m) => [
+          m.id,
+          m.propertyId,
+          m.unitId,
+          m.leaseId,
+          m.sourceInspectionItemId,
+          m.title,
+          m.category,
+          m.priority,
+          m.status,
+          m.costBearer,
+          m.estimatedCost,
+          m.actualCost,
+          m.vendor,
+          m.reportedAt,
+          m.resolvedAt,
+          m.resolutionNotes,
+          m.expenseId,
+          m.depositTransactionId,
+          m.createdAt,
+        ]),
+      ),
+      { name: 'maintenance-requests.csv' },
+    );
+
+    archive.append(
+      serializeToCsv(
         ['id', 'number', 'plan', 'interval', 'listPrice', 'creditApplied', 'amount', 'currency', 'status', 'paidAt', 'periodStart', 'periodEnd', 'createdAt'],
         billingInvoices.map((inv) => [
           inv.id,
@@ -541,9 +701,13 @@ export class AccountService {
           });
 
           // Explicitly remove child records with ON DELETE RESTRICT in dependency order
+          await tx.maintenanceRequest.deleteMany({ where: { ownerId: user.id } });
           await tx.paymentAllocation.deleteMany({ where: { ownerId: user.id } });
           await tx.payment.deleteMany({ where: { ownerId: user.id } });
           await tx.depositTransaction.deleteMany({ where: { ownerId: user.id } });
+          await tx.inspectionAddendum.deleteMany({ where: { ownerId: user.id } });
+          await tx.inspectionItem.deleteMany({ where: { ownerId: user.id } });
+          await tx.unitInspection.deleteMany({ where: { ownerId: user.id } });
           await tx.rentSchedule.deleteMany({ where: { ownerId: user.id } });
           await tx.rentAmendment.deleteMany({ where: { ownerId: user.id } });
           await tx.expense.deleteMany({ where: { ownerId: user.id } });

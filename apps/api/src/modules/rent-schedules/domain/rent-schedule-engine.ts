@@ -1,6 +1,13 @@
 import {
+  DEFAULT_ESCALATION_INTERVAL_MONTHS,
   RentScheduleStatus,
+  applyEscalationPiasters,
+  formatPiastersToMoney,
+  parseMoneyToPiasters,
+  type RentEscalationType,
+  type RentRoundingMode,
   type RentScheduleStatus as RentScheduleStatusType,
+  type SharedRentEscalationRule,
 } from '@pms/shared';
 import Decimal from 'decimal.js';
 import {
@@ -14,11 +21,19 @@ export interface RentAmendmentWindow {
   newRent: Decimal | string;
 }
 
+export interface RentEscalationRule {
+  type: RentEscalationType;
+  value: Decimal | string | number | null;
+  intervalMonths: number;
+  rounding: RentRoundingMode;
+}
+
 export interface GenerateMonthlySchedulesInput {
   startDateIso: string;
   endDateIso: string;
   dueDay: number;
   baseMonthlyRent: Decimal | string;
+  escalation?: RentEscalationRule | null;
   amendments?: readonly RentAmendmentWindow[];
 }
 
@@ -76,6 +91,35 @@ export function buildMonthlyScheduleSpecs(
   const sortedAmendments = [...(input.amendments ?? [])].sort((a, b) =>
     a.effectiveFromPeriodStartIso.localeCompare(b.effectiveFromPeriodStartIso),
   );
+
+  const normalizedRule: SharedRentEscalationRule | null = input.escalation
+    ? {
+        type: input.escalation.type,
+        value:
+          input.escalation.value === null ||
+          input.escalation.value === undefined
+            ? null
+            : input.escalation.value instanceof Decimal
+              ? input.escalation.value.toFixed(2)
+              : input.escalation.value,
+        intervalMonths:
+          Number.isInteger(input.escalation.intervalMonths) &&
+          input.escalation.intervalMonths >= 1
+            ? input.escalation.intervalMonths
+            : DEFAULT_ESCALATION_INTERVAL_MONTHS,
+        rounding: input.escalation.rounding,
+      }
+    : null;
+  const intervalMonths =
+    normalizedRule?.intervalMonths ?? DEFAULT_ESCALATION_INTERVAL_MONTHS;
+
+  let activeBasePiasters = parseMoneyToPiasters(
+    input.baseMonthlyRent instanceof Decimal
+      ? input.baseMonthlyRent.toFixed(2)
+      : input.baseMonthlyRent,
+  );
+  let activeBaseStep = 0;
+  let nextAmendmentIdx = 0;
 
   const specs: MonthlyScheduleSpec[] = [];
 
@@ -136,12 +180,30 @@ export function buildMonthlyScheduleSpecs(
     }
 
     const periodStartIso = toIsoDateString(periodStart);
-    let resolvedRent = new Decimal(input.baseMonthlyRent);
-    for (const amendment of sortedAmendments) {
-      if (amendment.effectiveFromPeriodStartIso <= periodStartIso) {
-        resolvedRent = new Decimal(amendment.newRent);
-      }
+    const currentStep = Math.floor(k / intervalMonths);
+
+    while (
+      nextAmendmentIdx < sortedAmendments.length &&
+      sortedAmendments[nextAmendmentIdx]!.effectiveFromPeriodStartIso <=
+        periodStartIso
+    ) {
+      const amendmentRent = sortedAmendments[nextAmendmentIdx]!.newRent;
+      activeBasePiasters = parseMoneyToPiasters(
+        amendmentRent instanceof Decimal
+          ? amendmentRent.toFixed(2)
+          : amendmentRent,
+      );
+      activeBaseStep = currentStep;
+      nextAmendmentIdx += 1;
     }
+
+    const stepsSinceBase = Math.max(0, currentStep - activeBaseStep);
+    const resolvedPiasters = applyEscalationPiasters(
+      activeBasePiasters,
+      stepsSinceBase,
+      normalizedRule,
+    );
+    const resolvedRent = new Decimal(formatPiastersToMoney(resolvedPiasters));
 
     specs.push({
       periodStart,

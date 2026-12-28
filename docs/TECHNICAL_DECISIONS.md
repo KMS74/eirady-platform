@@ -212,3 +212,76 @@ This document captures significant architectural and domain modeling decisions f
   3. Protect `POST /api/v1/contact` with `@Throttle({ default: { limit: 5, ttl: 600_000 } })`, strict `class-validator` + Zod validation, and an invisible honeypot field (`website`) that silently returns `201` with a dummy reference code while skipping DB writes and email dispatch.
 - **Consequences**:
   - Leads are never lost to transient SMTP hiccups, owners can reply directly from Gmail/email clients via `Reply-To`, and automated spam submissions are absorbed quietly without burning SMTP quota.
+
+---
+
+## ADR-018: Deterministic Pre-Generated Periodic Rent Escalation with Shared Integer-Piaster Math
+
+- **Status**: Accepted
+- **Context**: Multi-year residential and commercial leases in Egypt commonly include an annual rent escalation (typically 10% compounded yearly or a fixed EGP step). Computing increases via a scheduled cron job that mutates rent schedules mid-lease risks missed runs, drift between frontend previews and backend obligations, and fragile interaction with manual `RentAmendment` records.
+- **Decision**:
+  1. Persist escalation configuration directly on `Lease` (`escalationType`: `NONE | PERCENT | FIXED_AMOUNT`, `escalationValue`, `escalationIntervalMonths` default `12`, `escalationRounding` default `NEAREST_1`) available on all plans.
+  2. Implement the pure step-by-step escalation math (`applyEscalationPiasters`, `computeEscalationTimeline`) once in `packages/shared/src/rent-escalation.ts` using exact `BigInt` integer piasters and `HALF_UP` rounding (`NEAREST_1`, `NEAREST_5`, `NEAREST_10`, `NONE`), iteratively applying each step to the previous step's rounded rent.
+  3. Invoke this shared engine inside `buildMonthlyScheduleSpecs` whenever schedules are generated, corrected (`FULL_ACTIVE`), extended (`ACTIVE_EXTENSION`), or amended (`amendRent`). Manual `RentAmendment` records rebase subsequent escalation steps from the amended rent while leaving historical and payment-allocated schedules immutable.
+  4. Treat escalation changes under the existing `classifyLeaseUpdate` policy (editable freely on `DRAFT` and cleanly on `FULL_ACTIVE` with an audit reason; locked once payments/amendments/schedule edits exist).
+  5. Emit idempotent `RENT_ESCALATION_UPCOMING` in-app notifications (`entityType: 'LEASE'`, deduplicated per lease + step effective date) 30 days ahead of each scheduled escalation during `NotificationsService.scanAndGenerateForOwner`.
+- **Consequences**:
+  - Zero background mutation cron jobs are needed to enforce contractual rent increases; expected rent and cash-flow reports reflect multi-year escalations immediately upon activation.
+  - Web form live previews and backend `RentSchedule` generation are guaranteed to match to the exact piaster via shared logic and parity unit tests.
+
+---
+
+## ADR-019: Immutable Finalized Unit Inspections, Client-Side Photo Compression & Deposit Evidence Linking
+
+- **Status**: Accepted
+- **Context**: Security deposit disputes at tenant move-out are one of the highest-friction pain points for Egyptian landlords. Storing scattered before/after photos in WhatsApp threads provides weak evidence, while unrestricted editing or deletion of historical handover reports undermines trust. Meanwhile, raw 5–8 MB phone photos can rapidly exhaust storage quotas and stall over mobile networks.
+- **Decision**:
+  1. Model unit handovers via `UnitInspection` (`UNIQUE (lease_id, type)` for one `MOVE_IN` and one `MOVE_OUT` per lease) and `InspectionItem` (`UNIQUE (inspection_id, area_key)`), backed by composite `(id, owner_id)` foreign keys and linked multi-photo rows in `Attachment` (`entityType = 'INSPECTION'`, nullable `inspectionId` / `inspectionItemId`).
+  2. Enforce a two-state lifecycle (`DRAFT` → `FINALIZED`): once finalized (`POST /inspections/:id/finalize`), the inspection, its items, and every attached photo become immutable (`AttachmentsService.remove` rejects deletion with `409 Conflict`, and `evaluateLeaseDeletion` blocks deleting leases with finalized inspections).
+  3. Seed new `MOVE_IN` drafts from the 9-item Egyptian rental template (`packages/shared/src/inspections.ts`), and clone existing `MOVE_IN` items (including custom items) when creating `MOVE_OUT` so side-by-side comparison aligns 1-to-1 by `areaKey`.
+  4. Allow `DepositTransaction` (`DEDUCTION`) records to reference a `FINALIZED` `MOVE_OUT` inspection on the same lease via `sourceInspectionId`, pre-filled directly from the before/after comparison view.
+  5. Compress inspection photos client-side via `<canvas>` to ≤ 1600px (WebP/JPEG) before uploading through the existing S3 + storage-quota pipeline, and enforce `unitInspections` gating (`Starter+`) strictly on write endpoints while preserving full read-only access on downgrade (ADR-013).
+- **Consequences**:
+  - Handover evidence remains tamper-resistant and audit-linked to deposit deductions, mobile photo uploads stay fast and lightweight, and landlords who downgrade never lose visibility into past inspection reports.
+
+---
+
+## ADR-020: Audit-Safe Inspection Revisions, Append-Only Addendums & Itemized Repair Settlement
+
+- **Status**: Accepted
+- **Context**: Real-world landlords occasionally discover a typo right after finalizing an inspection (e.g., an extra zero on a meter reading) or need to record follow-up notes after handover (e.g., a missing AC remote noticed within 48h). Allowing silent in-place edits would destroy legal credibility, while refusing any post-finalization correction creates friction.
+- **Decision**:
+  1. **Controlled Reopen (`POST /inspections/:id/reopen`)**: Allowed only on `FINALIZED` inspections with **zero `POSTED` deposit deductions** referencing `sourceInspectionId`. Requires a mandatory correction reason (5–500 chars), stores the full pre-reopen snapshot in `AuditLog`, preserves `originalFinalizedAt` permanently, increments `revisionNumber`, stamps the reason on UI & printed PDFs, and permanently blocks hard-deleting any previously finalized inspection (`evaluateInspectionDelete`).
+  2. **Append-Only Addendums (`InspectionAddendum` + `POST /inspections/:id/addendums`)**: Always allowed on any `FINALIZED` inspection (even after deposit deductions are posted). Appends immutable timestamped notes and optional S3 photos (`Attachment.inspectionAddendumId`, deletion blocked in `AttachmentsService.remove`) below the locked snapshot without altering original items or readings.
+  3. **Draft Flexibility & Itemized Settlement**: Support inline renaming, reordering, deleting any draft item (with 1-click restore of removed defaults), furnished-unit quick-add chips, optional `quantity`/`room`, and per-item `estimatedRepairCost` (`Decimal(14, 2)`). `buildInspectionComparison` computes exact `Decimal.js` repair totals, flags quantity drops as worsened, and auto-pre-fills both `suggestedDeductionAmount` (capped at held deposit) and itemized deduction notes in `RecordDepositDialog`.
+- **Consequences**:
+  - Honest typos can be fixed safely without erasing history, post-handover notes remain chronologically verifiable even after financial settlement, and deposit deductions require zero manual math.
+
+---
+
+## ADR-021: Zero-Login Tenant Handover Sign-Off, Privacy-Scoped Share Links & Unit Checklist Memory
+
+- **Status**: Accepted
+- **Context**: In Egyptian residential rentals, tenants rarely create SaaS accounts, yet end-of-lease deposit disputes often hinge on proving the tenant actually reviewed and agreed to the move-in/move-out condition and meter readings. Additionally, furnished-apartment landlords repeatedly re-enter identical appliance lists whenever a unit turns over to a new tenant, and modern Egyptian compounds rely heavily on prepaid electricity/water/gas cards.
+- **Decision**:
+  1. **Privacy-Scoped Public Share Links (`POST /inspections/:id/share`, `DELETE /inspections/:id/share`, `GET /public/inspections/:token`)**: Generate 32-byte cryptographically random `base64url` tokens with configurable expiry (default 14 days, max 90 days) for `FINALIZED` inspections only. Public responses (`PublicInspectionViewDto`) strictly expose inspection readings, prepaid card state, checklist items, photos, and addendums — zero rent, deposit balance, or landlord financial/contact fields.
+  2. **Touch-Screen Tenant Digital Sign-Off (`POST /public/inspections/:token/acknowledge`)**: Validate the HTML5 `<canvas>` PNG data URL (PNG magic header + `<= 250 KB`), store the signature as an immutable S3 `Attachment` (`AttachmentsService.remove` permanently blocks deletion), record signer name, timestamp, optional comment, IP, and User-Agent, emit an in-app `INSPECTION_TENANT_SIGNED` notification, embed the signature PNG directly in `@media print` reports, and lock landlord reopen permanently (`INSPECTION_TENANT_SIGNED`).
+  3. **Reusable Unit Checklist Memory**: When a lease has no Move-In inspection yet, `GET /leases/:leaseId/inspections` surfaces `previousUnitTemplate` from the unit's most recent prior lease inspection. Creating Move-In with `cloneFromPreviousUnitInspection: true` clones only `areaKey`, `label`, `quantity`, `room`, and `sortOrder` — resetting all conditions to `GOOD` and omitting all prior tenant notes and photos.
+  4. **Prepaid Utility Cards**: Store optional EGP card balances and handover flags for electricity, water, and gas on `UnitInspection`, surfaced in a collapsible card section and side-by-side comparison.
+- **Consequences**:
+  - Landlords can share a 1-tap WhatsApp link and obtain legally verifiable tenant sign-off in seconds without tenant registration friction, while unit turnover setup takes one click.
+
+---
+
+## ADR-022: Maintenance Tickets with Atomic Financial Settlement & Partial-Unique Periodic Inspections
+
+- **Status**: Accepted
+- **Context**: Individual landlords frequently juggle maintenance complaints over WhatsApp without a unified log of repair photos, technician details, or how each repair cost affected either property expenses or a tenant's security deposit. Separately, mid-lease routine inspections (`PERIODIC`) need to allow unlimited dated snapshots per active lease without weakening the one-`MOVE_IN` / one-`MOVE_OUT` uniqueness guarantee.
+- **Decision**:
+  1. **Partial Unique Index for `UnitInspection`**: Replace the table-wide `UNIQUE (lease_id, type)` constraint with a regular index `@@index([leaseId, type])` plus a PostgreSQL partial unique index `unit_inspections_lease_move_in_out_uidx ON unit_inspections (lease_id, type) WHERE type IN ('MOVE_IN', 'MOVE_OUT')`. This preserves strict 1-per-lease uniqueness for `MOVE_IN`/`MOVE_OUT` while permitting unlimited `PERIODIC` inspections on `ACTIVE` leases.
+  2. **1-Click Inspection-to-Maintenance Bridge**: Add an optional `sourceInspectionItemId` (`onDelete: SetNull`, ownership-verified in `MaintenanceService.create`) on `MaintenanceRequest`. `GET /leases/:id/inspections/comparison` surfaces `moveOutItemId` and `linkedMaintenanceRequestId` on every comparison row so landlords can launch a pre-filled maintenance ticket from any worsened/damaged move-out item.
+  3. **Terminal Ticket Lifecycle (`OPEN` → `IN_PROGRESS` → `RESOLVED` | `CANCELED`)**: `RESOLVED` and `CANCELED` tickets are terminal (with a 1-click **"Create Follow-Up Ticket"** action for recurring issues). Photos attached to `RESOLVED` tickets (`AttachmentEntityType.MAINTENANCE`, `Attachment.maintenanceRequestId`) are locked against deletion in both `MaintenanceService.removePhoto` and `AttachmentsService.remove`.
+  4. **Atomic Financial Settlement (`POST /maintenance/:id/resolve`)**: Inside a single `prisma.$transaction`, resolving a ticket can atomically create a posted `Expense` (via `ExpensesService.createInTransaction`, auto-mapping maintenance trade categories via `@pms/shared`) and/or a posted `DepositTransaction` `DEDUCTION` (via `LeasesService.recordDepositDeductionInTransaction`, validating held deposit balance). For `SHARED` splits, if either ledger write fails (e.g. tenant deduction exceeds held deposit), the entire transaction rolls back cleanly with zero orphaned expenses or status drift.
+  5. **Entitlement & Soft-Downgrade Continuity**: Enable `maintenance` starting on `STARTER` (`STARTER`, `PRO`, `BUSINESS`) via `EntitlementsService.assertFeature(ownerId, 'maintenance')` on mutations, while keeping list/detail reads accessible on `FREE` downgrade (ADR-013).
+- **Consequences**:
+  - Maintenance costs reconcile 1-to-1 with financial reports and tenant security deposits without double-entry mistakes or partial failures, and mid-lease inspections integrate seamlessly into the existing handover workflow.

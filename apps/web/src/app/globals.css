@@ -310,13 +310,16 @@
   /* Crisp Tactile Form Control */
   .glass-input {
     background-color: var(--glass-bg-input);
-    border: 1px solid hsl(var(--input));
-    box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.035);
+    border-width: 1px;
+    border-style: solid;
+    border-color: hsl(var(--input));
+    --tw-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.035);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
 
   .dark .glass-input {
-    border-color: rgba(255, 255, 255, 0.1);
-    box-shadow: inset 0 1px 2px 0 rgba(0, 0, 0, 0.22);
+    border-color: hsl(var(--input));
+    --tw-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.22);
   }
 
   /* Deep Obsidian Showcase Surface (Hero / Auth / Feature Bands) */

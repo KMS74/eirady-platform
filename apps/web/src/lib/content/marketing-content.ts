@@ -164,6 +164,7 @@ export interface MarketingCopy {
     howItWorksLabel: string;
     engineLabel: string;
     pricingLabel: string;
+    mobileAppLabel: string;
     aboutLabel: string;
     faqLabel: string;
     contactLabel: string;
@@ -534,6 +535,7 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
       howItWorksLabel: 'كيف يعمل إيرادي',
       engineLabel: 'المحرك المالي',
       pricingLabel: 'الأسعار والباقات',
+      mobileAppLabel: 'تطبيق الموبايل (قريباً)',
       aboutLabel: 'عن إيرادي',
       faqLabel: 'الأسئلة الشائعة',
       contactLabel: 'تواصل معنا',
@@ -902,6 +904,7 @@ export const MARKETING_CONTENT: Record<SupportedLocale, MarketingCopy> = {
       howItWorksLabel: 'How Eirady Works',
       engineLabel: 'Financial Engine',
       pricingLabel: 'Pricing & Plans',
+      mobileAppLabel: 'Mobile App (Soon)',
       aboutLabel: 'About Us',
       faqLabel: 'FAQs',
       contactLabel: 'Contact Us',

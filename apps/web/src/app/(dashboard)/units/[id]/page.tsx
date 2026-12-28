@@ -35,6 +35,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useProperties } from '@/features/properties/hooks';
+import { EntityMaintenanceCard } from '@/features/maintenance/entity-maintenance-card';
 import { useDeleteUnit, useUnitDetail } from '@/features/units/hooks';
 import { DuplicateUnitDialog } from '@/features/units/duplicate-unit-dialog';
 import { UnitFormDialog } from '@/features/units/unit-form-dialog';
@@ -204,6 +205,8 @@ export default function UnitDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      <EntityMaintenanceCard propertyId={unit.propertyId} unitId={unit.id} />
 
       <UnitFormDialog
         open={editOpen}

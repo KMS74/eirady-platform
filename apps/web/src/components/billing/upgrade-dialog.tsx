@@ -130,6 +130,12 @@ export function UpgradeDialog() {
     if (meta?.feature === 'receiptBranding') {
       return tBill('upgradeDialog.featureReceiptBranding');
     }
+    if (meta?.feature === 'unitInspections') {
+      return tBill('upgradeDialog.featureUnitInspections');
+    }
+    if (meta?.feature === 'maintenance') {
+      return tBill('upgradeDialog.featureMaintenance');
+    }
     return tBill('upgradeDialog.featureGeneric', { plan: currentPlanLabel });
   }, [meta, currentPlanLabel, tBill]);
 

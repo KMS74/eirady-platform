@@ -34,7 +34,7 @@ export class AttachmentsController {
   constructor(private readonly attachmentsService: AttachmentsService) {}
 
   @Post('upload')
-  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  @Throttle({ default: { limit: 40, ttl: 60000 } })
   @ApiConsumes('multipart/form-data')
   @ApiOperation({
     summary:

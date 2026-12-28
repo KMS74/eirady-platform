@@ -1,13 +1,21 @@
 'use client';
 
 import * as React from 'react';
-import type { RentScheduleDto, SupportedLocale } from '@pms/shared';
+import {
+  RENT_SCHEDULE_DEFAULT_PAGE_SIZE,
+  RENT_SCHEDULE_PAGE_SIZE_OPTIONS,
+  RentEscalationType,
+  type PaginationMeta,
+  type RentScheduleDto,
+  type SupportedLocale,
+} from '@pms/shared';
 import {
   ArrowLeft,
   ArrowRight,
   Ban,
   CalendarClock,
   CheckCircle2,
+  ClipboardCheck,
   Eye,
   FilePenLine,
   History,
@@ -16,6 +24,7 @@ import {
   RotateCcw,
   Shield,
   Trash2,
+  TrendingUp,
   Wallet,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -31,6 +40,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConfirmActionDialog } from '@/components/ui/confirm-action-dialog';
+import { DataTablePagination } from '@/components/ui/data-table-pagination';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -46,6 +56,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { LeaseInspectionsTab } from '@/features/inspections/lease-inspections-tab';
+import { EntityMaintenanceCard } from '@/features/maintenance/entity-maintenance-card';
 import { DeleteLeaseDialog } from '@/features/leases/delete-lease-dialog';
 import { EditLeaseDialog } from '@/features/leases/edit-lease-dialog';
 import {
@@ -60,6 +72,7 @@ import {
 } from '@/features/leases/lease-action-dialogs';
 import { RecordPaymentDialog } from '@/features/payments/record-payment-dialog';
 import { EditScheduleDialog } from '@/features/rent-schedules/edit-schedule-dialog';
+import { useRentSchedules } from '@/features/rent-schedules/hooks';
 import { RollbackPaymentDialog } from '@/features/rent-schedules/rollback-payment-dialog';
 import { ScheduleHistoryDialog } from '@/features/rent-schedules/schedule-history-dialog';
 import { localizeApiError } from '@/lib/api/error-messages';
@@ -93,6 +106,76 @@ export default function LeaseDetailPage() {
     React.useState<RentScheduleDto | null>(null);
   const [rollbackPaymentSchedule, setRollbackPaymentSchedule] =
     React.useState<RentScheduleDto | null>(null);
+  const [schedulesPage, setSchedulesPage] = React.useState(1);
+  const [schedulesLimit, setSchedulesLimit] = React.useState<number>(
+    RENT_SCHEDULE_DEFAULT_PAGE_SIZE,
+  );
+  const [activeTab, setActiveTab] = React.useState<string>('schedules');
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const tabParam = new URLSearchParams(window.location.search).get('tab');
+    if (
+      tabParam === 'schedules' ||
+      tabParam === 'deposits' ||
+      tabParam === 'amendments' ||
+      tabParam === 'inspections'
+    ) {
+      setActiveTab(tabParam);
+    }
+  }, []);
+  const [depositsPage, setDepositsPage] = React.useState(1);
+  const [depositsLimit, setDepositsLimit] = React.useState<number>(
+    RENT_SCHEDULE_DEFAULT_PAGE_SIZE,
+  );
+  const [amendmentsPage, setAmendmentsPage] = React.useState(1);
+  const [amendmentsLimit, setAmendmentsLimit] = React.useState<number>(
+    RENT_SCHEDULE_DEFAULT_PAGE_SIZE,
+  );
+
+  const schedulesQuery = useRentSchedules(
+    {
+      leaseId,
+      page: schedulesPage,
+      limit: schedulesLimit,
+    },
+    { enabled: Boolean(leaseId) },
+  );
+
+  const paginatedSchedules = schedulesQuery.data?.data ?? [];
+  const schedulesMeta = schedulesQuery.data?.meta;
+  const totalSchedulesCount =
+    schedulesMeta?.total ?? lease?.policy.scheduleCount ?? 0;
+
+  const allDeposits = React.useMemo(
+    () => lease?.depositTransactions ?? [],
+    [lease?.depositTransactions],
+  );
+  const depositsMeta: PaginationMeta = React.useMemo(() => {
+    const total = allDeposits.length;
+    const totalPages = Math.max(1, Math.ceil(total / depositsLimit));
+    const safePage = Math.min(Math.max(1, depositsPage), totalPages);
+    return { page: safePage, limit: depositsLimit, total, totalPages };
+  }, [allDeposits.length, depositsLimit, depositsPage]);
+  const paginatedDeposits = React.useMemo(() => {
+    const start = (depositsMeta.page - 1) * depositsLimit;
+    return allDeposits.slice(start, start + depositsLimit);
+  }, [allDeposits, depositsMeta.page, depositsLimit]);
+
+  const allAmendments = React.useMemo(
+    () => lease?.rentAmendments ?? [],
+    [lease?.rentAmendments],
+  );
+  const amendmentsMeta: PaginationMeta = React.useMemo(() => {
+    const total = allAmendments.length;
+    const totalPages = Math.max(1, Math.ceil(total / amendmentsLimit));
+    const safePage = Math.min(Math.max(1, amendmentsPage), totalPages);
+    return { page: safePage, limit: amendmentsLimit, total, totalPages };
+  }, [allAmendments.length, amendmentsLimit, amendmentsPage]);
+  const paginatedAmendments = React.useMemo(() => {
+    const start = (amendmentsMeta.page - 1) * amendmentsLimit;
+    return allAmendments.slice(start, start + amendmentsLimit);
+  }, [allAmendments, amendmentsMeta.page, amendmentsLimit]);
   const [reversingDepositId, setReversingDepositId] = React.useState<
     string | null
   >(null);
@@ -171,20 +254,57 @@ export default function LeaseDetailPage() {
           </Link>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-display text-2xl font-bold tracking-tight">
-              {lease.tenantName} — {lease.unitNumber}
+              <bdi>{lease.tenantName}</bdi> — <bdi>{lease.unitNumber}</bdi>
             </h1>
             <LeaseStatusBadge status={lease.status} />
           </div>
           <p className="text-sm text-muted-foreground">
-            {lease.propertyName} —{' '}
-            <span className="tabular-nums">
+            <bdi>{lease.propertyName}</bdi> —{' '}
+            <bdi className="tabular-nums">
               {formatDateRange(lease.startDate, lease.endDate, locale)}
-            </span>{' '}
+            </bdi>{' '}
             —{' '}
-            <span className="font-semibold text-foreground tabular-nums">
-              {formatEgp(lease.monthlyRent, locale)}
-            </span>
+            <bdi className="font-semibold text-foreground tabular-nums">
+              {formatEgp(
+                lease.escalationSummary?.currentRent ?? lease.monthlyRent,
+                locale,
+              )}
+            </bdi>
           </p>
+          {lease.escalationType !== RentEscalationType.NONE &&
+          lease.escalationValue ? (
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <Badge
+                variant="neutral"
+                className="gap-1.5 border-brand/25 bg-brand-subtle/60 text-brand"
+              >
+                <TrendingUp className="h-3.5 w-3.5" />
+                <span>
+                  {lease.escalationType === RentEscalationType.PERCENT
+                    ? tLeases('escalation.badgePercent', {
+                        value: Number(lease.escalationValue),
+                        months: lease.escalationIntervalMonths,
+                      })
+                    : tLeases('escalation.badgeFixed', {
+                        amount: formatEgp(lease.escalationValue, locale),
+                        months: lease.escalationIntervalMonths,
+                      })}
+                </span>
+              </Badge>
+              {lease.escalationSummary?.nextIncreaseDate &&
+              lease.escalationSummary?.nextRent ? (
+                <Badge variant="neutral" className="tabular-nums">
+                  {tLeases('escalation.nextIncreaseBadge', {
+                    date: formatCairoDate(
+                      lease.escalationSummary.nextIncreaseDate,
+                      locale,
+                    ),
+                    amount: formatEgp(lease.escalationSummary.nextRent, locale),
+                  })}
+                </Badge>
+              ) : null}
+            </div>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -334,14 +454,14 @@ export default function LeaseDetailPage() {
       </div>
 
       {/* Tabbed Contract Financial Workspace */}
-      <Tabs defaultValue="schedules" className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <TabsList className="w-full overflow-x-auto sm:w-auto">
             <TabsTrigger value="schedules">
               <CalendarClock className="h-4 w-4" />
               <span>{tLeases('schedulesSection')}</span>
               <Badge variant="neutral" className="px-1.5 py-0 text-[11px]">
-                {lease.rentSchedules.length}
+                {totalSchedulesCount}
               </Badge>
             </TabsTrigger>
             <TabsTrigger value="deposits">
@@ -358,6 +478,10 @@ export default function LeaseDetailPage() {
                 {lease.rentAmendments.length}
               </Badge>
             </TabsTrigger>
+            <TabsTrigger value="inspections">
+              <ClipboardCheck className="h-4 w-4" />
+              <span>{tLeases('inspectionsTab')}</span>
+            </TabsTrigger>
           </TabsList>
 
           <Button
@@ -371,11 +495,18 @@ export default function LeaseDetailPage() {
           </Button>
         </div>
 
-        {/* Tab 1: Monthly Rent Schedules */}
+        {/* Tab 1: Monthly Rent Schedules (Server-Side Paginated) */}
         <TabsContent value="schedules">
           <Card className="overflow-hidden">
             <CardContent className="p-0">
-              {lease.rentSchedules.length === 0 ? (
+              {schedulesQuery.isLoading ? (
+                <div className="space-y-3 p-4">
+                  <Skeleton className="h-9 w-full" />
+                  <Skeleton className="h-9 w-full" />
+                  <Skeleton className="h-9 w-full" />
+                  <Skeleton className="h-9 w-full" />
+                </div>
+              ) : paginatedSchedules.length === 0 ? (
                 <div className="py-12 text-center text-sm text-muted-foreground">
                   {tSched('emptyDescription')}
                 </div>
@@ -395,7 +526,7 @@ export default function LeaseDetailPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {lease.rentSchedules.map((sched) => (
+                    {paginatedSchedules.map((sched) => (
                       <TableRow
                         key={sched.id}
                         className={sched.isVoided ? 'opacity-55' : undefined}
@@ -500,6 +631,20 @@ export default function LeaseDetailPage() {
                   </TableBody>
                 </Table>
               )}
+              {schedulesMeta && schedulesMeta.total > 0 ? (
+                <DataTablePagination
+                  meta={schedulesMeta}
+                  page={schedulesPage}
+                  limit={schedulesLimit}
+                  isFetching={schedulesQuery.isFetching}
+                  pageSizeOptions={RENT_SCHEDULE_PAGE_SIZE_OPTIONS}
+                  onPageChange={setSchedulesPage}
+                  onLimitChange={(nextLimit) => {
+                    setSchedulesLimit(nextLimit);
+                    setSchedulesPage(1);
+                  }}
+                />
+              ) : null}
             </CardContent>
           </Card>
         </TabsContent>
@@ -584,7 +729,7 @@ export default function LeaseDetailPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {lease.depositTransactions.map((dt) => (
+                    {paginatedDeposits.map((dt) => (
                       <TableRow
                         key={dt.id}
                         className={
@@ -617,10 +762,23 @@ export default function LeaseDetailPage() {
                             ? tLeases(`paymentMethods.${dt.paymentMethod}`)
                             : '—'}
                         </TableCell>
-                        <TableCell className="max-w-[180px] truncate text-xs text-muted-foreground sm:max-w-xs">
-                          {dt.status === 'REVERSED'
-                            ? dt.reversalReason
-                            : (dt.reason ?? dt.referenceNumber ?? '—')}
+                        <TableCell className="max-w-[180px] text-xs text-muted-foreground sm:max-w-xs">
+                          <div className="flex flex-col gap-1">
+                            <span className="truncate">
+                              {dt.status === 'REVERSED'
+                                ? dt.reversalReason
+                                : (dt.reason ?? dt.referenceNumber ?? '—')}
+                            </span>
+                            {dt.sourceInspectionId ? (
+                              <Link
+                                href={`/leases/${lease.id}/inspections/${dt.sourceInspectionId}`}
+                                className="inline-flex w-fit items-center gap-1 text-[11px] font-medium text-brand hover:underline"
+                              >
+                                <ClipboardCheck className="size-3" />
+                                <span>{tLeases('linkedInspectionEvidence')}</span>
+                              </Link>
+                            ) : null}
+                          </div>
                         </TableCell>
                         <TableCell className="text-end">
                           {dt.status === 'POSTED' ? (
@@ -652,12 +810,95 @@ export default function LeaseDetailPage() {
                   </TableBody>
                 </Table>
               )}
+              {depositsMeta.total > 0 ? (
+                <DataTablePagination
+                  meta={depositsMeta}
+                  page={depositsMeta.page}
+                  limit={depositsLimit}
+                  pageSizeOptions={RENT_SCHEDULE_PAGE_SIZE_OPTIONS}
+                  onPageChange={setDepositsPage}
+                  onLimitChange={(nextLimit) => {
+                    setDepositsLimit(nextLimit);
+                    setDepositsPage(1);
+                  }}
+                />
+              ) : null}
             </CardContent>
           </Card>
         </TabsContent>
 
-        {/* Tab 3: Rent Amendments */}
-        <TabsContent value="amendments">
+        {/* Tab 3: Rent Amendments & Automatic Escalation Timeline */}
+        <TabsContent value="amendments" className="space-y-4">
+          {lease.escalationType !== RentEscalationType.NONE &&
+          lease.escalationSummary?.steps.length > 0 ? (
+            <Card className="overflow-hidden">
+              <CardHeader className="border-b border-border/60 pb-3">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="h-4 w-4 text-brand" />
+                  <CardTitle className="text-base">
+                    {tLeases('escalation.timelineCardTitle')}
+                  </CardTitle>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {tLeases('escalation.timelineCardSubtitle')}
+                </p>
+              </CardHeader>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>
+                        {tLeases('escalation.timelinePeriod')}
+                      </TableHead>
+                      <TableHead>
+                        {tLeases('escalation.timelineSource')}
+                      </TableHead>
+                      <TableHead>{tLeases('previousRent')}</TableHead>
+                      <TableHead>
+                        {tLeases('escalation.timelineMonthlyRent')}
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {lease.escalationSummary.steps.map((step) => (
+                      <TableRow key={`${step.stepIndex}-${step.effectiveFrom}`}>
+                        <TableCell className="tabular-nums">
+                          {formatDateRange(
+                            step.effectiveFrom,
+                            step.periodEnd,
+                            locale,
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            variant="neutral"
+                            className={
+                              step.source === 'ESCALATION'
+                                ? 'border-brand/25 bg-brand-subtle/60 text-brand'
+                                : step.source === 'AMENDMENT'
+                                  ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                                  : undefined
+                            }
+                          >
+                            {tLeases(`escalation.sources.${step.source}`)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground tabular-nums">
+                          {step.previousRent
+                            ? formatEgp(step.previousRent, locale)
+                            : '—'}
+                        </TableCell>
+                        <TableCell className="font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                          {formatEgp(step.monthlyRent, locale)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          ) : null}
+
           <Card className="overflow-hidden">
             <CardContent className="p-0">
               {lease.rentAmendments.length === 0 ? (
@@ -675,7 +916,7 @@ export default function LeaseDetailPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {lease.rentAmendments.map((a) => (
+                    {paginatedAmendments.map((a) => (
                       <TableRow key={a.id}>
                         <TableCell className="tabular-nums">
                           {formatCairoDate(a.effectiveFromPeriodStart, locale)}
@@ -692,10 +933,34 @@ export default function LeaseDetailPage() {
                   </TableBody>
                 </Table>
               )}
+              {amendmentsMeta.total > 0 ? (
+                <DataTablePagination
+                  meta={amendmentsMeta}
+                  page={amendmentsMeta.page}
+                  limit={amendmentsLimit}
+                  pageSizeOptions={RENT_SCHEDULE_PAGE_SIZE_OPTIONS}
+                  onPageChange={setAmendmentsPage}
+                  onLimitChange={(nextLimit) => {
+                    setAmendmentsLimit(nextLimit);
+                    setAmendmentsPage(1);
+                  }}
+                />
+              ) : null}
             </CardContent>
           </Card>
         </TabsContent>
+
+        {/* Tab 4: Move-in / Move-out Unit Inspections */}
+        <TabsContent value="inspections">
+          <LeaseInspectionsTab lease={lease} />
+        </TabsContent>
       </Tabs>
+
+      <EntityMaintenanceCard
+        propertyId={lease.propertyId}
+        unitId={lease.unitId}
+        leaseId={lease.id}
+      />
 
       <EditLeaseDialog
         open={editLeaseOpen}

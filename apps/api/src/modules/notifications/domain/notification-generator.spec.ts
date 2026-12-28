@@ -1,5 +1,12 @@
-import { NotificationType } from '@pms/shared';
-import { buildScheduleNotificationDrafts } from './notification-generator';
+import {
+  NotificationType,
+  RentEscalationType,
+  RentRoundingMode,
+} from '@pms/shared';
+import {
+  buildEscalationNotificationDrafts,
+  buildScheduleNotificationDrafts,
+} from './notification-generator';
 
 describe('NotificationGenerator (due soon, due today, overdue alerts)', () => {
   it('classifies overdue (incl. partial), due today, and due-soon schedules while ignoring paid, voided, and distant schedules', () => {
@@ -93,5 +100,71 @@ describe('NotificationGenerator (due soon, due today, overdue alerts)', () => {
 
     expect(drafts[2]!.type).toBe(NotificationType.RENT_DUE_SOON);
     expect(drafts[2]!.entityId).toBe('sched-soon');
+  });
+});
+
+describe('NotificationGenerator (upcoming rent escalation alerts)', () => {
+  it('emits RENT_ESCALATION_UPCOMING within the 30-day lead window and ignores NONE or distant steps', () => {
+    const drafts = buildEscalationNotificationDrafts(
+      [
+        // Escalation on 2027-01-01, today is 2026-12-10 -> 22 days away -> alert!
+        {
+          leaseId: 'lease-esc-soon',
+          tenantName: 'أحمد علي',
+          propertyName: 'عمارة المعادي',
+          unitNumber: 'شقة 3',
+          startDateIso: '2026-01-01',
+          endDateIso: '2028-12-31',
+          baseMonthlyRent: '10000.00',
+          escalationType: RentEscalationType.PERCENT,
+          escalationValue: '10.00',
+          escalationIntervalMonths: 12,
+          escalationRounding: RentRoundingMode.NEAREST_1,
+        },
+        // Escalation on 2027-06-01 -> >30 days away -> ignored
+        {
+          leaseId: 'lease-esc-far',
+          tenantName: 'ندى حسن',
+          propertyName: 'عمارة المعادي',
+          unitNumber: 'شقة 4',
+          startDateIso: '2026-06-01',
+          endDateIso: '2028-05-31',
+          baseMonthlyRent: '8000.00',
+          escalationType: RentEscalationType.FIXED_AMOUNT,
+          escalationValue: '500.00',
+          escalationIntervalMonths: 12,
+          escalationRounding: RentRoundingMode.NEAREST_1,
+        },
+        // NONE escalation -> ignored
+        {
+          leaseId: 'lease-none',
+          tenantName: 'يوسف كمال',
+          propertyName: 'عمارة المعادي',
+          unitNumber: 'شقة 5',
+          startDateIso: '2026-01-01',
+          endDateIso: '2028-12-31',
+          baseMonthlyRent: '9000.00',
+          escalationType: RentEscalationType.NONE,
+          escalationValue: null,
+          escalationIntervalMonths: 12,
+          escalationRounding: RentRoundingMode.NEAREST_1,
+        },
+      ],
+      '2026-12-10',
+      30,
+    );
+
+    expect(drafts).toHaveLength(1);
+    expect(drafts[0]).toMatchObject({
+      type: NotificationType.RENT_ESCALATION_UPCOMING,
+      entityType: 'LEASE',
+      entityId: 'lease-esc-soon',
+      dedupeToken: '2027-01-01',
+    });
+    expect(drafts[0]!.bodyAr).toContain('10000.00');
+    expect(drafts[0]!.bodyAr).toContain('11000.00');
+    expect(drafts[0]!.bodyAr).toContain('2027-01-01');
+    expect(drafts[0]!.bodyEn).toContain('10000.00 EGP');
+    expect(drafts[0]!.bodyEn).toContain('11000.00 EGP');
   });
 });

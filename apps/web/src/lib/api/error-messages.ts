@@ -151,6 +151,105 @@ const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
     message: 'لا يمكن تغيير العقار أو الوحدة على عقد إيجار نشط.',
   },
   {
+    pattern: /escalationValue must be a positive number/i,
+    message: 'يرجى إدخال قيمة زيادة موجبة عند تفعيل الزيادة التلقائية.',
+  },
+  {
+    pattern: /percentage rent escalation cannot exceed 100%/i,
+    message: 'نسبة الزيادة السنوية لا يمكن أن تتجاوز 100%.',
+  },
+  {
+    pattern: /escalationIntervalMonths must be an integer between 1 and 60/i,
+    message: 'مدة تكرار الزيادة يجب أن تكون رقماً صحيحاً بين شهر و60 شهراً.',
+  },
+  {
+    pattern: /move-in inspection already exists/i,
+    message: 'يوجد محضر استلام مسجل بالفعل لهذا العقد.',
+  },
+  {
+    pattern: /move-out inspection already exists/i,
+    message: 'يوجد محضر تسليم مسجل بالفعل لهذا العقد.',
+  },
+  {
+    pattern: /move-out inspection can only be created on an active/i,
+    message: 'لا يمكن إنشاء محضر تسليم لعقد في حالة مسودة.',
+  },
+  {
+    pattern: /finalized inspections are locked/i,
+    message: 'المحضر المعتمد مقفول كدليل توثيق دائم ولا يمكن تعديله أو حذفه.',
+  },
+  {
+    pattern: /already finalized/i,
+    message: 'تم اعتماد وتثبيت هذا المحضر بالفعل.',
+  },
+  {
+    pattern: /at least one checklist item is required/i,
+    message: 'يجب وجود بند فحص واحد على الأقل قبل اعتماد المحضر.',
+  },
+  {
+    pattern: /cannot delete a lease that has finalized unit handover inspections/i,
+    message: 'لا يمكن حذف عقد يحتوي على محاضر استلام أو تسليم معتمدة.',
+  },
+  {
+    pattern: /security deposit deductions can only be linked to a finalized move_out/i,
+    message: 'يمكن ربط خصم التأمين بمحضر تسليم معتمد فقط.',
+  },
+  {
+    pattern: /only image attachments .* inspection photos/i,
+    message: 'يمكن إرفاق صور فقط (JPEG أو PNG أو WEBP) داخل محضر الحالة.',
+  },
+  {
+    pattern: /cannot reopen an inspection linked to a posted deposit deduction/i,
+    message:
+      'لا يمكن إعادة فتح محضر مرتبط بخصم تأمين مسجل بالفعل؛ يمكنك إضافة ملحق بعد الاعتماد بدلاً من ذلك.',
+  },
+  {
+    pattern: /previously finalized inspections cannot be deleted/i,
+    message:
+      'لا يمكن حذف محضر سبق اعتماده؛ استكمل تعديلك وأعد اعتماده للحفاظ على سجل المراجعة.',
+  },
+  {
+    pattern: /addendums can only be appended to finalized inspections/i,
+    message: 'يمكن إضافة الملاحق فقط على المحاضر المعتمدة.',
+  },
+  {
+    pattern: /correction reason of at least 5 characters/i,
+    message: 'يرجى كتابة سبب التعديل (5 أحرف على الأقل).',
+  },
+  {
+    pattern: /cannot reopen an inspection after the tenant has digitally signed/i,
+    message:
+      'لا يمكن إعادة فتح المحضر بعد توقيع المستأجر إلكترونياً؛ يمكنك إضافة ملحق بعد الاعتماد بدلاً من ذلك.',
+  },
+  {
+    pattern: /finalize the inspection first before generating a tenant share link/i,
+    message: 'اعتمِد المحضر أولاً قبل إنشاء رابط المشاركة للمستأجر.',
+  },
+  {
+    pattern: /already been signed by the tenant/i,
+    message: 'تم توقيع هذا المحضر من المستأجر بالفعل.',
+  },
+  {
+    pattern: /periodic inspections can only be created on an active lease/i,
+    message: 'يمكن إنشاء فحص دوري فقط على عقد إيجار نشط.',
+  },
+  {
+    pattern: /resolved or canceled maintenance tickets are closed/i,
+    message: 'طلبات الصيانة المغلقة أو الملغاة لا يمكن تعديلها؛ افتح طلب متابعة جديد.',
+  },
+  {
+    pattern: /cannot deduct maintenance cost from a security deposit because this ticket is not linked to a lease/i,
+    message: 'لا يمكن الخصم من التأمين لأن طلب الصيانة غير مرتبط بعقد إيجار.',
+  },
+  {
+    pattern: /combined owner expense and tenant deposit deduction .* cannot exceed actual maintenance cost/i,
+    message: 'مجموع نصيب المالك ونصيب المستأجر لا يمكن أن يتجاوز التكلفة الفعلية للصيانة.',
+  },
+  {
+    pattern: /only open maintenance tickets can be deleted/i,
+    message: 'يمكن حذف طلبات الصيانة المفتوحة فقط؛ يمكنك إلغاء الطلب الجاري تنفيذه.',
+  },
+  {
     pattern: /cannot change the tenant on a lease that already has security deposit transactions/i,
     message: 'لا يمكن تغيير المستأجر على عقد يحتوي على حركات تأمين مسجلة.',
   },

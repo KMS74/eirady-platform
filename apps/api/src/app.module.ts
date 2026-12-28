@@ -11,8 +11,10 @@ import { AuthModule } from './modules/auth/auth.module';
 import { BillingModule } from './modules/billing/billing.module';
 import { ContactModule } from './modules/contact/contact.module';
 import { ExpensesModule } from './modules/expenses/expenses.module';
+import { InspectionsModule } from './modules/inspections/inspections.module';
 import { LeasesModule } from './modules/leases/leases.module';
 import { MailModule } from './modules/mail/mail.module';
+import { MaintenanceModule } from './modules/maintenance/maintenance.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { PropertiesModule } from './modules/properties/properties.module';
@@ -50,6 +52,8 @@ import { UsersModule } from './modules/users/users.module';
     LeasesModule,
     PaymentsModule,
     ExpensesModule,
+    InspectionsModule,
+    MaintenanceModule,
     ReportsModule,
     NotificationsModule,
   ],

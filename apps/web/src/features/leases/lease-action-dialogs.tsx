@@ -10,6 +10,7 @@ import {
 } from '@pms/shared';
 import { Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -249,6 +250,7 @@ export function TerminateLeaseDialog({
   const tLeases = useTranslations('leases');
   const tCommon = useTranslations('common');
   const locale = useLocale() as SupportedLocale;
+  const router = useRouter();
   const terminateMutation = useTerminateLease();
 
   const {
@@ -281,6 +283,13 @@ export function TerminateLeaseDialog({
         ...values,
       });
       onOpenChange(false);
+      toast.success(tLeases('terminateSuccessToast'), {
+        action: {
+          label: tLeases('terminateInspectCta'),
+          onClick: () =>
+            router.push(`/leases/${lease.id}?tab=inspections`),
+        },
+      });
     } catch (error) {
       toast.error(localizeApiError(error, locale));
     }
@@ -386,10 +395,18 @@ export function RecordDepositDialog({
   open,
   onOpenChange,
   leaseId,
+  defaultType = DepositTransactionType.COLLECTION,
+  defaultAmount = 0,
+  defaultReason = '',
+  sourceInspectionId,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   leaseId: string;
+  defaultType?: DepositTransactionType;
+  defaultAmount?: number;
+  defaultReason?: string;
+  sourceInspectionId?: string;
 }) {
   const tLeases = useTranslations('leases');
   const tExp = useTranslations('expenses');
@@ -407,27 +424,27 @@ export function RecordDepositDialog({
   } = useForm<DepositFormValues>({
     resolver: zodResolver(depositSchema),
     defaultValues: {
-      type: DepositTransactionType.COLLECTION,
-      amount: 0,
+      type: defaultType,
+      amount: defaultAmount,
       transactionDate: new Date().toISOString().slice(0, 10),
       paymentMethod: PaymentMethod.INSTAPAY,
       referenceNumber: '',
-      reason: '',
+      reason: defaultReason,
     },
   });
 
   React.useEffect(() => {
     if (open) {
       reset({
-        type: DepositTransactionType.COLLECTION,
-        amount: 0,
+        type: defaultType,
+        amount: defaultAmount,
         transactionDate: new Date().toISOString().slice(0, 10),
         paymentMethod: PaymentMethod.INSTAPAY,
         referenceNumber: '',
-        reason: '',
+        reason: defaultReason,
       });
     }
-  }, [open, reset]);
+  }, [open, reset, defaultType, defaultAmount, defaultReason]);
 
   const onSubmit = async (values: DepositFormValues) => {
     try {
@@ -437,8 +454,13 @@ export function RecordDepositDialog({
           ...values,
           referenceNumber: values.referenceNumber || undefined,
           reason: values.reason || undefined,
+          ...(sourceInspectionId &&
+          values.type === DepositTransactionType.DEDUCTION
+            ? { sourceInspectionId }
+            : {}),
         },
       });
+      toast.success(tLeases('depositRecordedToast'));
       onOpenChange(false);
     } catch (error) {
       toast.error(localizeApiError(error, locale));
@@ -450,6 +472,11 @@ export function RecordDepositDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{tLeases('recordDeposit')}</DialogTitle>
+          {sourceInspectionId ? (
+            <DialogDescription>
+              {tLeases('depositLinkedInspectionHint')}
+            </DialogDescription>
+          ) : null}
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">

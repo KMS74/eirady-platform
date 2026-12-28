@@ -81,6 +81,96 @@ export class ExpensesService {
     };
   }
 
+  async createInTransaction(
+    tx: Prisma.TransactionClient,
+    ownerId: string,
+    dto: CreateExpenseDto,
+  ): Promise<{ id: string }> {
+    const trimmedKey = dto.idempotencyKey?.trim() || null;
+
+    const property = await tx.property.findFirst({
+      where: { id: dto.propertyId, ownerId },
+      select: { id: true },
+    });
+    if (!property) {
+      throw new NotFoundException('Property not found');
+    }
+
+    if (dto.unitId) {
+      const unit = await tx.unit.findFirst({
+        where: {
+          id: dto.unitId,
+          propertyId: dto.propertyId,
+          ownerId,
+        },
+        select: { id: true },
+      });
+      if (!unit) {
+        throw new NotFoundException('Unit not found under the selected property');
+      }
+    }
+
+    if (dto.attachmentId) {
+      await this.attachmentsService.assertOwnedAttachment(
+        ownerId,
+        dto.attachmentId,
+      );
+    }
+
+    const expenseDate = parseIsoDateToUtcMidnight(dto.expenseDate);
+    const created = await tx.expense.create({
+      data: {
+        ownerId,
+        propertyId: dto.propertyId,
+        unitId: dto.unitId ?? null,
+        amount: new Prisma.Decimal(dto.amount),
+        currency: DEFAULT_CURRENCY,
+        category: dto.category,
+        description: dto.description.trim(),
+        expenseDate,
+        paymentMethod: dto.paymentMethod,
+        vendor:
+          dto.vendor && dto.vendor.trim().length > 0
+            ? dto.vendor.trim()
+            : null,
+        attachmentId: dto.attachmentId ?? null,
+        status: 'POSTED',
+        idempotencyKey: trimmedKey,
+      },
+      select: {
+        id: true,
+        propertyId: true,
+        unitId: true,
+        amount: true,
+        category: true,
+        paymentMethod: true,
+        vendor: true,
+      },
+    });
+
+    await this.auditLogs.record(
+      {
+        ownerId,
+        actorUserId: ownerId,
+        entityType: 'EXPENSE',
+        entityId: created.id,
+        action: AuditAction.CREATE,
+        afterSnapshot: {
+          propertyId: created.propertyId,
+          unitId: created.unitId,
+          amount: created.amount.toFixed(2),
+          category: created.category,
+          expenseDate: dto.expenseDate,
+          paymentMethod: created.paymentMethod,
+          vendor: created.vendor,
+        },
+      },
+      tx,
+    );
+
+    return { id: created.id };
+  }
+
   async create(ownerId: string, dto: CreateExpenseDto): Promise<ExpenseDetailDto> {
     const trimmedKey = dto.idempotencyKey?.trim() || null;
 

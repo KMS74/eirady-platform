@@ -48,6 +48,19 @@ enum LeaseStatus {
   TERMINATED
 }
 
+enum RentEscalationType {
+  NONE
+  PERCENT
+  FIXED_AMOUNT
+}
+
+enum RentRoundingMode {
+  NONE
+  NEAREST_1
+  NEAREST_5
+  NEAREST_10
+}
+
 enum PaymentMethod {
   CASH
   INSTAPAY
@@ -81,6 +94,59 @@ enum AttachmentEntityType {
   PAYMENT
   DEPOSIT_TRANSACTION
   EXPENSE
+  INSPECTION
+  MAINTENANCE
+}
+
+enum InspectionType {
+  MOVE_IN
+  MOVE_OUT
+  PERIODIC
+}
+
+enum InspectionStatus {
+  DRAFT
+  FINALIZED
+}
+
+enum ItemCondition {
+  GOOD
+  FAIR
+  DAMAGED
+  MISSING
+  NOT_APPLICABLE
+}
+
+enum MaintenanceStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CANCELED
+}
+
+enum MaintenancePriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum MaintenanceCategory {
+  PLUMBING
+  ELECTRICAL
+  AC
+  CARPENTRY
+  PAINTING
+  APPLIANCES
+  CLEANING
+  OTHER
+}
+
+enum CostBearer {
+  OWNER
+  TENANT
+  SHARED
+  UNDECIDED
 }
 
 enum AuditAction {
@@ -158,6 +224,8 @@ model User {
   reversedDeposits    DepositTransaction[] @relation("ReversedByDepositTransactions")
   expenses            Expense[]            @relation("OwnerExpenses")
   reversedExpenses    Expense[]            @relation("ReversedByExpenses")
+  unitInspections     UnitInspection[]
+  maintenanceRequests MaintenanceRequest[]
   attachments         Attachment[]         @relation("OwnerAttachments")
   uploadedAttachments Attachment[]         @relation("UploadedByAttachments")
   notifications       Notification[]
@@ -233,10 +301,11 @@ model Property {
   createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  owner    User      @relation(fields: [ownerId], references: [id], onDelete: Restrict)
-  units    Unit[]
-  leases   Lease[]
-  expenses Expense[]
+  owner               User                 @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  units               Unit[]
+  leases              Lease[]
+  expenses            Expense[]
+  maintenanceRequests MaintenanceRequest[]
 
   @@unique([id, ownerId])
   @@index([ownerId, status])
@@ -259,9 +328,11 @@ model Unit {
 
   owner         User           @relation(fields: [ownerId], references: [id], onDelete: Restrict)
   property      Property       @relation(fields: [propertyId, ownerId], references: [id, ownerId], onDelete: Restrict)
-  leases        Lease[]
-  rentSchedules RentSchedule[]
-  expenses      Expense[]
+  leases              Lease[]
+  rentSchedules       RentSchedule[]
+  expenses            Expense[]
+  unitInspections     UnitInspection[]
+  maintenanceRequests MaintenanceRequest[]
 
   @@unique([id, ownerId])
   @@unique([id, propertyId, ownerId])
@@ -302,10 +373,14 @@ model Lease {
   startDate            DateTime    @map("start_date") @db.Date
   endDate              DateTime    @map("end_date") @db.Date
   monthlyRent          Decimal     @map("monthly_rent") @db.Decimal(14, 2)
-  dueDay               Int         @map("due_day")
-  securityDeposit      Decimal     @default(0) @map("security_deposit") @db.Decimal(14, 2)
-  currency             String      @default("EGP") @db.VarChar(3)
-  contractAttachmentId String?     @map("contract_attachment_id") @db.Uuid
+  dueDay                   Int                @map("due_day")
+  securityDeposit          Decimal            @default(0) @map("security_deposit") @db.Decimal(14, 2)
+  currency                 String             @default("EGP") @db.VarChar(3)
+  escalationType           RentEscalationType @default(NONE) @map("escalation_type")
+  escalationValue          Decimal?           @map("escalation_value") @db.Decimal(14, 2)
+  escalationIntervalMonths Int                @default(12) @map("escalation_interval_months")
+  escalationRounding       RentRoundingMode   @default(NEAREST_1) @map("escalation_rounding")
+  contractAttachmentId     String?            @map("contract_attachment_id") @db.Uuid
   status               LeaseStatus @default(DRAFT)
   terminatedAt         DateTime?   @map("terminated_at") @db.Date
   terminationReason    String?     @map("termination_reason") @db.Text
@@ -322,6 +397,8 @@ model Lease {
   rentSchedules       RentSchedule[]
   payments            Payment[]
   depositTransactions DepositTransaction[]
+  unitInspections     UnitInspection[]
+  maintenanceRequests MaintenanceRequest[]
 
   @@unique([id, ownerId])
   @@index([ownerId, status])
@@ -448,23 +525,115 @@ model DepositTransaction {
   transactionDate  DateTime               @map("transaction_date") @db.Date
   paymentMethod    PaymentMethod?         @map("payment_method")
   referenceNumber  String?                @map("reference_number") @db.VarChar(120)
-  reason           String?                @db.Text
-  attachmentId     String?                @map("attachment_id") @db.Uuid
-  status           TransactionStatus      @default(POSTED)
-  reversedAt       DateTime?              @map("reversed_at") @db.Timestamptz(3)
-  reversedByUserId String?                @map("reversed_by_user_id") @db.Uuid
-  reversalReason   String?                @map("reversal_reason") @db.Text
-  createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt        DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  reason             String?                @db.Text
+  attachmentId       String?                @map("attachment_id") @db.Uuid
+  sourceInspectionId String?                @map("source_inspection_id") @db.Uuid
+  status             TransactionStatus      @default(POSTED)
+  reversedAt         DateTime?              @map("reversed_at") @db.Timestamptz(3)
+  reversedByUserId   String?                @map("reversed_by_user_id") @db.Uuid
+  reversalReason     String?                @map("reversal_reason") @db.Text
+  createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  owner      User        @relation("OwnerDepositTransactions", fields: [ownerId], references: [id], onDelete: Restrict)
-  lease      Lease       @relation(fields: [leaseId, ownerId], references: [id, ownerId], onDelete: Restrict)
-  tenant     Tenant      @relation(fields: [tenantId, ownerId], references: [id, ownerId], onDelete: Restrict)
-  attachment Attachment? @relation("DepositAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
-  reversedBy User?       @relation("ReversedByDepositTransactions", fields: [reversedByUserId], references: [id], onDelete: Restrict)
+  owner            User            @relation("OwnerDepositTransactions", fields: [ownerId], references: [id], onDelete: Restrict)
+  lease            Lease           @relation(fields: [leaseId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  tenant           Tenant          @relation(fields: [tenantId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  attachment       Attachment?     @relation("DepositAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
+  sourceInspection   UnitInspection?     @relation("InspectionDeductions", fields: [sourceInspectionId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  reversedBy         User?               @relation("ReversedByDepositTransactions", fields: [reversedByUserId], references: [id], onDelete: Restrict)
+  maintenanceRequest MaintenanceRequest? @relation("MaintenanceDepositDeduction")
 
   @@index([ownerId, leaseId, status])
+  @@index([sourceInspectionId])
   @@map("deposit_transactions")
+}
+
+model UnitInspection {
+  id                          String           @id @default(uuid()) @db.Uuid
+  ownerId                     String           @map("owner_id") @db.Uuid
+  unitId                      String           @map("unit_id") @db.Uuid
+  leaseId                     String           @map("lease_id") @db.Uuid
+  type                        InspectionType
+  status                      InspectionStatus @default(DRAFT)
+  inspectedAt                 DateTime         @map("inspected_at") @db.Date
+  electricityMeter            Decimal?         @map("electricity_meter") @db.Decimal(14, 2)
+  waterMeter                  Decimal?         @map("water_meter") @db.Decimal(14, 2)
+  gasMeter                    Decimal?         @map("gas_meter") @db.Decimal(14, 2)
+  electricityCardBalance      Decimal?         @map("electricity_card_balance") @db.Decimal(14, 2)
+  waterCardBalance            Decimal?         @map("water_card_balance") @db.Decimal(14, 2)
+  gasCardBalance              Decimal?         @map("gas_card_balance") @db.Decimal(14, 2)
+  electricityCardHandedOver   Boolean?         @map("electricity_card_handed_over")
+  waterCardHandedOver         Boolean?         @map("water_card_handed_over")
+  gasCardHandedOver           Boolean?         @map("gas_card_handed_over")
+  keysCount                   Int?             @map("keys_count")
+  generalNotes                String?          @map("general_notes") @db.Text
+  finalizedAt                 DateTime?        @map("finalized_at") @db.Timestamptz(3)
+  revisionNumber              Int              @default(1) @map("revision_number")
+  originalFinalizedAt         DateTime?        @map("original_finalized_at") @db.Timestamptz(3)
+  lastReopenedAt              DateTime?        @map("last_reopened_at") @db.Timestamptz(3)
+  lastReopenReason            String?          @map("last_reopen_reason") @db.Text
+  shareToken                  String?          @unique @map("share_token") @db.VarChar(64)
+  shareTokenExpiresAt         DateTime?        @map("share_token_expires_at") @db.Timestamptz(3)
+  tenantSignedAt              DateTime?        @map("tenant_signed_at") @db.Timestamptz(3)
+  tenantSignerName            String?          @map("tenant_signer_name") @db.VarChar(120)
+  tenantSignoffComment        String?          @map("tenant_signoff_comment") @db.Text
+  tenantSignatureAttachmentId String?          @map("tenant_signature_attachment_id") @db.Uuid
+  tenantSignerIp              String?          @map("tenant_signer_ip") @db.VarChar(64)
+  tenantSignerUserAgent       String?          @map("tenant_signer_user_agent") @db.VarChar(255)
+  createdAt                   DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt                   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner                     User                 @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  unit                      Unit                 @relation(fields: [unitId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  lease                     Lease                @relation(fields: [leaseId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  tenantSignatureAttachment Attachment?          @relation("InspectionTenantSignature", fields: [tenantSignatureAttachmentId], references: [id], onDelete: SetNull)
+  items                     InspectionItem[]
+  addendums                 InspectionAddendum[]
+  photos                    Attachment[]         @relation("InspectionPhotos")
+  deductions                DepositTransaction[] @relation("InspectionDeductions")
+
+  @@unique([id, ownerId])
+  @@index([leaseId, type])
+  @@index([ownerId, unitId, inspectedAt])
+  @@map("unit_inspections")
+}
+
+model InspectionItem {
+  id                  String        @id @default(uuid()) @db.Uuid
+  ownerId             String        @map("owner_id") @db.Uuid
+  inspectionId        String        @map("inspection_id") @db.Uuid
+  areaKey             String        @map("area_key") @db.VarChar(60)
+  label               String        @map("label") @db.VarChar(120)
+  condition           ItemCondition @default(GOOD)
+  notes               String?       @db.Text
+  quantity            Int?
+  room                String?       @db.VarChar(80)
+  estimatedRepairCost Decimal?      @map("estimated_repair_cost") @db.Decimal(14, 2)
+  sortOrder           Int           @default(0) @map("sort_order")
+
+  inspection          UnitInspection       @relation(fields: [inspectionId, ownerId], references: [id, ownerId], onDelete: Cascade)
+  photos              Attachment[]         @relation("InspectionItemPhotos")
+  maintenanceRequests MaintenanceRequest[] @relation("InspectionItemMaintenance")
+
+  @@unique([id, ownerId])
+  @@unique([inspectionId, areaKey])
+  @@index([inspectionId, sortOrder])
+  @@map("inspection_items")
+}
+
+model InspectionAddendum {
+  id           String   @id @default(uuid()) @db.Uuid
+  ownerId      String   @map("owner_id") @db.Uuid
+  inspectionId String   @map("inspection_id") @db.Uuid
+  note         String   @db.Text
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  inspection UnitInspection @relation(fields: [inspectionId, ownerId], references: [id, ownerId], onDelete: Cascade)
+  photos     Attachment[]   @relation("InspectionAddendumPhotos")
+
+  @@unique([id, ownerId])
+  @@index([inspectionId, createdAt])
+  @@map("inspection_addendums")
 }
 
 model Expense {
@@ -488,17 +657,60 @@ model Expense {
   createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  owner      User        @relation("OwnerExpenses", fields: [ownerId], references: [id], onDelete: Restrict)
-  property   Property    @relation(fields: [propertyId, ownerId], references: [id, ownerId], onDelete: Restrict)
-  unit       Unit?       @relation(fields: [unitId], references: [id], onDelete: Restrict)
-  attachment Attachment? @relation("ExpenseAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
-  reversedBy User?       @relation("ReversedByExpenses", fields: [reversedByUserId], references: [id], onDelete: Restrict)
+  owner              User                @relation("OwnerExpenses", fields: [ownerId], references: [id], onDelete: Restrict)
+  property           Property            @relation(fields: [propertyId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  unit               Unit?               @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  attachment         Attachment?         @relation("ExpenseAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
+  reversedBy         User?               @relation("ReversedByExpenses", fields: [reversedByUserId], references: [id], onDelete: Restrict)
+  maintenanceRequest MaintenanceRequest? @relation("MaintenanceExpense")
 
   @@unique([ownerId, idempotencyKey])
   @@index([ownerId, status, expenseDate])
   @@index([propertyId, status, expenseDate])
   @@index([ownerId, category])
   @@map("expenses")
+}
+
+model MaintenanceRequest {
+  id                     String              @id @default(uuid()) @db.Uuid
+  ownerId                String              @map("owner_id") @db.Uuid
+  propertyId             String              @map("property_id") @db.Uuid
+  unitId                 String?             @map("unit_id") @db.Uuid
+  leaseId                String?             @map("lease_id") @db.Uuid
+  sourceInspectionItemId String?             @map("source_inspection_item_id") @db.Uuid
+  title                  String              @db.VarChar(160)
+  description            String?             @db.Text
+  category               MaintenanceCategory @default(OTHER)
+  priority               MaintenancePriority @default(MEDIUM)
+  status                 MaintenanceStatus   @default(OPEN)
+  costBearer             CostBearer          @default(UNDECIDED) @map("cost_bearer")
+  estimatedCost          Decimal?            @map("estimated_cost") @db.Decimal(14, 2)
+  actualCost             Decimal?            @map("actual_cost") @db.Decimal(14, 2)
+  vendor                 String?             @db.VarChar(160)
+  reportedAt             DateTime            @map("reported_at") @db.Date
+  resolvedAt             DateTime?           @map("resolved_at") @db.Date
+  resolutionNotes        String?             @map("resolution_notes") @db.Text
+  expenseId              String?             @unique @map("expense_id") @db.Uuid
+  depositTransactionId   String?             @unique @map("deposit_transaction_id") @db.Uuid
+  createdAt              DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  owner                User                @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  property             Property            @relation(fields: [propertyId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  unit                 Unit?               @relation(fields: [unitId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  lease                Lease?              @relation(fields: [leaseId, ownerId], references: [id, ownerId], onDelete: Restrict)
+  sourceInspectionItem InspectionItem?     @relation("InspectionItemMaintenance", fields: [sourceInspectionItemId], references: [id], onDelete: SetNull)
+  expense              Expense?            @relation("MaintenanceExpense", fields: [expenseId], references: [id], onDelete: SetNull)
+  depositTransaction   DepositTransaction? @relation("MaintenanceDepositDeduction", fields: [depositTransactionId], references: [id], onDelete: SetNull)
+  photos               Attachment[]        @relation("MaintenancePhotos")
+
+  @@unique([id, ownerId])
+  @@index([ownerId, status, priority, reportedAt])
+  @@index([ownerId, propertyId, status])
+  @@index([ownerId, unitId, status])
+  @@index([ownerId, leaseId])
+  @@index([sourceInspectionItemId])
+  @@map("maintenance_requests")
 }
 
 model Attachment {
@@ -511,19 +723,32 @@ model Attachment {
   sizeBytes        Int                  @map("size_bytes")
   storageBucket    String               @map("storage_bucket") @db.VarChar(120)
   storageKey       String               @map("storage_key") @db.VarChar(500)
-  checksumSha256   String?              @map("checksum_sha256") @db.VarChar(64)
-  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  checksumSha256       String?              @map("checksum_sha256") @db.VarChar(64)
+  inspectionId         String?              @map("inspection_id") @db.Uuid
+  inspectionItemId     String?              @map("inspection_item_id") @db.Uuid
+  inspectionAddendumId String?              @map("inspection_addendum_id") @db.Uuid
+  maintenanceRequestId String?              @map("maintenance_request_id") @db.Uuid
+  createdAt            DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
 
-  owner               User                 @relation("OwnerAttachments", fields: [ownerId], references: [id], onDelete: Restrict)
-  uploadedBy          User                 @relation("UploadedByAttachments", fields: [uploadedByUserId], references: [id], onDelete: Restrict)
-  leases              Lease[]              @relation("LeaseContractAttachment")
-  payments            Payment[]            @relation("PaymentReceiptAttachment")
-  depositTransactions DepositTransaction[] @relation("DepositAttachment")
-  expenses            Expense[]            @relation("ExpenseAttachment")
+  owner                User                 @relation("OwnerAttachments", fields: [ownerId], references: [id], onDelete: Restrict)
+  uploadedBy           User                 @relation("UploadedByAttachments", fields: [uploadedByUserId], references: [id], onDelete: Restrict)
+  inspection           UnitInspection?      @relation("InspectionPhotos", fields: [inspectionId], references: [id], onDelete: SetNull)
+  inspectionItem       InspectionItem?      @relation("InspectionItemPhotos", fields: [inspectionItemId], references: [id], onDelete: SetNull)
+  inspectionAddendum   InspectionAddendum?  @relation("InspectionAddendumPhotos", fields: [inspectionAddendumId], references: [id], onDelete: SetNull)
+  inspectionSignatures UnitInspection[]     @relation("InspectionTenantSignature")
+  maintenanceRequest   MaintenanceRequest?  @relation("MaintenancePhotos", fields: [maintenanceRequestId], references: [id], onDelete: SetNull)
+  leases               Lease[]              @relation("LeaseContractAttachment")
+  payments             Payment[]            @relation("PaymentReceiptAttachment")
+  depositTransactions  DepositTransaction[] @relation("DepositAttachment")
+  expenses             Expense[]            @relation("ExpenseAttachment")
 
   @@unique([id, ownerId])
   @@unique([storageBucket, storageKey])
   @@index([ownerId, entityType])
+  @@index([inspectionId])
+  @@index([inspectionItemId])
+  @@index([inspectionAddendumId])
+  @@index([maintenanceRequestId])
   @@map("attachments")
 }
 

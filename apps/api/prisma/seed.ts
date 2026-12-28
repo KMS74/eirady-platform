@@ -116,8 +116,12 @@ async function clearOwnerData(ownerId: string): Promise<void> {
   await prisma.auditLog.deleteMany({ where: { ownerId } });
   await prisma.notification.deleteMany({ where: { ownerId } });
   await prisma.paymentAllocation.deleteMany({ where: { ownerId } });
+  await prisma.maintenanceRequest.deleteMany({ where: { ownerId } });
   await prisma.payment.deleteMany({ where: { ownerId } });
   await prisma.depositTransaction.deleteMany({ where: { ownerId } });
+  await prisma.inspectionAddendum.deleteMany({ where: { ownerId } });
+  await prisma.inspectionItem.deleteMany({ where: { ownerId } });
+  await prisma.unitInspection.deleteMany({ where: { ownerId } });
   await prisma.rentSchedule.deleteMany({ where: { ownerId } });
   await prisma.rentAmendment.deleteMany({ where: { ownerId } });
   await prisma.expense.deleteMany({ where: { ownerId } });

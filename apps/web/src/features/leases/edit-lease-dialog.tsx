@@ -4,7 +4,12 @@ import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   AttachmentEntityType,
+  DEFAULT_ESCALATION_INTERVAL_MONTHS,
+  RentEscalationType,
+  RentRoundingMode,
   type LeaseDetailDto,
+  type RentEscalationType as RentEscalationTypeValue,
+  type RentRoundingMode as RentRoundingModeValue,
   type SupportedLocale,
 } from '@pms/shared';
 import {
@@ -66,6 +71,7 @@ import {
   requiredUuidSchema,
 } from '@/lib/validations/schemas';
 import { useLeaseDetail, useUpdateLease, type UpdateLeasePayload } from './hooks';
+import { LeaseEscalationFields } from './lease-escalation-fields';
 
 const editLeaseSchema = z
   .object({
@@ -77,12 +83,47 @@ const editLeaseSchema = z
     monthlyRent: moneyAmountSchema(),
     dueDay: dueDaySchema,
     securityDeposit: moneyAmountSchema({ allowZero: true }),
+    escalationType: z.enum(['NONE', 'PERCENT', 'FIXED_AMOUNT']),
+    escalationValue: z.number().nullable(),
+    escalationIntervalMonths: z.coerce
+      .number()
+      .refine((v) => Number.isInteger(v) && v >= 1 && v <= 60, {
+        params: { i18nKey: 'escalationIntervalRange' },
+      }),
+    escalationRounding: z.enum([
+      'NONE',
+      'NEAREST_1',
+      'NEAREST_5',
+      'NEAREST_10',
+    ]),
     notes: z.string().max(3000).optional(),
     reason: z.string().max(1000).optional(),
   })
   .refine((data) => data.endDate >= data.startDate, {
     params: { i18nKey: 'endDateAfterStart' },
     path: ['endDate'],
+  })
+  .superRefine((data, ctx) => {
+    if (data.escalationType === 'NONE') return;
+    if (
+      data.escalationValue === null ||
+      !Number.isFinite(data.escalationValue) ||
+      data.escalationValue <= 0
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        params: { i18nKey: 'escalationValueRequired' },
+        path: ['escalationValue'],
+      });
+      return;
+    }
+    if (data.escalationType === 'PERCENT' && data.escalationValue > 100) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        params: { i18nKey: 'escalationPercentRange' },
+        path: ['escalationValue'],
+      });
+    }
   });
 
 type EditLeaseFormValues = z.infer<typeof editLeaseSchema>;
@@ -186,6 +227,10 @@ export function EditLeaseDialog({
       monthlyRent: 0,
       dueDay: 1,
       securityDeposit: 0,
+      escalationType: RentEscalationType.NONE,
+      escalationValue: null,
+      escalationIntervalMonths: DEFAULT_ESCALATION_INTERVAL_MONTHS,
+      escalationRounding: RentRoundingMode.NEAREST_1,
       notes: '',
       reason: '',
     },
@@ -198,6 +243,16 @@ export function EditLeaseDialog({
   const watchedMonthlyRent = Number(watch('monthlyRent') || 0);
   const watchedDueDay = Number(watch('dueDay') || 1);
   const watchedSecurityDeposit = Number(watch('securityDeposit') || 0);
+  const watchedEscalationType = watch(
+    'escalationType',
+  ) as RentEscalationTypeValue;
+  const watchedEscalationValue = watch('escalationValue');
+  const watchedEscalationIntervalMonths = Number(
+    watch('escalationIntervalMonths') || DEFAULT_ESCALATION_INTERVAL_MONTHS,
+  );
+  const watchedEscalationRounding = watch(
+    'escalationRounding',
+  ) as RentRoundingModeValue;
   const watchedReason = watch('reason') ?? '';
 
   const unitsQuery = useUnits({
@@ -231,10 +286,40 @@ export function EditLeaseDialog({
       monthlyRent: Number(lease.monthlyRent),
       dueDay: lease.dueDay,
       securityDeposit: Number(lease.securityDeposit),
+      escalationType: lease.escalationType,
+      escalationValue: lease.escalationValue
+        ? Number(lease.escalationValue)
+        : null,
+      escalationIntervalMonths: lease.escalationIntervalMonths,
+      escalationRounding: lease.escalationRounding,
       notes: lease.notes ?? '',
       reason: '',
     });
   }, [open, lease, reset]);
+
+  const hasEscalationChanges = React.useMemo(() => {
+    if (!lease) return false;
+    const currentEscVal = lease.escalationValue
+      ? Number(lease.escalationValue).toFixed(2)
+      : null;
+    const nextEscVal =
+      watchedEscalationType === RentEscalationType.NONE ||
+      watchedEscalationValue === null
+        ? null
+        : Number(watchedEscalationValue).toFixed(2);
+    return (
+      watchedEscalationType !== lease.escalationType ||
+      nextEscVal !== currentEscVal ||
+      watchedEscalationIntervalMonths !== lease.escalationIntervalMonths ||
+      watchedEscalationRounding !== lease.escalationRounding
+    );
+  }, [
+    lease,
+    watchedEscalationType,
+    watchedEscalationValue,
+    watchedEscalationIntervalMonths,
+    watchedEscalationRounding,
+  ]);
 
   const hasContractChanges = React.useMemo(() => {
     if (!lease) return false;
@@ -245,7 +330,8 @@ export function EditLeaseDialog({
       watchedMonthlyRent.toFixed(2) !== Number(lease.monthlyRent).toFixed(2) ||
       watchedDueDay !== lease.dueDay ||
       watchedSecurityDeposit.toFixed(2) !==
-        Number(lease.securityDeposit).toFixed(2)
+        Number(lease.securityDeposit).toFixed(2) ||
+      hasEscalationChanges
     );
   }, [
     lease,
@@ -255,6 +341,7 @@ export function EditLeaseDialog({
     watchedMonthlyRent,
     watchedDueDay,
     watchedSecurityDeposit,
+    hasEscalationChanges,
   ]);
 
   const isPureExtension = React.useMemo(() => {
@@ -266,7 +353,8 @@ export function EditLeaseDialog({
       watchedMonthlyRent.toFixed(2) === Number(lease.monthlyRent).toFixed(2) &&
       watchedDueDay === lease.dueDay &&
       watchedSecurityDeposit.toFixed(2) ===
-        Number(lease.securityDeposit).toFixed(2);
+        Number(lease.securityDeposit).toFixed(2) &&
+      !hasEscalationChanges;
     return onlyEndMovedLater;
   }, [
     lease,
@@ -276,6 +364,7 @@ export function EditLeaseDialog({
     watchedMonthlyRent,
     watchedDueDay,
     watchedSecurityDeposit,
+    hasEscalationChanges,
   ]);
 
   const requiresReason =
@@ -328,6 +417,13 @@ export function EditLeaseDialog({
       payload.monthlyRent = values.monthlyRent;
       payload.dueDay = values.dueDay;
       payload.securityDeposit = values.securityDeposit;
+      payload.escalationType = values.escalationType;
+      payload.escalationValue =
+        values.escalationType === RentEscalationType.NONE
+          ? null
+          : values.escalationValue;
+      payload.escalationIntervalMonths = values.escalationIntervalMonths;
+      payload.escalationRounding = values.escalationRounding;
     } else if (isFullActive) {
       if (policy.canChangeTenant) {
         payload.tenantId = values.tenantId;
@@ -337,6 +433,13 @@ export function EditLeaseDialog({
       payload.monthlyRent = values.monthlyRent;
       payload.dueDay = values.dueDay;
       payload.securityDeposit = values.securityDeposit;
+      payload.escalationType = values.escalationType;
+      payload.escalationValue =
+        values.escalationType === RentEscalationType.NONE
+          ? null
+          : values.escalationValue;
+      payload.escalationIntervalMonths = values.escalationIntervalMonths;
+      payload.escalationRounding = values.escalationRounding;
     } else if (isExtendOnly && values.endDate > lease.endDate) {
       payload.endDate = values.endDate;
     }
@@ -700,6 +803,45 @@ export function EditLeaseDialog({
                       ) : null}
                     </div>
                   </div>
+
+                  {/* Automatic Rent Escalation */}
+                  <LeaseEscalationFields
+                    idPrefix="edit-lease"
+                    escalationType={watchedEscalationType}
+                    escalationValue={watchedEscalationValue}
+                    escalationIntervalMonths={watchedEscalationIntervalMonths}
+                    escalationRounding={watchedEscalationRounding}
+                    onTypeChange={(val) =>
+                      setValue('escalationType', val, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      })
+                    }
+                    onValueChange={(val) =>
+                      setValue('escalationValue', val, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      })
+                    }
+                    onIntervalChange={(val) =>
+                      setValue('escalationIntervalMonths', val, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      })
+                    }
+                    onRoundingChange={(val) =>
+                      setValue('escalationRounding', val, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      })
+                    }
+                    startDate={watchedStartDate}
+                    endDate={watchedEndDate}
+                    monthlyRent={watchedMonthlyRent}
+                    valueError={errors.escalationValue?.message}
+                    intervalError={errors.escalationIntervalMonths?.message}
+                    disabled={updateMutation.isPending}
+                  />
 
                   {/* Regeneration warning on ACTIVE term correction */}
                   {isFullActive && hasContractChanges && !isPureExtension ? (

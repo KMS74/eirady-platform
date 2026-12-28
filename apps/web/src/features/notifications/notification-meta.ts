@@ -11,6 +11,7 @@ import {
   CreditCard,
   Hourglass,
   ShieldAlert,
+  TrendingUp,
   XCircle,
   type LucideIcon,
 } from 'lucide-react';
@@ -21,6 +22,7 @@ export type NotificationActionKey =
   | 'openOverdue'
   | 'openDueToday'
   | 'openUpcoming'
+  | 'openLease'
   | 'viewInvoice'
   | 'manageBilling';
 
@@ -61,6 +63,25 @@ const META_BY_TYPE: Record<NotificationType, NotificationVisualMeta> = {
     accentBarClass: 'border-s-brand',
     href: '/rent-schedules?status=UPCOMING',
     actionKey: 'openUpcoming',
+  },
+  [NotificationType.RENT_ESCALATION_UPCOMING]: {
+    category: NotificationCategory.RENT,
+    severity: 'info',
+    icon: TrendingUp,
+    iconContainerClass: 'bg-brand-subtle text-brand',
+    accentBarClass: 'border-s-brand',
+    href: '/leases',
+    actionKey: 'openLease',
+  },
+  [NotificationType.INSPECTION_TENANT_SIGNED]: {
+    category: NotificationCategory.RENT,
+    severity: 'success',
+    icon: CheckCircle2,
+    iconContainerClass:
+      'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+    accentBarClass: 'border-s-emerald-500',
+    href: '/leases',
+    actionKey: 'openLease',
   },
   [NotificationType.SUBSCRIPTION_PAYMENT_SUCCEEDED]: {
     category: NotificationCategory.BILLING,
@@ -135,6 +156,28 @@ export function getNotificationMeta(
       ...base,
       href: '/settings?tab=billing',
       actionKey: 'manageBilling',
+    };
+  }
+
+  if (
+    item.type === NotificationType.INSPECTION_TENANT_SIGNED &&
+    item.entityType === 'LEASE' &&
+    item.entityId
+  ) {
+    return {
+      ...base,
+      href: `/leases/${item.entityId}?tab=inspections`,
+    };
+  }
+
+  if (
+    item.type === NotificationType.RENT_ESCALATION_UPCOMING &&
+    item.entityType === 'LEASE' &&
+    item.entityId
+  ) {
+    return {
+      ...base,
+      href: `/leases/${item.entityId}`,
     };
   }
 

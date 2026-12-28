@@ -10,6 +10,8 @@ import {
   type LeaseStatus,
   type PaginatedResponseWithSummary,
   type PaymentMethod,
+  type RentEscalationType,
+  type RentRoundingMode,
   type RentScheduleActiveAllocationDto,
   type RentScheduleAllocationsResponseDto,
   type RentScheduleDto,
@@ -175,6 +177,12 @@ export class RentSchedulesService {
       endDateIso: effectiveEndIso,
       dueDay: lease.dueDay,
       baseMonthlyRent,
+      escalation: {
+        type: lease.escalationType as RentEscalationType,
+        value: lease.escalationValue ? lease.escalationValue.toFixed(2) : null,
+        intervalMonths: lease.escalationIntervalMonths,
+        rounding: lease.escalationRounding as RentRoundingMode,
+      },
       amendments: lease.rentAmendments.map((a) => ({
         effectiveFromPeriodStartIso: toIsoDateString(
           a.effectiveFromPeriodStart,
@@ -242,6 +250,81 @@ export class RentSchedulesService {
         ? { dueDate: dueDateFilter }
         : {}),
     };
+
+    const hasDerivedStatusFilter = Boolean(query.status || query.overdueOnly);
+
+    if (!hasDerivedStatusFilter) {
+      const nonVoidedWhere: Prisma.RentScheduleWhereInput = {
+        ...where,
+        isVoided: false,
+      };
+      const skip = (page - 1) * limit;
+
+      const [total, pageRecords, expectedAgg, allocatedAgg] = await Promise.all([
+        this.prisma.rentSchedule.count({ where }),
+        this.prisma.rentSchedule.findMany({
+          where,
+          include: {
+            tenant: { select: { fullName: true } },
+            unit: {
+              select: {
+                unitNumber: true,
+                property: { select: { id: true, name: true } },
+              },
+            },
+            allocations: {
+              select: {
+                amount: true,
+                isReversed: true,
+                payment: { select: { status: true } },
+              },
+            },
+          },
+          orderBy: [{ dueDate: 'asc' }, { periodStart: 'asc' }],
+          skip,
+          take: limit,
+        }),
+        this.prisma.rentSchedule.aggregate({
+          where: nonVoidedWhere,
+          _sum: { amountDue: true },
+        }),
+        this.prisma.paymentAllocation.aggregate({
+          where: {
+            ownerId,
+            isReversed: false,
+            payment: { status: 'POSTED' },
+            rentSchedule: nonVoidedWhere,
+          },
+          _sum: { amount: true },
+        }),
+      ]);
+
+      const expectedAmount = expectedAgg._sum.amountDue
+        ? new Decimal(expectedAgg._sum.amountDue.toFixed(2))
+        : ZERO_DECIMAL;
+      const allocatedAmount = allocatedAgg._sum.amount
+        ? new Decimal(allocatedAgg._sum.amount.toFixed(2))
+        : ZERO_DECIMAL;
+      const outstandingAmount = Decimal.max(
+        ZERO_DECIMAL,
+        expectedAmount.minus(allocatedAmount),
+      );
+
+      return {
+        data: pageRecords.map((r) => this.mapScheduleToDto(r, todayIso)),
+        meta: {
+          page,
+          limit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
+        },
+        summary: {
+          expectedAmount: expectedAmount.toFixed(2),
+          allocatedAmount: allocatedAmount.toFixed(2),
+          outstandingAmount: outstandingAmount.toFixed(2),
+        },
+      };
+    }
 
     const records = await this.prisma.rentSchedule.findMany({
       where,

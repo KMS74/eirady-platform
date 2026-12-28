@@ -103,6 +103,8 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
           'حتى 6 وحدات إيجارية عبر 3 عقارات',
           'التقارير المالية الستة كاملة + تصدير Excel و CSV',
           'إيصالات باسمك أو اسم مكتبك بدون شعار إيرادي',
+          'توثيق حالة الوحدة بالصور والعدادات (استلام، دوري، وتسليم) ومقارنة قبل وبعد',
+          'متابعة طلبات الصيانة بالصور وربط التكلفة بالمصروفات وخصم التأمين تلقائياً',
           'مساحة تخزين عقود وإيصالات 2 جيجابايت',
           'قريباً: تنبيهات البريد وسير عمل تجديد العقود',
         ],
@@ -118,7 +120,7 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
           'جميع التقارير وتصدير Excel وإيصالات باسمك التجاري',
           'مساحة تخزين مرفقات 10 جيجابايت + دعم أولوية عبر واتساب',
           'قريباً: 300 رسالة تذكير واتساب/SMS شهرياً للمستأجرين',
-          'قريباً: نماذج عقود عربية PDF وبوابة المستأجر وطلبات الصيانة',
+          'قريباً: نماذج عقود عربية PDF وبوابة المستأجر',
         ],
       },
       BUSINESS: {
@@ -186,6 +188,18 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
             values: { FREE: false, STARTER: true, PRO: true, BUSINESS: true },
           },
           {
+            label: 'توثيق حالة الوحدة بالصور وقراءات العدادات (استلام، دوري، وتسليم + قبل/بعد)',
+            values: { FREE: false, STARTER: true, PRO: true, BUSINESS: true },
+          },
+          {
+            label: 'متابعة طلبات الصيانة بالصور وربطها بالمصروفات وخصم التأمين',
+            values: { FREE: false, STARTER: true, PRO: true, BUSINESS: true },
+          },
+          {
+            label: 'الزيادة السنوية التلقائية للإيجار وتنبيهاتها',
+            values: { FREE: true, STARTER: true, PRO: true, BUSINESS: true },
+          },
+          {
             label: 'تنبيهات مواعيد الدفع والمتأخرات داخل المنصة',
             values: { FREE: true, STARTER: true, PRO: true, BUSINESS: true },
           },
@@ -216,11 +230,6 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
           },
           {
             label: 'بوابة المستأجر لعرض الرصيد والإيصالات ورفع إثبات التحويل',
-            roadmap: true,
-            values: { FREE: false, STARTER: false, PRO: true, BUSINESS: true },
-          },
-          {
-            label: 'إدارة طلبات الصيانة ودليل الفنيين وربطها بالمصروفات',
             roadmap: true,
             values: { FREE: false, STARTER: false, PRO: true, BUSINESS: true },
           },
@@ -313,6 +322,8 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
           'Up to 6 active units across 3 properties',
           'All 6 financial reports + Excel (.xlsx) & CSV exports',
           'Custom business name on receipts (no Eirady badge)',
+          'Move-in, periodic & move-out unit inspections with photos, meters & before/after comparison',
+          'Maintenance ticket tracking with photos & automatic expense or deposit-deduction settlement',
           '2 GB contract & receipt storage',
           'Roadmap: Email reminders & lease renewal workflow',
         ],
@@ -328,7 +339,7 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
           'All 6 financial reports, Excel exports & custom receipt branding',
           '10 GB storage + priority WhatsApp support',
           'Roadmap: 300 WhatsApp / SMS tenant reminders per month',
-          'Roadmap: Arabic PDF contract templates, tenant portal & maintenance',
+          'Roadmap: Arabic PDF contract templates & tenant self-service portal',
         ],
       },
       BUSINESS: {
@@ -396,6 +407,18 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
             values: { FREE: false, STARTER: true, PRO: true, BUSINESS: true },
           },
           {
+            label: 'Move-in, periodic & move-out unit inspections with photos & before/after comparison',
+            values: { FREE: false, STARTER: true, PRO: true, BUSINESS: true },
+          },
+          {
+            label: 'Maintenance ticket tracking with photos, linked expenses & deposit deductions',
+            values: { FREE: false, STARTER: true, PRO: true, BUSINESS: true },
+          },
+          {
+            label: 'Automatic annual / periodic rent escalation & reminders',
+            values: { FREE: true, STARTER: true, PRO: true, BUSINESS: true },
+          },
+          {
             label: 'Daily in-app due & overdue alerts',
             values: { FREE: true, STARTER: true, PRO: true, BUSINESS: true },
           },
@@ -426,11 +449,6 @@ export const PRICING_CONTENT: Record<SupportedLocale, PricingPageCopy> = {
           },
           {
             label: 'Tenant self-service portal (balances, receipts & transfer proof)',
-            roadmap: true,
-            values: { FREE: false, STARTER: false, PRO: true, BUSINESS: true },
-          },
-          {
-            label: 'Maintenance work orders & vendor directory linked to expenses',
             roadmap: true,
             values: { FREE: false, STARTER: false, PRO: true, BUSINESS: true },
           },

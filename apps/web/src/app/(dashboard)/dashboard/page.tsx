@@ -18,6 +18,7 @@ import {
   Receipt,
   TrendingUp,
   Wallet,
+  Wrench,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -494,6 +495,46 @@ export default function FinancialDashboardPage() {
               </div>
             </div>
           </Card>
+
+          {/* Maintenance Operations Quick Strip */}
+          {data.maintenanceSummary &&
+          data.maintenanceSummary.openCount +
+            data.maintenanceSummary.inProgressCount >
+            0 ? (
+            <Link
+              href="/maintenance?status=OPEN"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card/85 px-4 py-3 text-xs transition-colors hover:border-brand/40 hover:bg-muted/35"
+            >
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
+                  <Wrench className="size-4" />
+                </span>
+                <span className="font-semibold text-foreground">
+                  {t('maintenanceStripTitle')}
+                </span>
+                <Badge variant="neutral" className="tabular-nums">
+                  {t('maintenanceStripOpen', {
+                    count: data.maintenanceSummary.openCount,
+                  })}
+                </Badge>
+                <Badge variant="neutral" className="tabular-nums">
+                  {t('maintenanceStripInProgress', {
+                    count: data.maintenanceSummary.inProgressCount,
+                  })}
+                </Badge>
+                {data.maintenanceSummary.urgentCount > 0 ? (
+                  <Badge variant="destructive" className="tabular-nums">
+                    {t('maintenanceStripUrgent', {
+                      count: data.maintenanceSummary.urgentCount,
+                    })}
+                  </Badge>
+                ) : null}
+              </div>
+              <span className="font-medium text-brand">
+                {t('maintenanceStripCta')}
+              </span>
+            </Link>
+          ) : null}
 
           {/* 4 Focused Financial KPI Cards */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

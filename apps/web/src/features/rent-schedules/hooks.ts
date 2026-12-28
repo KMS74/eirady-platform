@@ -31,7 +31,10 @@ export interface ListRentSchedulesParams {
   limit?: number;
 }
 
-export function useRentSchedules(params: ListRentSchedulesParams = {}) {
+export function useRentSchedules(
+  params: ListRentSchedulesParams = {},
+  options?: { enabled?: boolean },
+) {
   return useQuery({
     queryKey: ['rent-schedules', params],
     queryFn: () =>
@@ -42,6 +45,7 @@ export function useRentSchedules(params: ListRentSchedulesParams = {}) {
         >
       >(`/rent-schedules${buildQueryString({ ...params })}`),
     placeholderData: keepPreviousData,
+    enabled: options?.enabled ?? true,
   });
 }
 

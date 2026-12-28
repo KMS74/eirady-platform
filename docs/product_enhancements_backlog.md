@@ -15,10 +15,11 @@ These five items deliver the highest immediate value for Egyptian landlords and 
 
 | Priority | Feature | Status | Effort | Target Plans |
 | :--- | :--- | :--- | :--- | :--- |
-| **1** | **Annual Rent Escalation (`الزيادة السنوية`)** — Phase 1 of [owner_ops_features_plan.md](./owner_ops_features_plan.md) | Planned (Spec Ready) | Low–Med | All Plans |
+| **1** | **Annual Rent Escalation (`الزيادة السنوية`)** — Phase 1 of [owner_ops_features_plan.md](./owner_ops_features_plan.md) | Implemented (Phase 1) | Low–Med | All Plans |
 | **2** | **1-Tap WhatsApp Rent Reminders + InstaPay / Vodafone Cash Details** *(with Phase 2 optional Meta WhatsApp Cloud API automation)* | Backlog | Low (1-Tap) / Med–High (API) | 1-Tap: All • Auto API: Pro / Business |
 | **3** | **One-Click Lease Renewal (`تجديد العقد`) & Expiring Lease Alerts (60 / 30 / 15 days)** | Backlog | Low–Med | All Plans |
-| **4** | **Move-in/Move-out Unit Inspections & Maintenance Tickets** — Phases 2–3 of [owner_ops_features_plan.md](./owner_ops_features_plan.md) | Planned (Spec Ready) | Medium | Starter+ |
+| **4** | **Move-in/Move-out Unit Inspections (`توثيق حالة الوحدة`)** — Phase 2 of [owner_ops_features_plan.md](./owner_ops_features_plan.md) | Implemented (Phase 2) | Medium | Starter+ |
+| **4b** | **Maintenance Tickets (`متابعة الصيانة`)** — Phase 3 of [owner_ops_features_plan.md](./owner_ops_features_plan.md) | Implemented (Phase 3) | Medium | Starter+ |
 | **5** | **Tenant Payment Proof Link (InstaPay Upload → 1-Click Landlord Approval)** | Backlog | Medium | Starter+ / Pro |
 
 ---
@@ -76,12 +77,12 @@ Because WhatsApp is the #1 communication channel between Egyptian landlords and 
 
 ### 1. Egyptian-Market Landlord Features
 
-- [ ] **Annual Rent Escalation (`الزيادة السنوية`)** — See Phase 1 in [owner_ops_features_plan.md](./owner_ops_features_plan.md). Support `%` or fixed EGP periodic increases, Egyptian rounding modes (`NEAREST_1`, `NEAREST_5`, `NEAREST_10`), live preview table, and 30-day advance notification.
+- [x] **Annual Rent Escalation (`الزيادة السنوية`)** — Implemented in Phase 1 of [owner_ops_features_plan.md](./owner_ops_features_plan.md). Supports `%` or fixed EGP periodic increases, Egyptian rounding modes (`NEAREST_1` default, `NEAREST_5`, `NEAREST_10`, `NONE`), amendment rebasing, live preview table, and 30-day advance `RENT_ESCALATION_UPCOMING` notifications.
 - [ ] **1-Tap WhatsApp Rent Reminders + Saved Payout Details** — Save landlord InstaPay handle, Vodafone Cash number, and bank IBAN in Settings; generate polite bilingual reminder messages on Due Today / Late rows with optional reminder timestamp tracking.
 - [ ] **Automated WhatsApp Reminders (Meta Cloud API)** — Scheduled Utility template reminders (before due, due day, overdue) and automatic payment receipt dispatch for Pro/Business tiers with delivery/read webhooks.
 - [ ] **One-Click Lease Renewal (`تجديد العقد`) & Expiring Lease Alerts** — Automated 60 / 30 / 15-day expiry notifications; 1-click renew wizard that clones tenant/unit details, carries forward security deposit cleanly, and applies any updated rent or escalation rule.
-- [ ] **Move-in / Move-out Unit Inspections (`توثيق حالة الوحدة`)** — See Phase 2 in [owner_ops_features_plan.md](./owner_ops_features_plan.md). Mobile camera checklist, electricity/water/gas meter readings, immutable finalized state, before/after comparison, and 1-click link to deposit deductions.
-- [ ] **Maintenance Tickets (`متابعة الصيانة`)** — See Phase 3 in [owner_ops_features_plan.md](./owner_ops_features_plan.md). Issue tracking with photos, priority, vendor, cost bearer (`OWNER` / `TENANT` / `SHARED`), and 1-click conversion into an `Expense` or deposit `DEDUCTION`.
+- [x] **Move-in / Move-out Unit Inspections (`توثيق حالة الوحدة`)** — Implemented in Phase 2 of [owner_ops_features_plan.md](./owner_ops_features_plan.md). Mobile-friendly checklist + custom items, client-side compressed multi-photo uploads, electricity/water/gas meter readings, immutable finalized lock, printable handover view, before/after comparison, and 1-click link to deposit deductions (`Starter+`).
+- [x] **Maintenance Tickets (`متابعة الصيانة`)** — Implemented in Phase 3 of [owner_ops_features_plan.md](./owner_ops_features_plan.md). Issue tracking with photos, priority, vendor, cost bearer (`OWNER` / `TENANT` / `SHARED`), 1-click launch from damaged Move-Out comparison items, unlimited mid-lease `PERIODIC` inspections, and atomic settlement into an `Expense` and/or lease deposit `DEDUCTION` (`Starter+`).
 - [ ] **Recurring Expenses & Shared Building Costs (`مصروفات العمارة الشهرية`)** — Auto-generate repeating monthly expenses (guard/`بواب`, elevator maintenance, staircase electricity, garbage collection) and optionally split shared building service fees (`اتحاد الملاك`) across units.
 - [ ] **Post-Dated Cheques Tracker (`متابعة الشيكات المؤجلة`)** — Track cheque number, bank, maturity date, cheque photo, and lifecycle (`Held` → `Deposited` → `Cleared` / `Bounced`) with 5-day maturity reminders and 1-click conversion into a rent `Payment`.
 
@@ -115,5 +116,5 @@ Because WhatsApp is the #1 communication channel between Egyptian landlords and 
 
 - [ ] **Regenerate Downloadable User Guide PDFs** — Rebuild `apps/web/public/docs/eirady-user-guide-ar.pdf` and `apps/web/public/docs/eirady-user-guide-en.pdf` from `/guide` so they match the new simplified Egyptian-friendly vocabulary and **Outfit** English typography.
 - [ ] **Sync `README.md` Typography Reference** — Update `Plus Jakarta Sans` → `Outfit` in `README.md`.
-- [ ] **Frontend Playwright E2E Smoke Suite** — Add automated browser tests for `apps/web` covering Login → Record Payment → Receipt → Dashboard KPIs in both `ar` (RTL) and `en` (LTR) to complement the existing backend unit (33 suites) and E2E (7 suites) coverage.
+- [ ] **Expand Frontend Playwright E2E Smoke Suite** — Playwright Chromium E2E is now set up in `apps/web` (`pnpm test:e2e:web`) covering the full Move-in / Move-out Unit Inspections workflow; expand it to cover Login → Record Payment → Receipt → Dashboard KPIs in both `ar` (RTL) and `en` (LTR) alongside the backend unit (40 suites) and API E2E (8 suites) coverage.
 - [ ] **Production Observability (Sentry + Structured Logging)** — Capture frontend/API exceptions and Paymob webhook anomalies with automated alerting.

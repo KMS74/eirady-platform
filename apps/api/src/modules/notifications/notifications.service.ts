@@ -6,6 +6,8 @@ import {
   type NotificationDto,
   type NotificationScanResultDto,
   type NotificationsListResponseDto,
+  type RentEscalationType,
+  type RentRoundingMode,
 } from '@pms/shared';
 import type { Prisma } from '@prisma/client';
 import Decimal from 'decimal.js';
@@ -15,12 +17,16 @@ import {
 } from '../../common/utils/date.utils';
 import { ZERO_DECIMAL } from '../../common/utils/decimal.utils';
 import { PrismaService } from '../../database/prisma.service';
-import { buildScheduleNotificationDrafts } from './domain/notification-generator';
+import {
+  buildEscalationNotificationDrafts,
+  buildScheduleNotificationDrafts,
+} from './domain/notification-generator';
 
 const RENT_NOTIFICATION_TYPES: string[] = [
   NotificationType.RENT_DUE_SOON,
   NotificationType.RENT_DUE_TODAY,
   NotificationType.RENT_OVERDUE,
+  NotificationType.RENT_ESCALATION_UPCOMING,
 ];
 
 const BILLING_NOTIFICATION_TYPES: string[] = [
@@ -191,30 +197,52 @@ export class NotificationsService {
       asOfDateOverride ??
       getTodayIsoInTimezone(user?.timezone ?? DEFAULT_TIMEZONE);
 
-    const schedules = await this.prisma.rentSchedule.findMany({
-      where: {
-        ownerId,
-        isVoided: false,
-      },
-      include: {
-        tenant: { select: { fullName: true } },
-        lease: {
-          select: {
-            property: { select: { name: true } },
+    const [schedules, escalatingLeases] = await Promise.all([
+      this.prisma.rentSchedule.findMany({
+        where: {
+          ownerId,
+          isVoided: false,
+        },
+        include: {
+          tenant: { select: { fullName: true } },
+          lease: {
+            select: {
+              property: { select: { name: true } },
+            },
+          },
+          unit: { select: { unitNumber: true } },
+          allocations: {
+            where: {
+              isReversed: false,
+              payment: { status: 'POSTED' },
+            },
+            select: { amount: true },
           },
         },
-        unit: { select: { unitNumber: true } },
-        allocations: {
-          where: {
-            isReversed: false,
-            payment: { status: 'POSTED' },
-          },
-          select: { amount: true },
+      }),
+      this.prisma.lease.findMany({
+        where: {
+          ownerId,
+          status: 'ACTIVE',
+          escalationType: { not: 'NONE' },
         },
-      },
-    });
+        include: {
+          property: { select: { name: true } },
+          unit: { select: { unitNumber: true } },
+          tenant: { select: { fullName: true } },
+          rentAmendments: {
+            orderBy: { effectiveFromPeriodStart: 'asc' },
+            select: {
+              effectiveFromPeriodStart: true,
+              previousRent: true,
+              newRent: true,
+            },
+          },
+        },
+      }),
+    ]);
 
-    const drafts = buildScheduleNotificationDrafts(
+    const scheduleDrafts = buildScheduleNotificationDrafts(
       schedules.map((s) => ({
         scheduleId: s.id,
         leaseId: s.leaseId,
@@ -233,7 +261,39 @@ export class NotificationsService {
       3,
     );
 
-    if (drafts.length === 0) {
+    const escalationDrafts = buildEscalationNotificationDrafts(
+      escalatingLeases.map((lease) => {
+        const firstAmendment = lease.rentAmendments[0];
+        const baseMonthlyRent = firstAmendment
+          ? firstAmendment.previousRent.toFixed(2)
+          : lease.monthlyRent.toFixed(2);
+        return {
+          leaseId: lease.id,
+          tenantName: lease.tenant.fullName,
+          propertyName: lease.property.name,
+          unitNumber: lease.unit.unitNumber,
+          startDateIso: toIsoDateString(lease.startDate),
+          endDateIso: toIsoDateString(lease.endDate),
+          baseMonthlyRent,
+          escalationType: lease.escalationType as RentEscalationType,
+          escalationValue: lease.escalationValue
+            ? lease.escalationValue.toFixed(2)
+            : null,
+          escalationIntervalMonths: lease.escalationIntervalMonths,
+          escalationRounding: lease.escalationRounding as RentRoundingMode,
+          amendments: lease.rentAmendments.map((a) => ({
+            effectiveFromPeriodStartIso: toIsoDateString(
+              a.effectiveFromPeriodStart,
+            ),
+            newRent: a.newRent.toFixed(2),
+          })),
+        };
+      }),
+      todayIso,
+      30,
+    );
+
+    if (scheduleDrafts.length === 0 && escalationDrafts.length === 0) {
       return {
         createdCount: 0,
         checkedSchedulesCount: schedules.length,
@@ -241,22 +301,48 @@ export class NotificationsService {
       };
     }
 
-    const existingRows = await this.prisma.notification.findMany({
-      where: {
-        ownerId,
-        entityType: 'RENT_SCHEDULE',
-        entityId: { in: drafts.map((d) => d.entityId) },
-      },
-      select: { type: true, entityId: true },
+    const [existingScheduleRows, existingLeaseRows] = await Promise.all([
+      scheduleDrafts.length > 0
+        ? this.prisma.notification.findMany({
+            where: {
+              ownerId,
+              entityType: 'RENT_SCHEDULE',
+              entityId: { in: scheduleDrafts.map((d) => d.entityId) },
+            },
+            select: { type: true, entityId: true },
+          })
+        : Promise.resolve([]),
+      escalationDrafts.length > 0
+        ? this.prisma.notification.findMany({
+            where: {
+              ownerId,
+              type: NotificationType.RENT_ESCALATION_UPCOMING,
+              entityType: 'LEASE',
+              entityId: { in: escalationDrafts.map((d) => d.entityId) },
+            },
+            select: { type: true, entityId: true, bodyEn: true },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const existingScheduleKeys = new Set(
+      existingScheduleRows.map((r) => `${r.type}:${r.entityId ?? ''}`),
+    );
+
+    const newScheduleDrafts = scheduleDrafts.filter(
+      (d) => !existingScheduleKeys.has(`${d.type}:${d.entityId}`),
+    );
+
+    const newEscalationDrafts = escalationDrafts.filter((d) => {
+      const token = d.dedupeToken ?? '';
+      return !existingLeaseRows.some(
+        (row) =>
+          row.entityId === d.entityId &&
+          (token ? row.bodyEn.includes(token) : true),
+      );
     });
 
-    const existingKeys = new Set(
-      existingRows.map((r) => `${r.type}:${r.entityId ?? ''}`),
-    );
-
-    const newDrafts = drafts.filter(
-      (d) => !existingKeys.has(`${d.type}:${d.entityId}`),
-    );
+    const newDrafts = [...newScheduleDrafts, ...newEscalationDrafts];
 
     if (newDrafts.length > 0) {
       await this.prisma.notification.createMany({

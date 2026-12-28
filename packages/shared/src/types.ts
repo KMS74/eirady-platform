@@ -5,13 +5,22 @@ import type {
   AuthErrorCode,
   ContactInquiryTopic,
   ContactPortfolioSize,
+  CostBearer,
   DepositTransactionType,
   ExpenseCategory,
+  InspectionStatus,
+  InspectionType,
+  ItemCondition,
   LeaseStatus,
+  MaintenanceCategory,
+  MaintenancePriority,
+  MaintenanceStatus,
   NotificationType,
   PaymentMethod,
   PropertyStatus,
   PropertyType,
+  RentEscalationType,
+  RentRoundingMode,
   RentScheduleStatus,
   TransactionStatus,
   TrialExtensionFeatureKey,
@@ -389,6 +398,7 @@ export interface DepositTransactionDto {
   referenceNumber: string | null;
   reason: string | null;
   attachmentId: string | null;
+  sourceInspectionId: string | null;
   status: TransactionStatus;
   reversedAt: string | null;
   reversalReason: string | null;
@@ -403,6 +413,29 @@ export interface DepositSummaryDto {
   heldBalance: string;
   outstandingToCollect: string;
   currency: SupportedCurrency;
+}
+
+export interface LeaseEscalationConfigDto {
+  type: RentEscalationType;
+  value: string | null;
+  intervalMonths: number;
+  rounding: RentRoundingMode;
+}
+
+export interface RentEscalationStepDto {
+  stepIndex: number;
+  effectiveFrom: string;
+  periodEnd: string;
+  monthlyRent: string;
+  previousRent: string | null;
+  source: 'BASE' | 'ESCALATION' | 'AMENDMENT';
+}
+
+export interface LeaseEscalationSummaryDto {
+  currentRent: string;
+  nextIncreaseDate: string | null;
+  nextRent: string | null;
+  steps: RentEscalationStepDto[];
 }
 
 export interface LeaseDto {
@@ -420,6 +453,10 @@ export interface LeaseDto {
   dueDay: number;
   securityDeposit: string;
   currency: SupportedCurrency;
+  escalationType: RentEscalationType;
+  escalationValue: string | null;
+  escalationIntervalMonths: number;
+  escalationRounding: RentRoundingMode;
   status: LeaseStatus;
   terminatedAt: string | null;
   terminationReason: string | null;
@@ -453,6 +490,7 @@ export interface LeaseDetailDto extends LeaseDto {
   contractAttachment: AttachmentDto | null;
   rentSchedules: RentScheduleDto[];
   rentAmendments: RentAmendmentDto[];
+  escalationSummary: LeaseEscalationSummaryDto;
   depositSummary: DepositSummaryDto;
   depositTransactions: DepositTransactionDto[];
   policy: LeasePolicyDto;
@@ -641,6 +679,11 @@ export interface DashboardSummaryDto {
   upcomingObligations: DashboardQueueScheduleDto[];
   recentPayments: DashboardRecentPaymentDto[];
   propertySummaries: PropertyFinancialRowDto[];
+  maintenanceSummary: {
+    openCount: number;
+    inProgressCount: number;
+    urgentCount: number;
+  };
 }
 
 export interface RentCollectionReportRowDto {
@@ -985,4 +1028,283 @@ export interface DecideTrialExtensionPayload {
   decision: 'APPROVE' | 'DECLINE';
   days?: number;
   decisionNote?: string;
+}
+
+export interface InspectionPhotoDto {
+  id: string;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+  downloadUrl: string;
+  inspectionItemId: string | null;
+  inspectionAddendumId: string | null;
+  createdAt: string;
+}
+
+export interface InspectionItemDto {
+  id: string;
+  areaKey: string;
+  label: string;
+  condition: ItemCondition;
+  notes: string | null;
+  quantity: number | null;
+  room: string | null;
+  estimatedRepairCost: string | null;
+  sortOrder: number;
+  photos: InspectionPhotoDto[];
+}
+
+export interface InspectionAddendumDto {
+  id: string;
+  note: string;
+  photos: InspectionPhotoDto[];
+  createdAt: string;
+}
+
+export interface UnitInspectionSummaryDto {
+  id: string;
+  leaseId: string;
+  unitId: string;
+  type: InspectionType;
+  status: InspectionStatus;
+  inspectedAt: string;
+  electricityMeter: string | null;
+  waterMeter: string | null;
+  gasMeter: string | null;
+  electricityCardBalance: string | null;
+  waterCardBalance: string | null;
+  gasCardBalance: string | null;
+  electricityCardHandedOver: boolean | null;
+  waterCardHandedOver: boolean | null;
+  gasCardHandedOver: boolean | null;
+  keysCount: number | null;
+  generalNotes: string | null;
+  finalizedAt: string | null;
+  revisionNumber: number;
+  originalFinalizedAt: string | null;
+  lastReopenedAt: string | null;
+  lastReopenReason: string | null;
+  shareToken: string | null;
+  shareTokenExpiresAt: string | null;
+  tenantSignedAt: string | null;
+  tenantSignerName: string | null;
+  tenantSignoffComment: string | null;
+  itemsCount: number;
+  damagedOrMissingCount: number;
+  photosCount: number;
+  addendumsCount: number;
+  totalEstimatedRepairCost: string;
+  postedDeductionsCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UnitInspectionDetailDto extends UnitInspectionSummaryDto {
+  propertyId: string;
+  propertyName: string;
+  unitNumber: string;
+  tenantName: string;
+  tenantPhone: string | null;
+  leaseStatus: LeaseStatus;
+  canReopen: boolean;
+  tenantSignatureUrl: string | null;
+  items: InspectionItemDto[];
+  generalPhotos: InspectionPhotoDto[];
+  addendums: InspectionAddendumDto[];
+}
+
+export interface PublicInspectionViewDto {
+  id: string;
+  type: InspectionType;
+  inspectedAt: string;
+  finalizedAt: string | null;
+  revisionNumber: number;
+  originalFinalizedAt: string | null;
+  lastReopenReason: string | null;
+  propertyName: string;
+  unitNumber: string;
+  tenantName: string;
+  landlordName: string;
+  electricityMeter: string | null;
+  waterMeter: string | null;
+  gasMeter: string | null;
+  electricityCardBalance: string | null;
+  waterCardBalance: string | null;
+  gasCardBalance: string | null;
+  electricityCardHandedOver: boolean | null;
+  waterCardHandedOver: boolean | null;
+  gasCardHandedOver: boolean | null;
+  keysCount: number | null;
+  generalNotes: string | null;
+  items: InspectionItemDto[];
+  generalPhotos: InspectionPhotoDto[];
+  addendums: InspectionAddendumDto[];
+  tenantSignedAt: string | null;
+  tenantSignerName: string | null;
+  tenantSignoffComment: string | null;
+  tenantSignatureUrl: string | null;
+  shareTokenExpiresAt: string | null;
+}
+
+export interface PreviousUnitTemplateSummaryDto {
+  sourceInspectionId: string;
+  sourceInspectedAt: string;
+  itemsCount: number;
+}
+
+export interface PrepaidCardComparisonDto {
+  moveInBalance: string | null;
+  moveOutBalance: string | null;
+  balanceDelta: string | null;
+  moveInHandedOver: boolean | null;
+  moveOutHandedOver: boolean | null;
+}
+
+export interface InspectionMeterDeltaDto {
+  moveIn: string | null;
+  moveOut: string | null;
+  delta: string | null;
+  isNegative: boolean;
+}
+
+export interface InspectionComparisonRowDto {
+  areaKey: string;
+  label: string;
+  room: string | null;
+  sortOrder: number;
+  moveInCondition: ItemCondition | null;
+  moveOutCondition: ItemCondition | null;
+  moveInQuantity: number | null;
+  moveOutQuantity: number | null;
+  quantityDropped: boolean;
+  moveInNotes: string | null;
+  moveOutNotes: string | null;
+  estimatedRepairCost: string | null;
+  moveInPhotos: InspectionPhotoDto[];
+  moveOutPhotos: InspectionPhotoDto[];
+  worsened: boolean;
+  moveOutItemId: string | null;
+  linkedMaintenanceRequestId: string | null;
+}
+
+export interface InspectionComparisonResponseDto {
+  leaseId: string;
+  propertyName: string;
+  unitNumber: string;
+  tenantName: string;
+  heldDepositBalance: string;
+  currency: SupportedCurrency;
+  moveIn: UnitInspectionSummaryDto | null;
+  moveOut: UnitInspectionSummaryDto | null;
+  worsenedCount: number;
+  totalEstimatedRepairCost: string;
+  suggestedDeductionAmount: string;
+  meters: {
+    electricity: InspectionMeterDeltaDto;
+    water: InspectionMeterDeltaDto;
+    gas: InspectionMeterDeltaDto;
+  };
+  prepaidCards: {
+    electricity: PrepaidCardComparisonDto;
+    water: PrepaidCardComparisonDto;
+    gas: PrepaidCardComparisonDto;
+  };
+  keysDelta: {
+    moveIn: number | null;
+    moveOut: number | null;
+    delta: number | null;
+  };
+  rows: InspectionComparisonRowDto[];
+  suggestedDeductionReasonAr: string;
+  suggestedDeductionReasonEn: string;
+}
+
+export interface LeaseInspectionsResponseDto {
+  leaseId: string;
+  moveIn: UnitInspectionSummaryDto | null;
+  moveOut: UnitInspectionSummaryDto | null;
+  periodic: UnitInspectionSummaryDto[];
+  canCompare: boolean;
+  worsenedCount: number;
+  previousUnitTemplate: PreviousUnitTemplateSummaryDto | null;
+}
+
+export interface DeleteInspectionResponseDto {
+  id: string;
+  deleted: true;
+}
+
+// =========================================================================
+// Phase 3 — Maintenance Tickets Contracts
+// =========================================================================
+
+export interface MaintenancePhotoDto {
+  id: string;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+  downloadUrl: string;
+  createdAt: string;
+}
+
+export interface MaintenanceTimelineEntryDto {
+  id: string;
+  action: AuditAction;
+  reason: string | null;
+  beforeSnapshot: Record<string, unknown> | null;
+  afterSnapshot: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+export interface MaintenanceRequestSummaryDto {
+  id: string;
+  propertyId: string;
+  propertyName: string;
+  unitId: string | null;
+  unitNumber: string | null;
+  leaseId: string | null;
+  tenantName: string | null;
+  sourceInspectionItemId: string | null;
+  title: string;
+  description: string | null;
+  category: MaintenanceCategory;
+  priority: MaintenancePriority;
+  status: MaintenanceStatus;
+  costBearer: CostBearer;
+  estimatedCost: string | null;
+  actualCost: string | null;
+  vendor: string | null;
+  reportedAt: string;
+  resolvedAt: string | null;
+  resolutionNotes: string | null;
+  expenseId: string | null;
+  expenseStatus: TransactionStatus | null;
+  depositTransactionId: string | null;
+  depositTransactionStatus: TransactionStatus | null;
+  photosCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MaintenanceRequestDetailDto
+  extends MaintenanceRequestSummaryDto {
+  leaseHeldDepositBalance: string | null;
+  leaseCurrency: SupportedCurrency;
+  photos: MaintenancePhotoDto[];
+  timeline: MaintenanceTimelineEntryDto[];
+}
+
+export interface MaintenanceListSummaryDto {
+  openCount: number;
+  inProgressCount: number;
+  urgentCount: number;
+  resolvedCount: number;
+  canceledCount: number;
+  totalActualCost: string;
+  currency: SupportedCurrency;
+}
+
+export interface DeleteMaintenanceResponseDto {
+  id: string;
+  deleted: true;
 }

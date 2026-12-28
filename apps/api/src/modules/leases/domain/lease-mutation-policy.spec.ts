@@ -53,6 +53,7 @@ describe('evaluateLeaseDeletion', () => {
       [{ depositTransactionsCount: 1 }, 'HAS_DEPOSITS'],
       [{ rentAmendmentsCount: 1 }, 'HAS_AMENDMENTS'],
       [{ scheduleAuditEntriesCount: 1 }, 'HAS_SCHEDULE_EDITS'],
+      [{ finalizedInspectionsCount: 1 }, 'HAS_FINALIZED_INSPECTIONS'],
     ] as const) {
       const res = evaluateLeaseDeletion('ACTIVE', makeDeps(patch));
       expect(res.allowed).toBe(false);
@@ -237,6 +238,38 @@ describe('classifyLeaseUpdate', () => {
     });
     expect(res.allowed).toBe(false);
     if (!res.allowed) expect(res.code).toBe('HISTORICAL_LEASE');
+  });
+
+  it('treats escalation changes as contractual term mutations (editable on DRAFT / FULL_ACTIVE, locked when payments exist)', () => {
+    const draftRes = classifyLeaseUpdate({
+      status: 'DRAFT',
+      current,
+      changes: { escalationType: 'PERCENT', escalationValue: 10 },
+      deps: makeDeps(),
+    });
+    expect(draftRes).toEqual({ allowed: true, kind: 'DRAFT_EDIT' });
+
+    const activeCleanRes = classifyLeaseUpdate({
+      status: 'ACTIVE',
+      current,
+      changes: { escalationType: 'PERCENT', escalationValue: 10 },
+      deps: makeDeps(),
+      reason: 'Add agreed 10% annual escalation',
+    });
+    expect(activeCleanRes).toEqual({
+      allowed: true,
+      kind: 'ACTIVE_TERM_CORRECTION',
+    });
+
+    const activePaidRes = classifyLeaseUpdate({
+      status: 'ACTIVE',
+      current,
+      changes: { escalationType: 'PERCENT', escalationValue: 10 },
+      deps: makeDeps({ paymentsCount: 1 }),
+      reason: 'Try editing escalation after payments',
+    });
+    expect(activePaidRes.allowed).toBe(false);
+    if (!activePaidRes.allowed) expect(activePaidRes.code).toBe('TERMS_LOCKED');
   });
 });
 

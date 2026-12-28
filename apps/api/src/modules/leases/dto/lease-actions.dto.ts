@@ -3,9 +3,13 @@ import {
   DepositTransactionType,
   LeaseStatus,
   PaymentMethod,
+  RentEscalationType,
+  RentRoundingMode,
   type DepositTransactionType as DepositTransactionTypeValue,
   type LeaseStatus as LeaseStatusValue,
   type PaymentMethod as PaymentMethodValue,
+  type RentEscalationType as RentEscalationTypeValue,
+  type RentRoundingMode as RentRoundingModeValue,
 } from '@pms/shared';
 import { Type } from 'class-transformer';
 import {
@@ -89,6 +93,44 @@ export class UpdateLeaseDto {
   @Min(0)
   @Max(999999999)
   securityDeposit?: number;
+
+  @ApiPropertyOptional({
+    enum: RentEscalationType,
+    description: 'Editable on DRAFT or ACTIVE with no financial activity',
+  })
+  @IsOptional()
+  @IsEnum(RentEscalationType)
+  escalationType?: RentEscalationTypeValue;
+
+  @ApiPropertyOptional({
+    example: 10,
+    nullable: true,
+    description: 'Editable on DRAFT or ACTIVE with no financial activity',
+  })
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive()
+  @Max(999999999)
+  escalationValue?: number | null;
+
+  @ApiPropertyOptional({
+    minimum: 1,
+    maximum: 60,
+    description: 'Editable on DRAFT or ACTIVE with no financial activity',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(60)
+  escalationIntervalMonths?: number;
+
+  @ApiPropertyOptional({
+    enum: RentRoundingMode,
+    description: 'Editable on DRAFT or ACTIVE with no financial activity',
+  })
+  @IsOptional()
+  @IsEnum(RentRoundingMode)
+  escalationRounding?: RentRoundingModeValue;
 
   @ApiPropertyOptional({ format: 'uuid', nullable: true })
   @IsOptional()
@@ -197,6 +239,15 @@ export class CreateDepositTransactionDto {
   @IsOptional()
   @IsUUID()
   attachmentId?: string;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'Optional FINALIZED MOVE_OUT unit inspection ID backing a DEDUCTION transaction',
+  })
+  @IsOptional()
+  @IsUUID()
+  sourceInspectionId?: string;
 }
 
 export class ReverseDepositTransactionDto {

@@ -17,3 +17,8 @@ export const AUTH_COOKIE_NAMES = {
 export const DEFAULT_PAGE_SIZE = 20;
 export const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const;
 export type PageSizeOption = (typeof PAGE_SIZE_OPTIONS)[number];
+
+export const RENT_SCHEDULE_DEFAULT_PAGE_SIZE = 12;
+export const RENT_SCHEDULE_PAGE_SIZE_OPTIONS = [6, 12, 24, 36, 60] as const;
+export type RentSchedulePageSizeOption =
+  (typeof RENT_SCHEDULE_PAGE_SIZE_OPTIONS)[number];

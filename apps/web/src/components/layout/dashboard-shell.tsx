@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { SubscriptionBanner } from '@/components/billing/subscription-banner';
 import { UpgradeDialog } from '@/components/billing/upgrade-dialog';
 import { AppSidebar } from './app-sidebar';
+import { MobileAppBanner } from './mobile-app-banner';
 import { PendingDeletionBanner } from './pending-deletion-banner';
 import { TopHeader } from './top-header';
 
@@ -27,6 +28,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <TopHeader />
         <PendingDeletionBanner />
         <SubscriptionBanner />
+        <MobileAppBanner />
         <div
           ref={scrollContainerRef}
           className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden print:overflow-visible"

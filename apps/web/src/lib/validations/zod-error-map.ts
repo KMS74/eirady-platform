@@ -32,6 +32,9 @@ export type ValidationMessageKey =
   | 'amountDecimals'
   | 'amountTooLarge'
   | 'dueDayRange'
+  | 'escalationValueRequired'
+  | 'escalationPercentRange'
+  | 'escalationIntervalRange'
   | 'auditReasonRequired'
   | 'auditReasonMin'
   | 'descriptionRequired'
@@ -75,6 +78,9 @@ const CUSTOM_VALIDATION_MESSAGES: Record<
     amountDecimals: 'يُسمح بحد أقصى رقمين عشريين (قرش)',
     amountTooLarge: 'المبلغ المدخل يتجاوز الحد المسموح به',
     dueDayRange: 'يجب أن يكون يوم الاستحقاق رقماً صحيحاً بين 1 و 31',
+    escalationValueRequired: 'يرجى إدخال قيمة الزيادة (أكبر من صفر)',
+    escalationPercentRange: 'يجب أن تكون نسبة الزيادة بين 0.01% و 100%',
+    escalationIntervalRange: 'يجب أن تكون مدة تكرار الزيادة بين 1 و 60 شهراً',
     auditReasonRequired: 'يرجى إدخال سبب التعديل',
     auditReasonMin: 'يرجى توضيح السبب (3 أحرف على الأقل)',
     descriptionRequired: 'يرجى إدخال الوصف',
@@ -113,6 +119,9 @@ const CUSTOM_VALIDATION_MESSAGES: Record<
     amountDecimals: 'At most 2 decimal places are allowed',
     amountTooLarge: 'Amount exceeds the maximum allowed limit',
     dueDayRange: 'Due day must be a whole number between 1 and 31',
+    escalationValueRequired: 'Please enter a positive escalation value',
+    escalationPercentRange: 'Percentage increase must be between 0.01% and 100%',
+    escalationIntervalRange: 'Escalation interval must be between 1 and 60 months',
     auditReasonRequired: 'Please enter a reason',
     auditReasonMin: 'Please provide a brief reason (at least 3 characters)',
     descriptionRequired: 'Please enter a description',

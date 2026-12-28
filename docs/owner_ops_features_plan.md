@@ -29,7 +29,22 @@ flowchart LR
 
 ---
 
-## Open Questions
+## Delivery Status & Resolved Decisions
+
+- **Phase 1 (Annual Rent Escalation):** ✅ **Implemented** on branch `feature/annual-rent-escalation` (migration `20261225122000_add_lease_rent_escalation`).
+  - **Plan Gating:** Included on all plans (`FREE`, `STARTER`, `PRO`, `BUSINESS`).
+  - **Rounding:** Per-lease `RentRoundingMode` defaulting to `NEAREST_1` (`NEAREST_1`, `NEAREST_5`, `NEAREST_10`, `NONE`).
+  - **Shared Engine:** Exact `BigInt` integer-piaster math in `packages/shared/src/rent-escalation.ts` shared by API schedule generation, notifications, and Web live previews.
+- **Phase 2 (Move-in/Move-out Unit Inspections):** ✅ **Implemented** on branch `feature/unit-inspections` (migration `20261226171549_add_unit_inspections`).
+  - **Plan Gating:** `unitInspections` enabled on `STARTER`, `PRO`, and `BUSINESS` for mutations; read-only access preserved on `FREE` (ADR-013).
+  - **Key Decisions:** `MOVE_OUT` allowed on `ACTIVE`, `EXPIRED`, and `TERMINATED` leases; `MOVE_OUT` clones `MOVE_IN` custom items for 1-to-1 comparison; client-side photo compression (`<= 1600px`); immutable `FINALIZED` evidence lock; printable `@media print` handover sheet; linked `DepositTransaction.sourceInspectionId`.
+- **Phase 3 (Maintenance Tickets + Milestone 2F Periodic Inspections & Maintenance Bridge):** ✅ **Implemented** on branch `feature/maintenance-and-periodic-inspections` (migration `20261227001500_add_maintenance_and_periodic_inspections`).
+  - **Plan Gating:** `maintenance` enabled on `STARTER`, `PRO`, and `BUSINESS` for mutations; read-only access preserved on `FREE` (ADR-013).
+  - **Key Decisions:** Unlimited `PERIODIC` inspections on `ACTIVE` leases via PostgreSQL partial unique index (`WHERE type IN ('MOVE_IN', 'MOVE_OUT')`); 1-click damaged-row comparison bridge (`sourceInspectionItemId`); terminal `RESOLVED`/`CANCELED` states with 1-click Follow-Up; atomic `POST /maintenance/:id/resolve` settlement creating linked `Expense` and/or `DepositTransaction` (`DEDUCTION`) in one transaction; resolved-ticket photo deletion lock; optional vacant-unit `MAINTENANCE` status toggle.
+
+---
+
+## Open Questions (Resolved for Phase 1)
 
 > [!IMPORTANT]
 > **1. Plan gating.** I recommend:

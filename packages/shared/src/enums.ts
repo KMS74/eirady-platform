@@ -50,6 +50,23 @@ export const LeaseStatus = {
 } as const;
 export type LeaseStatus = (typeof LeaseStatus)[keyof typeof LeaseStatus];
 
+export const RentEscalationType = {
+  NONE: 'NONE',
+  PERCENT: 'PERCENT',
+  FIXED_AMOUNT: 'FIXED_AMOUNT',
+} as const;
+export type RentEscalationType =
+  (typeof RentEscalationType)[keyof typeof RentEscalationType];
+
+export const RentRoundingMode = {
+  NONE: 'NONE',
+  NEAREST_1: 'NEAREST_1',
+  NEAREST_5: 'NEAREST_5',
+  NEAREST_10: 'NEAREST_10',
+} as const;
+export type RentRoundingMode =
+  (typeof RentRoundingMode)[keyof typeof RentRoundingMode];
+
 export const RentScheduleStatus = {
   UPCOMING: 'UPCOMING',
   DUE: 'DUE',
@@ -101,9 +118,74 @@ export const AttachmentEntityType = {
   PAYMENT: 'PAYMENT',
   DEPOSIT_TRANSACTION: 'DEPOSIT_TRANSACTION',
   EXPENSE: 'EXPENSE',
+  INSPECTION: 'INSPECTION',
+  MAINTENANCE: 'MAINTENANCE',
 } as const;
 export type AttachmentEntityType =
   (typeof AttachmentEntityType)[keyof typeof AttachmentEntityType];
+
+export const InspectionType = {
+  MOVE_IN: 'MOVE_IN',
+  MOVE_OUT: 'MOVE_OUT',
+  PERIODIC: 'PERIODIC',
+} as const;
+export type InspectionType =
+  (typeof InspectionType)[keyof typeof InspectionType];
+
+export const InspectionStatus = {
+  DRAFT: 'DRAFT',
+  FINALIZED: 'FINALIZED',
+} as const;
+export type InspectionStatus =
+  (typeof InspectionStatus)[keyof typeof InspectionStatus];
+
+export const ItemCondition = {
+  GOOD: 'GOOD',
+  FAIR: 'FAIR',
+  DAMAGED: 'DAMAGED',
+  MISSING: 'MISSING',
+  NOT_APPLICABLE: 'NOT_APPLICABLE',
+} as const;
+export type ItemCondition = (typeof ItemCondition)[keyof typeof ItemCondition];
+
+export const MaintenanceStatus = {
+  OPEN: 'OPEN',
+  IN_PROGRESS: 'IN_PROGRESS',
+  RESOLVED: 'RESOLVED',
+  CANCELED: 'CANCELED',
+} as const;
+export type MaintenanceStatus =
+  (typeof MaintenanceStatus)[keyof typeof MaintenanceStatus];
+
+export const MaintenancePriority = {
+  LOW: 'LOW',
+  MEDIUM: 'MEDIUM',
+  HIGH: 'HIGH',
+  URGENT: 'URGENT',
+} as const;
+export type MaintenancePriority =
+  (typeof MaintenancePriority)[keyof typeof MaintenancePriority];
+
+export const MaintenanceCategory = {
+  PLUMBING: 'PLUMBING',
+  ELECTRICAL: 'ELECTRICAL',
+  AC: 'AC',
+  CARPENTRY: 'CARPENTRY',
+  PAINTING: 'PAINTING',
+  APPLIANCES: 'APPLIANCES',
+  CLEANING: 'CLEANING',
+  OTHER: 'OTHER',
+} as const;
+export type MaintenanceCategory =
+  (typeof MaintenanceCategory)[keyof typeof MaintenanceCategory];
+
+export const CostBearer = {
+  OWNER: 'OWNER',
+  TENANT: 'TENANT',
+  SHARED: 'SHARED',
+  UNDECIDED: 'UNDECIDED',
+} as const;
+export type CostBearer = (typeof CostBearer)[keyof typeof CostBearer];
 
 export const AuditAction = {
   CREATE: 'CREATE',
@@ -140,6 +222,8 @@ export const NotificationType = {
   RENT_DUE_SOON: 'RENT_DUE_SOON',
   RENT_DUE_TODAY: 'RENT_DUE_TODAY',
   RENT_OVERDUE: 'RENT_OVERDUE',
+  RENT_ESCALATION_UPCOMING: 'RENT_ESCALATION_UPCOMING',
+  INSPECTION_TENANT_SIGNED: 'INSPECTION_TENANT_SIGNED',
   SUBSCRIPTION_TRIAL_ENDING: 'SUBSCRIPTION_TRIAL_ENDING',
   SUBSCRIPTION_TRIAL_EXPIRED: 'SUBSCRIPTION_TRIAL_EXPIRED',
   SUBSCRIPTION_RENEWAL_DUE: 'SUBSCRIPTION_RENEWAL_DUE',

@@ -6,6 +6,10 @@ import {
 } from '@nestjs/common';
 import {
   DEFAULT_CURRENCY,
+  DEFAULT_ESCALATION_INTERVAL_MONTHS,
+  RentEscalationType,
+  RentRoundingMode,
+  computeEscalationTimeline,
   type DeleteLeaseResponseDto,
   type DepositTransactionDto,
   type DepositTransactionType,
@@ -16,6 +20,8 @@ import {
   type PaginatedResponse,
   type PaymentMethod,
   type RentAmendmentDto,
+  type RentEscalationType as RentEscalationTypeValue,
+  type RentRoundingMode as RentRoundingModeValue,
   type SupportedCurrency,
   type TransactionStatus,
 } from '@pms/shared';
@@ -67,6 +73,10 @@ interface LeaseForListMapping {
   dueDay: number;
   securityDeposit: Prisma.Decimal;
   currency: string;
+  escalationType: string;
+  escalationValue: Prisma.Decimal | null;
+  escalationIntervalMonths: number;
+  escalationRounding: string;
   status: string;
   terminatedAt: Date | null;
   terminationReason: string | null;
@@ -170,6 +180,12 @@ export class LeasesService {
       dueDay: lease.dueDay,
       securityDeposit: toMoneyString(lease.securityDeposit),
       currency: (lease.currency as SupportedCurrency) || DEFAULT_CURRENCY,
+      escalationType: lease.escalationType as RentEscalationTypeValue,
+      escalationValue: lease.escalationValue
+        ? toMoneyString(lease.escalationValue)
+        : null,
+      escalationIntervalMonths: lease.escalationIntervalMonths,
+      escalationRounding: lease.escalationRounding as RentRoundingModeValue,
       status: lease.status as LeaseStatus,
       terminatedAt: lease.terminatedAt
         ? toIsoDateString(lease.terminatedAt)
@@ -186,6 +202,70 @@ export class LeasesService {
     };
   }
 
+  private normalizeAndValidateEscalation(input: {
+    escalationType?: RentEscalationTypeValue;
+    escalationValue?: number | null;
+    escalationIntervalMonths?: number;
+    escalationRounding?: RentRoundingModeValue;
+  }): {
+    escalationType: RentEscalationTypeValue;
+    escalationValue: Prisma.Decimal | null;
+    escalationIntervalMonths: number;
+    escalationRounding: RentRoundingModeValue;
+  } {
+    const escalationType = input.escalationType ?? RentEscalationType.NONE;
+    const escalationIntervalMonths =
+      input.escalationIntervalMonths ?? DEFAULT_ESCALATION_INTERVAL_MONTHS;
+    const escalationRounding =
+      input.escalationRounding ?? RentRoundingMode.NEAREST_1;
+
+    if (
+      !Number.isInteger(escalationIntervalMonths) ||
+      escalationIntervalMonths < 1 ||
+      escalationIntervalMonths > 60
+    ) {
+      throw new BadRequestException(
+        'escalationIntervalMonths must be an integer between 1 and 60',
+      );
+    }
+
+    if (escalationType === RentEscalationType.NONE) {
+      return {
+        escalationType,
+        escalationValue: null,
+        escalationIntervalMonths,
+        escalationRounding,
+      };
+    }
+
+    if (
+      input.escalationValue === undefined ||
+      input.escalationValue === null ||
+      !Number.isFinite(input.escalationValue) ||
+      input.escalationValue <= 0
+    ) {
+      throw new BadRequestException(
+        'escalationValue must be a positive number when rent escalation is enabled',
+      );
+    }
+
+    if (
+      escalationType === RentEscalationType.PERCENT &&
+      input.escalationValue > 100
+    ) {
+      throw new BadRequestException(
+        'Percentage rent escalation cannot exceed 100%',
+      );
+    }
+
+    return {
+      escalationType,
+      escalationValue: new Prisma.Decimal(input.escalationValue),
+      escalationIntervalMonths,
+      escalationRounding,
+    };
+  }
+
   async create(
     ownerId: string,
     timezone: string,
@@ -198,6 +278,13 @@ export class LeasesService {
         'Lease endDate must be on or after startDate',
       );
     }
+
+    const escalation = this.normalizeAndValidateEscalation({
+      escalationType: dto.escalationType,
+      escalationValue: dto.escalationValue,
+      escalationIntervalMonths: dto.escalationIntervalMonths,
+      escalationRounding: dto.escalationRounding,
+    });
 
     await this.entitlementsService.assertPortfolioWithinCapsForNewLease(
       ownerId,
@@ -265,6 +352,10 @@ export class LeasesService {
           dueDay: dto.dueDay,
           securityDeposit: new Prisma.Decimal(dto.securityDeposit ?? 0),
           currency: dto.currency ?? DEFAULT_CURRENCY,
+          escalationType: escalation.escalationType,
+          escalationValue: escalation.escalationValue,
+          escalationIntervalMonths: escalation.escalationIntervalMonths,
+          escalationRounding: escalation.escalationRounding,
           contractAttachmentId: dto.contractAttachmentId ?? null,
           status: desiredStatus,
           notes:
@@ -294,6 +385,12 @@ export class LeasesService {
             endDate: dto.endDate,
             monthlyRent: lease.monthlyRent.toFixed(2),
             dueDay: lease.dueDay,
+            escalationType: lease.escalationType,
+            escalationValue: lease.escalationValue
+              ? lease.escalationValue.toFixed(2)
+              : null,
+            escalationIntervalMonths: lease.escalationIntervalMonths,
+            escalationRounding: lease.escalationRounding,
             status: lease.status,
           },
         },
@@ -520,6 +617,7 @@ export class LeasesService {
         referenceNumber: dt.referenceNumber,
         reason: dt.reason,
         attachmentId: dt.attachmentId,
+        sourceInspectionId: dt.sourceInspectionId,
         status: dt.status as TransactionStatus,
         reversedAt: dt.reversedAt ? dt.reversedAt.toISOString() : null,
         reversalReason: dt.reversalReason,
@@ -551,11 +649,43 @@ export class LeasesService {
       scheduleCount: activityDeps.scheduleCount,
     };
 
+    const chronologicalAmendments = [...lease.rentAmendments].reverse();
+    const earliestAmendment = chronologicalAmendments[0];
+    const baseMonthlyRent = earliestAmendment
+      ? earliestAmendment.previousRent.toFixed(2)
+      : lease.monthlyRent.toFixed(2);
+    const contractEndIso = toIsoDateString(lease.endDate);
+    const effectiveEndIso =
+      lease.terminatedAt &&
+      toIsoDateString(lease.terminatedAt) < contractEndIso
+        ? toIsoDateString(lease.terminatedAt)
+        : contractEndIso;
+
+    const escalationSummary = computeEscalationTimeline({
+      startDateIso: toIsoDateString(lease.startDate),
+      endDateIso: effectiveEndIso,
+      baseMonthlyRent,
+      escalation: {
+        type: lease.escalationType as RentEscalationTypeValue,
+        value: lease.escalationValue ? lease.escalationValue.toFixed(2) : null,
+        intervalMonths: lease.escalationIntervalMonths,
+        rounding: lease.escalationRounding as RentRoundingModeValue,
+      },
+      amendments: chronologicalAmendments.map((a) => ({
+        effectiveFromPeriodStartIso: toIsoDateString(
+          a.effectiveFromPeriodStart,
+        ),
+        newRent: a.newRent.toFixed(2),
+      })),
+      todayIso,
+    });
+
     return {
       ...baseDto,
       contractAttachment: contractAttachmentDto,
       rentSchedules: rentSchedulesDto,
       rentAmendments: rentAmendmentsDto,
+      escalationSummary,
       depositSummary,
       depositTransactions: depositTransactionsDto,
       policy,
@@ -614,6 +744,9 @@ export class LeasesService {
       const currentEndIso = toIsoDateString(existing.endDate);
       const currentRentStr = existing.monthlyRent.toFixed(2);
       const currentDepositStr = existing.securityDeposit.toFixed(2);
+      const currentEscalationValStr = existing.escalationValue
+        ? existing.escalationValue.toFixed(2)
+        : null;
       const normalizedNotes =
         dto.notes !== undefined
           ? dto.notes && dto.notes.trim().length > 0
@@ -654,6 +787,40 @@ export class LeasesService {
         changes.securityDeposit = dto.securityDeposit;
       }
       if (
+        dto.escalationType !== undefined &&
+        dto.escalationType !== existing.escalationType
+      ) {
+        changes.escalationType = dto.escalationType;
+      }
+      const nextEscalationTypeCandidate =
+        changes.escalationType ??
+        (existing.escalationType as RentEscalationTypeValue);
+      if (nextEscalationTypeCandidate === RentEscalationType.NONE) {
+        if (currentEscalationValStr !== null) {
+          changes.escalationValue = null;
+        }
+      } else if (dto.escalationValue !== undefined) {
+        const nextEscValStr =
+          dto.escalationValue === null
+            ? null
+            : new Decimal(dto.escalationValue).toFixed(2);
+        if (nextEscValStr !== currentEscalationValStr) {
+          changes.escalationValue = dto.escalationValue;
+        }
+      }
+      if (
+        dto.escalationIntervalMonths !== undefined &&
+        dto.escalationIntervalMonths !== existing.escalationIntervalMonths
+      ) {
+        changes.escalationIntervalMonths = dto.escalationIntervalMonths;
+      }
+      if (
+        dto.escalationRounding !== undefined &&
+        dto.escalationRounding !== existing.escalationRounding
+      ) {
+        changes.escalationRounding = dto.escalationRounding;
+      }
+      if (
         dto.contractAttachmentId !== undefined &&
         dto.contractAttachmentId !== existing.contractAttachmentId
       ) {
@@ -662,6 +829,29 @@ export class LeasesService {
       if (normalizedNotes !== undefined && normalizedNotes !== existing.notes) {
         changes.notes = normalizedNotes;
       }
+
+      const hasEscalationMutation =
+        changes.escalationType !== undefined ||
+        changes.escalationValue !== undefined ||
+        changes.escalationIntervalMonths !== undefined ||
+        changes.escalationRounding !== undefined;
+      const validatedEscalation = hasEscalationMutation
+        ? this.normalizeAndValidateEscalation({
+            escalationType: nextEscalationTypeCandidate,
+            escalationValue:
+              changes.escalationValue !== undefined
+                ? changes.escalationValue
+                : existing.escalationValue
+                  ? Number(existing.escalationValue.toFixed(2))
+                  : null,
+            escalationIntervalMonths:
+              changes.escalationIntervalMonths ??
+              existing.escalationIntervalMonths,
+            escalationRounding:
+              changes.escalationRounding ??
+              (existing.escalationRounding as RentRoundingModeValue),
+          })
+        : null;
 
       const deps = await this.loadActivityDeps(
         tx,
@@ -783,6 +973,15 @@ export class LeasesService {
           ...(changes.securityDeposit !== undefined
             ? { securityDeposit: new Prisma.Decimal(changes.securityDeposit) }
             : {}),
+          ...(validatedEscalation
+            ? {
+                escalationType: validatedEscalation.escalationType,
+                escalationValue: validatedEscalation.escalationValue,
+                escalationIntervalMonths:
+                  validatedEscalation.escalationIntervalMonths,
+                escalationRounding: validatedEscalation.escalationRounding,
+              }
+            : {}),
           ...(changes.contractAttachmentId !== undefined
             ? { contractAttachmentId: changes.contractAttachmentId }
             : {}),
@@ -809,11 +1008,21 @@ export class LeasesService {
           newRent: a.newRent.toFixed(2),
         }));
 
+        const escalationRule = {
+          type: existing.escalationType as RentEscalationTypeValue,
+          value: existing.escalationValue
+            ? existing.escalationValue.toFixed(2)
+            : null,
+          intervalMonths: existing.escalationIntervalMonths,
+          rounding: existing.escalationRounding as RentRoundingModeValue,
+        };
+
         const oldSpecs = buildMonthlyScheduleSpecs({
           startDateIso: currentStartIso,
           endDateIso: currentEndIso,
           dueDay: existing.dueDay,
           baseMonthlyRent,
+          escalation: escalationRule,
           amendments: amendmentWindows,
         });
         const newSpecs = buildMonthlyScheduleSpecs({
@@ -821,6 +1030,7 @@ export class LeasesService {
           endDateIso: nextEndIso,
           dueDay: existing.dueDay,
           baseMonthlyRent,
+          escalation: escalationRule,
           amendments: amendmentWindows,
         });
 
@@ -890,6 +1100,21 @@ export class LeasesService {
         afterSnapshot.securityDeposit = new Decimal(
           changes.securityDeposit,
         ).toFixed(2);
+      }
+      if (validatedEscalation) {
+        beforeSnapshot.escalationType = existing.escalationType;
+        beforeSnapshot.escalationValue = currentEscalationValStr;
+        beforeSnapshot.escalationIntervalMonths =
+          existing.escalationIntervalMonths;
+        beforeSnapshot.escalationRounding = existing.escalationRounding;
+        afterSnapshot.escalationType = validatedEscalation.escalationType;
+        afterSnapshot.escalationValue = validatedEscalation.escalationValue
+          ? validatedEscalation.escalationValue.toFixed(2)
+          : null;
+        afterSnapshot.escalationIntervalMonths =
+          validatedEscalation.escalationIntervalMonths;
+        afterSnapshot.escalationRounding =
+          validatedEscalation.escalationRounding;
       }
       if (changes.contractAttachmentId !== undefined) {
         beforeSnapshot.contractAttachmentId = existing.contractAttachmentId;
@@ -973,6 +1198,10 @@ export class LeasesService {
 
       const deletedSchedules = await tx.rentSchedule.deleteMany({
         where: { leaseId, ownerId },
+      });
+
+      await tx.unitInspection.deleteMany({
+        where: { leaseId, ownerId, status: 'DRAFT' },
       });
 
       await tx.lease.delete({
@@ -1238,6 +1467,9 @@ export class LeasesService {
     const lease = await this.prisma.lease.findFirst({
       where: { id: leaseId, ownerId },
       include: {
+        rentAmendments: {
+          orderBy: { effectiveFromPeriodStart: 'asc' },
+        },
         rentSchedules: {
           where: { isVoided: false },
           include: {
@@ -1276,11 +1508,6 @@ export class LeasesService {
     }
 
     const newRentDecimal = new Prisma.Decimal(dto.newRent);
-    if (newRentDecimal.equals(lease.monthlyRent)) {
-      throw new BadRequestException(
-        'newRent must differ from the current monthly rent',
-      );
-    }
 
     const affectedSchedules = lease.rentSchedules.filter(
       (s) => toIsoDateString(s.periodStart) >= dto.effectiveFromPeriodStart,
@@ -1288,6 +1515,16 @@ export class LeasesService {
     if (affectedSchedules.length === 0) {
       throw new BadRequestException(
         'No future rent schedules exist on or after effectiveFromPeriodStart',
+      );
+    }
+
+    const effectiveCurrentRent = affectedSchedules[0]!.amountDue;
+    if (
+      newRentDecimal.equals(effectiveCurrentRent) &&
+      newRentDecimal.equals(lease.monthlyRent)
+    ) {
+      throw new BadRequestException(
+        'newRent must differ from the current monthly rent',
       );
     }
 
@@ -1301,6 +1538,39 @@ export class LeasesService {
         'Cannot amend rent across schedules that already have allocated payments. Choose a later effectiveFromPeriodStart to preserve settled historical schedules.',
       );
     }
+
+    // Recompute schedule amounts from the original base rent + all amendments (including this one) + escalation
+    const firstAmendment = lease.rentAmendments[0];
+    const baseMonthlyRent = firstAmendment
+      ? firstAmendment.previousRent.toFixed(2)
+      : lease.monthlyRent.toFixed(2);
+    const recomputedSpecs = buildMonthlyScheduleSpecs({
+      startDateIso: toIsoDateString(lease.startDate),
+      endDateIso: toIsoDateString(lease.endDate),
+      dueDay: lease.dueDay,
+      baseMonthlyRent,
+      escalation: {
+        type: lease.escalationType as RentEscalationTypeValue,
+        value: lease.escalationValue ? lease.escalationValue.toFixed(2) : null,
+        intervalMonths: lease.escalationIntervalMonths,
+        rounding: lease.escalationRounding as RentRoundingModeValue,
+      },
+      amendments: [
+        ...lease.rentAmendments.map((a) => ({
+          effectiveFromPeriodStartIso: toIsoDateString(
+            a.effectiveFromPeriodStart,
+          ),
+          newRent: a.newRent.toFixed(2),
+        })),
+        {
+          effectiveFromPeriodStartIso: dto.effectiveFromPeriodStart,
+          newRent: newRentDecimal.toFixed(2),
+        },
+      ],
+    });
+    const specAmountByPeriodStart = new Map(
+      recomputedSpecs.map((spec) => [spec.periodStartIso, spec.amountDue]),
+    );
 
     await this.prisma.$transaction(async (tx) => {
       await tx.rentAmendment.create({
@@ -1320,15 +1590,18 @@ export class LeasesService {
         data: { monthlyRent: newRentDecimal },
       });
 
-      await tx.rentSchedule.updateMany({
-        where: {
-          id: { in: affectedSchedules.map((s) => s.id) },
-          ownerId,
-        },
-        data: {
-          amountDue: newRentDecimal,
-        },
-      });
+      for (const sched of affectedSchedules) {
+        const periodKey = toIsoDateString(sched.periodStart);
+        const targetAmount =
+          specAmountByPeriodStart.get(periodKey) ??
+          new Decimal(newRentDecimal.toFixed(2));
+        await tx.rentSchedule.update({
+          where: { id: sched.id },
+          data: {
+            amountDue: new Prisma.Decimal(targetAmount.toFixed(2)),
+          },
+        });
+      }
 
       await this.auditLogs.record(
         {
@@ -1339,6 +1612,7 @@ export class LeasesService {
           action: AuditAction.AMEND_RENT,
           beforeSnapshot: {
             monthlyRent: lease.monthlyRent.toFixed(2),
+            effectivePeriodRent: effectiveCurrentRent.toFixed(2),
           },
           afterSnapshot: {
             monthlyRent: newRentDecimal.toFixed(2),
@@ -1352,6 +1626,87 @@ export class LeasesService {
     });
 
     return this.findOne(ownerId, timezone, leaseId);
+  }
+
+  async recordDepositDeductionInTransaction(
+    tx: Prisma.TransactionClient,
+    ownerId: string,
+    leaseId: string,
+    params: {
+      amount: number;
+      transactionDate: string;
+      reason: string;
+      sourceInspectionId?: string | null;
+    },
+  ): Promise<{ id: string }> {
+    const lease = await tx.lease.findFirst({
+      where: { id: leaseId, ownerId },
+      include: { depositTransactions: true },
+    });
+    if (!lease) {
+      throw new NotFoundException('Lease not found');
+    }
+
+    const currentSummary = calculateDepositSummary(
+      lease.securityDeposit,
+      lease.depositTransactions,
+    );
+    const amountDecimal = new Decimal(params.amount);
+    const held = new Decimal(currentSummary.heldBalance);
+    if (amountDecimal.gt(held)) {
+      throw new ConflictException(
+        `Deposit deduction (${amountDecimal.toFixed(2)}) cannot exceed currently held deposit balance (${held.toFixed(2)})`,
+      );
+    }
+
+    const txDate = parseIsoDateToUtcMidnight(params.transactionDate);
+    const created = await tx.depositTransaction.create({
+      data: {
+        ownerId,
+        leaseId: lease.id,
+        tenantId: lease.tenantId,
+        type: 'DEDUCTION',
+        amount: new Prisma.Decimal(params.amount),
+        currency: lease.currency,
+        transactionDate: txDate,
+        paymentMethod: null,
+        referenceNumber: null,
+        reason: params.reason.trim() || null,
+        attachmentId: null,
+        sourceInspectionId: params.sourceInspectionId ?? null,
+        status: 'POSTED',
+      },
+      select: {
+        id: true,
+        type: true,
+        amount: true,
+        reason: true,
+        sourceInspectionId: true,
+      },
+    });
+
+    await this.auditLogs.record(
+      {
+        ownerId,
+        actorUserId: ownerId,
+        entityType: 'DEPOSIT_TRANSACTION',
+        entityId: created.id,
+        action: AuditAction.CREATE,
+        afterSnapshot: {
+          leaseId: lease.id,
+          type: created.type,
+          amount: created.amount.toFixed(2),
+          transactionDate: params.transactionDate,
+          ...(created.sourceInspectionId
+            ? { sourceInspectionId: created.sourceInspectionId }
+            : {}),
+        },
+        reason: created.reason,
+      },
+      tx,
+    );
+
+    return { id: created.id };
   }
 
   async recordDepositTransaction(
@@ -1373,6 +1728,32 @@ export class LeasesService {
         ownerId,
         dto.attachmentId,
       );
+    }
+
+    if (dto.sourceInspectionId) {
+      if (dto.type !== 'DEDUCTION') {
+        throw new BadRequestException(
+          'sourceInspectionId can only be linked to a security deposit DEDUCTION',
+        );
+      }
+      const inspection = await this.prisma.unitInspection.findFirst({
+        where: {
+          id: dto.sourceInspectionId,
+          ownerId,
+          leaseId: lease.id,
+        },
+        select: { id: true, type: true, status: true },
+      });
+      if (!inspection) {
+        throw new NotFoundException(
+          'Source inspection not found for this lease',
+        );
+      }
+      if (inspection.type !== 'MOVE_OUT' || inspection.status !== 'FINALIZED') {
+        throw new ConflictException(
+          'Security deposit deductions can only be linked to a FINALIZED MOVE_OUT inspection',
+        );
+      }
     }
 
     const currentSummary = calculateDepositSummary(
@@ -1412,6 +1793,7 @@ export class LeasesService {
               ? dto.reason.trim()
               : null,
           attachmentId: dto.attachmentId ?? null,
+          sourceInspectionId: dto.sourceInspectionId ?? null,
           status: 'POSTED',
         },
       });
@@ -1428,6 +1810,9 @@ export class LeasesService {
             type: created.type,
             amount: created.amount.toFixed(2),
             transactionDate: dto.transactionDate,
+            ...(created.sourceInspectionId
+              ? { sourceInspectionId: created.sourceInspectionId }
+              : {}),
           },
           reason: created.reason,
         },
@@ -1529,15 +1914,22 @@ export class LeasesService {
       status: string;
     }>,
   ): Promise<LeaseActivityDeps> {
-    const [paymentsCount, rentAmendmentsCount, scheduleRows] =
-      await Promise.all([
-        client.payment.count({ where: { ownerId, leaseId } }),
-        client.rentAmendment.count({ where: { ownerId, leaseId } }),
-        client.rentSchedule.findMany({
-          where: { ownerId, leaseId },
-          select: { id: true },
-        }),
-      ]);
+    const [
+      paymentsCount,
+      rentAmendmentsCount,
+      scheduleRows,
+      finalizedInspectionsCount,
+    ] = await Promise.all([
+      client.payment.count({ where: { ownerId, leaseId } }),
+      client.rentAmendment.count({ where: { ownerId, leaseId } }),
+      client.rentSchedule.findMany({
+        where: { ownerId, leaseId },
+        select: { id: true },
+      }),
+      client.unitInspection.count({
+        where: { ownerId, leaseId, status: 'FINALIZED' },
+      }),
+    ]);
 
     const scheduleIds = scheduleRows.map((s) => s.id);
     const scheduleAuditEntriesCount =
@@ -1563,6 +1955,7 @@ export class LeasesService {
       scheduleAuditEntriesCount,
       scheduleCount: scheduleIds.length,
       heldDepositBalance: depositSummary.heldBalance,
+      finalizedInspectionsCount,
     };
   }
 
