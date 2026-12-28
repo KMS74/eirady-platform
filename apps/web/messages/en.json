@@ -1555,5 +1555,40 @@
       "title": "Maintenance Tickets & Cost Settlement",
       "description": "Track unit and building repairs with photos and vendors, and convert resolved costs directly into expenses or tenant deposit deductions — included starting on Starter."
     }
+  },
+  "systemPages": {
+    "notFound": {
+      "badge": "404 · Page Not Found",
+      "title": "We couldn't find that page",
+      "description": "The page you are looking for may have been moved, deleted, or the address might be typed incorrectly.",
+      "homeCta": "Back to Homepage",
+      "backCta": "Go Back",
+      "quickLinksTitle": "Or jump straight to",
+      "dashboardLink": "Dashboard",
+      "dashboardHint": "Portfolio overview",
+      "pricingLink": "Pricing",
+      "pricingHint": "Plans & features",
+      "contactLink": "Contact",
+      "contactHint": "Get support"
+    },
+    "error": {
+      "badge": "Unexpected Error",
+      "title": "Something went wrong",
+      "description": "An unexpected error occurred while loading this page. Your data is safe—try refreshing or returning to the home page.",
+      "dashboardTitle": "This section ran into an issue",
+      "dashboardDescription": "We couldn't display this view right now. Your account and records are safe—try reloading this section.",
+      "referenceLabel": "Error Reference",
+      "copiedToast": "Error reference copied",
+      "copyAriaLabel": "Copy error reference",
+      "retryCta": "Try Again",
+      "homeCta": "Back to Homepage",
+      "dashboardCta": "Go to Dashboard",
+      "supportHint": "If this keeps happening, share the error reference with our support team."
+    },
+    "loading": {
+      "ariaLabel": "Loading page",
+      "title": "Loading your workspace...",
+      "subtitle": "Please wait a moment"
+    }
   }
 }
