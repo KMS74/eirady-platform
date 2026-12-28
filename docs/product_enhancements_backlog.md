@@ -19,7 +19,7 @@ These five items deliver the highest immediate value for Egyptian landlords and 
 | **2** | **1-Tap WhatsApp Rent Reminders + InstaPay / Vodafone Cash Details** *(with Phase 2 optional Meta WhatsApp Cloud API automation)* | Backlog | Low (1-Tap) / Med–High (API) | 1-Tap: All • Auto API: Pro / Business |
 | **3** | **One-Click Lease Renewal (`تجديد العقد`) & Expiring Lease Alerts (60 / 30 / 15 days)** | Backlog | Low–Med | All Plans |
 | **4** | **Move-in/Move-out Unit Inspections (`توثيق حالة الوحدة`)** — Phase 2 of [owner_ops_features_plan.md](./owner_ops_features_plan.md) | Implemented (Phase 2) | Medium | Starter+ |
-| **4b** | **Maintenance Tickets (`متابعة الصيانة`)** — Phase 3 of [owner_ops_features_plan.md](./owner_ops_features_plan.md) | Planned (Spec Ready) | Medium | Starter+ |
+| **4b** | **Maintenance Tickets (`متابعة الصيانة`)** — Phase 3 of [owner_ops_features_plan.md](./owner_ops_features_plan.md) | Implemented (Phase 3) | Medium | Starter+ |
 | **5** | **Tenant Payment Proof Link (InstaPay Upload → 1-Click Landlord Approval)** | Backlog | Medium | Starter+ / Pro |
 
 ---
@@ -82,7 +82,7 @@ Because WhatsApp is the #1 communication channel between Egyptian landlords and 
 - [ ] **Automated WhatsApp Reminders (Meta Cloud API)** — Scheduled Utility template reminders (before due, due day, overdue) and automatic payment receipt dispatch for Pro/Business tiers with delivery/read webhooks.
 - [ ] **One-Click Lease Renewal (`تجديد العقد`) & Expiring Lease Alerts** — Automated 60 / 30 / 15-day expiry notifications; 1-click renew wizard that clones tenant/unit details, carries forward security deposit cleanly, and applies any updated rent or escalation rule.
 - [x] **Move-in / Move-out Unit Inspections (`توثيق حالة الوحدة`)** — Implemented in Phase 2 of [owner_ops_features_plan.md](./owner_ops_features_plan.md). Mobile-friendly checklist + custom items, client-side compressed multi-photo uploads, electricity/water/gas meter readings, immutable finalized lock, printable handover view, before/after comparison, and 1-click link to deposit deductions (`Starter+`).
-- [ ] **Maintenance Tickets (`متابعة الصيانة`)** — See Phase 3 in [owner_ops_features_plan.md](./owner_ops_features_plan.md). Issue tracking with photos, priority, vendor, cost bearer (`OWNER` / `TENANT` / `SHARED`), and 1-click conversion into an `Expense` or deposit `DEDUCTION`.
+- [x] **Maintenance Tickets (`متابعة الصيانة`)** — Implemented in Phase 3 of [owner_ops_features_plan.md](./owner_ops_features_plan.md). Issue tracking with photos, priority, vendor, cost bearer (`OWNER` / `TENANT` / `SHARED`), 1-click launch from damaged Move-Out comparison items, unlimited mid-lease `PERIODIC` inspections, and atomic settlement into an `Expense` and/or lease deposit `DEDUCTION` (`Starter+`).
 - [ ] **Recurring Expenses & Shared Building Costs (`مصروفات العمارة الشهرية`)** — Auto-generate repeating monthly expenses (guard/`بواب`, elevator maintenance, staircase electricity, garbage collection) and optionally split shared building service fees (`اتحاد الملاك`) across units.
 - [ ] **Post-Dated Cheques Tracker (`متابعة الشيكات المؤجلة`)** — Track cheque number, bank, maturity date, cheque photo, and lifecycle (`Held` → `Deposited` → `Cleared` / `Bounced`) with 5-day maturity reminders and 1-click conversion into a rent `Payment`.
 

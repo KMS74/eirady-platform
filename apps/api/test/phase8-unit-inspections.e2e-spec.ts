@@ -45,9 +45,11 @@ describe('Phase 8 Unit Inspections — Move-In/Out, Photos, Finalize Lock, Compa
   async function cleanDatabase(db: PrismaService): Promise<void> {
     await db.auditLog.deleteMany();
     await db.notification.deleteMany();
+    await db.maintenanceRequest.deleteMany();
     await db.paymentAllocation.deleteMany();
     await db.payment.deleteMany();
     await db.depositTransaction.deleteMany();
+    await db.inspectionAddendum.deleteMany();
     await db.inspectionItem.deleteMany();
     await db.unitInspection.deleteMany();
     await db.rentSchedule.deleteMany();

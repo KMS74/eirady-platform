@@ -9,9 +9,7 @@
 - **MVP Strategy**: Deliver a rock-solid landlord financial & operational SaaS first. Public marketplace listings are intentionally out of MVP scope, while entity boundaries (`Property`, `Unit`, `Tenant`, `User`, `Lease`) remain clean to accommodate future expansion into:
   - Tenant self-service portal & online rent collection (InstaPay / Paymob / Fawry integrations).
   - Public rental marketplace, property search, viewing requests, and featured listings.
-  - Maintenance ticketing workflows.
   - Automated WhatsApp/SMS/Email payment reminders.
-  - Tiered SaaS subscription plans.
 
 ---
 
@@ -50,8 +48,10 @@ property-management-saas/
 │   │   │       ├── billing/            # SaaS subscriptions, Paymob Intention API & entitlements
 │   │   │       ├── contact/            # Public Contact Us inquiries (throttled, honeypot, dual email)
 │   │   │       ├── expenses/           # Property/unit expenses & reversals
+│   │   │       ├── inspections/        # Move-in, periodic, & move-out inspections, photos & tenant sign-off
 │   │   │       ├── leases/             # Contracts, RentAmendments, DepositTransactions
 │   │   │       ├── mail/               # Swappable SMTP (Gmail/Brevo/Resend/Mailpit) & mock transport
+│   │   │       ├── maintenance/        # Maintenance tickets, photos & atomic Expense/Deposit settlement
 │   │   │       ├── notifications/      # In-app alerts, BullMQ worker & daily internal cron
 │   │   │       ├── payments/           # FIFO/manual allocations, lease credit, reversals, receipts
 │   │   │       ├── properties/
@@ -73,8 +73,9 @@ property-management-saas/
 │           │   ├── guide/              # /guide (interactive & printable bilingual user guide)
 │           │   ├── (legal)/            # /terms, /privacy, /refund-policy
 │           │   ├── (auth)/             # /login, /register, /verify-email, /forgot-password, /reset-password
+│           │   ├── handover/[token]/   # Zero-login public tenant handover sign-off view
 │           │   └── (dashboard)/        # /dashboard, /properties, /units, /tenants, /leases,
-│           │                           # /rent-schedules, /payments, /expenses, /reports,
+│           │                           # /rent-schedules, /payments, /expenses, /maintenance, /reports,
 │           │                           # /notifications, /settings, /billing/return, /billing/invoices/[id]
 │           ├── components/
 │           │   ├── ui/                 # Base UI (@base-ui/react) shadcn v4 primitives
@@ -123,7 +124,8 @@ property-management-saas/
 - **No Overlapping Active Leases**: Enforced both in application validation and via PostgreSQL `EXCLUDE USING gist (unit_id WITH =, daterange(start_date, end_date, '[]') WITH &&) WHERE (status = 'ACTIVE')`.
 - **Automatic Rent Escalation (`الزيادة السنوية`)**: Leases optionally configure `escalationType` (`NONE`, `PERCENT`, `FIXED_AMOUNT`), `escalationValue`, `escalationIntervalMonths` (default `12`), and `escalationRounding` (`NEAREST_1` default, `NEAREST_5`, `NEAREST_10`, or `NONE`). Escalated amounts are computed deterministically inside `buildMonthlyScheduleSpecs` using shared exact integer-piaster math (`packages/shared/src/rent-escalation.ts`) when schedules are generated or extended—no background mutation cron is needed. Manual `RentAmendment` records override rent from `effectiveFromPeriodStart` and rebase subsequent escalation steps cleanly, while the daily notification scan emits idempotent 30-day advance `RENT_ESCALATION_UPCOMING` reminders.
 - **Rent Amendments**: `Lease.monthlyRent` cannot be silently overwritten on an active lease. A `RentAmendment` specifies `effectiveFromPeriodStart`, `previousRent`, `newRent`, and `reason`. Historical schedules and any schedule with existing payment allocations remain untouched; only future unallocated schedules on or after `effectiveFromPeriodStart` are recomputed (respecting any active escalation rule).
-- **Move-in / Move-out Unit Inspections (`توثيق حالة الوحدة`)**: Each lease supports one `MOVE_IN` and one `MOVE_OUT` `UnitInspection` (`DRAFT` → `FINALIZED`) with checklist items (`InspectionItem`), utility meter readings (electricity, water, gas), key count, and multi-photo attachments (`AttachmentEntityType.INSPECTION`). Creating `MOVE_OUT` automatically clones `MOVE_IN` items (including custom appliances/furniture) for 1-to-1 comparison. Finalized inspections and their photos are permanently locked, block lease hard-deletion, and can be linked via `DepositTransaction.sourceInspectionId` to back security deposit deductions. Gated to `Starter+` for mutations while preserving full read-only access on downgrade.
+- **Move-in / Periodic / Move-out Unit Inspections (`توثيق حالة الوحدة`)**: Each lease supports one `MOVE_IN`, one `MOVE_OUT` (enforced via PostgreSQL partial unique index `WHERE type IN ('MOVE_IN', 'MOVE_OUT')`), and unlimited mid-lease `PERIODIC` `UnitInspection` records (`DRAFT` → `FINALIZED`) with checklist items (`InspectionItem`), utility meter readings (electricity, water, gas), prepaid utility cards, key count, multi-photo attachments (`AttachmentEntityType.INSPECTION`), audit-safe revisions/addendums, and zero-login tenant digital sign-off links (`/handover/[token]`). Creating `MOVE_OUT` or `PERIODIC` clones `MOVE_IN` items for 1-to-1 comparison. Finalized inspections and their photos are permanently locked, block lease hard-deletion, and can link to `DepositTransaction.sourceInspectionId` or launch pre-filled maintenance tickets directly from damaged comparison rows. Gated to `Starter+` for mutations while preserving full read-only access on downgrade.
+- **Maintenance Tickets (`متابعة الصيانة`)**: Track property-level and unit-level repair issues (`OPEN` → `IN_PROGRESS` → `RESOLVED` | `CANCELED`) with trade categories, priorities, vendor notes, multi-photo attachments (`AttachmentEntityType.MAINTENANCE`), optional vacant-unit `MAINTENANCE` status toggling, and active-lease auto-resolution. Resolving a ticket (`POST /maintenance/:id/resolve`) atomically settles owner-borne, tenant-borne, or `SHARED` costs by creating a linked `Expense` and/or lease `DepositTransaction` (`DEDUCTION`) inside a single database transaction (rolling back completely if held deposit is insufficient). Terminal `RESOLVED` tickets lock their photos against deletion and offer 1-click follow-up ticket creation. Gated to `Starter+` for mutations with soft-downgrade read continuity.
 - **Early Lease Termination**: Terminating a lease early preserves all past schedules and any schedule with allocations, while marking future unallocated schedules strictly after the termination date as `VOIDED` (never hard-deleted).
 
 ### 4.4 Rent Schedule Generation & Status Derivation
