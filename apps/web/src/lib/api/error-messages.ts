@@ -230,6 +230,26 @@ const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [
     message: 'تم توقيع هذا المحضر من المستأجر بالفعل.',
   },
   {
+    pattern: /periodic inspections can only be created on an active lease/i,
+    message: 'يمكن إنشاء فحص دوري فقط على عقد إيجار نشط.',
+  },
+  {
+    pattern: /resolved or canceled maintenance tickets are closed/i,
+    message: 'طلبات الصيانة المغلقة أو الملغاة لا يمكن تعديلها؛ افتح طلب متابعة جديد.',
+  },
+  {
+    pattern: /cannot deduct maintenance cost from a security deposit because this ticket is not linked to a lease/i,
+    message: 'لا يمكن الخصم من التأمين لأن طلب الصيانة غير مرتبط بعقد إيجار.',
+  },
+  {
+    pattern: /combined owner expense and tenant deposit deduction .* cannot exceed actual maintenance cost/i,
+    message: 'مجموع نصيب المالك ونصيب المستأجر لا يمكن أن يتجاوز التكلفة الفعلية للصيانة.',
+  },
+  {
+    pattern: /only open maintenance tickets can be deleted/i,
+    message: 'يمكن حذف طلبات الصيانة المفتوحة فقط؛ يمكنك إلغاء الطلب الجاري تنفيذه.',
+  },
+  {
     pattern: /cannot change the tenant on a lease that already has security deposit transactions/i,
     message: 'لا يمكن تغيير المستأجر على عقد يحتوي على حركات تأمين مسجلة.',
   },

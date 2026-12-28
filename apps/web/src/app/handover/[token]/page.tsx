@@ -262,13 +262,17 @@ export default function PublicHandoverSignoffPage() {
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <h1 className="font-display text-xl font-bold">
-                            {isMoveIn
+                            {data.type === InspectionType.MOVE_IN
                               ? isAr
                                 ? 'محضر استلام الوحدة'
                                 : 'Move-In Inspection'
-                              : isAr
-                                ? 'محضر تسليم الوحدة'
-                                : 'Move-Out Inspection'}{' '}
+                              : data.type === InspectionType.MOVE_OUT
+                                ? isAr
+                                  ? 'محضر تسليم الوحدة'
+                                  : 'Move-Out Inspection'
+                                : isAr
+                                  ? 'فحص دوري للوحدة'
+                                  : 'Periodic Unit Inspection'}{' '}
                             — <bdi>{data.unitNumber}</bdi>
                           </h1>
                           {data.tenantSignedAt ? (

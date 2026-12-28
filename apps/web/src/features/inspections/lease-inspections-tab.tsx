@@ -12,6 +12,7 @@ import {
 import {
   AlertTriangle,
   ArrowLeftRight,
+  CalendarCheck2,
   Camera,
   CheckCircle2,
   ClipboardCheck,
@@ -55,7 +56,8 @@ export function LeaseInspectionsTab({ lease }: { lease: LeaseDetailDto }) {
   const data = inspectionsQuery.data;
   const moveIn = data?.moveIn ?? null;
   const moveOut = data?.moveOut ?? null;
-  const hasAnyExisting = Boolean(moveIn || moveOut);
+  const periodicList = data?.periodic ?? [];
+  const hasAnyExisting = Boolean(moveIn || moveOut || periodicList.length > 0);
 
   const handleStart = async (
     type: InspectionType,
@@ -337,6 +339,108 @@ export function LeaseInspectionsTab({ lease }: { lease: LeaseDetailDto }) {
         {renderCard(InspectionType.MOVE_IN, moveIn)}
         {renderCard(InspectionType.MOVE_OUT, moveOut)}
       </div>
+
+      {/* Periodic / Mid-Lease Inspections (Milestone 2F) */}
+      <Card>
+        <CardHeader className="pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-subtle text-brand">
+                <CalendarCheck2 className="size-4" />
+              </div>
+              <div>
+                <CardTitle className="text-base">
+                  {t('periodicSectionTitle')}
+                </CardTitle>
+                <p className="text-xs text-muted-foreground">
+                  {t('periodicSectionSubtitle')}
+                </p>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={
+                lease.status !== LeaseStatus.ACTIVE || createMutation.isPending
+              }
+              onClick={() => void handleStart(InspectionType.PERIODIC, false)}
+            >
+              {createMutation.isPending ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Plus className="size-4" />
+              )}
+              <span>{t('startPeriodicCta')}</span>
+            </Button>
+          </div>
+        </CardHeader>
+
+        <CardContent>
+          {periodicList.length === 0 ? (
+            <p className="py-3 text-center text-xs text-muted-foreground">
+              {lease.status === LeaseStatus.ACTIVE
+                ? t('periodicEmptyHint')
+                : t('periodicRequiresActiveLease')}
+            </p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {periodicList.map((insp) => (
+                <div
+                  key={insp.id}
+                  className="flex flex-col gap-2 rounded-xl border border-border/75 bg-card/70 p-3 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-semibold text-foreground tabular-nums">
+                      {formatCairoDate(insp.inspectedAt, locale)}
+                    </span>
+                    <InspectionStatusBadge status={insp.status} />
+                    {insp.tenantSignedAt ? (
+                      <Badge
+                        variant="neutral"
+                        className="gap-1 border-emerald-500/35 bg-emerald-500/10 text-[11px] text-emerald-700 dark:text-emerald-300"
+                      >
+                        <CheckCircle2 className="size-3" />
+                        <span>{t('tenantSignedBadge')}</span>
+                      </Badge>
+                    ) : null}
+                    <span className="text-muted-foreground tabular-nums">
+                      {t('photosCountLabel')}: {insp.photosCount}
+                    </span>
+                    {insp.damagedOrMissingCount > 0 ? (
+                      <Badge variant="destructive" className="text-[11px]">
+                        {t('damagedOrMissingSummary', {
+                          count: insp.damagedOrMissingCount,
+                        })}
+                      </Badge>
+                    ) : null}
+                  </div>
+
+                  <Link
+                    href={`/leases/${lease.id}/inspections/${insp.id}`}
+                    className={cn(
+                      buttonVariants({
+                        variant:
+                          insp.status === 'DRAFT' ? 'default' : 'outline',
+                        size: 'sm',
+                      }),
+                      'shrink-0',
+                    )}
+                  >
+                    <ClipboardCheck className="size-3.5" />
+                    <span>
+                      {insp.status === 'DRAFT'
+                        ? t('continueDraft')
+                        : t('viewReport')}
+                    </span>
+                  </Link>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
