@@ -231,8 +231,8 @@ export function CreateMaintenanceDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[88vh] flex-col overflow-hidden sm:max-w-xl">
+        <DialogHeader className="shrink-0">
           <DialogTitle className="flex items-center gap-2">
             <Wrench className="size-4 text-brand" />
             <span>{t('createDialogTitle')}</span>
@@ -244,7 +244,11 @@ export function CreateMaintenanceDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form
+          onSubmit={handleSubmit}
+          className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden"
+        >
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-0.5 py-1">
           <div className="space-y-1.5">
             <Label htmlFor="maint-title">{t('titleLabel')}</Label>
             <Input
@@ -483,7 +487,9 @@ export function CreateMaintenanceDialog({
             ) : null}
           </div>
 
-          <DialogFooter>
+          </div>
+
+          <DialogFooter className="shrink-0 border-t border-border/60 pt-3">
             <Button
               type="button"
               variant="outline"

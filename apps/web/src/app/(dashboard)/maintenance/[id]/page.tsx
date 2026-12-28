@@ -472,9 +472,10 @@ export default function MaintenanceDetailPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle className="flex items-center gap-2 text-base">
               <Camera className="size-4 text-brand" />
-              <span>
-                {t('photosLabel')} ({ticket.photos.length})
-              </span>
+              <span>{t('photosLabel')}</span>
+              <bdi className="text-sm font-medium text-muted-foreground tabular-nums">
+                ({ticket.photos.length})
+              </bdi>
             </CardTitle>
             {!isTerminal ? (
               <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-input bg-card px-3 text-xs font-medium text-foreground shadow-xs hover:border-brand/50 hover:bg-muted/50">

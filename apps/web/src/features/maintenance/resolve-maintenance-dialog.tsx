@@ -122,7 +122,7 @@ export function ResolveMaintenanceDialog({
       setDeductDeposit(canDeductDeposit && Number(initialCost) > 0);
       setDeductAmount(
         canDeductDeposit && Number(initialCost) > 0
-          ? String(Math.min(Number(initialCost), heldDeposit))
+          ? Math.min(Number(initialCost), heldDeposit).toFixed(2)
           : '',
       );
     } else if (initialBearer === CostBearer.SHARED) {
@@ -132,7 +132,7 @@ export function ResolveMaintenanceDialog({
       setDeductDeposit(canDeductDeposit && Boolean(half));
       setDeductAmount(
         canDeductDeposit && half
-          ? String(Math.min(Number(half), heldDeposit))
+          ? Math.min(Number(half), heldDeposit).toFixed(2)
           : '',
       );
     } else {
@@ -151,14 +151,14 @@ export function ResolveMaintenanceDialog({
       setDeductAmount('');
       if (total > 0) {
         setRecordExpense(true);
-        setExpenseAmount(actualCost);
+        setExpenseAmount(total.toFixed(2));
       }
     } else if (next === CostBearer.TENANT) {
       setRecordExpense(false);
       setExpenseAmount('');
       if (canDeductDeposit && total > 0) {
         setDeductDeposit(true);
-        setDeductAmount(String(Math.min(total, heldDeposit)));
+        setDeductAmount(Math.min(total, heldDeposit).toFixed(2));
       }
     } else if (next === CostBearer.SHARED) {
       if (total > 0) {
@@ -167,7 +167,7 @@ export function ResolveMaintenanceDialog({
         setExpenseAmount(half);
         if (canDeductDeposit) {
           setDeductDeposit(true);
-          setDeductAmount(String(Math.min(Number(half), heldDeposit)));
+          setDeductAmount(Math.min(Number(half), heldDeposit).toFixed(2));
         }
       }
     } else {
@@ -254,8 +254,8 @@ export function ResolveMaintenanceDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[88vh] flex-col overflow-hidden sm:max-w-lg">
+        <DialogHeader className="shrink-0">
           <DialogTitle className="flex items-center gap-2">
             <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />
             <span>{t('resolveDialogTitle')}</span>
@@ -263,7 +263,11 @@ export function ResolveMaintenanceDialog({
           <DialogDescription>{t('resolveDialogDesc')}</DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form
+          onSubmit={handleSubmit}
+          className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden"
+        >
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-0.5 py-1">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>{t('costBearerLabel')}</Label>
@@ -462,7 +466,9 @@ export function ResolveMaintenanceDialog({
             />
           </div>
 
-          <DialogFooter>
+          </div>
+
+          <DialogFooter className="shrink-0 border-t border-border/60 pt-3">
             <Button
               type="button"
               variant="outline"
