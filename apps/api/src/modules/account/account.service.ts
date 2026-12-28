@@ -63,6 +63,7 @@ export class AccountService {
       unitInspections,
       inspectionItems,
       inspectionAddendums,
+      maintenanceRequests,
       billingInvoices,
       attachments,
     ] = await Promise.all([
@@ -113,6 +114,10 @@ export class AccountService {
       this.prisma.inspectionAddendum.findMany({
         where: { ownerId },
         orderBy: [{ inspectionId: 'asc' }, { createdAt: 'asc' }],
+      }),
+      this.prisma.maintenanceRequest.findMany({
+        where: { ownerId },
+        orderBy: { reportedAt: 'asc' },
       }),
       this.prisma.billingInvoice.findMany({
         where: { ownerId },
@@ -429,6 +434,54 @@ export class AccountService {
 
     archive.append(
       serializeToCsv(
+        [
+          'id',
+          'propertyId',
+          'unitId',
+          'leaseId',
+          'sourceInspectionItemId',
+          'title',
+          'category',
+          'priority',
+          'status',
+          'costBearer',
+          'estimatedCost',
+          'actualCost',
+          'vendor',
+          'reportedAt',
+          'resolvedAt',
+          'resolutionNotes',
+          'expenseId',
+          'depositTransactionId',
+          'createdAt',
+        ],
+        maintenanceRequests.map((m) => [
+          m.id,
+          m.propertyId,
+          m.unitId,
+          m.leaseId,
+          m.sourceInspectionItemId,
+          m.title,
+          m.category,
+          m.priority,
+          m.status,
+          m.costBearer,
+          m.estimatedCost,
+          m.actualCost,
+          m.vendor,
+          m.reportedAt,
+          m.resolvedAt,
+          m.resolutionNotes,
+          m.expenseId,
+          m.depositTransactionId,
+          m.createdAt,
+        ]),
+      ),
+      { name: 'maintenance-requests.csv' },
+    );
+
+    archive.append(
+      serializeToCsv(
         ['id', 'number', 'plan', 'interval', 'listPrice', 'creditApplied', 'amount', 'currency', 'status', 'paidAt', 'periodStart', 'periodEnd', 'createdAt'],
         billingInvoices.map((inv) => [
           inv.id,
@@ -648,6 +701,7 @@ export class AccountService {
           });
 
           // Explicitly remove child records with ON DELETE RESTRICT in dependency order
+          await tx.maintenanceRequest.deleteMany({ where: { ownerId: user.id } });
           await tx.paymentAllocation.deleteMany({ where: { ownerId: user.id } });
           await tx.payment.deleteMany({ where: { ownerId: user.id } });
           await tx.depositTransaction.deleteMany({ where: { ownerId: user.id } });

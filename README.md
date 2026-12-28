@@ -29,7 +29,8 @@ docker/
 - **Row-Level Concurrency Locking**: Payment creation and lease-credit allocations acquire `SELECT ... FOR UPDATE` locks inside PostgreSQL transactions to prevent double-allocation races.
 - **Automatic Oldest-First (FIFO) & Manual Allocations**: Partial payments, lump-sum transfers, and advance overpayments split cleanly across open schedules while storing surplus as lease-scoped credit.
 - **Automatic Annual & Periodic Rent Escalation (`الزيادة السنوية`)**: Configurable percentage (`%`) or fixed EGP increases on multi-year leases with Egyptian rounding (`NEAREST_1`, `NEAREST_5`, `NEAREST_10`, or exact), live step previews powered by shared exact integer-piaster math (`@pms/shared`), clean rebasing on manual `RentAmendment` records, and 30-day advance `RENT_ESCALATION_UPCOMING` alerts.
-- **Move-in / Move-out Unit Inspections (`توثيق حالة الوحدة`)**: Mobile-friendly handover checklists (9 Egyptian rental areas + custom items), electricity/water/gas meter readings, client-side compressed multi-photo uploads (`INSPECTION`), immutable `FINALIZED` locking, side-by-side before/after comparison, printable PDF sheets, and 1-click evidence linking to `DepositTransaction` deductions (`Starter+`, with read-only soft-downgrade continuity).
+- **Move-in / Periodic / Move-out Unit Inspections (`توثيق حالة الوحدة`)**: Mobile-friendly handover checklists (9 Egyptian rental areas, furnished presets, custom items, and unit checklist memory), electricity/water/gas meters & prepaid utility cards, client-side compressed multi-photo uploads (`INSPECTION`), immutable `FINALIZED` locking with audit-safe revisions & addendums, zero-login WhatsApp tenant digital sign-off (`/handover/[token]`), unlimited mid-lease `PERIODIC` inspections, side-by-side before/after comparison, printable PDF sheets, and 1-click linking to `DepositTransaction` deductions or Maintenance Tickets (`Starter+`, with read-only soft-downgrade continuity).
+- **Maintenance Tickets (`متابعة الصيانة`)**: Property- and unit-level repair tracking (`OPEN` → `IN_PROGRESS` → `RESOLVED` | `CANCELED`) with categories, priorities, vendor details, photo attachments (`MAINTENANCE`), active-lease auto-resolution, optional vacant-unit `MAINTENANCE` status toggle, 1-click launch from damaged Move-Out comparison rows, and atomic settlement on resolution into a linked `Expense` and/or lease `DepositTransaction` (`DEDUCTION`) (`Starter+`, with read-only soft-downgrade continuity).
 - **Isolated Security Deposits**: `DepositTransaction` records (`COLLECTION`, `DEDUCTION`, `REFUND`, `REVERSAL`) are strictly excluded from rental income, cash collection, and net profit reports.
 - **Lease-Derived Occupancy**: Unit occupancy (`OCCUPIED` / `VACANT`) is derived deterministically from active lease dates, backed by PostgreSQL `btree_gist` overlap exclusion constraints.
 - **Strict Owner Isolation**: Every query and mutation scopes to the authenticated landlord (`@CurrentOwner()`), reinforced by composite `(id, owner_id)` database foreign keys.
@@ -90,9 +91,9 @@ pnpm dev
 ```bash
 pnpm typecheck     # Strict TypeScript check across shared, api, web
 pnpm lint          # ESLint across all packages
-pnpm test          # Backend unit tests (40 suites, 203 tests)
-pnpm test:e2e      # Backend PostgreSQL + S3 E2E suites (8 suites incl. inspections, billing & concurrency)
-pnpm test:e2e:web  # Playwright Chromium browser E2E suite (Unit Inspections handover, comparison & deposit link)
+pnpm test          # Backend unit tests (41 suites, 208 tests)
+pnpm test:e2e      # Backend PostgreSQL + S3 E2E suites (9 suites incl. maintenance, inspections, billing & concurrency)
+pnpm test:e2e:web  # Playwright Chromium browser E2E suites (Unit Inspections + Periodic Inspections & Maintenance Tickets)
 pnpm build         # Full production build across shared, api, web
 ```
 
@@ -137,7 +138,7 @@ All architecture, planning, decision records, and deployment guides live in [`do
 
 - [docs/PROJECT_CONTEXT.md](./docs/PROJECT_CONTEXT.md) — Product positioning, stack, monorepo structure, domain rules, and financial invariants
 - [docs/IMPLEMENTATION_PLAN.md](./docs/IMPLEMENTATION_PLAN.md) — Milestone delivery tracker (Phases 0–8)
-- [docs/TECHNICAL_DECISIONS.md](./docs/TECHNICAL_DECISIONS.md) — Architecture Decision Records (`ADR-001` through `ADR-021`)
-- [docs/owner_ops_features_plan.md](./docs/owner_ops_features_plan.md) — Phased spec for Annual Rent Escalation (implemented), Move-in/Move-out Inspections (implemented), and Maintenance Tickets
+- [docs/TECHNICAL_DECISIONS.md](./docs/TECHNICAL_DECISIONS.md) — Architecture Decision Records (`ADR-001` through `ADR-022`)
+- [docs/owner_ops_features_plan.md](./docs/owner_ops_features_plan.md) — Phased spec for Annual Rent Escalation, Move-in/Move-out & Periodic Inspections, and Maintenance Tickets (all 3 phases implemented)
 - [docs/product_enhancements_backlog.md](./docs/product_enhancements_backlog.md) — Prioritized product backlog & Egyptian-market roadmap
 - [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) — Production deployment runbook, environment matrix, rollback, and zero-card serverless option

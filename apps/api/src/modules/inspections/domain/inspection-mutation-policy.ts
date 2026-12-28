@@ -21,6 +21,17 @@ export function evaluateInspectionCreation(params: {
 }): InspectionPolicyResult {
   const { leaseStatus, type, existingTypes } = params;
 
+  if (type === InspectionType.PERIODIC) {
+    if (leaseStatus !== LeaseStatus.ACTIVE) {
+      return {
+        allowed: false,
+        code: 'PERIODIC_REQUIRES_ACTIVE_LEASE',
+        message: 'Periodic inspections can only be created on an active lease',
+      };
+    }
+    return { allowed: true };
+  }
+
   if (existingTypes.includes(type)) {
     return {
       allowed: false,

@@ -493,6 +493,32 @@ export class ReportsService {
       },
     );
 
+    const [maintOpenCount, maintInProgressCount, maintUrgentCount] =
+      await Promise.all([
+        this.prisma.maintenanceRequest.count({
+          where: {
+            ownerId,
+            ...(query.propertyId ? { propertyId: query.propertyId } : {}),
+            status: 'OPEN',
+          },
+        }),
+        this.prisma.maintenanceRequest.count({
+          where: {
+            ownerId,
+            ...(query.propertyId ? { propertyId: query.propertyId } : {}),
+            status: 'IN_PROGRESS',
+          },
+        }),
+        this.prisma.maintenanceRequest.count({
+          where: {
+            ownerId,
+            ...(query.propertyId ? { propertyId: query.propertyId } : {}),
+            priority: 'URGENT',
+            status: { in: ['OPEN', 'IN_PROGRESS'] },
+          },
+        }),
+      ]);
+
     return {
       dateRange: {
         fromDate,
@@ -520,6 +546,11 @@ export class ReportsService {
       upcomingObligations: upcomingObligations.slice(0, 8),
       recentPayments,
       propertySummaries,
+      maintenanceSummary: {
+        openCount: maintOpenCount,
+        inProgressCount: maintInProgressCount,
+        urgentCount: maintUrgentCount,
+      },
     };
   }
 

@@ -10,6 +10,7 @@ import {
 import Decimal from 'decimal.js';
 
 export interface ComparableInspectionItem {
+  id?: string;
   areaKey: string;
   label: string;
   condition: ItemCondition;
@@ -172,6 +173,8 @@ export function buildInspectionComparison(
       moveInPhotos: inItem?.photos ?? [],
       moveOutPhotos: outItem?.photos ?? [],
       worsened,
+      moveOutItemId: outItem?.id ?? null,
+      linkedMaintenanceRequestId: null,
     };
   });
 

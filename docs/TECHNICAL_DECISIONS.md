@@ -270,3 +270,18 @@ This document captures significant architectural and domain modeling decisions f
   4. **Prepaid Utility Cards**: Store optional EGP card balances and handover flags for electricity, water, and gas on `UnitInspection`, surfaced in a collapsible card section and side-by-side comparison.
 - **Consequences**:
   - Landlords can share a 1-tap WhatsApp link and obtain legally verifiable tenant sign-off in seconds without tenant registration friction, while unit turnover setup takes one click.
+
+---
+
+## ADR-022: Maintenance Tickets with Atomic Financial Settlement & Partial-Unique Periodic Inspections
+
+- **Status**: Accepted
+- **Context**: Individual landlords frequently juggle maintenance complaints over WhatsApp without a unified log of repair photos, technician details, or how each repair cost affected either property expenses or a tenant's security deposit. Separately, mid-lease routine inspections (`PERIODIC`) need to allow unlimited dated snapshots per active lease without weakening the one-`MOVE_IN` / one-`MOVE_OUT` uniqueness guarantee.
+- **Decision**:
+  1. **Partial Unique Index for `UnitInspection`**: Replace the table-wide `UNIQUE (lease_id, type)` constraint with a regular index `@@index([leaseId, type])` plus a PostgreSQL partial unique index `unit_inspections_lease_move_in_out_uidx ON unit_inspections (lease_id, type) WHERE type IN ('MOVE_IN', 'MOVE_OUT')`. This preserves strict 1-per-lease uniqueness for `MOVE_IN`/`MOVE_OUT` while permitting unlimited `PERIODIC` inspections on `ACTIVE` leases.
+  2. **1-Click Inspection-to-Maintenance Bridge**: Add an optional `sourceInspectionItemId` (`onDelete: SetNull`, ownership-verified in `MaintenanceService.create`) on `MaintenanceRequest`. `GET /leases/:id/inspections/comparison` surfaces `moveOutItemId` and `linkedMaintenanceRequestId` on every comparison row so landlords can launch a pre-filled maintenance ticket from any worsened/damaged move-out item.
+  3. **Terminal Ticket Lifecycle (`OPEN` → `IN_PROGRESS` → `RESOLVED` | `CANCELED`)**: `RESOLVED` and `CANCELED` tickets are terminal (with a 1-click **"Create Follow-Up Ticket"** action for recurring issues). Photos attached to `RESOLVED` tickets (`AttachmentEntityType.MAINTENANCE`, `Attachment.maintenanceRequestId`) are locked against deletion in both `MaintenanceService.removePhoto` and `AttachmentsService.remove`.
+  4. **Atomic Financial Settlement (`POST /maintenance/:id/resolve`)**: Inside a single `prisma.$transaction`, resolving a ticket can atomically create a posted `Expense` (via `ExpensesService.createInTransaction`, auto-mapping maintenance trade categories via `@pms/shared`) and/or a posted `DepositTransaction` `DEDUCTION` (via `LeasesService.recordDepositDeductionInTransaction`, validating held deposit balance). For `SHARED` splits, if either ledger write fails (e.g. tenant deduction exceeds held deposit), the entire transaction rolls back cleanly with zero orphaned expenses or status drift.
+  5. **Entitlement & Soft-Downgrade Continuity**: Enable `maintenance` starting on `STARTER` (`STARTER`, `PRO`, `BUSINESS`) via `EntitlementsService.assertFeature(ownerId, 'maintenance')` on mutations, while keeping list/detail reads accessible on `FREE` downgrade (ADR-013).
+- **Consequences**:
+  - Maintenance costs reconcile 1-to-1 with financial reports and tenant security deposits without double-entry mistakes or partial failures, and mid-lease inspections integrate seamlessly into the existing handover workflow.

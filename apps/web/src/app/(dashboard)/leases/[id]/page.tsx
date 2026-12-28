@@ -57,6 +57,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { LeaseInspectionsTab } from '@/features/inspections/lease-inspections-tab';
+import { EntityMaintenanceCard } from '@/features/maintenance/entity-maintenance-card';
 import { DeleteLeaseDialog } from '@/features/leases/delete-lease-dialog';
 import { EditLeaseDialog } from '@/features/leases/edit-lease-dialog';
 import {
@@ -954,6 +955,12 @@ export default function LeaseDetailPage() {
           <LeaseInspectionsTab lease={lease} />
         </TabsContent>
       </Tabs>
+
+      <EntityMaintenanceCard
+        propertyId={lease.propertyId}
+        unitId={lease.unitId}
+        leaseId={lease.id}
+      />
 
       <EditLeaseDialog
         open={editLeaseOpen}

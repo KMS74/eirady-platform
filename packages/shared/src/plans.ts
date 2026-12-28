@@ -161,7 +161,7 @@ export const PLANS: Record<PlanCode, PlanDefinition> = {
       leaseRenewals: true,
       contractTemplates: false,
       tenantPortal: false,
-      maintenance: false,
+      maintenance: true,
       utilities: false,
       whatsappReminders: false,
       emailReminders: true,

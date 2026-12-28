@@ -20,6 +20,7 @@ import {
   Sparkles,
   Users,
   Wallet,
+  Wrench,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslations } from 'next-intl';
@@ -55,6 +56,7 @@ interface NavItem {
     | 'tenants'
     | 'leases'
     | 'rentSchedules'
+    | 'maintenance'
     | 'payments'
     | 'expenses'
     | 'reports'
@@ -74,6 +76,7 @@ const CORE_NAV: readonly NavItem[] = [
   { href: '/tenants', labelKey: 'tenants', icon: Users },
   { href: '/leases', labelKey: 'leases', icon: FileSignature },
   { href: '/rent-schedules', labelKey: 'rentSchedules', icon: CalendarClock },
+  { href: '/maintenance', labelKey: 'maintenance', icon: Wrench },
 ];
 
 const FINANCE_NAV: readonly NavItem[] = [

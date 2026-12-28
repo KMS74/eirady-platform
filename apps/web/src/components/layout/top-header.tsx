@@ -47,6 +47,7 @@ function resolveNavKey(
   | 'tenants'
   | 'leases'
   | 'rentSchedules'
+  | 'maintenance'
   | 'payments'
   | 'expenses'
   | 'reports'
@@ -58,6 +59,7 @@ function resolveNavKey(
   if (pathname.startsWith('/tenants')) return 'tenants';
   if (pathname.startsWith('/leases')) return 'leases';
   if (pathname.startsWith('/rent-schedules')) return 'rentSchedules';
+  if (pathname.startsWith('/maintenance')) return 'maintenance';
   if (pathname.startsWith('/payments')) return 'payments';
   if (pathname.startsWith('/expenses')) return 'expenses';
   if (pathname.startsWith('/reports')) return 'reports';

@@ -5,12 +5,16 @@ import type {
   AuthErrorCode,
   ContactInquiryTopic,
   ContactPortfolioSize,
+  CostBearer,
   DepositTransactionType,
   ExpenseCategory,
   InspectionStatus,
   InspectionType,
   ItemCondition,
   LeaseStatus,
+  MaintenanceCategory,
+  MaintenancePriority,
+  MaintenanceStatus,
   NotificationType,
   PaymentMethod,
   PropertyStatus,
@@ -675,6 +679,11 @@ export interface DashboardSummaryDto {
   upcomingObligations: DashboardQueueScheduleDto[];
   recentPayments: DashboardRecentPaymentDto[];
   propertySummaries: PropertyFinancialRowDto[];
+  maintenanceSummary: {
+    openCount: number;
+    inProgressCount: number;
+    urgentCount: number;
+  };
 }
 
 export interface RentCollectionReportRowDto {
@@ -1174,6 +1183,8 @@ export interface InspectionComparisonRowDto {
   moveInPhotos: InspectionPhotoDto[];
   moveOutPhotos: InspectionPhotoDto[];
   worsened: boolean;
+  moveOutItemId: string | null;
+  linkedMaintenanceRequestId: string | null;
 }
 
 export interface InspectionComparisonResponseDto {
@@ -1212,12 +1223,88 @@ export interface LeaseInspectionsResponseDto {
   leaseId: string;
   moveIn: UnitInspectionSummaryDto | null;
   moveOut: UnitInspectionSummaryDto | null;
+  periodic: UnitInspectionSummaryDto[];
   canCompare: boolean;
   worsenedCount: number;
   previousUnitTemplate: PreviousUnitTemplateSummaryDto | null;
 }
 
 export interface DeleteInspectionResponseDto {
+  id: string;
+  deleted: true;
+}
+
+// =========================================================================
+// Phase 3 — Maintenance Tickets Contracts
+// =========================================================================
+
+export interface MaintenancePhotoDto {
+  id: string;
+  originalName: string;
+  mimeType: string;
+  sizeBytes: number;
+  downloadUrl: string;
+  createdAt: string;
+}
+
+export interface MaintenanceTimelineEntryDto {
+  id: string;
+  action: AuditAction;
+  reason: string | null;
+  beforeSnapshot: Record<string, unknown> | null;
+  afterSnapshot: Record<string, unknown> | null;
+  createdAt: string;
+}
+
+export interface MaintenanceRequestSummaryDto {
+  id: string;
+  propertyId: string;
+  propertyName: string;
+  unitId: string | null;
+  unitNumber: string | null;
+  leaseId: string | null;
+  tenantName: string | null;
+  sourceInspectionItemId: string | null;
+  title: string;
+  description: string | null;
+  category: MaintenanceCategory;
+  priority: MaintenancePriority;
+  status: MaintenanceStatus;
+  costBearer: CostBearer;
+  estimatedCost: string | null;
+  actualCost: string | null;
+  vendor: string | null;
+  reportedAt: string;
+  resolvedAt: string | null;
+  resolutionNotes: string | null;
+  expenseId: string | null;
+  expenseStatus: TransactionStatus | null;
+  depositTransactionId: string | null;
+  depositTransactionStatus: TransactionStatus | null;
+  photosCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MaintenanceRequestDetailDto
+  extends MaintenanceRequestSummaryDto {
+  leaseHeldDepositBalance: string | null;
+  leaseCurrency: SupportedCurrency;
+  photos: MaintenancePhotoDto[];
+  timeline: MaintenanceTimelineEntryDto[];
+}
+
+export interface MaintenanceListSummaryDto {
+  openCount: number;
+  inProgressCount: number;
+  urgentCount: number;
+  resolvedCount: number;
+  canceledCount: number;
+  totalActualCost: string;
+  currency: SupportedCurrency;
+}
+
+export interface DeleteMaintenanceResponseDto {
   id: string;
   deleted: true;
 }

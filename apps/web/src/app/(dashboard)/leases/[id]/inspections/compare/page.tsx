@@ -2,10 +2,14 @@
 
 import * as React from 'react';
 import {
+  CostBearer,
   DepositTransactionType,
   getInspectionItemLabel,
   getInspectionRoomLabel,
   InspectionStatus,
+  MaintenancePriority,
+  mapInspectionAreaToMaintenanceCategory,
+  type InspectionComparisonRowDto,
   type InspectionPhotoDto,
   type SupportedLocale,
 } from '@pms/shared';
@@ -16,10 +20,12 @@ import {
   ArrowRight,
   CheckCircle2,
   CreditCard,
+  ExternalLink,
   Gauge,
   KeyRound,
   Printer,
   ShieldAlert,
+  Wrench,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -36,6 +42,8 @@ import {
 import { useInspectionComparison } from '@/features/inspections/hooks';
 import { PrintableSignatureBlock } from '@/features/inspections/inspection-audit-dialogs';
 import { RecordDepositDialog } from '@/features/leases/lease-action-dialogs';
+import { useLeaseDetail } from '@/features/leases/hooks';
+import { CreateMaintenanceDialog } from '@/features/maintenance/create-maintenance-dialog';
 import { localizeApiError } from '@/lib/api/error-messages';
 import { cn, formatCairoDate, formatEgp } from '@/lib/utils';
 
@@ -47,11 +55,14 @@ export default function InspectionComparisonPage() {
   const tCommon = useTranslations('common');
 
   const comparisonQuery = useInspectionComparison(leaseId);
+  const leaseQuery = useLeaseDetail(leaseId);
   const data = comparisonQuery.data;
 
   const [lightboxPhoto, setLightboxPhoto] =
     React.useState<InspectionPhotoDto | null>(null);
   const [deductDialogOpen, setDeductDialogOpen] = React.useState(false);
+  const [maintenanceRow, setMaintenanceRow] =
+    React.useState<InspectionComparisonRowDto | null>(null);
 
   if (comparisonQuery.isLoading) {
     return (
@@ -428,6 +439,32 @@ export default function InspectionComparisonPage() {
                       <span>{t('worsenedItemBadge')}</span>
                     </Badge>
                   ) : null}
+                  {row.linkedMaintenanceRequestId ? (
+                    <Link
+                      href={`/maintenance/${row.linkedMaintenanceRequestId}`}
+                      className={cn(
+                        buttonVariants({ variant: 'outline', size: 'sm' }),
+                        'h-7 gap-1 px-2.5 text-[11px] print:hidden',
+                      )}
+                    >
+                      <Wrench className="size-3 text-brand" />
+                      <span>{t('viewLinkedMaintenanceCta')}</span>
+                      <ExternalLink className="size-3" />
+                    </Link>
+                  ) : row.worsened &&
+                    row.moveOutItemId &&
+                    leaseQuery.data ? (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 gap-1 px-2.5 text-[11px] print:hidden"
+                      onClick={() => setMaintenanceRow(row)}
+                    >
+                      <Wrench className="size-3 text-brand" />
+                      <span>{t('createMaintenanceFromDamageCta')}</span>
+                    </Button>
+                  ) : null}
                 </div>
               </div>
 
@@ -532,6 +569,27 @@ export default function InspectionComparisonPage() {
           defaultAmount={suggestedAmount > 0 ? suggestedAmount : 0}
           defaultReason={suggestedReason}
           sourceInspectionId={data.moveOut.id}
+        />
+      ) : null}
+
+      {maintenanceRow && leaseQuery.data ? (
+        <CreateMaintenanceDialog
+          open={Boolean(maintenanceRow)}
+          onOpenChange={(open) => {
+            if (!open) setMaintenanceRow(null);
+          }}
+          defaultPropertyId={leaseQuery.data.propertyId}
+          defaultUnitId={leaseQuery.data.unitId}
+          defaultLeaseId={leaseId}
+          sourceInspectionItemId={maintenanceRow.moveOutItemId ?? undefined}
+          defaultTitle={`${locale === 'ar' ? 'إصلاح' : 'Repair'} ${getInspectionItemLabel(maintenanceRow.areaKey, maintenanceRow.label, locale)} — ${data.unitNumber}`}
+          defaultDescription={maintenanceRow.moveOutNotes ?? ''}
+          defaultCategory={mapInspectionAreaToMaintenanceCategory(
+            maintenanceRow.areaKey,
+          )}
+          defaultPriority={MaintenancePriority.HIGH}
+          defaultCostBearer={CostBearer.TENANT}
+          defaultEstimatedCost={maintenanceRow.estimatedRepairCost ?? ''}
         />
       ) : null}
     </div>
