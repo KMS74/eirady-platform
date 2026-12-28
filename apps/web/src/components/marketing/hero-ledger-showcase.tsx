@@ -10,11 +10,13 @@ import {
   FileCheck2,
   Lock,
   ShieldCheck,
+  Smartphone,
   TrendingUp,
 } from 'lucide-react';
 import {
   AnimatePresence,
   motion,
+  useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
@@ -548,6 +550,7 @@ export function HeroLedgerShowcase({
   const isArabic = locale === 'ar';
   const hero = MARKETING_CONTENT[locale].hero;
   const DirectionalArrow = isArabic ? ArrowLeft : ArrowRight;
+  const reduceMotion = useReducedMotion() ?? false;
 
   const stages = STAGE_TABS[locale];
   const [activeStage, setActiveStage] =
@@ -576,10 +579,14 @@ export function HeroLedgerShowcase({
 
   const uiCopy = isArabic
     ? {
+        mobileBadge: 'قريباً',
+        mobileHighlight: 'تطبيق إيرادي للموبايل على iOS وأندرويد',
         exploreLabel: 'كيف يعمل إيرادي؟',
         facts: ['تجربة Pro مجانية 14 يوماً', 'بدون بطاقة بنكية', 'مجاني حتى 3 وحدات'],
       }
     : {
+        mobileBadge: 'Coming soon',
+        mobileHighlight: 'Eirady mobile app for iOS & Android',
         exploreLabel: 'See how it works',
         facts: ['14-day free Pro trial', 'No credit card required', 'Free up to 3 units'],
       };
@@ -605,6 +612,30 @@ export function HeroLedgerShowcase({
         {/* Start Column: Focused Value Proposition */}
         <div className="min-w-0 space-y-6 lg:col-span-5">
           <MotionReveal immediate y={16} duration={0.55} className="space-y-4">
+            <a
+              href="#mobile-app"
+              className="group inline-flex max-w-full items-center gap-2 rounded-full border border-brand/25 bg-brand/[0.06] py-1.5 pe-3 ps-2 text-xs font-medium text-foreground transition-colors hover:border-brand/45 hover:bg-brand/[0.11] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring dark:border-emerald-400/25 dark:bg-emerald-500/10 dark:hover:border-emerald-400/45 dark:hover:bg-emerald-500/15"
+            >
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-brand-foreground dark:bg-emerald-400 dark:text-[#062019]">
+                <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
+                  {!reduceMotion ? (
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-75" />
+                  ) : null}
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-current" />
+                </span>
+                <span>{uiCopy.mobileBadge}</span>
+              </span>
+              <Smartphone
+                className="h-3.5 w-3.5 shrink-0 text-brand dark:text-emerald-300"
+                aria-hidden="true"
+              />
+              <span className="truncate">{uiCopy.mobileHighlight}</span>
+              <DirectionalArrow
+                className="h-3.5 w-3.5 shrink-0 text-brand transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 dark:text-emerald-300"
+                aria-hidden="true"
+              />
+            </a>
+
             <h1
               className={cn(
                 'font-display font-bold tracking-tight text-foreground',
