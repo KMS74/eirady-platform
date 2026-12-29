@@ -462,5 +462,83 @@ describe('Phase 3 Financial Domain — Payments, Allocations, Concurrency, Rever
       .get(`/api/v1/expenses/${exp1.body.id}`)
       .set('Authorization', authB)
       .expect(404);
+
+    // 9. Shareable public payment receipt links, privacy scoping, reversal & revocation
+    // Cross-owner IDOR block on share & revoke
+    await request(server)
+      .post(`/api/v1/payments/${manualPay.body.id}/receipt-share`)
+      .set('Authorization', authB)
+      .send({})
+      .expect(404);
+
+    await request(server)
+      .delete(`/api/v1/payments/${manualPay.body.id}/receipt-share`)
+      .set('Authorization', authB)
+      .expect(404);
+
+    // Generate share link for a POSTED payment
+    const sharedPay = await request(server)
+      .post(`/api/v1/payments/${fifoRace1.body.id}/receipt-share`)
+      .set('Authorization', authA)
+      .send({ expiresInDays: 90 })
+      .expect(200);
+
+    expect(sharedPay.body.receiptShareToken).toBeTruthy();
+    expect(sharedPay.body.receiptSharedAt).toBeTruthy();
+    expect(sharedPay.body.hasActiveReceiptShareLink).toBe(true);
+
+    // Calling again without regenerate reuses the active token idempotently
+    const reusedShare = await request(server)
+      .post(`/api/v1/payments/${fifoRace1.body.id}/receipt-share`)
+      .set('Authorization', authA)
+      .send({})
+      .expect(200);
+    expect(reusedShare.body.receiptShareToken).toBe(
+      sharedPay.body.receiptShareToken,
+    );
+
+    // Zero-login public view returns strictly receipt-scoped fields
+    const publicReceipt = await request(server)
+      .get(`/api/v1/public/receipts/${sharedPay.body.receiptShareToken}`)
+      .expect(200);
+    expect(publicReceipt.body.status).toBe('POSTED');
+    expect(publicReceipt.body.amount).toBe('3000.00');
+    expect(publicReceipt.body.receiptNumber).toMatch(/^RCP-[A-F0-9]{8}$/);
+    expect(publicReceipt.body.tenantPhone).toBeUndefined();
+    expect(publicReceipt.body.leaseId).toBeUndefined();
+    expect(publicReceipt.body.ownerId).toBeUndefined();
+
+    // Reverse the shared payment -> new share attempts return 409, existing public link shows REVERSED
+    await request(server)
+      .post(`/api/v1/payments/${fifoRace1.body.id}/reverse`)
+      .set('Authorization', authA)
+      .send({ reason: 'إلغاء بعد المشاركة للتأكد من الختم' })
+      .expect(200);
+
+    await request(server)
+      .post(`/api/v1/payments/${fifoRace1.body.id}/receipt-share`)
+      .set('Authorization', authA)
+      .send({})
+      .expect(409);
+
+    const publicReversed = await request(server)
+      .get(`/api/v1/public/receipts/${sharedPay.body.receiptShareToken}`)
+      .expect(200);
+    expect(publicReversed.body.status).toBe('REVERSED');
+    expect(publicReversed.body.reversalReason).toBe(
+      'إلغاء بعد المشاركة للتأكد من الختم',
+    );
+
+    // Revoking the share link causes the public endpoint to return 404
+    const revoked = await request(server)
+      .delete(`/api/v1/payments/${fifoRace1.body.id}/receipt-share`)
+      .set('Authorization', authA)
+      .expect(200);
+    expect(revoked.body.receiptShareToken).toBeNull();
+    expect(revoked.body.hasActiveReceiptShareLink).toBe(false);
+
+    await request(server)
+      .get(`/api/v1/public/receipts/${sharedPay.body.receiptShareToken}`)
+      .expect(404);
   });
 });

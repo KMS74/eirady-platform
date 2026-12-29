@@ -828,6 +828,43 @@
       "poweredByEirady": "مدعوم بواسطة إيرادي (Eirady) — لإدارة الإيجارات",
       "reversedStamp": "ملغي",
       "reversedAtLabel": "تاريخ الإلغاء"
+    },
+    "share": {
+      "dialogTitle": "مشاركة إيصال الدفع",
+      "dialogDescription": "ابعت رابط الإيصال الرسمي على واتساب عشان المستأجر يفتحه ويطبعه أو يحفظه PDF من غير ما يحتاج يسجّل دخول.",
+      "generating": "جاري تجهيز رابط الإيصال...",
+      "linkActive": "رابط الإيصال جاهز ومفعّل",
+      "lastSharedAt": "آخر إرسال: {date}",
+      "sharedOnShort": "تم الإرسال: {date}",
+      "sharedBadge": "تم إرسال الإيصال",
+      "expiresAt": "صالح حتى {date}",
+      "copyLink": "نسخ الرابط",
+      "copiedLinkToast": "تم نسخ رابط الإيصال",
+      "copyFailed": "تعذر النسخ إلى الحافظة",
+      "previewPublic": "معاينة الإيصال",
+      "privacyNote": "الرابط يعرض بيانات الإيصال ده فقط (المبلغ والشهور المدفوعة)، بدون إظهار أي بيانات مالية أخرى من حسابك.",
+      "regenerateLink": "إصدار رابط جديد",
+      "revokeLink": "إلغاء الرابط",
+      "generateLink": "إنشاء رابط الإيصال",
+      "generatedToast": "تم تجهيز رابط الإيصال للمشاركة",
+      "regeneratedToast": "تم إصدار رابط جديد وإلغاء الرابط القديم",
+      "revokedToast": "تم إلغاء رابط مشاركة الإيصال",
+      "noLinkTitle": "لا يوجد رابط مشاركة نشط حالياً",
+      "expiredTitle": "انتهت صلاحية رابط الإيصال",
+      "noLinkDesc": "أنشئ رابطاً جديداً لمشاركة الإيصال مع المستأجر على واتساب.",
+      "reversedBlockedTitle": "الدفعة ملغية — لا يمكن مشاركتها كإيصال ساري",
+      "reversedBlockedDesc": "إذا كنت شاركت رابط الإيصال قبل الإلغاء، سيظهر للمستأجر بوضوح أن الدفعة ملغية، أو يمكنك إلغاء الرابط نهائياً من هنا.",
+      "manageReversedLink": "إلغاء رابط الإيصال"
+    },
+    "recordedSuccess": {
+      "title": "تم تسجيل الدفعة بنجاح",
+      "subtitle": "تم إصدار الإيصال رقم {receiptNo} وحفظه في سجلّك المالي.",
+      "monthsCovered": "{count, plural, one {غطّت شهر واحد} two {غطّت شهرين} few {غطّت # شهور} other {غطّت # شهر}}",
+      "savedAsCreditOnly": "حُفظت بالكامل كرصيد مقدّم",
+      "shareWhatsAppCta": "إرسال الإيصال على واتساب",
+      "viewReceiptCta": "عرض / طباعة الإيصال",
+      "recordAnother": "تسجيل دفعة أخرى",
+      "done": "تم"
     }
   },
   "expenses": {

@@ -537,6 +537,8 @@ export interface PaymentDto {
   referenceNumber: string | null;
   notes: string | null;
   receiptAttachmentId: string | null;
+  receiptSharedAt: string | null;
+  hasActiveReceiptShareLink: boolean;
   status: TransactionStatus;
   reversedAt: string | null;
   reversalReason: string | null;
@@ -552,8 +554,44 @@ export interface PaymentDetailDto extends PaymentDto {
   showPoweredByBranding: boolean;
   propertyAddress: string;
   propertyCity: string;
+  receiptShareToken: string | null;
+  receiptShareTokenExpiresAt: string | null;
   receiptAttachment: AttachmentDto | null;
   allocations: PaymentAllocationItemDto[];
+}
+
+export interface PublicPaymentReceiptAllocationDto {
+  periodStart: string;
+  periodEnd: string;
+  dueDate: string;
+  scheduleAmountDue: string;
+  allocatedAmount: string;
+}
+
+export interface PublicPaymentReceiptDto {
+  receiptNumber: string;
+  status: TransactionStatus;
+  reversedAt: string | null;
+  reversalReason: string | null;
+  amount: string;
+  allocatedAmount: string;
+  unallocatedAmount: string;
+  currency: SupportedCurrency;
+  paymentDate: string;
+  paymentMethod: PaymentMethod;
+  referenceNumber: string | null;
+  notes: string | null;
+  tenantName: string;
+  propertyName: string;
+  propertyAddress: string;
+  propertyCity: string;
+  unitNumber: string;
+  landlordName: string;
+  landlordBusinessName: string | null;
+  landlordPhone: string | null;
+  showPoweredByBranding: boolean;
+  allocations: PublicPaymentReceiptAllocationDto[];
+  expiresAt: string | null;
 }
 
 export interface ExpenseDto {

@@ -10,6 +10,7 @@ import type {
 import {
   CheckCircle2,
   Coins,
+  MessageCircle,
   Plus,
   Printer,
   RotateCcw,
@@ -379,17 +380,42 @@ export default function PaymentsPage() {
                       >
                         {payment.tenantName}
                       </Link>
-                      <div className="mt-1">
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         {isReversed ? (
                           <Badge variant="destructive">
                             <XCircle className="h-3 w-3" />
                             <span>{tPay('statuses.REVERSED')}</span>
                           </Badge>
                         ) : (
-                          <Badge variant="positive">
-                            <CheckCircle2 className="h-3 w-3" />
-                            <span>{tPay('statuses.POSTED')}</span>
-                          </Badge>
+                          <>
+                            <Badge variant="positive">
+                              <CheckCircle2 className="h-3 w-3" />
+                              <span>{tPay('statuses.POSTED')}</span>
+                            </Badge>
+                            {payment.receiptSharedAt ? (
+                              <Tooltip>
+                                <TooltipTrigger
+                                  render={
+                                    <Badge
+                                      variant="neutral"
+                                      className="border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                                    />
+                                  }
+                                >
+                                  <MessageCircle className="h-3 w-3" />
+                                  <span>{tPay('share.sharedBadge')}</span>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  {tPay('share.lastSharedAt', {
+                                    date: formatCairoDate(
+                                      payment.receiptSharedAt.slice(0, 10),
+                                      locale,
+                                    ),
+                                  })}
+                                </TooltipContent>
+                              </Tooltip>
+                            ) : null}
+                          </>
                         )}
                       </div>
                     </TableCell>

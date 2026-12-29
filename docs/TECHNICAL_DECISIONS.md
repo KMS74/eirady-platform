@@ -298,3 +298,17 @@ This document captures significant architectural and domain modeling decisions f
   3. Preserve native Node ESM runtime compatibility in `apps/api` by rewriting emitted `dist/**/*.js` and `dist/**/*.d.ts` imports at build time via `tsc-alias -p tsconfig.build.json` (zero runtime overhead in Docker/Render/Vercel Serverless), using a lightweight Node 22+ `module.register` dev hook (`apps/api/scripts/register-dist-alias.mjs`) for `nest start --watch`, and configuring `resolve.alias` in `apps/api/vitest.shared.ts` for unit and E2E tests.
 - **Consequences**:
   - Clean, consistent `@/*` and `@eirady/shared` imports across both apps with zero production ESM loader overhead.
+
+---
+
+## ADR-024: Privacy-Scoped Shareable Payment Receipts & Post-Payment WhatsApp Sharing
+
+- **Status**: Accepted
+- **Context**: In Egypt, rent confirmations are exchanged predominantly over WhatsApp. Plain-text `wa.me` summaries lacked a verifiable downloadable receipt, omitted covered rent months/advance balance details, allowed accidental sharing of reversed payments, and required landlords to navigate away from the payment dialog to share a receipt.
+- **Decision**:
+  1. **Zero-Login Shareable Receipt Links (`POST /payments/:id/receipt-share`, `DELETE /payments/:id/receipt-share`, `GET /public/receipts/:token`)**: Store an optional 32-byte `base64url` `receiptShareToken`, `receiptShareTokenExpiresAt` (default 90 days, configurable `1..365`), and `receiptSharedAt` on `Payment`. Repeating `POST` reuses an active unexpired token idempotently while refreshing `receiptSharedAt`, unless `regenerate: true` is passed.
+  2. **Strict Privacy Scoping**: `GET /public/receipts/:token` (rate-limited at 30 req/min, `404` on invalid/revoked, `410` on expired) returns `PublicPaymentReceiptDto` containing only this payment's amount, covered months, advance credit, landlord branding, and property/unit info — never exposing tenant phone/email, internal IDs, or unrelated lease/deposit balances. `/receipt` and `/handover` are excluded in `robots.ts` and carry `noindex, nofollow` metadata.
+  3. **Reversed Payment Safeguards**: Creating new share links for `REVERSED` payments is rejected with `409 Conflict`. Previously shared links remain visibly stamped with a prominent red `REVERSED / ملغي` banner and reversal reason until explicitly revoked by the landlord.
+  4. **Post-Payment 1-Click Share Flow**: `RecordPaymentDialog` transitions into a confirmation screen upon save and pre-generates the share link in the background so landlords can tap **Send Receipt on WhatsApp** directly from `/dashboard`, `/payments`, or `/rent-schedules` with zero popup-blocker friction.
+- **Consequences**:
+  - Landlords share verifiable, printable bilingual receipts in one tap at zero messaging cost while preserving a clean upgrade path for automated Meta WhatsApp Cloud API delivery on Pro/Business tiers.

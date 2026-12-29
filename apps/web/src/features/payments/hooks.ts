@@ -128,3 +128,43 @@ export function useReversePayment() {
     onSuccess: invalidate,
   });
 }
+
+export function useCreateReceiptShareLink() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      paymentId,
+      expiresInDays,
+      regenerate,
+    }: {
+      paymentId: string;
+      expiresInDays?: number;
+      regenerate?: boolean;
+    }) =>
+      apiFetch<PaymentDetailDto>(`/payments/${paymentId}/receipt-share`, {
+        method: 'POST',
+        body: {
+          ...(expiresInDays !== undefined ? { expiresInDays } : {}),
+          ...(regenerate !== undefined ? { regenerate } : {}),
+        },
+      }),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(['payments', 'detail', updated.id], updated);
+      void queryClient.invalidateQueries({ queryKey: ['payments'] });
+    },
+  });
+}
+
+export function useRevokeReceiptShareLink() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (paymentId: string) =>
+      apiFetch<PaymentDetailDto>(`/payments/${paymentId}/receipt-share`, {
+        method: 'DELETE',
+      }),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(['payments', 'detail', updated.id], updated);
+      void queryClient.invalidateQueries({ queryKey: ['payments'] });
+    },
+  });
+}
