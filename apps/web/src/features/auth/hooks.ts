@@ -14,6 +14,7 @@ import type {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api/client';
 import { setClientLocaleCookie } from '@/lib/utils';
+import { applyLocalizedZodErrorMap } from '@/lib/validations/zod-error-map';
 
 export const AUTH_QUERY_KEY = ['auth', 'me'] as const;
 
@@ -72,6 +73,7 @@ export function useLogin() {
     },
     onSuccess: (user) => {
       setClientLocaleCookie(user.preferredLanguage);
+      applyLocalizedZodErrorMap(user.preferredLanguage);
       queryClient.setQueryData(AUTH_QUERY_KEY, user);
     },
   });
@@ -95,6 +97,7 @@ export function useRegister() {
       }),
     onSuccess: (res) => {
       setClientLocaleCookie(res.user.preferredLanguage);
+      applyLocalizedZodErrorMap(res.user.preferredLanguage);
     },
   });
 }
@@ -105,6 +108,7 @@ export function useVerifyEmail() {
     mutationFn: async (token: string) => verifyEmailTokenDeduped(token),
     onSuccess: (res) => {
       setClientLocaleCookie(res.user.preferredLanguage);
+      applyLocalizedZodErrorMap(res.user.preferredLanguage);
       queryClient.setQueryData(AUTH_QUERY_KEY, res.user);
       void queryClient.invalidateQueries({ queryKey: ONBOARDING_QUERY_KEY });
     },
@@ -155,6 +159,7 @@ export function useUpdateProfile() {
       }),
     onSuccess: (updated) => {
       setClientLocaleCookie(updated.preferredLanguage);
+      applyLocalizedZodErrorMap(updated.preferredLanguage);
       queryClient.setQueryData(AUTH_QUERY_KEY, updated);
       void queryClient.invalidateQueries({ queryKey: ONBOARDING_QUERY_KEY });
     },

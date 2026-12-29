@@ -95,11 +95,6 @@ export function SettingsForms() {
         preferredLanguage: values.preferredLanguage,
       });
       applyLocalizedZodErrorMap(values.preferredLanguage);
-      if (typeof document !== 'undefined') {
-        document.documentElement.lang = values.preferredLanguage;
-        document.documentElement.dir =
-          values.preferredLanguage === 'ar' ? 'rtl' : 'ltr';
-      }
       toast.success(tSettings('profileSaved'));
       router.refresh();
     } catch (error) {

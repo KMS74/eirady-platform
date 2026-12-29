@@ -23,10 +23,6 @@ export function LocaleSwitcher({
     const nextLocale: SupportedLocale = locale === 'ar' ? 'en' : 'ar';
     setClientLocaleCookie(nextLocale);
     applyLocalizedZodErrorMap(nextLocale);
-    if (typeof document !== 'undefined') {
-      document.documentElement.lang = nextLocale;
-      document.documentElement.dir = nextLocale === 'ar' ? 'rtl' : 'ltr';
-    }
     onLocaleSelected?.(nextLocale);
     startTransition(() => {
       router.refresh();
