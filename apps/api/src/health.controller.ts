@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { SkipThrottle, Throttle } from '@nestjs/throttler';
+import { SkipThrottle, Throttle } from './common/throttler/index.js';
 import { Redis as IORedis } from 'ioredis';
 import { Public } from './common/decorators/public.decorator.js';
 import type { EnvConfig } from './config/env.config.js';

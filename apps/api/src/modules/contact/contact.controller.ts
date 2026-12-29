@@ -7,7 +7,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
+import { Throttle } from '@/common/throttler/index.js';
 import type { CreateContactInquiryResponseDto } from '@eirady/shared';
 import type { AppRequest } from '@/common/types/http.types.js';
 import { Public } from '@/common/decorators/public.decorator.js';

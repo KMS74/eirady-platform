@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiExcludeController } from '@nestjs/swagger';
-import { SkipThrottle } from '@nestjs/throttler';
+import { SkipThrottle } from '@/common/throttler/index.js';
 import { Public } from '@/common/decorators/public.decorator.js';
 import type { EnvConfig } from '@/config/env.config.js';
 import { AccountService } from '@/modules/account/account.service.js';

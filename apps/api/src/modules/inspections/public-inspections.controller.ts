@@ -9,7 +9,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
+import { Throttle } from '@/common/throttler/index.js';
 import type { PublicInspectionViewDto } from '@eirady/shared';
 import type { AppRequest } from '@/common/types/http.types.js';
 import { Public } from '@/common/decorators/public.decorator.js';
