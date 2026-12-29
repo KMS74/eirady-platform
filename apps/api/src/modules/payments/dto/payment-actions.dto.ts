@@ -23,11 +23,11 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
-import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator';
+import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator.js';
 import {
   ALLOCATION_STRATEGIES,
   ManualAllocationInputDto,
-} from './create-payment.dto';
+} from './create-payment.dto.js';
 
 export class AllocatePaymentCreditDto {
   @ApiPropertyOptional({ enum: ALLOCATION_STRATEGIES, default: 'FIFO' })

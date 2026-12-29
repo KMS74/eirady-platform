@@ -4,8 +4,8 @@ import type {
   RentEscalationType,
   RentRoundingMode,
 } from '@pms/shared';
-import Decimal from 'decimal.js';
-import type { MonthlyScheduleSpec } from '../../rent-schedules/domain/rent-schedule-engine';
+import { Decimal } from 'decimal.js';
+import type { MonthlyScheduleSpec } from '../../rent-schedules/domain/rent-schedule-engine.js';
 
 export interface LeaseActivityDeps {
   /** Payments of any status (POSTED or REVERSED) linked to this lease */

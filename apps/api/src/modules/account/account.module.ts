@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { AttachmentsModule } from '../attachments/attachments.module';
-import { AccountController } from './account.controller';
-import { AccountDeletionGuard } from './account-deletion.guard';
-import { AccountService } from './account.service';
+import { AttachmentsModule } from '../attachments/attachments.module.js';
+import { AccountController } from './account.controller.js';
+import { AccountDeletionGuard } from './account-deletion.guard.js';
+import { AccountService } from './account.service.js';
 
 @Module({
   imports: [AttachmentsModule],

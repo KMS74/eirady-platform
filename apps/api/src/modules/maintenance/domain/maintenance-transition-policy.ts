@@ -4,7 +4,7 @@ import {
   type CostBearer as CostBearerValue,
   type MaintenanceStatus as MaintenanceStatusValue,
 } from '@pms/shared';
-import Decimal from 'decimal.js';
+import { Decimal } from 'decimal.js';
 
 export type MaintenancePolicyResult =
   | { allowed: true }

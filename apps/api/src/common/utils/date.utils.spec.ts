@@ -3,7 +3,7 @@ import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from './date.utils';
+} from './date.utils.js';
 
 describe('date.utils', () => {
   it('computes Cairo calendar date accurately across UTC midnight boundary', () => {

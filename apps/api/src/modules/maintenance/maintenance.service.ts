@@ -27,26 +27,26 @@ import {
   type TransactionStatus,
 } from '@pms/shared';
 import { AuditAction, Prisma } from '@prisma/client';
-import Decimal from 'decimal.js';
+import { Decimal } from 'decimal.js';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils';
-import { toMoneyString } from '../../common/utils/decimal.utils';
-import { PrismaService } from '../../database/prisma.service';
-import { AttachmentsService } from '../attachments/attachments.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { EntitlementsService } from '../billing/entitlements.service';
-import { ExpensesService } from '../expenses/expenses.service';
-import { calculateDepositSummary } from '../leases/domain/deposit-calculator';
-import { LeasesService } from '../leases/leases.service';
+} from '../../common/utils/date.utils.js';
+import { toMoneyString } from '../../common/utils/decimal.utils.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { AttachmentsService } from '../attachments/attachments.service.js';
+import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '../billing/entitlements.service.js';
+import { ExpensesService } from '../expenses/expenses.service.js';
+import { calculateDepositSummary } from '../leases/domain/deposit-calculator.js';
+import { LeasesService } from '../leases/leases.service.js';
 import {
   evaluateMaintenanceDelete,
   evaluateMaintenanceMutation,
   evaluateMaintenanceResolution,
   evaluateMaintenanceStatusTransition,
-} from './domain/maintenance-transition-policy';
+} from './domain/maintenance-transition-policy.js';
 import type {
   AttachMaintenancePhotoDto,
   CreateMaintenanceDto,
@@ -54,7 +54,7 @@ import type {
   ResolveMaintenanceDto,
   TransitionMaintenanceStatusDto,
   UpdateMaintenanceDto,
-} from './dto/maintenance.dto';
+} from './dto/maintenance.dto.js';
 
 interface MaintenancePhotoRow {
   id: string;

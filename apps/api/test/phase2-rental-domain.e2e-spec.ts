@@ -1,12 +1,13 @@
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { type NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import request from 'supertest';
-import type { App } from 'supertest/types';
-import { AppModule } from '../src/app.module';
-import { configureNestApp } from '../src/app.setup';
-import { PrismaService } from '../src/database/prisma.service';
-import { MockMailTransport } from '../src/modules/mail/transports/mock-mail.transport';
-import { cleanDatabase } from './helpers/clean-database';
+import type { App } from 'supertest/types.js';
+import { AppModule } from '../src/app.module.js';
+import { configureNestApp } from '../src/app.setup.js';
+import { PrismaService } from '../src/database/prisma.service.js';
+import { MockMailTransport } from '../src/modules/mail/transports/mock-mail.transport.js';
+import { cleanDatabase } from './helpers/clean-database.js';
 
 function extractAccessToken(
   setCookieHeader: string[] | string | undefined,
@@ -48,7 +49,7 @@ describe('Phase 2 Rental Domain — Leases, Attachments, Schedules, Amendments &
       imports: [AppModule],
     }).compile();
 
-    app = moduleFixture.createNestApplication();
+    app = moduleFixture.createNestApplication<NestNodeApplication>(new NodeAdapter());
     configureNestApp(app, { enableSwagger: false });
     await app.init();
 

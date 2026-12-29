@@ -16,27 +16,27 @@ import {
   type TransactionStatus,
 } from '@pms/shared';
 import { AuditAction, Prisma } from '@prisma/client';
-import Decimal from 'decimal.js';
+import { Decimal } from 'decimal.js';
 import {
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils';
-import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils';
-import { PrismaService } from '../../database/prisma.service';
-import { AttachmentsService } from '../attachments/attachments.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { EntitlementsService } from '../billing/entitlements.service';
+} from '../../common/utils/date.utils.js';
+import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { AttachmentsService } from '../attachments/attachments.service.js';
+import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '../billing/entitlements.service.js';
 import {
   computeFifoAllocationPlan,
   computeManualAllocationPlan,
   type AllocatableScheduleState,
-} from './domain/payment-allocation-engine';
-import type { CreatePaymentDto } from './dto/create-payment.dto';
+} from './domain/payment-allocation-engine.js';
+import type { CreatePaymentDto } from './dto/create-payment.dto.js';
 import type {
   AllocatePaymentCreditDto,
   ListPaymentsQueryDto,
   ReversePaymentDto,
-} from './dto/payment-actions.dto';
+} from './dto/payment-actions.dto.js';
 
 interface PaymentRecordForMapping {
   id: string;

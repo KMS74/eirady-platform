@@ -7,8 +7,8 @@ import {
   type UnitOccupancyStatus as UnitOccupancyStatusType,
 } from '@pms/shared';
 import type { Decimal } from '@prisma/client/runtime/library';
-import { toIsoDateString } from '../../../common/utils/date.utils';
-import { toMoneyString } from '../../../common/utils/decimal.utils';
+import { toIsoDateString } from '../../../common/utils/date.utils.js';
+import { toMoneyString } from '../../../common/utils/decimal.utils.js';
 
 export interface LeaseCandidateForOccupancy {
   id: string;

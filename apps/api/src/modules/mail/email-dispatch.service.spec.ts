@@ -1,25 +1,26 @@
+import { vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
-import { PrismaService } from '../../database/prisma.service';
-import { EmailDispatchService } from './email-dispatch.service';
-import { MailService } from './mail.service';
+import { PrismaService } from '../../database/prisma.service.js';
+import { EmailDispatchService } from './email-dispatch.service.js';
+import { MailService } from './mail.service.js';
 
 describe('EmailDispatchService', () => {
   const mockPrisma = {
     emailDispatch: {
-      create: jest.fn(),
-      deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
+      create: vi.fn(),
+      deleteMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
   };
 
   const mockMailService = {
-    sendBillingLifecycleEmail: jest
+    sendBillingLifecycleEmail: vi
       .fn()
       .mockResolvedValue({ messageId: 'msg-1' }),
   };
 
   const mockConfig = {
-    get: jest.fn((key: string) => {
+    get: vi.fn((key: string) => {
       if (key === 'NODE_ENV') return 'test';
       if (key === 'ENABLE_NOTIFICATIONS_WORKER') return false;
       return undefined;
@@ -29,7 +30,7 @@ describe('EmailDispatchService', () => {
   let service: EmailDispatchService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     service = new EmailDispatchService(
       mockPrisma as unknown as PrismaService,
       mockMailService as unknown as MailService,

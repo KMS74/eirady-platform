@@ -20,12 +20,12 @@ import type {
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator';
-import { CreateUnitDto } from './dto/create-unit.dto';
-import { DuplicateUnitDto } from './dto/duplicate-unit.dto';
-import { ListUnitsQueryDto } from './dto/list-units-query.dto';
-import { UpdateUnitDto } from './dto/update-unit.dto';
-import { UnitsService } from './units.service';
+} from '../../common/decorators/current-user.decorator.js';
+import { CreateUnitDto } from './dto/create-unit.dto.js';
+import { DuplicateUnitDto } from './dto/duplicate-unit.dto.js';
+import { ListUnitsQueryDto } from './dto/list-units-query.dto.js';
+import { UpdateUnitDto } from './dto/update-unit.dto.js';
+import { UnitsService } from './units.service.js';
 
 @ApiTags('Units')
 @Controller('units')

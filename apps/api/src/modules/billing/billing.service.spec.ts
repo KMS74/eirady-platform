@@ -1,3 +1,4 @@
+import { type Mock, vi } from 'vitest';
 import {
   BadGatewayException,
   ConflictException,
@@ -10,7 +11,7 @@ import {
   SubscriptionStatus,
 } from '@pms/shared';
 import { Prisma } from '@prisma/client';
-import { BillingService } from './billing.service';
+import { BillingService } from './billing.service.js';
 
 describe('BillingService — Pending Checkout Lifecycle & Duplicate Prevention', () => {
   const ownerId = '11111111-1111-4111-8111-111111111111';
@@ -77,61 +78,61 @@ describe('BillingService — Pending Checkout Lifecycle & Duplicate Prevention',
   }
 
   let prisma: {
-    user: { findUnique: jest.Mock };
-    subscription: { findUnique: jest.Mock; update: jest.Mock };
+    user: { findUnique: Mock };
+    subscription: { findUnique: Mock; update: Mock };
     billingInvoice: {
-      findFirst: jest.Mock;
-      findUnique: jest.Mock;
-      findMany: jest.Mock;
-      create: jest.Mock;
-      update: jest.Mock;
-      updateMany: jest.Mock;
+      findFirst: Mock;
+      findUnique: Mock;
+      findMany: Mock;
+      create: Mock;
+      update: Mock;
+      updateMany: Mock;
     };
     billingWebhookEvent: {
-      findUnique: jest.Mock;
-      upsert: jest.Mock;
-      update: jest.Mock;
-      create: jest.Mock;
+      findUnique: Mock;
+      upsert: Mock;
+      update: Mock;
+      create: Mock;
     };
-    notification: { create: jest.Mock };
-    $transaction: jest.Mock;
+    notification: { create: Mock };
+    $transaction: Mock;
   };
   let entitlements: {
-    getRuntimeConfig: jest.Mock;
-    ensureSubscriptionRecord: jest.Mock;
+    getRuntimeConfig: Mock;
+    ensureSubscriptionRecord: Mock;
   };
-  let auditLogs: { record: jest.Mock };
-  let emailDispatch: { dispatchLifecycleEmailOnce: jest.Mock };
+  let auditLogs: { record: Mock };
+  let emailDispatch: { dispatchLifecycleEmailOnce: Mock };
   let provider: {
     name: 'paymob';
-    createCheckout: jest.Mock;
-    parseWebhook: jest.Mock;
+    createCheckout: Mock;
+    parseWebhook: Mock;
   };
   let service: BillingService;
 
   beforeEach(() => {
     prisma = {
-      user: { findUnique: jest.fn().mockResolvedValue(mockUser) },
+      user: { findUnique: vi.fn().mockResolvedValue(mockUser) },
       subscription: {
-        findUnique: jest.fn().mockResolvedValue(mockFreeSub),
-        update: jest.fn().mockResolvedValue(mockFreeSub),
+        findUnique: vi.fn().mockResolvedValue(mockFreeSub),
+        update: vi.fn().mockResolvedValue(mockFreeSub),
       },
       billingInvoice: {
-        findFirst: jest.fn().mockResolvedValue(null),
-        findUnique: jest.fn().mockResolvedValue({ periodEnd: futureDate }),
-        findMany: jest.fn().mockResolvedValue([]),
-        create: jest.fn(),
-        update: jest.fn(),
-        updateMany: jest.fn().mockResolvedValue({ count: 0 }),
+        findFirst: vi.fn().mockResolvedValue(null),
+        findUnique: vi.fn().mockResolvedValue({ periodEnd: futureDate }),
+        findMany: vi.fn().mockResolvedValue([]),
+        create: vi.fn(),
+        update: vi.fn(),
+        updateMany: vi.fn().mockResolvedValue({ count: 0 }),
       },
       billingWebhookEvent: {
-        findUnique: jest.fn().mockResolvedValue(null),
-        upsert: jest.fn().mockResolvedValue({ id: 'evt-1' }),
-        update: jest.fn().mockResolvedValue({ id: 'evt-1' }),
-        create: jest.fn().mockResolvedValue({ id: 'evt-bad' }),
+        findUnique: vi.fn().mockResolvedValue(null),
+        upsert: vi.fn().mockResolvedValue({ id: 'evt-1' }),
+        update: vi.fn().mockResolvedValue({ id: 'evt-1' }),
+        create: vi.fn().mockResolvedValue({ id: 'evt-bad' }),
       },
-      notification: { create: jest.fn().mockResolvedValue({ id: 'notif-1' }) },
-      $transaction: jest.fn(async (arg: unknown) => {
+      notification: { create: vi.fn().mockResolvedValue({ id: 'notif-1' }) },
+      $transaction: vi.fn(async (arg: unknown) => {
         if (typeof arg === 'function') {
           return (arg as (tx: typeof prisma) => Promise<unknown>)(prisma);
         }
@@ -140,30 +141,30 @@ describe('BillingService — Pending Checkout Lifecycle & Duplicate Prevention',
     };
 
     entitlements = {
-      getRuntimeConfig: jest.fn().mockReturnValue({
+      getRuntimeConfig: vi.fn().mockReturnValue({
         billingMode: 'sandbox',
         checkoutEnabled: true,
         trialDays: 14,
       }),
-      ensureSubscriptionRecord: jest.fn().mockResolvedValue(mockFreeSub),
+      ensureSubscriptionRecord: vi.fn().mockResolvedValue(mockFreeSub),
     };
 
-    auditLogs = { record: jest.fn().mockResolvedValue(undefined) };
+    auditLogs = { record: vi.fn().mockResolvedValue(undefined) };
     emailDispatch = {
-      dispatchLifecycleEmailOnce: jest.fn().mockResolvedValue(undefined),
+      dispatchLifecycleEmailOnce: vi.fn().mockResolvedValue(undefined),
     };
     provider = {
       name: 'paymob',
-      createCheckout: jest.fn().mockResolvedValue({
+      createCheckout: vi.fn().mockResolvedValue({
         provider: 'paymob',
         checkoutUrl: 'https://accept.paymob.com/unifiedcheckout/?clientSecret=cs_new',
         providerOrderId: 'ORD-NEW',
       }),
-      parseWebhook: jest.fn(),
+      parseWebhook: vi.fn(),
     };
 
     const configService = {
-      get: jest.fn((key: string) =>
+      get: vi.fn((key: string) =>
         key === 'CHECKOUT_SESSION_TTL_MINUTES' ? 30 : undefined,
       ),
     };

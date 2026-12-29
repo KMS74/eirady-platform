@@ -25,11 +25,11 @@ import type {
 } from '@pms/shared';
 import { AuditAction, type Attachment, type Prisma } from '@prisma/client';
 import { createHash, randomUUID } from 'crypto';
-import type { EnvConfig } from '../../config/env.config';
-import { PrismaService } from '../../database/prisma.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { EntitlementsService } from '../billing/entitlements.service';
-import { validateAttachmentBuffer } from './domain/file-validator';
+import type { EnvConfig } from '../../config/env.config.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '../billing/entitlements.service.js';
+import { validateAttachmentBuffer } from './domain/file-validator.js';
 
 export interface UploadedBufferFile {
   originalname: string;

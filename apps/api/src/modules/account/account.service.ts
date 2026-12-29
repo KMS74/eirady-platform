@@ -13,23 +13,17 @@ import {
   type SupportedLocale,
 } from '@pms/shared';
 import { AuditAction } from '@prisma/client';
-import type { Archiver } from 'archiver';
+import archiver, { type Archiver } from 'archiver';
 import * as argon2 from 'argon2';
-
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const createArchive = require('archiver') as (
-  format: 'zip',
-  options?: { zlib?: { level?: number } },
-) => Archiver;
 import { createHash } from 'crypto';
 import { PassThrough } from 'node:stream';
-import type { Response } from 'express';
-import { PrismaService } from '../../database/prisma.service';
-import { AttachmentsService } from '../attachments/attachments.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { MailService } from '../mail/mail.service';
-import { formatCsvRow } from './csv-serializer';
-import type { RequestAccountDeletionDto } from './dto/request-deletion.dto';
+import type { AppResponse } from '../../common/types/http.types.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { AttachmentsService } from '../attachments/attachments.service.js';
+import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
+import { MailService } from '../mail/mail.service.js';
+import { formatCsvRow } from './csv-serializer.js';
+import type { RequestAccountDeletionDto } from './dto/request-deletion.dto.js';
 
 export const ACCOUNT_DELETION_GRACE_DAYS = 14;
 const EXPORT_CURSOR_BATCH_SIZE = 500;
@@ -95,7 +89,7 @@ export class AccountService {
     }
   }
 
-  async streamFullExportZip(ownerId: string, res: Response): Promise<void> {
+  async streamFullExportZip(ownerId: string, res: AppResponse): Promise<void> {
     const dateStamp = new Date().toISOString().slice(0, 10);
     res.setHeader('Content-Type', 'application/zip');
     res.setHeader(
@@ -103,7 +97,7 @@ export class AccountService {
       `attachment; filename="eirady-account-export-${dateStamp}.zip"`,
     );
 
-    const archive = createArchive('zip', { zlib: { level: 6 } });
+    const archive = archiver('zip', { zlib: { level: 6 } });
     const finished = new Promise<void>((resolve, reject) => {
       res.on('close', () => resolve());
       res.on('finish', () => resolve());

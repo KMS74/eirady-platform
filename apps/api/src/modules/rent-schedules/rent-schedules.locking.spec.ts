@@ -1,8 +1,9 @@
+import { vi } from 'vitest';
 import { ConflictException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import type { PrismaService } from '../../database/prisma.service';
-import type { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { RentSchedulesService } from './rent-schedules.service';
+import type { PrismaService } from '../../database/prisma.service.js';
+import type { AuditLogsService } from '../audit-logs/audit-logs.service.js';
+import { RentSchedulesService } from './rent-schedules.service.js';
 
 describe('RentSchedulesService — Row-Level Locking (C2)', () => {
   const ownerId = '11111111-1111-4111-8111-111111111111';
@@ -13,7 +14,7 @@ describe('RentSchedulesService — Row-Level Locking (C2)', () => {
     const callOrder: string[] = [];
 
     const tx = {
-      $queryRaw: jest.fn(async (strings: TemplateStringsArray) => {
+      $queryRaw: vi.fn(async (strings: TemplateStringsArray) => {
         const sql = strings.join(' ');
         if (sql.includes('FROM "leases"')) {
           callOrder.push('lock:lease');
@@ -23,7 +24,7 @@ describe('RentSchedulesService — Row-Level Locking (C2)', () => {
         return [{ id: leaseId }];
       }),
       rentSchedule: {
-        findFirst: jest
+        findFirst: vi
           .fn()
           .mockImplementationOnce(async () => {
             callOrder.push('lookup:schedule');
@@ -45,18 +46,18 @@ describe('RentSchedulesService — Row-Level Locking (C2)', () => {
               ],
             };
           }),
-        update: jest.fn(),
+        update: vi.fn(),
       },
     };
 
     const prisma = {
-      $transaction: jest.fn(async (cb: (client: typeof tx) => unknown) =>
+      $transaction: vi.fn(async (cb: (client: typeof tx) => unknown) =>
         cb(tx),
       ),
     } as unknown as PrismaService;
 
     const auditLogs = {
-      record: jest.fn(),
+      record: vi.fn(),
     } as unknown as AuditLogsService;
 
     const service = new RentSchedulesService(prisma, auditLogs);

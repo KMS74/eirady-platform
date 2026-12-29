@@ -2,7 +2,7 @@ import { ItemCondition } from '@pms/shared';
 import {
   buildInspectionComparison,
   computeMeterDelta,
-} from './inspection-comparison';
+} from './inspection-comparison.js';
 
 describe('inspection-comparison', () => {
   it('computes utility meter deltas and flags negative readings cleanly', () => {

@@ -1,12 +1,13 @@
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { type NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import request from 'supertest';
-import type { App } from 'supertest/types';
-import { AppModule } from '../src/app.module';
-import { configureNestApp } from '../src/app.setup';
-import { PrismaService } from '../src/database/prisma.service';
-import { MockMailTransport } from '../src/modules/mail/transports/mock-mail.transport';
-import { cleanDatabase } from './helpers/clean-database';
+import type { App } from 'supertest/types.js';
+import { AppModule } from '../src/app.module.js';
+import { configureNestApp } from '../src/app.setup.js';
+import { PrismaService } from '../src/database/prisma.service.js';
+import { MockMailTransport } from '../src/modules/mail/transports/mock-mail.transport.js';
+import { cleanDatabase } from './helpers/clean-database.js';
 
 // Minimal valid 1x1 PNG buffer (magic bytes: 89 50 4E 47 0D 0A 1A 0A)
 const VALID_PNG_BUFFER = Buffer.from(
@@ -80,7 +81,7 @@ describe('Phase 9 Maintenance Tickets & Milestone 2F Periodic Inspections (e2e)'
       imports: [AppModule],
     }).compile();
 
-    app = moduleFixture.createNestApplication();
+    app = moduleFixture.createNestApplication<NestNodeApplication>(new NodeAdapter());
     configureNestApp(app, { enableSwagger: false });
     await app.init();
 

@@ -1,4 +1,4 @@
-import { calculateDepositSummary } from './deposit-calculator';
+import { calculateDepositSummary } from './deposit-calculator.js';
 
 describe('calculateDepositSummary', () => {
   it('computes collected, deducted, refunded, and held deposit balances while ignoring reversed transactions', () => {

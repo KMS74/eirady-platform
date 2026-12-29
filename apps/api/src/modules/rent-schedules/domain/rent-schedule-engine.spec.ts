@@ -1,7 +1,7 @@
 import {
   buildMonthlyScheduleSpecs,
   deriveRentScheduleFinancialState,
-} from './rent-schedule-engine';
+} from './rent-schedule-engine.js';
 
 describe('rent-schedule-engine', () => {
   it('clamps month-end dueDay=31 across 30-day months, non-leap Feb 28, and leap-year Feb 29 without day drift', () => {

@@ -13,7 +13,7 @@ import {
   Max,
   Min,
 } from 'class-validator';
-import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator';
+import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator.js';
 
 export class ListRentSchedulesQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })

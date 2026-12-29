@@ -19,13 +19,13 @@ import type {
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator';
+} from '../../common/decorators/current-user.decorator.js';
 import {
   CreateExpenseDto,
   ListExpensesQueryDto,
   ReverseExpenseDto,
-} from './dto/expense.dto';
-import { ExpensesService } from './expenses.service';
+} from './dto/expense.dto.js';
+import { ExpensesService } from './expenses.service.js';
 
 @ApiTags('Expenses')
 @Controller('expenses')

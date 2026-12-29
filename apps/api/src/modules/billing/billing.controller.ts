@@ -23,17 +23,17 @@ import type {
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator';
-import { Public } from '../../common/decorators/public.decorator';
-import { BillingService } from './billing.service';
-import { CreateCheckoutDto } from './dto/create-checkout.dto';
-import { MockCompleteCheckoutDto } from './dto/mock-complete.dto';
+} from '../../common/decorators/current-user.decorator.js';
+import { Public } from '../../common/decorators/public.decorator.js';
+import { BillingService } from './billing.service.js';
+import { CreateCheckoutDto } from './dto/create-checkout.dto.js';
+import { MockCompleteCheckoutDto } from './dto/mock-complete.dto.js';
 import {
   CreateTrialExtensionRequestDto,
   DecideTrialExtensionDto,
-} from './dto/trial-extension.dto';
-import { EntitlementsService } from './entitlements.service';
-import { TrialExtensionsService } from './trial-extensions.service';
+} from './dto/trial-extension.dto.js';
+import { EntitlementsService } from './entitlements.service.js';
+import { TrialExtensionsService } from './trial-extensions.service.js';
 
 @ApiTags('Billing & Subscriptions')
 @Controller('billing')

@@ -1,7 +1,7 @@
 import {
   evaluateUnitDeletionEligibility,
   type UnitDeletionDependencies,
-} from './unit-deletion';
+} from './unit-deletion.js';
 
 function makeDeps(
   overrides: Partial<UnitDeletionDependencies> = {},

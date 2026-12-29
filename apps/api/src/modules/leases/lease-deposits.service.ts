@@ -5,17 +5,17 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { AuditAction, Prisma } from '@prisma/client';
-import Decimal from 'decimal.js';
-import { parseIsoDateToUtcMidnight } from '../../common/utils/date.utils';
-import { ZERO_DECIMAL } from '../../common/utils/decimal.utils';
-import { PrismaService } from '../../database/prisma.service';
-import { AttachmentsService } from '../attachments/attachments.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { calculateDepositSummary } from './domain/deposit-calculator';
+import { Decimal } from 'decimal.js';
+import { parseIsoDateToUtcMidnight } from '../../common/utils/date.utils.js';
+import { ZERO_DECIMAL } from '../../common/utils/decimal.utils.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { AttachmentsService } from '../attachments/attachments.service.js';
+import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
+import { calculateDepositSummary } from './domain/deposit-calculator.js';
 import type {
   CreateDepositTransactionDto,
   ReverseDepositTransactionDto,
-} from './dto/lease-actions.dto';
+} from './dto/lease-actions.dto.js';
 
 /**
  * Focused service owning the Lease security deposit ledger with row-level

@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
-import { AccountModule } from '../account/account.module';
-import { BillingModule } from '../billing/billing.module';
-import { InternalCronController } from './internal-cron.controller';
-import { NotificationsController } from './notifications.controller';
-import { NotificationsService } from './notifications.service';
-import { NotificationsWorkerService } from './notifications-worker.service';
+import { AccountModule } from '../account/account.module.js';
+import { BillingModule } from '../billing/billing.module.js';
+import { InternalCronController } from './internal-cron.controller.js';
+import { NotificationsController } from './notifications.controller.js';
+import { NotificationsService } from './notifications.service.js';
+import { NotificationsWorkerService } from './notifications-worker.service.js';
 
 @Module({
   imports: [AccountModule, BillingModule],

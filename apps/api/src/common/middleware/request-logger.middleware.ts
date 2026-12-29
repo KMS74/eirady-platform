@@ -1,6 +1,10 @@
 import { Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import type { NextFunction, Request, Response } from 'express';
+import type {
+  AppNextFunction,
+  AppRequest,
+  AppResponse,
+} from '../types/http.types.js';
 
 const httpLogger = new Logger('HTTP');
 
@@ -10,9 +14,9 @@ export function createRequestLoggerMiddleware(options?: {
   const silent = options?.silent ?? false;
 
   return function requestLoggerMiddleware(
-    req: Request,
-    res: Response,
-    next: NextFunction,
+    req: AppRequest,
+    res: AppResponse,
+    next: AppNextFunction,
   ): void {
     const incomingId = req.headers['x-request-id'];
     const requestId =

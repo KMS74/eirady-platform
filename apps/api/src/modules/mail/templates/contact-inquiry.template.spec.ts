@@ -2,7 +2,7 @@ import { ContactInquiryTopic, ContactPortfolioSize } from '@pms/shared';
 import {
   buildContactConfirmationEmail,
   buildContactOwnerNotificationEmail,
-} from './contact-inquiry.template';
+} from './contact-inquiry.template.js';
 
 describe('contact-inquiry email templates', () => {
   it('escapes HTML payloads in owner notification emails', () => {

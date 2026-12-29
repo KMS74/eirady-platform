@@ -7,11 +7,11 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { DEFAULT_TIMEZONE } from '@pms/shared';
 import { Queue, Worker } from 'bullmq';
-import IORedis from 'ioredis';
-import type { EnvConfig } from '../../config/env.config';
-import { AccountService } from '../account/account.service';
-import { BillingService } from '../billing/billing.service';
-import { NotificationsService } from './notifications.service';
+import { Redis as IORedis } from 'ioredis';
+import type { EnvConfig } from '../../config/env.config.js';
+import { AccountService } from '../account/account.service.js';
+import { BillingService } from '../billing/billing.service.js';
+import { NotificationsService } from './notifications.service.js';
 
 const NOTIFICATIONS_QUEUE_NAME = 'pms-daily-notifications';
 const DAILY_SCAN_JOB_NAME = 'daily-rent-schedule-alerts';

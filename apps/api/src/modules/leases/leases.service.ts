@@ -26,26 +26,26 @@ import {
   type TransactionStatus,
 } from '@pms/shared';
 import { AuditAction, Prisma } from '@prisma/client';
-import Decimal from 'decimal.js';
+import { Decimal } from 'decimal.js';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils';
-import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils';
-import { PrismaService } from '../../database/prisma.service';
-import { AttachmentsService } from '../attachments/attachments.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { EntitlementsService } from '../billing/entitlements.service';
+} from '../../common/utils/date.utils.js';
+import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { AttachmentsService } from '../attachments/attachments.service.js';
+import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '../billing/entitlements.service.js';
 import {
   buildMonthlyScheduleSpecs,
-} from '../rent-schedules/domain/rent-schedule-engine';
+} from '../rent-schedules/domain/rent-schedule-engine.js';
 import {
   RentSchedulesService,
   type ScheduleRecordWithRelations,
-} from '../rent-schedules/rent-schedules.service';
-import { calculateDepositSummary } from './domain/deposit-calculator';
-import { LeaseDepositsService } from './lease-deposits.service';
+} from '../rent-schedules/rent-schedules.service.js';
+import { calculateDepositSummary } from './domain/deposit-calculator.js';
+import { LeaseDepositsService } from './lease-deposits.service.js';
 import {
   classifyLeaseUpdate,
   evaluateLeaseDeletion,
@@ -53,8 +53,8 @@ import {
   resolveLeaseEditMode,
   type LeaseActivityDeps,
   type LeaseChangeSet,
-} from './domain/lease-mutation-policy';
-import type { CreateLeaseDto } from './dto/create-lease.dto';
+} from './domain/lease-mutation-policy.js';
+import type { CreateLeaseDto } from './dto/create-lease.dto.js';
 import type {
   AmendLeaseRentDto,
   CreateDepositTransactionDto,
@@ -63,7 +63,7 @@ import type {
   ReverseDepositTransactionDto,
   TerminateLeaseDto,
   UpdateLeaseDto,
-} from './dto/lease-actions.dto';
+} from './dto/lease-actions.dto.js';
 
 interface LeaseForListMapping {
   id: string;

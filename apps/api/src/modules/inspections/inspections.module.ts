@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { AttachmentsModule } from '../attachments/attachments.module';
-import { InspectionsController } from './inspections.controller';
-import { InspectionsService } from './inspections.service';
-import { PublicInspectionsController } from './public-inspections.controller';
+import { AttachmentsModule } from '../attachments/attachments.module.js';
+import { InspectionsController } from './inspections.controller.js';
+import { InspectionsService } from './inspections.service.js';
+import { PublicInspectionsController } from './public-inspections.controller.js';
 
 @Module({
   imports: [AttachmentsModule],

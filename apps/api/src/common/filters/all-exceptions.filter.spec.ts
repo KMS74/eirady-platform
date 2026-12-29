@@ -1,5 +1,6 @@
+import { vi } from 'vitest';
 import { ArgumentsHost, NotFoundException } from '@nestjs/common';
-import { AllExceptionsFilter } from './all-exceptions.filter';
+import { AllExceptionsFilter } from './all-exceptions.filter.js';
 
 describe('AllExceptionsFilter', () => {
   function createHttpHost(options: {
@@ -7,11 +8,11 @@ describe('AllExceptionsFilter', () => {
     originalUrl?: string;
     headersSent?: boolean;
   }) {
-    const json = jest.fn();
-    const status = jest.fn().mockReturnValue({ json });
+    const json = vi.fn();
+    const status = vi.fn().mockReturnValue({ json });
     const response = {
       headersSent: options.headersSent ?? false,
-      getHeader: jest.fn().mockReturnValue('req-123'),
+      getHeader: vi.fn().mockReturnValue('req-123'),
       status,
     };
     const request = {

@@ -3,7 +3,7 @@ import {
   ContactPortfolioSize,
   type SupportedLocale,
 } from '@pms/shared';
-import { escapeHtml, renderBrandedEmailShell } from './email-layout';
+import { escapeHtml, renderBrandedEmailShell } from './email-layout.js';
 
 export interface RenderedEmailTemplate {
   subject: string;

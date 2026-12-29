@@ -1,11 +1,11 @@
-import { buildMonthlyScheduleSpecs } from '../../rent-schedules/domain/rent-schedule-engine';
+import { buildMonthlyScheduleSpecs } from '../../rent-schedules/domain/rent-schedule-engine.js';
 import {
   classifyLeaseUpdate,
   evaluateLeaseDeletion,
   planEndDateExtension,
   resolveLeaseEditMode,
   type LeaseActivityDeps,
-} from './lease-mutation-policy';
+} from './lease-mutation-policy.js';
 
 function makeDeps(
   overrides: Partial<LeaseActivityDeps> = {},

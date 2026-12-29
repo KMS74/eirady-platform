@@ -12,10 +12,10 @@ import {
   SUPPORTED_LOCALES,
   type SupportedLocale,
 } from '@pms/shared';
-import type { Request } from 'express';
-import type { AuthenticatedRequest } from '../../../common/decorators/current-user.decorator';
-import { IS_PUBLIC_KEY } from '../../../common/decorators/public.decorator';
-import type { EnvConfig } from '../../../config/env.config';
+import type { AppRequest } from '../../../common/types/http.types.js';
+import type { AuthenticatedRequest } from '../../../common/decorators/current-user.decorator.js';
+import { IS_PUBLIC_KEY } from '../../../common/decorators/public.decorator.js';
+import type { EnvConfig } from '../../../config/env.config.js';
 
 export interface JwtAccessPayload {
   sub: string;
@@ -73,7 +73,7 @@ export class JwtAuthGuard implements CanActivate {
     }
   }
 
-  private extractAccessToken(request: Request): string | null {
+  private extractAccessToken(request: AppRequest): string | null {
     const cookieToken: unknown =
       request.cookies?.[AUTH_COOKIE_NAMES.ACCESS_TOKEN];
     if (typeof cookieToken === 'string' && cookieToken.length > 0) {

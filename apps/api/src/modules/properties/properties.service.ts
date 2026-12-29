@@ -16,19 +16,19 @@ import { AuditAction, Prisma } from '@prisma/client';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
-} from '../../common/utils/date.utils';
-import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils';
-import { PrismaService } from '../../database/prisma.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { EntitlementsService } from '../billing/entitlements.service';
+} from '../../common/utils/date.utils.js';
+import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '../billing/entitlements.service.js';
 import {
   deriveUnitOccupancy,
   type LeaseCandidateForOccupancy,
-} from '../units/domain/unit-occupancy';
-import { UnitsService } from '../units/units.service';
-import type { CreatePropertyDto } from './dto/create-property.dto';
-import type { ListPropertiesQueryDto } from './dto/list-properties-query.dto';
-import type { UpdatePropertyDto } from './dto/update-property.dto';
+} from '../units/domain/unit-occupancy.js';
+import { UnitsService } from '../units/units.service.js';
+import type { CreatePropertyDto } from './dto/create-property.dto.js';
+import type { ListPropertiesQueryDto } from './dto/list-properties-query.dto.js';
+import type { UpdatePropertyDto } from './dto/update-property.dto.js';
 
 interface PropertyWithUnitsForRollup {
   id: string;

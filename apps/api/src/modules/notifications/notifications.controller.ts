@@ -31,8 +31,8 @@ import {
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator';
-import { NotificationsService } from './notifications.service';
+} from '../../common/decorators/current-user.decorator.js';
+import { NotificationsService } from './notifications.service.js';
 
 class ListNotificationsQueryDto {
   @ApiPropertyOptional()

@@ -14,14 +14,17 @@ import {
   type AccountDeletionStatusDto,
   AUTH_COOKIE_NAMES,
 } from '@pms/shared';
-import type { Request, Response } from 'express';
-import { AllowPendingDeletion } from '../../common/decorators/allow-pending-deletion.decorator';
+import type {
+  AppRequest,
+  AppResponse,
+} from '../../common/types/http.types.js';
+import { AllowPendingDeletion } from '../../common/decorators/allow-pending-deletion.decorator.js';
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator';
-import { AccountService } from './account.service';
-import { RequestAccountDeletionDto } from './dto/request-deletion.dto';
+} from '../../common/decorators/current-user.decorator.js';
+import { AccountService } from './account.service.js';
+import { RequestAccountDeletionDto } from './dto/request-deletion.dto.js';
 
 @ApiTags('Account')
 @Controller('account')
@@ -37,7 +40,7 @@ export class AccountController {
   })
   async exportData(
     @CurrentUser() user: AuthenticatedUser,
-    @Res() res: Response,
+    @Res() res: AppResponse,
   ): Promise<void> {
     await this.accountService.streamFullExportZip(user.userId, res);
   }
@@ -51,7 +54,7 @@ export class AccountController {
   async requestDeletion(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: RequestAccountDeletionDto,
-    @Req() req: Request,
+    @Req() req: AppRequest,
   ): Promise<AccountDeletionStatusDto> {
     const rawRefresh: unknown =
       req.cookies?.[AUTH_COOKIE_NAMES.REFRESH_TOKEN];
@@ -70,7 +73,7 @@ export class AccountController {
   })
   async cancelDeletion(
     @CurrentUser() user: AuthenticatedUser,
-    @Req() req: Request,
+    @Req() req: AppRequest,
   ): Promise<AccountDeletionStatusDto> {
     return this.accountService.cancelDeletion(user.userId, {
       ipAddress: req.ip,

@@ -3,7 +3,7 @@ import type {
   LeaseStatus,
   RentScheduleSnapshotDto,
 } from '@pms/shared';
-import Decimal from 'decimal.js';
+import { Decimal } from 'decimal.js';
 
 export interface CurrentRentScheduleState {
   dueDateIso: string;

@@ -5,9 +5,9 @@ import {
   type SupportedLocale,
 } from '@pms/shared';
 import { randomBytes } from 'crypto';
-import { PrismaService } from '../../database/prisma.service';
-import { MailService } from '../mail/mail.service';
-import type { CreateContactInquiryDto } from './dto/create-contact-inquiry.dto';
+import { PrismaService } from '../../database/prisma.service.js';
+import { MailService } from '../mail/mail.service.js';
+import type { CreateContactInquiryDto } from './dto/create-contact-inquiry.dto.js';
 
 export interface ContactSubmissionMeta {
   ipAddress?: string;

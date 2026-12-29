@@ -17,18 +17,18 @@ import type {
   PropertyProfitabilityReportDto,
   RentCollectionReportDto,
 } from '@pms/shared';
-import type { Response } from 'express';
+import type { AppResponse as Response } from '../../common/types/http.types.js';
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator';
-import { RequiresFeature } from '../../common/decorators/requires-feature.decorator';
+} from '../../common/decorators/current-user.decorator.js';
+import { RequiresFeature } from '../../common/decorators/requires-feature.decorator.js';
 import {
   ExportReportQueryDto,
   ReportFilterQueryDto,
   VALID_REPORT_TYPES,
-} from './dto/reports-query.dto';
-import { ReportsService } from './reports.service';
+} from './dto/reports-query.dto.js';
+import { ReportsService } from './reports.service.js';
 
 @ApiTags('Reports')
 @Controller('reports')

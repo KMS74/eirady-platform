@@ -1,4 +1,4 @@
-import { validateEnv } from './env.config';
+import { validateEnv } from './env.config.js';
 
 const BASE_PROD_ENV: Record<string, string> = {
   NODE_ENV: 'production',

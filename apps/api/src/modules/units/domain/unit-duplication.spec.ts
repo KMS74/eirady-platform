@@ -2,7 +2,7 @@ import {
   normalizeDuplicateUnitCopies,
   normalizeDuplicateUnitNumbers,
   normalizeFloorValue,
-} from './unit-duplication';
+} from './unit-duplication.js';
 
 describe('normalizeFloorValue', () => {
   it('trims valid strings and collapses empty or nullish values to null', () => {

@@ -19,14 +19,14 @@ import type {
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator';
-import { CreatePaymentDto } from './dto/create-payment.dto';
+} from '../../common/decorators/current-user.decorator.js';
+import { CreatePaymentDto } from './dto/create-payment.dto.js';
 import {
   AllocatePaymentCreditDto,
   ListPaymentsQueryDto,
   ReversePaymentDto,
-} from './dto/payment-actions.dto';
-import { PaymentsService } from './payments.service';
+} from './dto/payment-actions.dto.js';
+import { PaymentsService } from './payments.service.js';
 
 @ApiTags('Payments')
 @Controller('payments')

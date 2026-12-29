@@ -1,4 +1,4 @@
-import { buildPasswordChangedEmail } from './password-changed.template';
+import { buildPasswordChangedEmail } from './password-changed.template.js';
 
 describe('buildPasswordChangedEmail', () => {
   it('renders Arabic RTL notice for password reset', () => {

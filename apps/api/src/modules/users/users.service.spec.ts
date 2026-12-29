@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { NotFoundException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import {
@@ -6,30 +7,30 @@ import {
   TransactionStatus,
   UnitAdministrativeStatus,
 } from '@prisma/client';
-import { PrismaService } from '../../database/prisma.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { MailService } from '../mail/mail.service';
-import { UsersService } from './users.service';
+import { PrismaService } from '../../database/prisma.service.js';
+import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
+import { MailService } from '../mail/mail.service.js';
+import { UsersService } from './users.service.js';
 
 describe('UsersService.getOnboardingStatus', () => {
   const userId = 'owner-1';
 
   async function createService() {
     const prisma = {
-      user: { findUnique: jest.fn() },
-      property: { count: jest.fn() },
-      unit: { count: jest.fn() },
-      tenant: { count: jest.fn() },
-      lease: { count: jest.fn() },
-      payment: { count: jest.fn() },
+      user: { findUnique: vi.fn() },
+      property: { count: vi.fn() },
+      unit: { count: vi.fn() },
+      tenant: { count: vi.fn() },
+      lease: { count: vi.fn() },
+      payment: { count: vi.fn() },
     };
 
     const moduleRef = await Test.createTestingModule({
       providers: [
         UsersService,
         { provide: PrismaService, useValue: prisma },
-        { provide: AuditLogsService, useValue: { record: jest.fn() } },
-        { provide: MailService, useValue: { sendPasswordChangedEmail: jest.fn() } },
+        { provide: AuditLogsService, useValue: { record: vi.fn() } },
+        { provide: MailService, useValue: { sendPasswordChangedEmail: vi.fn() } },
       ],
     }).compile();
 

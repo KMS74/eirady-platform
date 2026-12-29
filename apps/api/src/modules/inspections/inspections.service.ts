@@ -31,21 +31,21 @@ import {
 } from '@pms/shared';
 import { AuditAction, Prisma, TransactionStatus } from '@prisma/client';
 import { randomBytes } from 'crypto';
-import Decimal from 'decimal.js';
+import { Decimal } from 'decimal.js';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils';
-import { PrismaService } from '../../database/prisma.service';
-import { AttachmentsService } from '../attachments/attachments.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { EntitlementsService } from '../billing/entitlements.service';
-import { calculateDepositSummary } from '../leases/domain/deposit-calculator';
+} from '../../common/utils/date.utils.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { AttachmentsService } from '../attachments/attachments.service.js';
+import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '../billing/entitlements.service.js';
+import { calculateDepositSummary } from '../leases/domain/deposit-calculator.js';
 import {
   buildInspectionComparison,
   type ComparableInspectionSnapshot,
-} from './domain/inspection-comparison';
+} from './domain/inspection-comparison.js';
 import {
   evaluateInspectionAddendum,
   evaluateInspectionCreation,
@@ -55,7 +55,7 @@ import {
   evaluateInspectionReopen,
   evaluateInspectionShare,
   parseSignaturePngDataUrl,
-} from './domain/inspection-mutation-policy';
+} from './domain/inspection-mutation-policy.js';
 import type {
   AcknowledgeInspectionDto,
   AttachInspectionPhotoDto,
@@ -65,7 +65,7 @@ import type {
   ReopenInspectionDto,
   UpdateInspectionDto,
   UpsertInspectionItemsDto,
-} from './dto/inspection.dto';
+} from './dto/inspection.dto.js';
 
 interface AttachmentRow {
   id: string;

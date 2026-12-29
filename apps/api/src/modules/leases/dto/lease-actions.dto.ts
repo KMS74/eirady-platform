@@ -25,7 +25,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator';
+import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator.js';
 
 export class UpdateLeaseDto {
   @ApiPropertyOptional({ format: 'uuid', description: 'Editable only while DRAFT' })

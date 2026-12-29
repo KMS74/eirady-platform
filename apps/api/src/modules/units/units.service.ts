@@ -17,24 +17,24 @@ import { AuditAction, Prisma } from '@prisma/client';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
-} from '../../common/utils/date.utils';
-import { PrismaService } from '../../database/prisma.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { EntitlementsService } from '../billing/entitlements.service';
+} from '../../common/utils/date.utils.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '../billing/entitlements.service.js';
 import {
   deriveUnitOccupancy,
   toUnitLeaseBriefDto,
   type LeaseCandidateForOccupancy,
-} from './domain/unit-occupancy';
-import { evaluateUnitDeletionEligibility } from './domain/unit-deletion';
+} from './domain/unit-occupancy.js';
+import { evaluateUnitDeletionEligibility } from './domain/unit-deletion.js';
 import {
   normalizeDuplicateUnitCopies,
   normalizeFloorValue,
-} from './domain/unit-duplication';
-import type { CreateUnitDto } from './dto/create-unit.dto';
-import type { DuplicateUnitDto } from './dto/duplicate-unit.dto';
-import type { ListUnitsQueryDto } from './dto/list-units-query.dto';
-import type { UpdateUnitDto } from './dto/update-unit.dto';
+} from './domain/unit-duplication.js';
+import type { CreateUnitDto } from './dto/create-unit.dto.js';
+import type { DuplicateUnitDto } from './dto/duplicate-unit.dto.js';
+import type { ListUnitsQueryDto } from './dto/list-units-query.dto.js';
+import type { UpdateUnitDto } from './dto/update-unit.dto.js';
 
 interface UnitWithRelations {
   id: string;

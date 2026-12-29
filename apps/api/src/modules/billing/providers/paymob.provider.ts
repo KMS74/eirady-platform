@@ -4,17 +4,17 @@ import {
   Logger,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { EnvConfig } from '../../../config/env.config';
+import type { EnvConfig } from '../../../config/env.config.js';
 import {
   extractPaymobTransactionObject,
   verifyPaymobTransactionHmac,
-} from '../domain/paymob-hmac';
+} from '../domain/paymob-hmac.js';
 import type {
   BillingProvider,
   CreateCheckoutInput,
   CreateCheckoutResult,
   ParsedBillingWebhook,
-} from './billing-provider.interface';
+} from './billing-provider.interface.js';
 
 interface PaymobIntentionResponse {
   id?: string | number;

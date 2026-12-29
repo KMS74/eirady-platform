@@ -27,18 +27,18 @@ import {
 } from '@pms/shared';
 import type { Subscription, TrialExtensionRequest } from '@prisma/client';
 import { createHash, randomBytes, randomInt } from 'crypto';
-import { PrismaService } from '../../database/prisma.service';
-import { MailService } from '../mail/mail.service';
+import { PrismaService } from '../../database/prisma.service.js';
+import { MailService } from '../mail/mail.service.js';
 import {
   resolveEffectivePlan,
   resolveEffectiveStatus,
   type SubscriptionStateSnapshot,
-} from './domain/subscription-state';
+} from './domain/subscription-state.js';
 import type {
   CreateTrialExtensionRequestDto,
   DecideTrialExtensionDto,
-} from './dto/trial-extension.dto';
-import { EntitlementsService } from './entitlements.service';
+} from './dto/trial-extension.dto.js';
+import { EntitlementsService } from './entitlements.service.js';
 
 @Injectable()
 export class TrialExtensionsService {
