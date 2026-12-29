@@ -432,9 +432,6 @@ export function UserGuideDocument({
             <ShieldCheck className="h-4 w-4 text-brand" />
             <span>{content.footerNote}</span>
           </div>
-          <span className="font-mono" dir="ltr">
-            eirady.eg
-          </span>
         </footer>
       </main>
     </div>
