@@ -32,10 +32,12 @@ const prisma = new PrismaClient();
 const LEGACY_DEMO_EMAILS = [
   'ahmed.mansour@eirady.eg',
   'sara.elshafei@eirady.eg',
+  'karim.hassan@eirady.eg',
+  'nadia.farouk@eirady.eg',
 ];
 
-const DEMO_PRIMARY_EMAIL = 'karim.hassan@eirady.eg';
-const DEMO_SECONDARY_EMAIL = 'nadia.farouk@eirady.eg';
+const DEMO_ARABIC_EMAIL = 'omar.elmasry@eirady.eg';
+const DEMO_ENGLISH_EMAIL = 'salma.nassar@eirady.eg';
 const DEMO_PASSWORD = 'Password#2026';
 
 function utcDate(isoDate: string): Date {
@@ -174,7 +176,7 @@ async function main(): Promise<void> {
     throw new Error('Refusing to run development seed in production environment');
   }
 
-  // Remove old legacy demo accounts so only the two practical accounts exist
+  // Remove previous demo accounts so only the two fresh accounts exist
   await removeLegacyAccounts();
 
   const passwordHash = await argon2.hash(DEMO_PASSWORD, {
@@ -182,56 +184,56 @@ async function main(): Promise<void> {
   });
   const verifiedAt = new Date();
 
-  // 1. Upsert Account 1 (Cairo Residential & Mixed-Use — Active PRO)
-  const karimOwner = await prisma.user.upsert({
-    where: { email: DEMO_PRIMARY_EMAIL },
+  // 1. Account 1 — Arabic RTL (عمر المصري — PRO Active)
+  const omarOwner = await prisma.user.upsert({
+    where: { email: DEMO_ARABIC_EMAIL },
     update: {
       emailVerifiedAt: verifiedAt,
-      fullName: 'Karim Hassan',
-      businessName: 'Karim Residential Properties',
+      fullName: 'عمر المصري',
+      businessName: 'المصري لإدارة العقارات',
       phone: '+201002345678',
-      preferredLanguage: 'en',
+      preferredLanguage: 'ar',
       timezone: 'Africa/Cairo',
       passwordHash,
     },
     create: {
-      email: DEMO_PRIMARY_EMAIL,
+      email: DEMO_ARABIC_EMAIL,
       emailVerifiedAt: verifiedAt,
       passwordHash,
-      fullName: 'Karim Hassan',
-      businessName: 'Karim Residential Properties',
+      fullName: 'عمر المصري',
+      businessName: 'المصري لإدارة العقارات',
       phone: '+201002345678',
-      preferredLanguage: 'en',
+      preferredLanguage: 'ar',
       timezone: 'Africa/Cairo',
     },
   });
 
-  // 2. Upsert Account 2 (Commercial Offices & Coastal Villas — PRO Trialing)
-  const nadiaOwner = await prisma.user.upsert({
-    where: { email: DEMO_SECONDARY_EMAIL },
+  // 2. Account 2 — English LTR (Salma Nassar — PRO Trialing)
+  const salmaOwner = await prisma.user.upsert({
+    where: { email: DEMO_ENGLISH_EMAIL },
     update: {
       emailVerifiedAt: verifiedAt,
-      fullName: 'Nadia Farouk',
-      businessName: 'Farouk Commercial & Coastal Estates',
+      fullName: 'Salma Nassar',
+      businessName: 'Nassar Commercial & Coastal Estates',
       phone: '+201229876543',
       preferredLanguage: 'en',
       timezone: 'Africa/Cairo',
       passwordHash,
     },
     create: {
-      email: DEMO_SECONDARY_EMAIL,
+      email: DEMO_ENGLISH_EMAIL,
       emailVerifiedAt: verifiedAt,
       passwordHash,
-      fullName: 'Nadia Farouk',
-      businessName: 'Farouk Commercial & Coastal Estates',
+      fullName: 'Salma Nassar',
+      businessName: 'Nassar Commercial & Coastal Estates',
       phone: '+201229876543',
       preferredLanguage: 'en',
       timezone: 'Africa/Cairo',
     },
   });
 
-  await clearOwnerData(karimOwner.id);
-  await clearOwnerData(nadiaOwner.id);
+  await clearOwnerData(omarOwner.id);
+  await clearOwnerData(salmaOwner.id);
 
   // =========================================================================
   // SUBSCRIPTIONS & BILLING
@@ -240,9 +242,9 @@ async function main(): Promise<void> {
   const periodStart = new Date(now.getTime() - 10 * 24 * 60 * 60 * 1000);
   const periodEnd = new Date(periodStart.getTime() + 30 * 24 * 60 * 60 * 1000);
 
-  const karimSub = await prisma.subscription.create({
+  const omarSub = await prisma.subscription.create({
     data: {
-      ownerId: karimOwner.id,
+      ownerId: omarOwner.id,
       plan: PlanCode.PRO,
       interval: BillingInterval.MONTHLY,
       status: SubscriptionStatus.ACTIVE,
@@ -255,8 +257,8 @@ async function main(): Promise<void> {
 
   await prisma.billingInvoice.create({
     data: {
-      ownerId: karimOwner.id,
-      subscriptionId: karimSub.id,
+      ownerId: omarOwner.id,
+      subscriptionId: omarSub.id,
       number: 'EIR-2026-000101',
       plan: PlanCode.PRO,
       interval: BillingInterval.MONTHLY,
@@ -277,7 +279,7 @@ async function main(): Promise<void> {
 
   await prisma.subscription.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       plan: PlanCode.PRO,
       status: SubscriptionStatus.TRIALING,
       trialEndsAt: new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000),
@@ -287,183 +289,183 @@ async function main(): Promise<void> {
   });
 
   // =========================================================================
-  // ACCOUNT 1: KARIM HASSAN — Cairo Residential & Street-Retail Portfolio
-  // (2 Active Properties, 6 Units, 6 Tenants, 6 Leases, Inspections & Maintenance)
+  // ACCOUNT 1 (ARABIC): عمر المصري — عقارات سكنية وتجارية في القاهرة
+  // (2 عقار نشط، 6 وحدات، 6 مستأجرين، 6 عقود، معاينات وصيانة ومصروفات بالكامل بالعربية)
   // =========================================================================
-  const maadiResidence = await prisma.property.create({
+  const zamalekBuilding = await prisma.property.create({
     data: {
-      ownerId: karimOwner.id,
-      name: 'Maadi Degla Residence',
+      ownerId: omarOwner.id,
+      name: 'عمارة الزمالك السكنية',
       propertyType: PropertyType.RESIDENTIAL_BUILDING,
-      address: '18 Street 216, Degla, Maadi',
-      city: 'Cairo',
-      district: 'Maadi',
+      address: '18 شارع البرازيل، الزمالك',
+      city: 'القاهرة',
+      district: 'الزمالك',
       description:
-        '4-floor residential building with a street-level retail pharmacy near Degla Square.',
+        'عمارة سكنية مكونة من 4 طوابق ومحل تجاري أرضي بالقرب من نادي الجزيرة.',
       status: PropertyStatus.ACTIVE,
     },
   });
 
-  const newCairoCourtyard = await prisma.property.create({
+  const tagamoaCompound = await prisma.property.create({
     data: {
-      ownerId: karimOwner.id,
-      name: 'Fifth Settlement Courtyard',
+      ownerId: omarOwner.id,
+      name: 'كمبوند حدائق التجمع',
       propertyType: PropertyType.MIXED_USE,
-      address: 'Plot 44, South Investors District, New Cairo',
-      city: 'Cairo',
-      district: 'New Cairo',
+      address: 'قطعة 44، حي المستثمرين الجنوبية، القاهرة الجديدة',
+      city: 'القاهرة',
+      district: 'التجمع الخامس',
       description:
-        'Modern duplex and studio rental units with underground parking and gated security.',
+        'وحدات دوبلكس وستوديو حديثة بجراج تحت الأرض وأمن 24 ساعة.',
       status: PropertyStatus.ACTIVE,
     },
   });
 
-  // Units under Maadi Degla Residence (4 units)
+  // الوحدات — عمارة الزمالك السكنية (4 وحدات)
   const unitApt101 = await prisma.unit.create({
     data: {
-      ownerId: karimOwner.id,
-      propertyId: maadiResidence.id,
-      unitNumber: 'Apt 101',
+      ownerId: omarOwner.id,
+      propertyId: zamalekBuilding.id,
+      unitNumber: 'شقة 101',
       floor: '1',
       unitType: UnitType.APARTMENT,
       areaSqm: new Prisma.Decimal('145.00'),
-      notes: '3 bedrooms, renovated kitchen, prepaid electricity and gas meters.',
+      notes: '3 غرف نوم ومطبخ مجدد، عداد كهرباء وغاز بالكارت.',
       administrativeStatus: UnitAdministrativeStatus.ACTIVE,
     },
   });
 
   const unitApt202 = await prisma.unit.create({
     data: {
-      ownerId: karimOwner.id,
-      propertyId: maadiResidence.id,
-      unitNumber: 'Apt 202',
+      ownerId: omarOwner.id,
+      propertyId: zamalekBuilding.id,
+      unitNumber: 'شقة 202',
       floor: '2',
       unitType: UnitType.APARTMENT,
       areaSqm: new Prisma.Decimal('160.00'),
-      notes: 'Corner balcony facing Street 216, split AC units in all rooms.',
+      notes: 'بلكونة ناصية على شارع البرازيل وتكييفات سبليت بجميع الغرف.',
       administrativeStatus: UnitAdministrativeStatus.ACTIVE,
     },
   });
 
   const unitShopG1 = await prisma.unit.create({
     data: {
-      ownerId: karimOwner.id,
-      propertyId: maadiResidence.id,
-      unitNumber: 'Shop G1',
-      floor: 'G',
+      ownerId: omarOwner.id,
+      propertyId: zamalekBuilding.id,
+      unitNumber: 'محل أرضي 1',
+      floor: 'أرضي',
       unitType: UnitType.SHOP,
       areaSqm: new Prisma.Decimal('72.00'),
-      notes: '6-meter corner glass storefront licensed for retail pharmacy.',
+      notes: 'واجهة زجاجية 6 متر مرخصة صيدلية ونشاط تجاري.',
       administrativeStatus: UnitAdministrativeStatus.ACTIVE,
     },
   });
 
   const unitApt301 = await prisma.unit.create({
     data: {
-      ownerId: karimOwner.id,
-      propertyId: maadiResidence.id,
-      unitNumber: 'Apt 301',
+      ownerId: omarOwner.id,
+      propertyId: zamalekBuilding.id,
+      unitNumber: 'شقة 301',
       floor: '3',
       unitType: UnitType.APARTMENT,
       areaSqm: new Prisma.Decimal('150.00'),
-      notes: 'Vacant for painting and plumbing refresh after early move-out.',
+      notes: 'شاغرة حالياً لأعمال الدهانات وتجديد السباكة بعد الإخلاء المبكر.',
       administrativeStatus: UnitAdministrativeStatus.MAINTENANCE,
     },
   });
 
-  // Units under Fifth Settlement Courtyard (2 units)
+  // الوحدات — كمبوند حدائق التجمع (وحدتان)
   const unitDuplexA1 = await prisma.unit.create({
     data: {
-      ownerId: karimOwner.id,
-      propertyId: newCairoCourtyard.id,
-      unitNumber: 'Duplex A1',
+      ownerId: omarOwner.id,
+      propertyId: tagamoaCompound.id,
+      unitNumber: 'دوبلكس أ-1',
       floor: '1-2',
       unitType: UnitType.DUPLEX,
       areaSqm: new Prisma.Decimal('230.00'),
-      notes: 'Private garden terrace and 2 dedicated garage bays.',
+      notes: 'حديقة خاصة وتراس واسع مع مكانين بالجراج.',
       administrativeStatus: UnitAdministrativeStatus.ACTIVE,
     },
   });
 
   const unitStudioB2 = await prisma.unit.create({
     data: {
-      ownerId: karimOwner.id,
-      propertyId: newCairoCourtyard.id,
-      unitNumber: 'Studio B2',
+      ownerId: omarOwner.id,
+      propertyId: tagamoaCompound.id,
+      unitNumber: 'ستوديو ب-2',
       floor: '3',
       unitType: UnitType.STUDIO,
       areaSqm: new Prisma.Decimal('62.00'),
-      notes: 'Furnished studio ready for January 2027 lease start.',
+      notes: 'ستوديو مفروش جاهز لبداية عقد يناير 2027.',
       administrativeStatus: UnitAdministrativeStatus.ACTIVE,
     },
   });
 
-  // Karim's Tenants (6 distinct tenants)
+  // المستأجرون — حساب عمر المصري (6 مستأجرين بالعربية)
   const tenantYoussef = await prisma.tenant.create({
     data: {
-      ownerId: karimOwner.id,
-      fullName: 'Youssef Adel El-Sharkawy',
+      ownerId: omarOwner.id,
+      fullName: 'يوسف عادل الشرقاوي',
       phone: '01012345678',
       email: 'youssef.adel@example.eg',
-      notes: 'Civil engineer — consistently pays on time via InstaPay around the 4th.',
+      notes: 'مهندس مدني — ملتزم بالسداد شهرياً عبر إنستاباي قبل يوم 5.',
     },
   });
 
   const tenantMona = await prisma.tenant.create({
     data: {
-      ownerId: karimOwner.id,
-      fullName: 'Mona Samy Ibrahim',
+      ownerId: omarOwner.id,
+      fullName: 'منى سامي إبراهيم',
       phone: '01123456789',
       email: 'mona.samy@example.eg',
-      notes: 'Has a remaining balance from November plus overdue December rent.',
+      notes: 'عليها متبقي متأخر من إيجار نوفمبر وكامل إيجار ديسمبر 2026.',
     },
   });
 
   const tenantPharmacy = await prisma.tenant.create({
     data: {
-      ownerId: karimOwner.id,
-      fullName: 'Green Cross Pharmacy (Dr. Hossam Fouad)',
+      ownerId: omarOwner.id,
+      fullName: 'صيدلية الرحمة (د. حسام فؤاد)',
       phone: '01223344556',
-      email: 'accounts@greencross.example.eg',
-      notes: '2-year retail lease — pays monthly by corporate bank transfer.',
+      email: 'accounts@alrahma-pharmacy.example.eg',
+      notes: 'عقد تجاري لمدة سنتين — السداد بتحويل بنكي شهري.',
     },
   });
 
   const tenantHany = await prisma.tenant.create({
     data: {
-      ownerId: karimOwner.id,
-      fullName: 'Hany Fawzy Abdel-Latif',
+      ownerId: omarOwner.id,
+      fullName: 'هاني فوزي عبد اللطيف',
       phone: '01551122334',
       email: 'hany.fawzy@example.eg',
-      notes: 'Former Apt 301 tenant — terminated early on Sep 30, 2026 due to relocation.',
+      notes: 'مستأجر سابق لشقة 301 — أنهى العقد مبكراً في 30 سبتمبر 2026 لسفره للخارج.',
     },
   });
 
-  const tenantNadiaM = await prisma.tenant.create({
+  const tenantDalia = await prisma.tenant.create({
     data: {
-      ownerId: karimOwner.id,
-      fullName: 'Dr. Nadia El-Masry',
+      ownerId: omarOwner.id,
+      fullName: 'د. داليا حسن عبد المنعم',
       phone: '01098765432',
-      email: 'nadia.elmasry@example.eg',
-      notes: 'Pays multi-month advances via CIB transfer with a scheduled Mar 2027 rent amendment.',
+      email: 'dalia.hassan@example.eg',
+      notes: 'تدفع دفعات مقدمة عبر تحويل بنكي ولديها ملحق زيادة إيجار في مارس 2027.',
     },
   });
 
   const tenantTamer = await prisma.tenant.create({
     data: {
-      ownerId: karimOwner.id,
-      fullName: 'Tamer Nabil Mansour',
+      ownerId: omarOwner.id,
+      fullName: 'تامر نبيل الشاذلي',
       phone: '01144556677',
       email: 'tamer.nabil@example.eg',
-      notes: 'Draft lease prepared for Studio B2 starting Jan 1, 2027.',
+      notes: 'تم إعداد مسودة عقد لستوديو ب-2 تبدأ في 1 يناير 2027.',
     },
   });
 
-  // Lease 1: Apt 101 — On-time payer + 10% Annual Escalation + Move-In & Periodic Inspections
+  // العقد 1: شقة 101 — سداد منتظم + زيادة سنوية 10% + معاينة استلام ومعاينة دورية
   const leaseApt101 = await prisma.lease.create({
     data: {
-      ownerId: karimOwner.id,
-      propertyId: maadiResidence.id,
+      ownerId: omarOwner.id,
+      propertyId: zamalekBuilding.id,
       unitId: unitApt101.id,
       tenantId: tenantYoussef.id,
       startDate: utcDate('2026-06-01'),
@@ -477,13 +479,13 @@ async function main(): Promise<void> {
       escalationIntervalMonths: 12,
       escalationRounding: RentRoundingMode.NEAREST_10,
       status: LeaseStatus.ACTIVE,
-      notes: '2-year residential lease with automatic 10% annual escalation.',
+      notes: 'عقد إيجار سكني لمدة سنتين مع زيادة سنوية تلقائية 10%.',
     },
   });
 
   await prisma.depositTransaction.create({
     data: {
-      ownerId: karimOwner.id,
+      ownerId: omarOwner.id,
       leaseId: leaseApt101.id,
       tenantId: tenantYoussef.id,
       type: DepositTransactionType.COLLECTION,
@@ -492,7 +494,7 @@ async function main(): Promise<void> {
       transactionDate: utcDate('2026-05-29'),
       paymentMethod: PaymentMethod.INSTAPAY,
       referenceNumber: 'IP-DEP-101-20260529',
-      reason: 'Two-month security deposit collected at handover',
+      reason: 'تحصيل مبلغ تأمين شهرين عند تسليم الوحدة',
       status: TransactionStatus.POSTED,
     },
   });
@@ -502,7 +504,7 @@ async function main(): Promise<void> {
     const amountDue = idx >= 12 ? '15400.00' : '14000.00';
     const schedule = await prisma.rentSchedule.create({
       data: {
-        ownerId: karimOwner.id,
+        ownerId: omarOwner.id,
         leaseId: leaseApt101.id,
         tenantId: tenantYoussef.id,
         unitId: unitApt101.id,
@@ -518,7 +520,7 @@ async function main(): Promise<void> {
     if (dueIso <= '2026-12-05') {
       const payment = await prisma.payment.create({
         data: {
-          ownerId: karimOwner.id,
+          ownerId: omarOwner.id,
           tenantId: tenantYoussef.id,
           leaseId: leaseApt101.id,
           amount: new Prisma.Decimal('14000.00'),
@@ -526,14 +528,14 @@ async function main(): Promise<void> {
           paymentDate: p.dueDate,
           paymentMethod: PaymentMethod.INSTAPAY,
           referenceNumber: `IP-101-${dueIso.replace(/-/g, '')}`,
-          notes: `Monthly rent for ${dueIso.slice(0, 7)} via InstaPay`,
+          notes: `تحصيل إيجار شهر ${dueIso.slice(0, 7)} بالكامل عبر إنستاباي`,
           status: TransactionStatus.POSTED,
-          idempotencyKey: `seed-karim-101-${dueIso}`,
+          idempotencyKey: `seed-omar-101-${dueIso}`,
         },
       });
       await prisma.paymentAllocation.create({
         data: {
-          ownerId: karimOwner.id,
+          ownerId: omarOwner.id,
           paymentId: payment.id,
           rentScheduleId: schedule.id,
           amount: new Prisma.Decimal('14000.00'),
@@ -542,10 +544,10 @@ async function main(): Promise<void> {
     }
   }
 
-  // Finalized Move-In & Periodic Inspection on Apt 101
+  // معاينة الاستلام والمعاينة الدورية لشقة 101
   const apt101MoveIn = await prisma.unitInspection.create({
     data: {
-      ownerId: karimOwner.id,
+      ownerId: omarOwner.id,
       unitId: unitApt101.id,
       leaseId: leaseApt101.id,
       type: InspectionType.MOVE_IN,
@@ -559,7 +561,7 @@ async function main(): Promise<void> {
       gasCardBalance: new Prisma.Decimal('180.00'),
       gasCardHandedOver: true,
       keysCount: 3,
-      generalNotes: 'Freshly painted apartment; all appliances tested at handover.',
+      generalNotes: 'الشقة مدهونة حديثاً وتم اختبار جميع التكييفات والأجهزة عند التسليم.',
       finalizedAt: new Date('2026-06-01T12:00:00.000Z'),
       originalFinalizedAt: new Date('2026-06-01T12:00:00.000Z'),
     },
@@ -568,31 +570,31 @@ async function main(): Promise<void> {
   await prisma.inspectionItem.createMany({
     data: [
       {
-        ownerId: karimOwner.id,
+        ownerId: omarOwner.id,
         inspectionId: apt101MoveIn.id,
         areaKey: 'walls_paint',
-        label: 'Walls & Paint',
+        label: 'الحوائط والدهانات',
         condition: ItemCondition.GOOD,
-        room: 'Living Room',
+        room: 'الريسبشن',
         sortOrder: 1,
       },
       {
-        ownerId: karimOwner.id,
+        ownerId: omarOwner.id,
         inspectionId: apt101MoveIn.id,
         areaKey: 'kitchen_plumbing',
-        label: 'Kitchen Sink & Mixer',
+        label: 'حوض وخلاط المطبخ',
         condition: ItemCondition.GOOD,
-        room: 'Kitchen',
+        room: 'المطبخ',
         sortOrder: 2,
       },
       {
-        ownerId: karimOwner.id,
+        ownerId: omarOwner.id,
         inspectionId: apt101MoveIn.id,
         areaKey: 'ac_units',
-        label: 'Split AC Units',
+        label: 'أجهزة التكييف السبليت',
         condition: ItemCondition.GOOD,
         quantity: 3,
-        room: 'All Rooms',
+        room: 'جميع الغرف',
         sortOrder: 3,
       },
     ],
@@ -600,7 +602,7 @@ async function main(): Promise<void> {
 
   await prisma.unitInspection.create({
     data: {
-      ownerId: karimOwner.id,
+      ownerId: omarOwner.id,
       unitId: unitApt101.id,
       leaseId: leaseApt101.id,
       type: InspectionType.PERIODIC,
@@ -610,17 +612,17 @@ async function main(): Promise<void> {
       waterMeter: new Prisma.Decimal('945.00'),
       gasMeter: new Prisma.Decimal('418.60'),
       keysCount: 3,
-      generalNotes: '6-month routine check — apartment well maintained; minor kitchen sink drip noted.',
+      generalNotes: 'فحص دوري بعد 6 أشهر — الحالة العامة ممتازة مع ملاحظة تسريب بسيط أسفل حوض المطبخ.',
       finalizedAt: new Date('2026-12-01T15:30:00.000Z'),
       originalFinalizedAt: new Date('2026-12-01T15:30:00.000Z'),
     },
   });
 
-  // Lease 2: Apt 202 — Partial Payment + Overdue Arrears (Nov partial 9,000 / 6,500 due; Dec 15,500 overdue)
+  // العقد 2: شقة 202 — دفعة جزئية ومتأخرات (نوفمبر مدفوع 9,000 ومتبقي 6,500؛ ديسمبر 15,500 متأخر)
   const leaseApt202 = await prisma.lease.create({
     data: {
-      ownerId: karimOwner.id,
-      propertyId: maadiResidence.id,
+      ownerId: omarOwner.id,
+      propertyId: zamalekBuilding.id,
       unitId: unitApt202.id,
       tenantId: tenantMona.id,
       startDate: utcDate('2026-07-01'),
@@ -630,13 +632,13 @@ async function main(): Promise<void> {
       securityDeposit: new Prisma.Decimal('31000.00'),
       currency: 'EGP',
       status: LeaseStatus.ACTIVE,
-      notes: 'Rent due on the 1st of every month.',
+      notes: 'موعد الاستحقاق أول كل شهر ميلادي.',
     },
   });
 
   await prisma.depositTransaction.create({
     data: {
-      ownerId: karimOwner.id,
+      ownerId: omarOwner.id,
       leaseId: leaseApt202.id,
       tenantId: tenantMona.id,
       type: DepositTransactionType.COLLECTION,
@@ -645,7 +647,7 @@ async function main(): Promise<void> {
       transactionDate: utcDate('2026-06-26'),
       paymentMethod: PaymentMethod.CASH,
       referenceNumber: 'CASH-DEP-202',
-      reason: 'Cash security deposit (2 months)',
+      reason: 'تأمين نقدي شهرين عند التعاقد',
       status: TransactionStatus.POSTED,
     },
   });
@@ -654,7 +656,7 @@ async function main(): Promise<void> {
   for (const p of periodsApt202) {
     const schedule = await prisma.rentSchedule.create({
       data: {
-        ownerId: karimOwner.id,
+        ownerId: omarOwner.id,
         leaseId: leaseApt202.id,
         tenantId: tenantMona.id,
         unitId: unitApt202.id,
@@ -670,7 +672,7 @@ async function main(): Promise<void> {
     if (dueIso <= '2026-10-01') {
       const payment = await prisma.payment.create({
         data: {
-          ownerId: karimOwner.id,
+          ownerId: omarOwner.id,
           tenantId: tenantMona.id,
           leaseId: leaseApt202.id,
           amount: new Prisma.Decimal('15500.00'),
@@ -679,12 +681,12 @@ async function main(): Promise<void> {
           paymentMethod: PaymentMethod.CASH,
           referenceNumber: `CASH-202-${dueIso.replace(/-/g, '')}`,
           status: TransactionStatus.POSTED,
-          idempotencyKey: `seed-karim-202-${dueIso}`,
+          idempotencyKey: `seed-omar-202-${dueIso}`,
         },
       });
       await prisma.paymentAllocation.create({
         data: {
-          ownerId: karimOwner.id,
+          ownerId: omarOwner.id,
           paymentId: payment.id,
           rentScheduleId: schedule.id,
           amount: new Prisma.Decimal('15500.00'),
@@ -693,7 +695,7 @@ async function main(): Promise<void> {
     } else if (dueIso === '2026-11-01') {
       const partialPayment = await prisma.payment.create({
         data: {
-          ownerId: karimOwner.id,
+          ownerId: omarOwner.id,
           tenantId: tenantMona.id,
           leaseId: leaseApt202.id,
           amount: new Prisma.Decimal('9000.00'),
@@ -701,14 +703,14 @@ async function main(): Promise<void> {
           paymentDate: utcDate('2026-11-09'),
           paymentMethod: PaymentMethod.CASH,
           referenceNumber: 'CASH-202-20261109-PART',
-          notes: 'Partial payment toward Nov 2026 rent (6,500 EGP remaining overdue)',
+          notes: 'دفعة جزئية من إيجار نوفمبر 2026 والمتبقي 6,500 ج.م متأخر',
           status: TransactionStatus.POSTED,
-          idempotencyKey: 'seed-karim-202-2026-11-part',
+          idempotencyKey: 'seed-omar-202-2026-11-part',
         },
       });
       await prisma.paymentAllocation.create({
         data: {
-          ownerId: karimOwner.id,
+          ownerId: omarOwner.id,
           paymentId: partialPayment.id,
           rentScheduleId: schedule.id,
           amount: new Prisma.Decimal('9000.00'),
@@ -717,11 +719,11 @@ async function main(): Promise<void> {
     }
   }
 
-  // Lease 3: Shop G1 — Commercial Pharmacy + Reversed Erroneous Payment & Clean Replacement
+  // العقد 3: محل أرضي 1 — صيدلية + قيد دفعة خاطئة معكوسة وبديل سليم
   const leaseShopG1 = await prisma.lease.create({
     data: {
-      ownerId: karimOwner.id,
-      propertyId: maadiResidence.id,
+      ownerId: omarOwner.id,
+      propertyId: zamalekBuilding.id,
       unitId: unitShopG1.id,
       tenantId: tenantPharmacy.id,
       startDate: utcDate('2026-09-01'),
@@ -731,13 +733,13 @@ async function main(): Promise<void> {
       securityDeposit: new Prisma.Decimal('52000.00'),
       currency: 'EGP',
       status: LeaseStatus.ACTIVE,
-      notes: 'Ground-floor retail pharmacy lease.',
+      notes: 'عقد إيجار تجاري لمحل صيدلية الرحمة بالدور الأرضي.',
     },
   });
 
   await prisma.depositTransaction.create({
     data: {
-      ownerId: karimOwner.id,
+      ownerId: omarOwner.id,
       leaseId: leaseShopG1.id,
       tenantId: tenantPharmacy.id,
       type: DepositTransactionType.COLLECTION,
@@ -746,7 +748,7 @@ async function main(): Promise<void> {
       transactionDate: utcDate('2026-08-27'),
       paymentMethod: PaymentMethod.BANK_TRANSFER,
       referenceNumber: 'NBE-DEP-G1',
-      reason: 'Commercial security deposit (2 months)',
+      reason: 'تأمين تجاري شهرين بتحويل بنكي',
       status: TransactionStatus.POSTED,
     },
   });
@@ -756,7 +758,7 @@ async function main(): Promise<void> {
   for (const p of periodsShopG1) {
     const sched = await prisma.rentSchedule.create({
       data: {
-        ownerId: karimOwner.id,
+        ownerId: omarOwner.id,
         leaseId: leaseShopG1.id,
         tenantId: tenantPharmacy.id,
         unitId: unitShopG1.id,
@@ -774,7 +776,7 @@ async function main(): Promise<void> {
     const dueIso = formatUtcIso(sched.dueDate);
     const pay = await prisma.payment.create({
       data: {
-        ownerId: karimOwner.id,
+        ownerId: omarOwner.id,
         tenantId: tenantPharmacy.id,
         leaseId: leaseShopG1.id,
         amount: new Prisma.Decimal('26000.00'),
@@ -783,12 +785,12 @@ async function main(): Promise<void> {
         paymentMethod: PaymentMethod.BANK_TRANSFER,
         referenceNumber: `NBE-G1-${dueIso.replace(/-/g, '')}`,
         status: TransactionStatus.POSTED,
-        idempotencyKey: `seed-karim-g1-${dueIso}`,
+        idempotencyKey: `seed-omar-g1-${dueIso}`,
       },
     });
     await prisma.paymentAllocation.create({
       data: {
-        ownerId: karimOwner.id,
+        ownerId: omarOwner.id,
         paymentId: pay.id,
         rentScheduleId: sched.id,
         amount: new Prisma.Decimal('26000.00'),
@@ -799,7 +801,7 @@ async function main(): Promise<void> {
   const decShopSchedule = schedulesShopG1[3]!;
   const reversedWrongPayment = await prisma.payment.create({
     data: {
-      ownerId: karimOwner.id,
+      ownerId: omarOwner.id,
       tenantId: tenantPharmacy.id,
       leaseId: leaseShopG1.id,
       amount: new Prisma.Decimal('21500.00'),
@@ -807,18 +809,18 @@ async function main(): Promise<void> {
       paymentDate: utcDate('2026-12-09'),
       paymentMethod: PaymentMethod.INSTAPAY,
       referenceNumber: 'IP-ERR-9901',
-      notes: 'Incorrectly keyed payment amount',
+      notes: 'قيد بمبلغ خاطئ قبل المراجعة',
       status: TransactionStatus.REVERSED,
       reversedAt: new Date('2026-12-09T14:20:00.000Z'),
-      reversedByUserId: karimOwner.id,
-      reversalReason: 'Entered 21,500 instead of 26,000 EGP by mistake; reversed and re-recorded.',
-      idempotencyKey: 'seed-karim-g1-dec-rev',
+      reversedByUserId: omarOwner.id,
+      reversalReason: 'تم إدخال 21,500 ج.م بدلاً من 26,000 ج.م بالخطأ؛ تم عكس القيد وإعادة التسجيل.',
+      idempotencyKey: 'seed-omar-g1-dec-rev',
     },
   });
 
   await prisma.paymentAllocation.create({
     data: {
-      ownerId: karimOwner.id,
+      ownerId: omarOwner.id,
       paymentId: reversedWrongPayment.id,
       rentScheduleId: decShopSchedule.id,
       amount: new Prisma.Decimal('21500.00'),
@@ -829,7 +831,7 @@ async function main(): Promise<void> {
 
   const cleanDecShopPayment = await prisma.payment.create({
     data: {
-      ownerId: karimOwner.id,
+      ownerId: omarOwner.id,
       tenantId: tenantPharmacy.id,
       leaseId: leaseShopG1.id,
       amount: new Prisma.Decimal('26000.00'),
@@ -837,26 +839,26 @@ async function main(): Promise<void> {
       paymentDate: utcDate('2026-12-10'),
       paymentMethod: PaymentMethod.BANK_TRANSFER,
       referenceNumber: 'NBE-G1-20261210',
-      notes: 'Corrected December 2026 rent transfer',
+      notes: 'تحويل إيجار ديسمبر 2026 الصحيح بعد عكس القيد الخاطئ',
       status: TransactionStatus.POSTED,
-      idempotencyKey: 'seed-karim-g1-dec-clean',
+      idempotencyKey: 'seed-omar-g1-dec-clean',
     },
   });
 
   await prisma.paymentAllocation.create({
     data: {
-      ownerId: karimOwner.id,
+      ownerId: omarOwner.id,
       paymentId: cleanDecShopPayment.id,
       rentScheduleId: decShopSchedule.id,
       amount: new Prisma.Decimal('26000.00'),
     },
   });
 
-  // Lease 4: Apt 301 — Early-Terminated + Deposit Deduction/Refund + Voided Schedules
+  // العقد 4: شقة 301 — إنهاء مبكر + خصم ورد التأمين + إلغاء الأقساط المستقبلية
   const leaseApt301 = await prisma.lease.create({
     data: {
-      ownerId: karimOwner.id,
-      propertyId: maadiResidence.id,
+      ownerId: omarOwner.id,
+      propertyId: zamalekBuilding.id,
       unitId: unitApt301.id,
       tenantId: tenantHany.id,
       startDate: utcDate('2026-04-01'),
@@ -867,14 +869,14 @@ async function main(): Promise<void> {
       currency: 'EGP',
       status: LeaseStatus.TERMINATED,
       terminatedAt: utcDate('2026-09-30'),
-      terminationReason: 'Mutual early termination — tenant relocated abroad.',
+      terminationReason: 'إنهاء مبكر بالتراضي نظراً لسفر المستأجر للعمل بالخارج.',
     },
   });
 
   await prisma.depositTransaction.createMany({
     data: [
       {
-        ownerId: karimOwner.id,
+        ownerId: omarOwner.id,
         leaseId: leaseApt301.id,
         tenantId: tenantHany.id,
         type: DepositTransactionType.COLLECTION,
@@ -883,11 +885,11 @@ async function main(): Promise<void> {
         transactionDate: utcDate('2026-03-28'),
         paymentMethod: PaymentMethod.INSTAPAY,
         referenceNumber: 'IP-DEP-301-IN',
-        reason: 'Security deposit collected at move-in',
+        reason: 'تحصيل تأمين بداية العقد',
         status: TransactionStatus.POSTED,
       },
       {
-        ownerId: karimOwner.id,
+        ownerId: omarOwner.id,
         leaseId: leaseApt301.id,
         tenantId: tenantHany.id,
         type: DepositTransactionType.DEDUCTION,
@@ -895,11 +897,11 @@ async function main(): Promise<void> {
         currency: 'EGP',
         transactionDate: utcDate('2026-10-02'),
         paymentMethod: PaymentMethod.OTHER,
-        reason: 'Wall repainting and bathroom valve repairs per move-out inspection',
+        reason: 'خصم تكلفة إعادة الدهان وصيانة محابس الحمام حسب معاينة الإخلاء',
         status: TransactionStatus.POSTED,
       },
       {
-        ownerId: karimOwner.id,
+        ownerId: omarOwner.id,
         leaseId: leaseApt301.id,
         tenantId: tenantHany.id,
         type: DepositTransactionType.REFUND,
@@ -908,7 +910,7 @@ async function main(): Promise<void> {
         transactionDate: utcDate('2026-10-03'),
         paymentMethod: PaymentMethod.INSTAPAY,
         referenceNumber: 'IP-DEP-301-OUT',
-        reason: 'Net security deposit refunded after repair deductions',
+        reason: 'رد صافي التأمين للمستأجر بعد تسوية التلفيات',
         status: TransactionStatus.POSTED,
       },
     ],
@@ -920,7 +922,7 @@ async function main(): Promise<void> {
     const isAfterTermination = pStartIso > '2026-09-30';
     const sched = await prisma.rentSchedule.create({
       data: {
-        ownerId: karimOwner.id,
+        ownerId: omarOwner.id,
         leaseId: leaseApt301.id,
         tenantId: tenantHany.id,
         unitId: unitApt301.id,
@@ -934,7 +936,7 @@ async function main(): Promise<void> {
           ? new Date('2026-09-30T18:00:00.000Z')
           : null,
         voidReason: isAfterTermination
-          ? 'Auto-voided following early lease termination on 2026-09-30'
+          ? 'ملغى تلقائياً بسبب الإنهاء المبكر للعقد بتاريخ 2026-09-30'
           : null,
       },
     });
@@ -942,7 +944,7 @@ async function main(): Promise<void> {
     if (!isAfterTermination) {
       const pay = await prisma.payment.create({
         data: {
-          ownerId: karimOwner.id,
+          ownerId: omarOwner.id,
           tenantId: tenantHany.id,
           leaseId: leaseApt301.id,
           amount: new Prisma.Decimal('11500.00'),
@@ -951,12 +953,12 @@ async function main(): Promise<void> {
           paymentMethod: PaymentMethod.INSTAPAY,
           referenceNumber: `IP-301-${pStartIso.slice(0, 7)}`,
           status: TransactionStatus.POSTED,
-          idempotencyKey: `seed-karim-301-${pStartIso}`,
+          idempotencyKey: `seed-omar-301-${pStartIso}`,
         },
       });
       await prisma.paymentAllocation.create({
         data: {
-          ownerId: karimOwner.id,
+          ownerId: omarOwner.id,
           paymentId: pay.id,
           rentScheduleId: sched.id,
           amount: new Prisma.Decimal('11500.00'),
@@ -965,13 +967,13 @@ async function main(): Promise<void> {
     }
   }
 
-  // Lease 5: Duplex A1 — Month-End Clamping (dueDay=31) + Rent Amendment + Advance Lease Credit
+  // العقد 5: دوبلكس أ-1 — استحقاق نهاية الشهر (يوم 31) + ملحق تعديل إيجار + رصيد دائن مقدم
   const leaseDuplexA1 = await prisma.lease.create({
     data: {
-      ownerId: karimOwner.id,
-      propertyId: newCairoCourtyard.id,
+      ownerId: omarOwner.id,
+      propertyId: tagamoaCompound.id,
       unitId: unitDuplexA1.id,
-      tenantId: tenantNadiaM.id,
+      tenantId: tenantDalia.id,
       startDate: utcDate('2026-09-01'),
       endDate: utcDate('2027-08-31'),
       monthlyRent: new Prisma.Decimal('24000.00'),
@@ -979,19 +981,19 @@ async function main(): Promise<void> {
       securityDeposit: new Prisma.Decimal('44000.00'),
       currency: 'EGP',
       status: LeaseStatus.ACTIVE,
-      notes: 'Month-end due date (31st clamped automatically in shorter months).',
+      notes: 'استحقاق نهاية الشهر مع الضبط التلقائي للشهور الأقل من 31 يوماً.',
     },
   });
 
   await prisma.rentAmendment.create({
     data: {
-      ownerId: karimOwner.id,
+      ownerId: omarOwner.id,
       leaseId: leaseDuplexA1.id,
       effectiveFromPeriodStart: utcDate('2027-03-01'),
       previousRent: new Prisma.Decimal('22000.00'),
       newRent: new Prisma.Decimal('24000.00'),
-      reason: 'Scheduled second-half rent adjustment agreed upon lease signing.',
-      createdByUserId: karimOwner.id,
+      reason: 'ملحق تعديل القيمة الإيجارية للنصف الثاني من السنة المتفق عليه بالتعاقد.',
+      createdByUserId: omarOwner.id,
     },
   });
 
@@ -1003,9 +1005,9 @@ async function main(): Promise<void> {
       pStartIso >= '2027-03-01' ? '24000.00' : '22000.00';
     const sched = await prisma.rentSchedule.create({
       data: {
-        ownerId: karimOwner.id,
+        ownerId: omarOwner.id,
         leaseId: leaseDuplexA1.id,
-        tenantId: tenantNadiaM.id,
+        tenantId: tenantDalia.id,
         unitId: unitDuplexA1.id,
         periodStart: p.periodStart,
         periodEnd: p.periodEnd,
@@ -1017,27 +1019,27 @@ async function main(): Promise<void> {
     schedulesDuplexA1.push(sched);
   }
 
-  // Lump-sum advance transfer of 94,000 EGP covering Sep-Dec (4 * 22,000 = 88,000) -> 6,000 EGP credit
+  // دفعة مجمعة 94,000 ج.م تغطي 4 أشهر (88,000) ويتبقى 6,000 ج.م رصيد دائن للعقد
   const advanceTransfer = await prisma.payment.create({
     data: {
-      ownerId: karimOwner.id,
-      tenantId: tenantNadiaM.id,
+      ownerId: omarOwner.id,
+      tenantId: tenantDalia.id,
       leaseId: leaseDuplexA1.id,
       amount: new Prisma.Decimal('94000.00'),
       currency: 'EGP',
       paymentDate: utcDate('2026-09-25'),
       paymentMethod: PaymentMethod.BANK_TRANSFER,
       referenceNumber: 'CIB-TRF-20260925-8841',
-      notes: '4-month advance transfer with 6,000 EGP unallocated credit toward Jan 2027.',
+      notes: 'تحويل مجمع يغطي 4 أشهر (سبتمبر – ديسمبر 2026) مع رصيد دائن مقدم 6,000 ج.م.',
       status: TransactionStatus.POSTED,
-      idempotencyKey: 'seed-karim-duplex-94k',
+      idempotencyKey: 'seed-omar-duplex-94k',
     },
   });
 
   for (const sched of schedulesDuplexA1.slice(0, 4)) {
     await prisma.paymentAllocation.create({
       data: {
-        ownerId: karimOwner.id,
+        ownerId: omarOwner.id,
         paymentId: advanceTransfer.id,
         rentScheduleId: sched.id,
         amount: new Prisma.Decimal('22000.00'),
@@ -1045,11 +1047,11 @@ async function main(): Promise<void> {
     });
   }
 
-  // Lease 6: Studio B2 — Draft Future Lease (unit remains vacant today)
+  // العقد 6: ستوديو ب-2 — مسودة عقد يبدأ يناير 2027
   await prisma.lease.create({
     data: {
-      ownerId: karimOwner.id,
-      propertyId: newCairoCourtyard.id,
+      ownerId: omarOwner.id,
+      propertyId: tagamoaCompound.id,
       unitId: unitStudioB2.id,
       tenantId: tenantTamer.id,
       startDate: utcDate('2027-01-01'),
@@ -1059,117 +1061,117 @@ async function main(): Promise<void> {
       securityDeposit: new Prisma.Decimal('21000.00'),
       currency: 'EGP',
       status: LeaseStatus.DRAFT,
-      notes: 'Draft lease awaiting wet signature and deposit transfer.',
+      notes: 'مسودة عقد بانتظار التوقيع الورقي واستلام مبلغ التأمين.',
     },
   });
 
-  // Karim's Expenses (4 posted + 1 reversed duplicate)
+  // مصروفات عمر المصري (4 مسجلة + 1 مكررة معكوسة)
   const turnaroundExpense = await prisma.expense.create({
     data: {
-      ownerId: karimOwner.id,
-      propertyId: maadiResidence.id,
+      ownerId: omarOwner.id,
+      propertyId: zamalekBuilding.id,
       unitId: unitApt301.id,
       amount: new Prisma.Decimal('4200.00'),
       currency: 'EGP',
       category: ExpenseCategory.REPAIRS,
-      description: 'Apt 301 bathroom plumbing overhaul and full interior repainting',
+      description: 'تجديد سباكة الحمام وإعادة دهان شقة 301 لتجهيزها للتأجير',
       expenseDate: utcDate('2026-12-07'),
       paymentMethod: PaymentMethod.CASH,
-      vendor: 'Cairo Home Works',
+      vendor: 'مؤسسة القاهرة للتشطيبات',
       status: TransactionStatus.POSTED,
-      idempotencyKey: 'seed-karim-exp-301-turnaround',
+      idempotencyKey: 'seed-omar-exp-301-turnaround',
     },
   });
 
   await prisma.expense.createMany({
     data: [
       {
-        ownerId: karimOwner.id,
-        propertyId: maadiResidence.id,
+        ownerId: omarOwner.id,
+        propertyId: zamalekBuilding.id,
         unitId: null,
         amount: new Prisma.Decimal('2800.00'),
         currency: 'EGP',
         category: ExpenseCategory.MAINTENANCE,
-        description: 'Monthly elevator preventive maintenance & control cable',
+        description: 'صيانة دورية شهرية لمصعد العمارة وتغيير كابل لوحة التحكم',
         expenseDate: utcDate('2026-12-03'),
         paymentMethod: PaymentMethod.INSTAPAY,
-        vendor: 'Delta Elevators Engineering',
+        vendor: 'الشركة الهندسية للمصاعد',
         status: TransactionStatus.POSTED,
-        idempotencyKey: 'seed-karim-exp-elevator-dec',
+        idempotencyKey: 'seed-omar-exp-elevator-dec',
       },
       {
-        ownerId: karimOwner.id,
-        propertyId: maadiResidence.id,
+        ownerId: omarOwner.id,
+        propertyId: zamalekBuilding.id,
         unitId: null,
         amount: new Prisma.Decimal('1150.00'),
         currency: 'EGP',
         category: ExpenseCategory.UTILITIES,
-        description: 'Common staircase electricity & booster water pump bill',
+        description: 'فاتورة كهرباء السلم وموتور المياه لشهر ديسمبر',
         expenseDate: utcDate('2026-12-08'),
         paymentMethod: PaymentMethod.CASH,
-        vendor: 'South Cairo Electricity Co.',
+        vendor: 'شركة شمال القاهرة لتوزيع الكهرباء',
         status: TransactionStatus.POSTED,
-        idempotencyKey: 'seed-karim-exp-elec-dec',
+        idempotencyKey: 'seed-omar-exp-elec-dec',
       },
       {
-        ownerId: karimOwner.id,
-        propertyId: newCairoCourtyard.id,
+        ownerId: omarOwner.id,
+        propertyId: tagamoaCompound.id,
         unitId: null,
         amount: new Prisma.Decimal('3600.00'),
         currency: 'EGP',
         category: ExpenseCategory.PROPERTY_FEES,
-        description: 'Compound security, landscaping & HOA contribution — Dec 2026',
+        description: 'وديعة صيانة وأمن ولاندسكيب كمبوند حدائق التجمع — ديسمبر 2026',
         expenseDate: utcDate('2026-12-05'),
         paymentMethod: PaymentMethod.BANK_TRANSFER,
-        vendor: 'Courtyard Owners Association',
+        vendor: 'اتحاد شاغلي حدائق التجمع',
         status: TransactionStatus.POSTED,
-        idempotencyKey: 'seed-karim-exp-hoa-dec',
+        idempotencyKey: 'seed-omar-exp-hoa-dec',
       },
       {
-        ownerId: karimOwner.id,
-        propertyId: maadiResidence.id,
+        ownerId: omarOwner.id,
+        propertyId: zamalekBuilding.id,
         unitId: null,
         amount: new Prisma.Decimal('2800.00'),
         currency: 'EGP',
         category: ExpenseCategory.MAINTENANCE,
-        description: 'Duplicate entry for December elevator maintenance invoice',
+        description: 'قيد مكرر بالخطأ لفاتورة صيانة المصعد (تم عكسه)',
         expenseDate: utcDate('2026-12-03'),
         paymentMethod: PaymentMethod.INSTAPAY,
-        vendor: 'Delta Elevators Engineering',
+        vendor: 'الشركة الهندسية للمصاعد',
         status: TransactionStatus.REVERSED,
         reversedAt: new Date('2026-12-03T16:10:00.000Z'),
-        reversedByUserId: karimOwner.id,
-        reversalReason: 'Duplicate invoice entry reversed during monthly review.',
-        idempotencyKey: 'seed-karim-exp-elevator-dup',
+        reversedByUserId: omarOwner.id,
+        reversalReason: 'قيد مكرر لنفس الفاتورة وتم عكسه أثناء المراجعة الشهرية.',
+        idempotencyKey: 'seed-omar-exp-elevator-dup',
       },
     ],
   });
 
-  // Karim's Maintenance Tickets (3 tickets across OPEN / IN_PROGRESS / RESOLVED)
+  // طلبات الصيانة لعمر المصري (3 طلبات)
   await prisma.maintenanceRequest.createMany({
     data: [
       {
-        ownerId: karimOwner.id,
-        propertyId: maadiResidence.id,
+        ownerId: omarOwner.id,
+        propertyId: zamalekBuilding.id,
         unitId: unitApt202.id,
         leaseId: leaseApt202.id,
-        title: 'Living room split AC compressor not cooling',
-        description: 'Tenant reported warm airflow; technician scheduled to inspect refrigerant & capacitor.',
+        title: 'عطل في تبريد تكييف الريسبشن السبليت',
+        description: 'المستأجرة أبلغت عن ضعف التبريد؛ تم حجز فني لفحص الفريون والكابستور.',
         category: MaintenanceCategory.AC,
         priority: MaintenancePriority.HIGH,
         status: MaintenanceStatus.IN_PROGRESS,
         costBearer: CostBearer.OWNER,
         estimatedCost: new Prisma.Decimal('1850.00'),
-        vendor: 'CoolAir Egypt Services',
+        vendor: 'كول إير لخدمات التكييف',
         reportedAt: utcDate('2026-12-22'),
       },
       {
-        ownerId: karimOwner.id,
-        propertyId: maadiResidence.id,
+        ownerId: omarOwner.id,
+        propertyId: zamalekBuilding.id,
         unitId: unitApt101.id,
         leaseId: leaseApt101.id,
-        title: 'Under-sink kitchen mixer slow leak',
-        description: 'Noted during December periodic inspection; flexible supply hose needs replacement.',
+        title: 'تسريب بسيط أسفل خلاط حوض المطبخ',
+        description: 'تم رصد التسريب في المعاينة الدورية ويحتاج تغيير وصلة مياه مرنة.',
         category: MaintenanceCategory.PLUMBING,
         priority: MaintenancePriority.MEDIUM,
         status: MaintenanceStatus.OPEN,
@@ -1178,22 +1180,22 @@ async function main(): Promise<void> {
         reportedAt: utcDate('2026-12-26'),
       },
       {
-        ownerId: karimOwner.id,
-        propertyId: maadiResidence.id,
+        ownerId: omarOwner.id,
+        propertyId: zamalekBuilding.id,
         unitId: unitApt301.id,
         leaseId: leaseApt301.id,
-        title: 'Unit 301 turnaround painting & bathroom valve replacement',
-        description: 'Full interior refresh completed after September early move-out.',
+        title: 'دهانات وتجديد محابس الحمام لشقة 301',
+        description: 'إعادة تجهيز الوحدة بالكامل بعد الإخلاء المبكر في سبتمبر.',
         category: MaintenanceCategory.PAINTING,
         priority: MaintenancePriority.LOW,
         status: MaintenanceStatus.RESOLVED,
         costBearer: CostBearer.OWNER,
         estimatedCost: new Prisma.Decimal('4000.00'),
         actualCost: new Prisma.Decimal('4200.00'),
-        vendor: 'Cairo Home Works',
+        vendor: 'مؤسسة القاهرة للتشطيبات',
         reportedAt: utcDate('2026-12-02'),
         resolvedAt: utcDate('2026-12-07'),
-        resolutionNotes: 'Completed and settled as unit repair expense.',
+        resolutionNotes: 'تم الانتهاء وتسوية التكلفة كمصروف صيانة للوحدة.',
         expenseId: turnaroundExpense.id,
       },
     ],
@@ -1202,8 +1204,8 @@ async function main(): Promise<void> {
   await prisma.auditLog.createMany({
     data: [
       {
-        ownerId: karimOwner.id,
-        actorUserId: karimOwner.id,
+        ownerId: omarOwner.id,
+        actorUserId: omarOwner.id,
         entityType: 'LEASE',
         entityId: leaseDuplexA1.id,
         action: AuditAction.AMEND_RENT,
@@ -1212,11 +1214,11 @@ async function main(): Promise<void> {
           monthlyRent: '24000.00',
           effectiveFromPeriodStart: '2027-03-01',
         },
-        reason: 'Scheduled second-half rent adjustment',
+        reason: 'ملحق تعديل القيمة الإيجارية للنصف الثاني من السنة',
       },
       {
-        ownerId: karimOwner.id,
-        actorUserId: karimOwner.id,
+        ownerId: omarOwner.id,
+        actorUserId: omarOwner.id,
         entityType: 'PAYMENT',
         entityId: reversedWrongPayment.id,
         action: AuditAction.REVERSE,
@@ -1225,8 +1227,8 @@ async function main(): Promise<void> {
         reason: reversedWrongPayment.reversalReason,
       },
       {
-        ownerId: karimOwner.id,
-        actorUserId: karimOwner.id,
+        ownerId: omarOwner.id,
+        actorUserId: omarOwner.id,
         entityType: 'LEASE',
         entityId: leaseApt301.id,
         action: AuditAction.TERMINATE,
@@ -1238,12 +1240,12 @@ async function main(): Promise<void> {
   });
 
   // =========================================================================
-  // ACCOUNT 2: NADIA FAROUK — Commercial Offices & West-Cairo / Coastal Villas
-  // (3 Properties incl. 1 Archived, 6 Units, 5 Tenants, 5 Leases, Completely Different Data)
+  // ACCOUNT 2 (ENGLISH): SALMA NASSAR — Commercial Offices & West-Cairo / Coastal Villas
+  // (3 Properties incl. 1 Archived, 6 Units, 5 Tenants, 5 Leases — Completely Different Data)
   // =========================================================================
   const smartVillageHub = await prisma.property.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       name: 'Smart Village Business Hub',
       propertyType: PropertyType.COMMERCIAL,
       address: 'Building B114, Smart Village, Km 28 Cairo-Alex Desert Rd',
@@ -1257,7 +1259,7 @@ async function main(): Promise<void> {
 
   const beverlyVillas = await prisma.property.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       name: 'Beverly Hills Compound Villas',
       propertyType: PropertyType.VILLA,
       address: 'Zone 4, Beverly Hills, Sheikh Zayed City',
@@ -1271,7 +1273,7 @@ async function main(): Promise<void> {
 
   const northCoastChalet = await prisma.property.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       name: 'Hacienda Bay Coastal Chalet',
       propertyType: PropertyType.APARTMENT,
       address: 'Lagoon Row C, Hacienda Bay, Sidi Abdel Rahman',
@@ -1286,7 +1288,7 @@ async function main(): Promise<void> {
   // Units under Smart Village Business Hub (3 offices)
   const unitOffice401 = await prisma.unit.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       propertyId: smartVillageHub.id,
       unitNumber: 'Office 401',
       floor: '4',
@@ -1299,7 +1301,7 @@ async function main(): Promise<void> {
 
   const unitOffice405 = await prisma.unit.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       propertyId: smartVillageHub.id,
       unitNumber: 'Office 405',
       floor: '4',
@@ -1312,7 +1314,7 @@ async function main(): Promise<void> {
 
   await prisma.unit.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       propertyId: smartVillageHub.id,
       unitNumber: 'Office 408',
       floor: '4',
@@ -1326,7 +1328,7 @@ async function main(): Promise<void> {
   // Units under Beverly Hills Compound Villas (2 villas)
   const unitVilla14 = await prisma.unit.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       propertyId: beverlyVillas.id,
       unitNumber: 'Villa 14',
       floor: 'G+1',
@@ -1339,7 +1341,7 @@ async function main(): Promise<void> {
 
   const unitVilla19 = await prisma.unit.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       propertyId: beverlyVillas.id,
       unitNumber: 'Villa 19',
       floor: 'G+1',
@@ -1353,7 +1355,7 @@ async function main(): Promise<void> {
   // Unit under Archived North Coast Chalet (1 archived chalet)
   const unitChaletC12 = await prisma.unit.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       propertyId: northCoastChalet.id,
       unitNumber: 'Chalet C-12',
       floor: '1',
@@ -1364,10 +1366,10 @@ async function main(): Promise<void> {
     },
   });
 
-  // Nadia's Tenants (5 distinct commercial & residential tenants)
+  // Salma's Tenants (5 distinct English commercial & residential tenants)
   const tenantNileDigital = await prisma.tenant.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       fullName: 'Nile Digital Labs LLC (Ramy Adel)',
       phone: '01066778899',
       email: 'finance@niledigitallabs.example.eg',
@@ -1377,7 +1379,7 @@ async function main(): Promise<void> {
 
   const tenantHorizonLegal = await prisma.tenant.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       fullName: 'Horizon Legal Advisors',
       phone: '01277889900',
       email: 'billing@horizonlegal.example.eg',
@@ -1387,7 +1389,7 @@ async function main(): Promise<void> {
 
   const tenantSherifDina = await prisma.tenant.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       fullName: 'Sherif & Dina Mansour',
       phone: '01005558899',
       email: 'sherif.mansour@example.eg',
@@ -1397,7 +1399,7 @@ async function main(): Promise<void> {
 
   const tenantMarkReynolds = await prisma.tenant.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       fullName: 'Mark Reynolds',
       phone: '01204443322',
       email: 'm.reynolds@example.com',
@@ -1407,18 +1409,18 @@ async function main(): Promise<void> {
 
   const tenantSeasonalGuest = await prisma.tenant.create({
     data: {
-      ownerId: nadiaOwner.id,
-      fullName: 'Laila & Omar Hegazy',
+      ownerId: salmaOwner.id,
+      fullName: 'Laila & Karim Hegazy',
       phone: '01119998877',
       email: 'laila.hegazy@example.eg',
       notes: 'Summer 2026 seasonal chalet tenants (June–August 2026).',
     },
   });
 
-  // Nadia Lease 1: Office 401 — Fixed +2,500 EGP Annual Escalation, paid through Nov, Dec open
+  // Salma Lease 1: Office 401 — Fixed +2,500 EGP Annual Escalation, paid through Nov, Dec open
   const leaseOffice401 = await prisma.lease.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       propertyId: smartVillageHub.id,
       unitId: unitOffice401.id,
       tenantId: tenantNileDigital.id,
@@ -1439,7 +1441,7 @@ async function main(): Promise<void> {
 
   await prisma.depositTransaction.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       leaseId: leaseOffice401.id,
       tenantId: tenantNileDigital.id,
       type: DepositTransactionType.COLLECTION,
@@ -1458,7 +1460,7 @@ async function main(): Promise<void> {
     const amountDue = idx >= 12 ? '34500.00' : '32000.00';
     const sched = await prisma.rentSchedule.create({
       data: {
-        ownerId: nadiaOwner.id,
+        ownerId: salmaOwner.id,
         leaseId: leaseOffice401.id,
         tenantId: tenantNileDigital.id,
         unitId: unitOffice401.id,
@@ -1474,7 +1476,7 @@ async function main(): Promise<void> {
     if (dueIso <= '2026-11-15') {
       const pay = await prisma.payment.create({
         data: {
-          ownerId: nadiaOwner.id,
+          ownerId: salmaOwner.id,
           tenantId: tenantNileDigital.id,
           leaseId: leaseOffice401.id,
           amount: new Prisma.Decimal('32000.00'),
@@ -1483,12 +1485,12 @@ async function main(): Promise<void> {
           paymentMethod: PaymentMethod.BANK_TRANSFER,
           referenceNumber: `QNB-401-${dueIso.replace(/-/g, '')}`,
           status: TransactionStatus.POSTED,
-          idempotencyKey: `seed-nadia-401-${dueIso}`,
+          idempotencyKey: `seed-salma-401-${dueIso}`,
         },
       });
       await prisma.paymentAllocation.create({
         data: {
-          ownerId: nadiaOwner.id,
+          ownerId: salmaOwner.id,
           paymentId: pay.id,
           rentScheduleId: sched.id,
           amount: new Prisma.Decimal('32000.00'),
@@ -1497,10 +1499,10 @@ async function main(): Promise<void> {
     }
   }
 
-  // Nadia Lease 2: Office 405 — Fully paid through Dec 2026 + Finalized Move-In Inspection
+  // Salma Lease 2: Office 405 — Fully paid through Dec 2026 + Finalized Move-In Inspection
   const leaseOffice405 = await prisma.lease.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       propertyId: smartVillageHub.id,
       unitId: unitOffice405.id,
       tenantId: tenantHorizonLegal.id,
@@ -1517,7 +1519,7 @@ async function main(): Promise<void> {
 
   await prisma.depositTransaction.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       leaseId: leaseOffice405.id,
       tenantId: tenantHorizonLegal.id,
       type: DepositTransactionType.COLLECTION,
@@ -1535,7 +1537,7 @@ async function main(): Promise<void> {
   for (const p of periodsOffice405) {
     const sched = await prisma.rentSchedule.create({
       data: {
-        ownerId: nadiaOwner.id,
+        ownerId: salmaOwner.id,
         leaseId: leaseOffice405.id,
         tenantId: tenantHorizonLegal.id,
         unitId: unitOffice405.id,
@@ -1551,7 +1553,7 @@ async function main(): Promise<void> {
     if (dueIso <= '2026-12-01') {
       const pay = await prisma.payment.create({
         data: {
-          ownerId: nadiaOwner.id,
+          ownerId: salmaOwner.id,
           tenantId: tenantHorizonLegal.id,
           leaseId: leaseOffice405.id,
           amount: new Prisma.Decimal('24500.00'),
@@ -1560,12 +1562,12 @@ async function main(): Promise<void> {
           paymentMethod: PaymentMethod.BANK_TRANSFER,
           referenceNumber: `HSBC-405-${dueIso.replace(/-/g, '')}`,
           status: TransactionStatus.POSTED,
-          idempotencyKey: `seed-nadia-405-${dueIso}`,
+          idempotencyKey: `seed-salma-405-${dueIso}`,
         },
       });
       await prisma.paymentAllocation.create({
         data: {
-          ownerId: nadiaOwner.id,
+          ownerId: salmaOwner.id,
           paymentId: pay.id,
           rentScheduleId: sched.id,
           amount: new Prisma.Decimal('24500.00'),
@@ -1576,7 +1578,7 @@ async function main(): Promise<void> {
 
   const office405MoveIn = await prisma.unitInspection.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       unitId: unitOffice405.id,
       leaseId: leaseOffice405.id,
       type: InspectionType.MOVE_IN,
@@ -1594,7 +1596,7 @@ async function main(): Promise<void> {
   await prisma.inspectionItem.createMany({
     data: [
       {
-        ownerId: nadiaOwner.id,
+        ownerId: salmaOwner.id,
         inspectionId: office405MoveIn.id,
         areaKey: 'glass_partitions',
         label: 'Glass Partitions & Doors',
@@ -1603,7 +1605,7 @@ async function main(): Promise<void> {
         sortOrder: 1,
       },
       {
-        ownerId: nadiaOwner.id,
+        ownerId: salmaOwner.id,
         inspectionId: office405MoveIn.id,
         areaKey: 'central_hvac',
         label: 'Central HVAC Diffusers & Thermostat',
@@ -1614,10 +1616,10 @@ async function main(): Promise<void> {
     ],
   });
 
-  // Nadia Lease 3: Villa 14 — Quarterly Advance Payments (Aug–Jan covered in 2 quarterly transfers)
+  // Salma Lease 3: Villa 14 — Quarterly Advance Payments (Aug–Jan covered in 2 quarterly transfers)
   const leaseVilla14 = await prisma.lease.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       propertyId: beverlyVillas.id,
       unitId: unitVilla14.id,
       tenantId: tenantSherifDina.id,
@@ -1634,7 +1636,7 @@ async function main(): Promise<void> {
 
   await prisma.depositTransaction.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       leaseId: leaseVilla14.id,
       tenantId: tenantSherifDina.id,
       type: DepositTransactionType.COLLECTION,
@@ -1653,7 +1655,7 @@ async function main(): Promise<void> {
   for (const p of periodsVilla14) {
     const sched = await prisma.rentSchedule.create({
       data: {
-        ownerId: nadiaOwner.id,
+        ownerId: salmaOwner.id,
         leaseId: leaseVilla14.id,
         tenantId: tenantSherifDina.id,
         unitId: unitVilla14.id,
@@ -1667,10 +1669,9 @@ async function main(): Promise<void> {
     schedulesVilla14.push(sched);
   }
 
-  // Q1 (Aug, Sep, Oct = 144,000 EGP) & Q2 (Nov, Dec, Jan = 144,000 EGP)
   const villaQ1Pay = await prisma.payment.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       tenantId: tenantSherifDina.id,
       leaseId: leaseVilla14.id,
       amount: new Prisma.Decimal('144000.00'),
@@ -1680,13 +1681,13 @@ async function main(): Promise<void> {
       referenceNumber: 'CIB-V14-Q1-2026',
       notes: 'Quarterly rent transfer (Aug–Oct 2026)',
       status: TransactionStatus.POSTED,
-      idempotencyKey: 'seed-nadia-v14-q1',
+      idempotencyKey: 'seed-salma-v14-q1',
     },
   });
   for (const sched of schedulesVilla14.slice(0, 3)) {
     await prisma.paymentAllocation.create({
       data: {
-        ownerId: nadiaOwner.id,
+        ownerId: salmaOwner.id,
         paymentId: villaQ1Pay.id,
         rentScheduleId: sched.id,
         amount: new Prisma.Decimal('48000.00'),
@@ -1696,7 +1697,7 @@ async function main(): Promise<void> {
 
   const villaQ2Pay = await prisma.payment.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       tenantId: tenantSherifDina.id,
       leaseId: leaseVilla14.id,
       amount: new Prisma.Decimal('144000.00'),
@@ -1706,13 +1707,13 @@ async function main(): Promise<void> {
       referenceNumber: 'CIB-V14-Q2-2026',
       notes: 'Quarterly rent transfer (Nov 2026–Jan 2027)',
       status: TransactionStatus.POSTED,
-      idempotencyKey: 'seed-nadia-v14-q2',
+      idempotencyKey: 'seed-salma-v14-q2',
     },
   });
   for (const sched of schedulesVilla14.slice(3, 6)) {
     await prisma.paymentAllocation.create({
       data: {
-        ownerId: nadiaOwner.id,
+        ownerId: salmaOwner.id,
         paymentId: villaQ2Pay.id,
         rentScheduleId: sched.id,
         amount: new Prisma.Decimal('48000.00'),
@@ -1720,10 +1721,10 @@ async function main(): Promise<void> {
     });
   }
 
-  // Nadia Lease 4: Villa 19 — Paid Oct–Nov, Dec Overdue (44,000 EGP)
+  // Salma Lease 4: Villa 19 — Paid Oct–Nov, Dec Overdue (44,000 EGP)
   const leaseVilla19 = await prisma.lease.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       propertyId: beverlyVillas.id,
       unitId: unitVilla19.id,
       tenantId: tenantMarkReynolds.id,
@@ -1740,7 +1741,7 @@ async function main(): Promise<void> {
 
   await prisma.depositTransaction.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       leaseId: leaseVilla19.id,
       tenantId: tenantMarkReynolds.id,
       type: DepositTransactionType.COLLECTION,
@@ -1758,7 +1759,7 @@ async function main(): Promise<void> {
   for (const p of periodsVilla19) {
     const sched = await prisma.rentSchedule.create({
       data: {
-        ownerId: nadiaOwner.id,
+        ownerId: salmaOwner.id,
         leaseId: leaseVilla19.id,
         tenantId: tenantMarkReynolds.id,
         unitId: unitVilla19.id,
@@ -1774,7 +1775,7 @@ async function main(): Promise<void> {
     if (dueIso <= '2026-11-05') {
       const pay = await prisma.payment.create({
         data: {
-          ownerId: nadiaOwner.id,
+          ownerId: salmaOwner.id,
           tenantId: tenantMarkReynolds.id,
           leaseId: leaseVilla19.id,
           amount: new Prisma.Decimal('44000.00'),
@@ -1783,12 +1784,12 @@ async function main(): Promise<void> {
           paymentMethod: PaymentMethod.BANK_TRANSFER,
           referenceNumber: `HSBC-V19-${dueIso.replace(/-/g, '')}`,
           status: TransactionStatus.POSTED,
-          idempotencyKey: `seed-nadia-v19-${dueIso}`,
+          idempotencyKey: `seed-salma-v19-${dueIso}`,
         },
       });
       await prisma.paymentAllocation.create({
         data: {
-          ownerId: nadiaOwner.id,
+          ownerId: salmaOwner.id,
           paymentId: pay.id,
           rentScheduleId: sched.id,
           amount: new Prisma.Decimal('44000.00'),
@@ -1797,10 +1798,10 @@ async function main(): Promise<void> {
     }
   }
 
-  // Nadia Lease 5: Archived North Coast Chalet — Expired Summer 2026 Lease (fully paid)
+  // Salma Lease 5: Archived North Coast Chalet — Expired Summer 2026 Lease (fully paid)
   const leaseChalet = await prisma.lease.create({
     data: {
-      ownerId: nadiaOwner.id,
+      ownerId: salmaOwner.id,
       propertyId: northCoastChalet.id,
       unitId: unitChaletC12.id,
       tenantId: tenantSeasonalGuest.id,
@@ -1820,7 +1821,7 @@ async function main(): Promise<void> {
     const dueIso = formatUtcIso(p.dueDate);
     const sched = await prisma.rentSchedule.create({
       data: {
-        ownerId: nadiaOwner.id,
+        ownerId: salmaOwner.id,
         leaseId: leaseChalet.id,
         tenantId: tenantSeasonalGuest.id,
         unitId: unitChaletC12.id,
@@ -1833,7 +1834,7 @@ async function main(): Promise<void> {
     });
     const pay = await prisma.payment.create({
       data: {
-        ownerId: nadiaOwner.id,
+        ownerId: salmaOwner.id,
         tenantId: tenantSeasonalGuest.id,
         leaseId: leaseChalet.id,
         amount: new Prisma.Decimal('65000.00'),
@@ -1842,12 +1843,12 @@ async function main(): Promise<void> {
         paymentMethod: PaymentMethod.INSTAPAY,
         referenceNumber: `IP-C12-${dueIso.replace(/-/g, '')}`,
         status: TransactionStatus.POSTED,
-        idempotencyKey: `seed-nadia-c12-${dueIso}`,
+        idempotencyKey: `seed-salma-c12-${dueIso}`,
       },
     });
     await prisma.paymentAllocation.create({
       data: {
-        ownerId: nadiaOwner.id,
+        ownerId: salmaOwner.id,
         paymentId: pay.id,
         rentScheduleId: sched.id,
         amount: new Prisma.Decimal('65000.00'),
@@ -1855,11 +1856,11 @@ async function main(): Promise<void> {
     });
   }
 
-  // Nadia's Expenses (4 distinct commercial & villa expenses)
+  // Salma's Expenses (4 distinct commercial & villa expenses)
   await prisma.expense.createMany({
     data: [
       {
-        ownerId: nadiaOwner.id,
+        ownerId: salmaOwner.id,
         propertyId: smartVillageHub.id,
         unitId: null,
         amount: new Prisma.Decimal('6800.00'),
@@ -1870,10 +1871,10 @@ async function main(): Promise<void> {
         paymentMethod: PaymentMethod.BANK_TRANSFER,
         vendor: 'Smart Village Facility Management',
         status: TransactionStatus.POSTED,
-        idempotencyKey: 'seed-nadia-exp-sv-fm-dec',
+        idempotencyKey: 'seed-salma-exp-sv-fm-dec',
       },
       {
-        ownerId: nadiaOwner.id,
+        ownerId: salmaOwner.id,
         propertyId: smartVillageHub.id,
         unitId: unitOffice405.id,
         amount: new Prisma.Decimal('2400.00'),
@@ -1884,10 +1885,10 @@ async function main(): Promise<void> {
         paymentMethod: PaymentMethod.BANK_TRANSFER,
         vendor: 'SafeGuard Fire Systems',
         status: TransactionStatus.POSTED,
-        idempotencyKey: 'seed-nadia-exp-405-fire',
+        idempotencyKey: 'seed-salma-exp-405-fire',
       },
       {
-        ownerId: nadiaOwner.id,
+        ownerId: salmaOwner.id,
         propertyId: beverlyVillas.id,
         unitId: unitVilla14.id,
         amount: new Prisma.Decimal('3900.00'),
@@ -1898,10 +1899,10 @@ async function main(): Promise<void> {
         paymentMethod: PaymentMethod.INSTAPAY,
         vendor: 'Zayed Green Landscapes',
         status: TransactionStatus.POSTED,
-        idempotencyKey: 'seed-nadia-exp-v14-pool',
+        idempotencyKey: 'seed-salma-exp-v14-pool',
       },
       {
-        ownerId: nadiaOwner.id,
+        ownerId: salmaOwner.id,
         propertyId: beverlyVillas.id,
         unitId: unitVilla19.id,
         amount: new Prisma.Decimal('1950.00'),
@@ -1912,16 +1913,16 @@ async function main(): Promise<void> {
         paymentMethod: PaymentMethod.CASH,
         vendor: 'West Cairo Electrical Tech',
         status: TransactionStatus.POSTED,
-        idempotencyKey: 'seed-nadia-exp-v19-lights',
+        idempotencyKey: 'seed-salma-exp-v19-lights',
       },
     ],
   });
 
-  // Nadia's Maintenance Tickets (2 distinct tickets)
+  // Salma's Maintenance Tickets (2 distinct tickets)
   await prisma.maintenanceRequest.createMany({
     data: [
       {
-        ownerId: nadiaOwner.id,
+        ownerId: salmaOwner.id,
         propertyId: smartVillageHub.id,
         unitId: unitOffice401.id,
         leaseId: leaseOffice401.id,
@@ -1935,7 +1936,7 @@ async function main(): Promise<void> {
         reportedAt: utcDate('2026-12-27'),
       },
       {
-        ownerId: nadiaOwner.id,
+        ownerId: salmaOwner.id,
         propertyId: beverlyVillas.id,
         unitId: unitVilla14.id,
         leaseId: leaseVilla14.id,
@@ -1953,8 +1954,8 @@ async function main(): Promise<void> {
   });
 
   console.log('✅ Seed completed successfully!');
-  console.log(`   Account 1 (Cairo Residential / PRO Active):    ${DEMO_PRIMARY_EMAIL} / ${DEMO_PASSWORD}`);
-  console.log(`   Account 2 (Commercial & Villas / PRO Trial):   ${DEMO_SECONDARY_EMAIL} / ${DEMO_PASSWORD}`);
+  console.log(`   Arabic Account (RTL / PRO Active):  ${DEMO_ARABIC_EMAIL} / ${DEMO_PASSWORD}`);
+  console.log(`   English Account (LTR / PRO Trial):  ${DEMO_ENGLISH_EMAIL} / ${DEMO_PASSWORD}`);
 }
 
 main()
