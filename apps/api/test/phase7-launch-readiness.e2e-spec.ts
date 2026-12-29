@@ -1,19 +1,21 @@
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { type NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import {
   AuthErrorCode,
   BillingInterval,
   PlanCode,
   PropertyType,
-} from '@pms/shared';
+} from '@eirady/shared';
 import request from 'supertest';
-import type { App } from 'supertest/types';
-import { AppModule } from '../src/app.module';
-import { configureNestApp } from '../src/app.setup';
-import { PrismaService } from '../src/database/prisma.service';
-import { AccountService } from '../src/modules/account/account.service';
-import { BillingService } from '../src/modules/billing/billing.service';
-import { MockMailTransport } from '../src/modules/mail/transports/mock-mail.transport';
+import type { App } from 'supertest/types.js';
+import { AppModule } from '@/app.module.js';
+import { configureNestApp } from '@/app.setup.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AccountService } from '@/modules/account/account.service.js';
+import { BillingService } from '@/modules/billing/billing.service.js';
+import { MockMailTransport } from '@/modules/mail/transports/mock-mail.transport.js';
+import { cleanDatabase } from './helpers/clean-database.js';
 
 function extractCookie(
   setCookieHeader: string[] | string | undefined,
@@ -55,13 +57,13 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
     process.env.MAIL_PROVIDER = 'mock';
     process.env.DATABASE_URL =
       process.env.TEST_DATABASE_URL ??
-      'postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public';
+      'postgresql://eirady_user:eirady_dev_password@localhost:5433/eirady_test?schema=public';
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
 
-    app = moduleFixture.createNestApplication();
+    app = moduleFixture.createNestApplication<NestNodeApplication>(new NodeAdapter());
     configureNestApp(app, { enableSwagger: false });
     await app.init();
 
@@ -81,30 +83,6 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
       await app.close();
     }
   });
-
-  async function cleanDatabase(db: PrismaService): Promise<void> {
-    await db.emailDispatch.deleteMany();
-    await db.passwordResetToken.deleteMany();
-    await db.emailVerificationToken.deleteMany();
-    await db.billingWebhookEvent.deleteMany();
-    await db.billingInvoice.deleteMany();
-    await db.subscription.deleteMany();
-    await db.auditLog.deleteMany();
-    await db.notification.deleteMany();
-    await db.paymentAllocation.deleteMany();
-    await db.payment.deleteMany();
-    await db.depositTransaction.deleteMany();
-    await db.rentSchedule.deleteMany();
-    await db.rentAmendment.deleteMany();
-    await db.expense.deleteMany();
-    await db.lease.deleteMany();
-    await db.attachment.deleteMany();
-    await db.unit.deleteMany();
-    await db.tenant.deleteMany();
-    await db.property.deleteMany();
-    await db.refreshToken.deleteMany();
-    await db.user.deleteMany();
-  }
 
   async function registerAndVerifyUser(email: string, password: string) {
     mockMail.clearOutbox();
@@ -132,11 +110,11 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
       userId: verifyRes.body.user.id as string,
       accessToken: extractCookie(
         verifyRes.headers['set-cookie'],
-        'pms_access_token',
+        'eirady_access_token',
       ),
       refreshToken: extractCookie(
         verifyRes.headers['set-cookie'],
-        'pms_refresh_token',
+        'eirady_refresh_token',
       ),
     };
   }
@@ -165,7 +143,7 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
     // Old refresh token must be rejected after reset
     await request(app.getHttpServer())
       .post('/api/v1/auth/refresh')
-      .set('Cookie', [`pms_refresh_token=${sessionA.refreshToken}`])
+      .set('Cookie', [`eirady_refresh_token=${sessionA.refreshToken}`])
       .expect(401);
 
     // Reusing reset token must fail
@@ -181,11 +159,11 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
       .expect(200);
     const access1 = extractCookie(
       login1.headers['set-cookie'],
-      'pms_access_token',
+      'eirady_access_token',
     );
     const refresh1 = extractCookie(
       login1.headers['set-cookie'],
-      'pms_refresh_token',
+      'eirady_refresh_token',
     );
 
     const login2 = await request(app.getHttpServer())
@@ -194,15 +172,15 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
       .expect(200);
     const refresh2 = extractCookie(
       login2.headers['set-cookie'],
-      'pms_refresh_token',
+      'eirady_refresh_token',
     );
 
     // Device 1 changes password -> Device 1 session stays valid, Device 2 revoked
     await request(app.getHttpServer())
       .patch('/api/v1/users/me/password')
       .set('Cookie', [
-        `pms_access_token=${access1}`,
-        `pms_refresh_token=${refresh1}`,
+        `eirady_access_token=${access1}`,
+        `eirady_refresh_token=${refresh1}`,
       ])
       .send({
         currentPassword: newPassword,
@@ -212,12 +190,12 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
 
     await request(app.getHttpServer())
       .post('/api/v1/auth/refresh')
-      .set('Cookie', [`pms_refresh_token=${refresh1}`])
+      .set('Cookie', [`eirady_refresh_token=${refresh1}`])
       .expect(200);
 
     await request(app.getHttpServer())
       .post('/api/v1/auth/refresh')
-      .set('Cookie', [`pms_refresh_token=${refresh2}`])
+      .set('Cookie', [`eirady_refresh_token=${refresh2}`])
       .expect(401);
   });
 
@@ -246,7 +224,7 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
     mockMail.clearOutbox();
     const checkoutRes = await request(app.getHttpServer())
       .post('/api/v1/billing/checkout')
-      .set('Cookie', [`pms_access_token=${user.accessToken}`])
+      .set('Cookie', [`eirady_access_token=${user.accessToken}`])
       .send({
         plan: PlanCode.STARTER,
         interval: BillingInterval.MONTHLY,
@@ -256,7 +234,7 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
     const paidInvoiceId = checkoutRes.body.invoice.id as string;
     await request(app.getHttpServer())
       .post('/api/v1/billing/mock/complete')
-      .set('Cookie', [`pms_access_token=${user.accessToken}`])
+      .set('Cookie', [`eirady_access_token=${user.accessToken}`])
       .send({
         invoiceId: paidInvoiceId,
         success: true,
@@ -283,7 +261,7 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
     // Owner A creates a property & checks onboarding progress
     const ownerAPropertyRes = await request(app.getHttpServer())
       .post('/api/v1/properties')
-      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .set('Cookie', [`eirady_access_token=${ownerA.accessToken}`])
       .send({
         name: 'OwnerA Maadi Tower',
         propertyType: PropertyType.RESIDENTIAL_BUILDING,
@@ -295,7 +273,7 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
 
     await request(app.getHttpServer())
       .post('/api/v1/properties')
-      .set('Cookie', [`pms_access_token=${ownerB.accessToken}`])
+      .set('Cookie', [`eirady_access_token=${ownerB.accessToken}`])
       .send({
         name: 'OwnerB Secret Building',
         propertyType: PropertyType.RESIDENTIAL_BUILDING,
@@ -306,7 +284,7 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
 
     const onboardingRes = await request(app.getHttpServer())
       .get('/api/v1/users/me/onboarding')
-      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .set('Cookie', [`eirady_access_token=${ownerA.accessToken}`])
       .expect(200);
     expect(onboardingRes.body.completedCount).toBe(2); // verify_email + add_property
     expect(onboardingRes.body.dismissed).toBe(false);
@@ -314,36 +292,36 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
     // Archiving the only property removes add_property completion; restoring re-enables it
     await request(app.getHttpServer())
       .post(`/api/v1/properties/${ownerAPropertyId}/archive`)
-      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .set('Cookie', [`eirady_access_token=${ownerA.accessToken}`])
       .expect(200);
 
     const onboardingAfterArchiveRes = await request(app.getHttpServer())
       .get('/api/v1/users/me/onboarding')
-      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .set('Cookie', [`eirady_access_token=${ownerA.accessToken}`])
       .expect(200);
     expect(onboardingAfterArchiveRes.body.completedCount).toBe(1); // verify_email only
 
     await request(app.getHttpServer())
       .post(`/api/v1/properties/${ownerAPropertyId}/restore`)
-      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .set('Cookie', [`eirady_access_token=${ownerA.accessToken}`])
       .expect(200);
 
     const onboardingAfterRestoreRes = await request(app.getHttpServer())
       .get('/api/v1/users/me/onboarding')
-      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .set('Cookie', [`eirady_access_token=${ownerA.accessToken}`])
       .expect(200);
     expect(onboardingAfterRestoreRes.body.completedCount).toBe(2); // verify_email + add_property
 
     const dismissRes = await request(app.getHttpServer())
       .post('/api/v1/users/me/onboarding/dismiss')
-      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .set('Cookie', [`eirady_access_token=${ownerA.accessToken}`])
       .expect(200);
     expect(dismissRes.body.dismissed).toBe(true);
 
     // Owner A pays an invoice so we can verify anonymization upon hard-delete
     const checkout = await request(app.getHttpServer())
       .post('/api/v1/billing/checkout')
-      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .set('Cookie', [`eirady_access_token=${ownerA.accessToken}`])
       .send({ plan: PlanCode.STARTER, interval: BillingInterval.MONTHLY })
       .expect(201);
     const invoiceId = checkout.body.invoice.id as string;
@@ -351,7 +329,7 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
     // Export ZIP for Owner A
     const exportRes = await request(app.getHttpServer())
       .get('/api/v1/account/export')
-      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .set('Cookie', [`eirady_access_token=${ownerA.accessToken}`])
       .buffer(true)
       .parse((res, cb) => {
         const chunks: Buffer[] = [];
@@ -369,13 +347,13 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
     // Schedule deletion -> writes return 423 Locked
     await request(app.getHttpServer())
       .post('/api/v1/account/deletion')
-      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .set('Cookie', [`eirady_access_token=${ownerA.accessToken}`])
       .send({ currentPassword: 'Password#2026', confirmation: 'DELETE' })
       .expect(200);
 
     const lockedRes = await request(app.getHttpServer())
       .post('/api/v1/properties')
-      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .set('Cookie', [`eirady_access_token=${ownerA.accessToken}`])
       .send({
         name: 'Blocked While Deleting',
         propertyType: PropertyType.APARTMENT,
@@ -388,19 +366,19 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
     // Cancel deletion -> writes work again
     await request(app.getHttpServer())
       .post('/api/v1/account/deletion/cancel')
-      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .set('Cookie', [`eirady_access_token=${ownerA.accessToken}`])
       .expect(200);
 
     await request(app.getHttpServer())
       .patch('/api/v1/users/me')
-      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .set('Cookie', [`eirady_access_token=${ownerA.accessToken}`])
       .send({ businessName: 'Restored Office' })
       .expect(200);
 
     // Re-schedule & time-travel hard deletion -> user removed, invoice preserved & anonymized
     await request(app.getHttpServer())
       .post('/api/v1/account/deletion')
-      .set('Cookie', [`pms_access_token=${ownerA.accessToken}`])
+      .set('Cookie', [`eirady_access_token=${ownerA.accessToken}`])
       .send({ currentPassword: 'Password#2026', confirmation: 'DELETE' })
       .expect(200);
 

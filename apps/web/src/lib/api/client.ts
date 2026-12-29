@@ -1,7 +1,8 @@
 import type {
   ApiErrorEntitlementMeta,
   ApiErrorResponse,
-} from '@pms/shared';
+} from '@eirady/shared';
+import { notifySessionExpired } from '@/lib/auth/session-events';
 import { openUpgradeDialog } from '@/lib/billing/upgrade-events';
 
 export const API_BASE_URL =
@@ -76,17 +77,20 @@ export async function apiFetch<T>(
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     });
 
+  const isProtectedEndpoint =
+    normalizedPath === '/auth/me' || !normalizedPath.startsWith('/auth/');
+
   let response = await execute();
 
-  if (
-    response.status === 401 &&
-    !skipAuthRefresh &&
-    !normalizedPath.startsWith('/auth/')
-  ) {
+  if (response.status === 401 && !skipAuthRefresh && isProtectedEndpoint) {
     const refreshed = await trySilentRefresh();
     if (refreshed) {
       response = await execute();
     }
+  }
+
+  if (response.status === 401 && isProtectedEndpoint) {
+    notifySessionExpired();
   }
 
   if (!response.ok) {

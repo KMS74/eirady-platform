@@ -3,11 +3,11 @@ import {
   DEFAULT_LOCALE,
   type CreateContactInquiryResponseDto,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { randomBytes } from 'crypto';
-import { PrismaService } from '../../database/prisma.service';
-import { MailService } from '../mail/mail.service';
-import type { CreateContactInquiryDto } from './dto/create-contact-inquiry.dto';
+import { PrismaService } from '@/database/prisma.service.js';
+import { MailService } from '@/modules/mail/mail.service.js';
+import type { CreateContactInquiryDto } from './dto/create-contact-inquiry.dto.js';
 
 export interface ContactSubmissionMeta {
   ipAddress?: string;

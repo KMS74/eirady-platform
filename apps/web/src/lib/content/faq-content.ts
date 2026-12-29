@@ -1,4 +1,4 @@
-import { TRIAL_DAYS, type SupportedLocale } from '@pms/shared';
+import { TRIAL_DAYS, type SupportedLocale } from '@eirady/shared';
 
 export type FaqCategoryId =
   | 'all'

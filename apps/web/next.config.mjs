@@ -9,7 +9,7 @@ const nextConfig = {
   reactStrictMode: true,
   cacheComponents: true,
   partialPrefetching: true,
-  transpilePackages: ['@pms/shared'],
+  transpilePackages: ['@eirady/shared'],
   ...(process.env.NEXT_OUTPUT_STANDALONE === 'true'
     ? { output: 'standalone' }
     : {}),

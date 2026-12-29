@@ -10,7 +10,7 @@ import {
   PlanCode,
   SubscriptionStatus,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   Check,
   Clock,

@@ -11,7 +11,7 @@ FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs tsconfig.base.json ./
 COPY packages/shared/package.json ./packages/shared/
 COPY apps/web/package.json ./apps/web/
-RUN pnpm install --frozen-lockfile --filter @pms/shared... --filter @pms/web...
+RUN pnpm install --frozen-lockfile --filter @eirady/shared... --filter @eirady/web...
 
 # 2. Build standalone Next.js bundle
 FROM deps AS builder
@@ -26,7 +26,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 COPY packages/shared ./packages/shared
 COPY apps/web ./apps/web
-RUN pnpm --filter @pms/shared build && pnpm --filter @pms/web build
+RUN pnpm --filter @eirady/shared build && pnpm --filter @eirady/web build
 
 # 3. Minimal non-root runtime image
 FROM node:22-alpine AS runner

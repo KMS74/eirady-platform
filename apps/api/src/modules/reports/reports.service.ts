@@ -24,17 +24,17 @@ import {
   type RentCollectionReportDto,
   type RentCollectionReportRowDto,
   type SupportedLocale,
-} from '@pms/shared';
-import Decimal from 'decimal.js';
+} from '@eirady/shared';
+import { Decimal } from 'decimal.js';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils';
-import { ZERO_DECIMAL, toMoneyString } from '../../common/utils/decimal.utils';
-import { PrismaService } from '../../database/prisma.service';
-import { deriveRentScheduleFinancialState } from '../rent-schedules/domain/rent-schedule-engine';
-import { deriveUnitOccupancy } from '../units/domain/unit-occupancy';
+} from '@/common/utils/date.utils.js';
+import { ZERO_DECIMAL, toMoneyString } from '@/common/utils/decimal.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { deriveRentScheduleFinancialState } from '@/modules/rent-schedules/domain/rent-schedule-engine.js';
+import { deriveUnitOccupancy } from '@/modules/units/domain/unit-occupancy.js';
 import {
   buildExpenseCategoryBreakdown,
   buildMonthlyCashFlowSeries,
@@ -45,17 +45,17 @@ import {
   type LedgerExpenseInput,
   type LedgerPaymentInput,
   type LedgerScheduleInput,
-} from './domain/financial-reporting-engine';
+} from './domain/financial-reporting-engine.js';
 import {
   generateStyledXlsxBuffer,
   generateUtf8BomCsv,
   type ExportColumnDef,
-} from './domain/report-exporter';
+} from './domain/report-exporter.js';
 import type {
   DashboardSummaryQueryDto,
   ExportReportQueryDto,
   ReportFilterQueryDto,
-} from './dto/reports-query.dto';
+} from './dto/reports-query.dto.js';
 
 const PAYMENT_METHOD_LABELS_AR: Record<PaymentMethod, string> = {
   CASH: 'نقدي',
@@ -189,9 +189,19 @@ export class ReportsService {
       query.chartMonths ?? 6,
     );
     const upcomingLimitIso = addDaysIso(todayIso, 30);
+    // Bound schedule scan to the furthest date needed by KPIs, chart, or 30d upcoming queue (H2)
+    const maxScheduleHorizonIso = [toDate, chartToDate, upcomingLimitIso].reduce(
+      (max, curr) => (curr > max ? curr : max),
+    );
 
-    const [properties, schedules, payments, expenses, recentPaymentsRaw] =
-      await Promise.all([
+    const [
+      properties,
+      schedules,
+      payments,
+      expenses,
+      recentPaymentsRaw,
+      maintenanceBuckets,
+    ] = await Promise.all([
         this.prisma.property.findMany({
           where: {
             ownerId,
@@ -215,6 +225,9 @@ export class ReportsService {
           where: {
             ownerId,
             isVoided: false,
+            dueDate: {
+              lte: parseIsoDateToUtcMidnight(maxScheduleHorizonIso),
+            },
             ...(query.propertyId
               ? { lease: { propertyId: query.propertyId } }
               : {}),
@@ -300,6 +313,15 @@ export class ReportsService {
               select: { amount: true },
             },
           },
+        }),
+        this.prisma.maintenanceRequest.groupBy({
+          by: ['status', 'priority'],
+          where: {
+            ownerId,
+            ...(query.propertyId ? { propertyId: query.propertyId } : {}),
+            status: { in: ['OPEN', 'IN_PROGRESS'] },
+          },
+          _count: { _all: true },
         }),
       ]);
 
@@ -493,31 +515,20 @@ export class ReportsService {
       },
     );
 
-    const [maintOpenCount, maintInProgressCount, maintUrgentCount] =
-      await Promise.all([
-        this.prisma.maintenanceRequest.count({
-          where: {
-            ownerId,
-            ...(query.propertyId ? { propertyId: query.propertyId } : {}),
-            status: 'OPEN',
-          },
-        }),
-        this.prisma.maintenanceRequest.count({
-          where: {
-            ownerId,
-            ...(query.propertyId ? { propertyId: query.propertyId } : {}),
-            status: 'IN_PROGRESS',
-          },
-        }),
-        this.prisma.maintenanceRequest.count({
-          where: {
-            ownerId,
-            ...(query.propertyId ? { propertyId: query.propertyId } : {}),
-            priority: 'URGENT',
-            status: { in: ['OPEN', 'IN_PROGRESS'] },
-          },
-        }),
-      ]);
+    let maintOpenCount = 0;
+    let maintInProgressCount = 0;
+    let maintUrgentCount = 0;
+    for (const bucket of maintenanceBuckets) {
+      const count = bucket._count._all;
+      if (bucket.status === 'OPEN') {
+        maintOpenCount += count;
+      } else if (bucket.status === 'IN_PROGRESS') {
+        maintInProgressCount += count;
+      }
+      if (bucket.priority === 'URGENT') {
+        maintUrgentCount += count;
+      }
+    }
 
     return {
       dateRange: {

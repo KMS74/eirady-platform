@@ -1,9 +1,11 @@
 import {
   BadRequestException,
   ConflictException,
+  GoneException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { randomBytes } from 'node:crypto';
 import {
   DEFAULT_CURRENCY,
   type PaginatedResponseWithSummary,
@@ -12,31 +14,36 @@ import {
   type PaymentDto,
   type PaymentMethod,
   type PaymentsListSummaryDto,
+  type PublicPaymentReceiptAllocationDto,
+  type PublicPaymentReceiptDto,
   type SupportedCurrency,
   type TransactionStatus,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { AuditAction, Prisma } from '@prisma/client';
-import Decimal from 'decimal.js';
+import { Decimal } from 'decimal.js';
 import {
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils';
-import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils';
-import { PrismaService } from '../../database/prisma.service';
-import { AttachmentsService } from '../attachments/attachments.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { EntitlementsService } from '../billing/entitlements.service';
+} from '@/common/utils/date.utils.js';
+import { toMoneyString, ZERO_DECIMAL } from '@/common/utils/decimal.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AttachmentsService } from '@/modules/attachments/attachments.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '@/modules/billing/entitlements.service.js';
 import {
   computeFifoAllocationPlan,
   computeManualAllocationPlan,
   type AllocatableScheduleState,
-} from './domain/payment-allocation-engine';
-import type { CreatePaymentDto } from './dto/create-payment.dto';
+} from './domain/payment-allocation-engine.js';
+import type { CreatePaymentDto } from './dto/create-payment.dto.js';
 import type {
   AllocatePaymentCreditDto,
   ListPaymentsQueryDto,
   ReversePaymentDto,
-} from './dto/payment-actions.dto';
+} from './dto/payment-actions.dto.js';
+import type { CreateReceiptShareLinkDto } from './dto/receipt-share.dto.js';
+
+const DEFAULT_RECEIPT_SHARE_EXPIRY_DAYS = 90;
 
 interface PaymentRecordForMapping {
   id: string;
@@ -49,6 +56,9 @@ interface PaymentRecordForMapping {
   referenceNumber: string | null;
   notes: string | null;
   receiptAttachmentId: string | null;
+  receiptShareToken: string | null;
+  receiptShareTokenExpiresAt: Date | null;
+  receiptSharedAt: Date | null;
   status: string;
   reversedAt: Date | null;
   reversalReason: string | null;
@@ -125,6 +135,14 @@ export class PaymentsService {
       referenceNumber: payment.referenceNumber,
       notes: payment.notes,
       receiptAttachmentId: payment.receiptAttachmentId,
+      receiptSharedAt: payment.receiptSharedAt
+        ? payment.receiptSharedAt.toISOString()
+        : null,
+      hasActiveReceiptShareLink: Boolean(
+        payment.receiptShareToken &&
+          (!payment.receiptShareTokenExpiresAt ||
+            payment.receiptShareTokenExpiresAt.getTime() > Date.now()),
+      ),
       status: payment.status as TransactionStatus,
       reversedAt: payment.reversedAt ? payment.reversedAt.toISOString() : null,
       reversalReason: payment.reversalReason,
@@ -552,41 +570,98 @@ export class PaymentsService {
         : {}),
     };
 
-    const records = await this.prisma.payment.findMany({
-      where,
-      include: {
-        tenant: { select: { fullName: true, phone: true } },
-        lease: {
-          select: {
-            propertyId: true,
-            unitId: true,
-            property: { select: { name: true, address: true, city: true } },
-            unit: { select: { unitNumber: true } },
-          },
-        },
-        allocations: {
-          include: {
-            rentSchedule: {
-              select: {
-                periodStart: true,
-                periodEnd: true,
-                dueDate: true,
-                amountDue: true,
-              },
-            },
-          },
-          orderBy: { createdAt: 'asc' },
+    const paymentInclude = {
+      tenant: { select: { fullName: true, phone: true } },
+      lease: {
+        select: {
+          propertyId: true,
+          unitId: true,
+          property: { select: { name: true, address: true, city: true } },
+          unit: { select: { unitNumber: true } },
         },
       },
+      allocations: {
+        include: {
+          rentSchedule: {
+            select: {
+              periodStart: true,
+              periodEnd: true,
+              dueDate: true,
+              amountDue: true,
+            },
+          },
+        },
+        orderBy: { createdAt: 'asc' as const },
+      },
+    };
+
+    // Fast SQL-paginated path when not filtering by derived unallocated credit (H2)
+    if (!query.hasUnallocatedCredit) {
+      const postedWhere: Prisma.PaymentWhereInput = {
+        AND: [where, { status: 'POSTED' }],
+      };
+      const skip = (page - 1) * limit;
+
+      const [total, pageRecords, collectedAgg, allocatedAgg] =
+        await Promise.all([
+          this.prisma.payment.count({ where }),
+          this.prisma.payment.findMany({
+            where,
+            include: paymentInclude,
+            orderBy: [{ paymentDate: 'desc' }, { createdAt: 'desc' }],
+            skip,
+            take: limit,
+          }),
+          this.prisma.payment.aggregate({
+            where: postedWhere,
+            _sum: { amount: true },
+          }),
+          this.prisma.paymentAllocation.aggregate({
+            where: {
+              ownerId,
+              isReversed: false,
+              payment: postedWhere,
+            },
+            _sum: { amount: true },
+          }),
+        ]);
+
+      const collectedAmount = collectedAgg._sum.amount
+        ? new Decimal(collectedAgg._sum.amount.toFixed(2))
+        : ZERO_DECIMAL;
+      const allocatedAmount = allocatedAgg._sum.amount
+        ? new Decimal(allocatedAgg._sum.amount.toFixed(2))
+        : ZERO_DECIMAL;
+      const unallocatedAmount = Decimal.max(
+        ZERO_DECIMAL,
+        collectedAmount.minus(allocatedAmount),
+      );
+
+      return {
+        data: pageRecords.map((r) => this.mapPaymentToDto(r)),
+        meta: {
+          page,
+          limit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
+        },
+        summary: {
+          collectedAmount: toMoneyString(collectedAmount),
+          allocatedAmount: toMoneyString(allocatedAmount),
+          unallocatedAmount: toMoneyString(unallocatedAmount),
+        },
+      };
+    }
+
+    const records = await this.prisma.payment.findMany({
+      where: { AND: [where, { status: 'POSTED' }] },
+      include: paymentInclude,
       orderBy: [{ paymentDate: 'desc' }, { createdAt: 'desc' }],
     });
 
-    let mapped = records.map((r) => this.mapPaymentToDto(r));
-    if (query.hasUnallocatedCredit) {
-      mapped = mapped.filter(
-        (p) => p.status === 'POSTED' && Number(p.unallocatedAmount) > 0,
-      );
-    }
+    const mapped = records
+      .map((r) => this.mapPaymentToDto(r))
+      .filter((p) => p.status === 'POSTED' && Number(p.unallocatedAmount) > 0);
 
     let collectedAmount = ZERO_DECIMAL;
     let allocatedAmount = ZERO_DECIMAL;
@@ -661,17 +736,9 @@ export class PaymentsService {
     const entitlements = await this.entitlementsService.getEntitlements(ownerId);
     const canCustomBrand = entitlements.features.receiptBranding;
 
-    let receiptAttachmentDto = null;
-    if (payment.receiptAttachment) {
-      const signed = await this.attachmentsService.getDownloadUrl(
-        ownerId,
-        payment.receiptAttachment.id,
-      );
-      receiptAttachmentDto = this.attachmentsService.toDto(
-        payment.receiptAttachment,
-        signed.downloadUrl,
-      );
-    }
+    const receiptAttachmentDto = payment.receiptAttachment
+      ? await this.attachmentsService.toSignedDto(payment.receiptAttachment)
+      : null;
 
     const allocationsDto: PaymentAllocationItemDto[] = payment.allocations.map(
       (a) => ({
@@ -699,8 +766,238 @@ export class PaymentsService {
       showPoweredByBranding: !canCustomBrand,
       propertyAddress: payment.lease.property.address,
       propertyCity: payment.lease.property.city,
+      receiptShareToken: payment.receiptShareToken,
+      receiptShareTokenExpiresAt: payment.receiptShareTokenExpiresAt
+        ? payment.receiptShareTokenExpiresAt.toISOString()
+        : null,
       receiptAttachment: receiptAttachmentDto,
       allocations: allocationsDto,
+    };
+  }
+
+  async createOrTouchReceiptShareLink(
+    ownerId: string,
+    paymentId: string,
+    dto: CreateReceiptShareLinkDto = {},
+  ): Promise<PaymentDetailDto> {
+    const existing = await this.prisma.payment.findFirst({
+      where: { id: paymentId, ownerId },
+      select: {
+        id: true,
+        status: true,
+        receiptShareToken: true,
+        receiptShareTokenExpiresAt: true,
+      },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('Payment not found');
+    }
+
+    if (existing.status !== 'POSTED') {
+      throw new ConflictException(
+        'Cannot share a reversed payment as a valid receipt',
+      );
+    }
+
+    const now = new Date();
+    const hasUnexpiredToken = Boolean(
+      existing.receiptShareToken &&
+        (!existing.receiptShareTokenExpiresAt ||
+          existing.receiptShareTokenExpiresAt.getTime() > now.getTime()),
+    );
+
+    if (hasUnexpiredToken && !dto.regenerate) {
+      await this.prisma.payment.update({
+        where: { id: existing.id },
+        data: { receiptSharedAt: now },
+      });
+      return this.findOne(ownerId, paymentId);
+    }
+
+    const expiresInDays = dto.expiresInDays ?? DEFAULT_RECEIPT_SHARE_EXPIRY_DAYS;
+    const shareToken = randomBytes(32).toString('base64url');
+    const expiresAt = new Date(
+      now.getTime() + expiresInDays * 24 * 60 * 60 * 1000,
+    );
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.payment.update({
+        where: { id: existing.id },
+        data: {
+          receiptShareToken: shareToken,
+          receiptShareTokenExpiresAt: expiresAt,
+          receiptSharedAt: now,
+        },
+      });
+
+      await this.auditLogs.record(
+        {
+          ownerId,
+          actorUserId: ownerId,
+          entityType: 'PAYMENT',
+          entityId: existing.id,
+          action: AuditAction.UPDATE,
+          afterSnapshot: {
+            receiptShareTokenExpiresAt: expiresAt.toISOString(),
+            regenerated: Boolean(dto.regenerate),
+          },
+          reason: 'RECEIPT_SHARE_LINK_GENERATED',
+        },
+        tx,
+      );
+    });
+
+    return this.findOne(ownerId, paymentId);
+  }
+
+  async revokeReceiptShareLink(
+    ownerId: string,
+    paymentId: string,
+  ): Promise<PaymentDetailDto> {
+    const existing = await this.prisma.payment.findFirst({
+      where: { id: paymentId, ownerId },
+      select: { id: true, receiptShareToken: true },
+    });
+
+    if (!existing) {
+      throw new NotFoundException('Payment not found');
+    }
+
+    if (existing.receiptShareToken) {
+      await this.prisma.$transaction(async (tx) => {
+        await tx.payment.update({
+          where: { id: existing.id },
+          data: {
+            receiptShareToken: null,
+            receiptShareTokenExpiresAt: null,
+          },
+        });
+
+        await this.auditLogs.record(
+          {
+            ownerId,
+            actorUserId: ownerId,
+            entityType: 'PAYMENT',
+            entityId: existing.id,
+            action: AuditAction.UPDATE,
+            reason: 'RECEIPT_SHARE_LINK_REVOKED',
+          },
+          tx,
+        );
+      });
+    }
+
+    return this.findOne(ownerId, paymentId);
+  }
+
+  async getPublicReceiptByToken(token: string): Promise<PublicPaymentReceiptDto> {
+    const trimmed = token.trim();
+    if (!trimmed) {
+      throw new NotFoundException(
+        'Receipt link is invalid or has been revoked',
+      );
+    }
+
+    const payment = await this.prisma.payment.findUnique({
+      where: { receiptShareToken: trimmed },
+      include: {
+        owner: {
+          select: { fullName: true, businessName: true, phone: true },
+        },
+        tenant: { select: { fullName: true } },
+        lease: {
+          select: {
+            property: { select: { name: true, address: true, city: true } },
+            unit: { select: { unitNumber: true } },
+          },
+        },
+        allocations: {
+          include: {
+            rentSchedule: {
+              select: {
+                periodStart: true,
+                periodEnd: true,
+                dueDate: true,
+                amountDue: true,
+              },
+            },
+          },
+          orderBy: { rentSchedule: { dueDate: 'asc' } },
+        },
+      },
+    });
+
+    if (!payment) {
+      throw new NotFoundException(
+        'Receipt link is invalid or has been revoked',
+      );
+    }
+
+    if (
+      payment.receiptShareTokenExpiresAt &&
+      payment.receiptShareTokenExpiresAt.getTime() < Date.now()
+    ) {
+      throw new GoneException(
+        'This receipt link has expired; ask the landlord to share a new link',
+      );
+    }
+
+    const amountDec = new Decimal(payment.amount.toFixed(2));
+    let validAllocated = ZERO_DECIMAL;
+    const publicAllocations: PublicPaymentReceiptAllocationDto[] = [];
+
+    if (payment.status === 'POSTED') {
+      for (const alloc of payment.allocations) {
+        if (!alloc.isReversed) {
+          validAllocated = validAllocated.plus(alloc.amount.toFixed(2));
+          publicAllocations.push({
+            periodStart: toIsoDateString(alloc.rentSchedule.periodStart),
+            periodEnd: toIsoDateString(alloc.rentSchedule.periodEnd),
+            dueDate: toIsoDateString(alloc.rentSchedule.dueDate),
+            scheduleAmountDue: toMoneyString(alloc.rentSchedule.amountDue),
+            allocatedAmount: toMoneyString(alloc.amount),
+          });
+        }
+      }
+    }
+
+    const unallocated =
+      payment.status === 'POSTED'
+        ? Decimal.max(ZERO_DECIMAL, amountDec.minus(validAllocated))
+        : ZERO_DECIMAL;
+
+    const entitlements = await this.entitlementsService.getEntitlements(
+      payment.ownerId,
+    );
+    const canCustomBrand = entitlements.features.receiptBranding;
+
+    return {
+      receiptNumber: `RCP-${payment.id.slice(0, 8).toUpperCase()}`,
+      status: payment.status as TransactionStatus,
+      reversedAt: payment.reversedAt ? payment.reversedAt.toISOString() : null,
+      reversalReason: payment.reversalReason,
+      amount: toMoneyString(payment.amount),
+      allocatedAmount: validAllocated.toFixed(2),
+      unallocatedAmount: unallocated.toFixed(2),
+      currency: (payment.currency as SupportedCurrency) || DEFAULT_CURRENCY,
+      paymentDate: toIsoDateString(payment.paymentDate),
+      paymentMethod: payment.paymentMethod as PaymentMethod,
+      referenceNumber: payment.referenceNumber,
+      notes: payment.notes,
+      tenantName: payment.tenant.fullName,
+      propertyName: payment.lease.property.name,
+      propertyAddress: payment.lease.property.address,
+      propertyCity: payment.lease.property.city,
+      unitNumber: payment.lease.unit.unitNumber,
+      landlordName: payment.owner.fullName,
+      landlordBusinessName: canCustomBrand ? payment.owner.businessName : null,
+      landlordPhone: payment.owner.phone,
+      showPoweredByBranding: !canCustomBrand,
+      allocations: publicAllocations,
+      expiresAt: payment.receiptShareTokenExpiresAt
+        ? payment.receiptShareTokenExpiresAt.toISOString()
+        : null,
     };
   }
 

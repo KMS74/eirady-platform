@@ -2,7 +2,7 @@ import {
   ContactInquiryTopic,
   ContactPortfolioSize,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 
 export interface ContactPageCopy {
   metaTitle: string;

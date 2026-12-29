@@ -2,10 +2,15 @@
 
 import * as React from 'react';
 import { usePathname } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SubscriptionBanner } from '@/components/billing/subscription-banner';
 import { UpgradeDialog } from '@/components/billing/upgrade-dialog';
+import { ErrorStateCard } from '@/components/system/error-state-card';
+import { useCurrentUser } from '@/features/auth/hooks';
+import { ApiClientError } from '@/lib/api/client';
+import { subscribeSessionExpired } from '@/lib/auth/session-events';
 import { AppSidebar } from './app-sidebar';
 import { MobileAppBanner } from './mobile-app-banner';
 import { PendingDeletionBanner } from './pending-deletion-banner';
@@ -13,13 +18,54 @@ import { TopHeader } from './top-header';
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const queryClient = useQueryClient();
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
+  const redirectingRef = React.useRef(false);
+
+  const { isError, error, refetch } = useCurrentUser();
+  const isUnauthorized =
+    error instanceof ApiClientError && error.statusCode === 401;
+
+  const redirectToLogin = React.useCallback(() => {
+    if (redirectingRef.current) {
+      return;
+    }
+    redirectingRef.current = true;
+    queryClient.clear();
+    if (typeof window !== 'undefined') {
+      window.location.replace('/login');
+    }
+  }, [queryClient]);
+
+  React.useEffect(() => {
+    return subscribeSessionExpired(redirectToLogin);
+  }, [redirectToLogin]);
+
+  React.useEffect(() => {
+    if (isUnauthorized) {
+      redirectToLogin();
+    }
+  }, [isUnauthorized, redirectToLogin]);
 
   React.useEffect(() => {
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = 0;
     }
   }, [pathname]);
+
+  if (isError && !isUnauthorized) {
+    return (
+      <ErrorStateCard
+        error={
+          error instanceof Error ? error : new Error('Failed to load session')
+        }
+        reset={() => {
+          void refetch();
+        }}
+        variant="standalone"
+      />
+    );
+  }
 
   return (
     <SidebarProvider>

@@ -2,8 +2,8 @@ import type {
   AuditAction,
   LeaseStatus,
   RentScheduleSnapshotDto,
-} from '@pms/shared';
-import Decimal from 'decimal.js';
+} from '@eirady/shared';
+import { Decimal } from 'decimal.js';
 
 export interface CurrentRentScheduleState {
   dueDateIso: string;

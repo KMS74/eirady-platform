@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { PLAN_CODES, PlanCode, type SupportedLocale } from '@pms/shared';
+import { PLAN_CODES, PlanCode, type SupportedLocale } from '@eirady/shared';
 import { Check, Minus } from 'lucide-react';
 import { useLocale } from 'next-intl';
 import { PRICING_CONTENT } from '@/lib/content/pricing-content';

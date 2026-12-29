@@ -5,7 +5,7 @@ import {
   type PaymentAllocationStrategy,
   type PaymentMethod as PaymentMethodValue,
   type TransactionStatus as TransactionStatusValue,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -17,17 +17,17 @@ import {
   IsOptional,
   IsString,
   IsUUID,
-  Matches,
   Max,
   MaxLength,
   Min,
   MinLength,
   ValidateNested,
 } from 'class-validator';
+import { IsIsoCalendarDate } from '@/common/decorators/is-iso-calendar-date.decorator.js';
 import {
   ALLOCATION_STRATEGIES,
   ManualAllocationInputDto,
-} from './create-payment.dto';
+} from './create-payment.dto.js';
 
 export class AllocatePaymentCreditDto {
   @ApiPropertyOptional({ enum: ALLOCATION_STRATEGIES, default: 'FIFO' })
@@ -99,12 +99,12 @@ export class ListPaymentsQueryDto {
 
   @ApiPropertyOptional({ example: '2026-01-01' })
   @IsOptional()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   fromDate?: string;
 
   @ApiPropertyOptional({ example: '2026-12-31' })
   @IsOptional()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   toDate?: string;
 
   @ApiPropertyOptional()

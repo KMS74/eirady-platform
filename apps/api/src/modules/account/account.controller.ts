@@ -13,20 +13,25 @@ import { Throttle } from '@nestjs/throttler';
 import {
   type AccountDeletionStatusDto,
   AUTH_COOKIE_NAMES,
-} from '@pms/shared';
-import type { Request, Response } from 'express';
+} from '@eirady/shared';
+import type {
+  AppRequest,
+  AppResponse,
+} from '@/common/types/http.types.js';
+import { AllowPendingDeletion } from '@/common/decorators/allow-pending-deletion.decorator.js';
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator';
-import { AccountService } from './account.service';
-import { RequestAccountDeletionDto } from './dto/request-deletion.dto';
+} from '@/common/decorators/current-user.decorator.js';
+import { AccountService } from './account.service.js';
+import { RequestAccountDeletionDto } from './dto/request-deletion.dto.js';
 
 @ApiTags('Account')
 @Controller('account')
 export class AccountController {
   constructor(private readonly accountService: AccountService) {}
 
+  @AllowPendingDeletion()
   @Throttle({ default: { limit: 3, ttl: 3600000 } })
   @Get('export')
   @ApiOperation({
@@ -35,7 +40,7 @@ export class AccountController {
   })
   async exportData(
     @CurrentUser() user: AuthenticatedUser,
-    @Res() res: Response,
+    @Res() res: AppResponse,
   ): Promise<void> {
     await this.accountService.streamFullExportZip(user.userId, res);
   }
@@ -49,7 +54,7 @@ export class AccountController {
   async requestDeletion(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: RequestAccountDeletionDto,
-    @Req() req: Request,
+    @Req() req: AppRequest,
   ): Promise<AccountDeletionStatusDto> {
     const rawRefresh: unknown =
       req.cookies?.[AUTH_COOKIE_NAMES.REFRESH_TOKEN];
@@ -60,6 +65,7 @@ export class AccountController {
     });
   }
 
+  @AllowPendingDeletion()
   @Post('deletion/cancel')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -67,7 +73,7 @@ export class AccountController {
   })
   async cancelDeletion(
     @CurrentUser() user: AuthenticatedUser,
-    @Req() req: Request,
+    @Req() req: AppRequest,
   ): Promise<AccountDeletionStatusDto> {
     return this.accountService.cancelDeletion(user.userId, {
       ipAddress: req.ip,

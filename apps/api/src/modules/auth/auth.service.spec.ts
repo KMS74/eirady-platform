@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import {
   BadRequestException,
   ConflictException,
@@ -7,49 +8,49 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { AuthErrorCode } from '@pms/shared';
+import { AuthErrorCode } from '@eirady/shared';
 import * as argon2 from 'argon2';
-import { PrismaService } from '../../database/prisma.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { MailService } from '../mail/mail.service';
-import { UsersService } from '../users/users.service';
-import { AuthService } from './auth.service';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
+import { MailService } from '@/modules/mail/mail.service.js';
+import { UsersService } from '@/modules/users/users.service.js';
+import { AuthService } from './auth.service.js';
 
 describe('AuthService', () => {
   const mockPrisma = {
     user: {
-      findUnique: jest.fn(),
-      create: jest.fn(),
-      update: jest.fn(),
+      findUnique: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
     },
     subscription: {
-      update: jest.fn(),
+      update: vi.fn(),
     },
     refreshToken: {
-      findUnique: jest.fn(),
-      create: jest.fn(),
-      update: jest.fn(),
-      updateMany: jest.fn(),
+      findUnique: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      updateMany: vi.fn(),
     },
     emailVerificationToken: {
-      findFirst: jest.fn(),
-      findUnique: jest.fn(),
-      create: jest.fn(),
-      updateMany: jest.fn(),
-      deleteMany: jest.fn(),
+      findFirst: vi.fn(),
+      findUnique: vi.fn(),
+      create: vi.fn(),
+      updateMany: vi.fn(),
+      deleteMany: vi.fn(),
     },
     passwordResetToken: {
-      findFirst: jest.fn(),
-      findUnique: jest.fn(),
-      create: jest.fn(),
-      updateMany: jest.fn(),
-      deleteMany: jest.fn(),
+      findFirst: vi.fn(),
+      findUnique: vi.fn(),
+      create: vi.fn(),
+      updateMany: vi.fn(),
+      deleteMany: vi.fn(),
     },
-    $transaction: jest.fn(),
+    $transaction: vi.fn(),
   };
 
   const mockConfig = {
-    get: jest.fn((key: string): string | number | undefined => {
+    get: vi.fn((key: string): string | number | undefined => {
       if (key === 'JWT_ACCESS_SECRET') {
         return 'unit_test_jwt_access_secret_32_chars_minimum';
       }
@@ -76,31 +77,31 @@ describe('AuthService', () => {
   };
 
   const mockMailService = {
-    sendEmailVerification: jest.fn().mockResolvedValue({
+    sendEmailVerification: vi.fn().mockResolvedValue({
       messageId: 'mock-msg-1',
       verificationUrl: 'http://localhost:3000/verify-email?token=mock',
     }),
-    sendWelcomeEmail: jest.fn().mockResolvedValue({
+    sendWelcomeEmail: vi.fn().mockResolvedValue({
       messageId: 'mock-welcome-1',
       dashboardUrl: 'http://localhost:3000/dashboard',
     }),
-    sendPasswordResetEmail: jest.fn().mockResolvedValue({
+    sendPasswordResetEmail: vi.fn().mockResolvedValue({
       messageId: 'mock-reset-1',
       resetUrl: 'http://localhost:3000/reset-password?token=mock',
     }),
-    sendPasswordChangedEmail: jest.fn().mockResolvedValue({
+    sendPasswordChangedEmail: vi.fn().mockResolvedValue({
       messageId: 'mock-changed-1',
     }),
   };
 
   const mockAuditLogsService = {
-    record: jest.fn().mockResolvedValue(undefined),
+    record: vi.fn().mockResolvedValue(undefined),
   };
 
   let authService: AuthService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     mockPrisma.$transaction.mockImplementation(
       async (cbOrOps: ((tx: unknown) => unknown) | Promise<unknown>[]) =>
         Array.isArray(cbOrOps) ? Promise.all(cbOrOps) : cbOrOps(mockPrisma),
@@ -185,6 +186,44 @@ describe('AuthService', () => {
     });
     expect(mockMailService.sendEmailVerification).toHaveBeenCalledTimes(1);
     expect(mockPrisma.refreshToken.create).not.toHaveBeenCalled();
+  });
+
+  it('prevents pre-verification account takeover by refusing to overwrite passwordHash during resend cooldown (C1)', async () => {
+    const now = new Date();
+    const tokenExpiry = new Date(now.getTime() + 86_400_000);
+    mockPrisma.user.findUnique.mockResolvedValueOnce({
+      id: 'u-victim',
+      email: 'victim@example.eg',
+      emailVerifiedAt: null,
+      passwordHash: 'victim-original-argon2-hash',
+      fullName: 'Victim Landlord',
+      businessName: null,
+      phone: '+201000000001',
+      preferredLanguage: 'ar',
+      timezone: 'Africa/Cairo',
+      deletionScheduledAt: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    mockPrisma.emailVerificationToken.findFirst.mockResolvedValueOnce({
+      id: 'tok-active',
+      createdAt: new Date(now.getTime() - 5_000), // 5s ago (< 60s cooldown)
+      expiresAt: tokenExpiry,
+    });
+
+    const result = await authService.register({
+      fullName: 'Attacker Name',
+      email: 'victim@example.eg',
+      password: 'AttackerPassword#999',
+      preferredLanguage: 'en',
+    });
+
+    expect(result.verificationRequired).toBe(true);
+    expect(result.user.fullName).toBe('Victim Landlord');
+    expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    expect(mockPrisma.emailVerificationToken.updateMany).not.toHaveBeenCalled();
+    expect(mockPrisma.emailVerificationToken.create).not.toHaveBeenCalled();
+    expect(mockMailService.sendEmailVerification).not.toHaveBeenCalled();
   });
 
   it('rejects login when password verification fails (even if unverified)', async () => {

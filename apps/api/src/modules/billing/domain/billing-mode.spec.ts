@@ -1,8 +1,8 @@
-import { TRIAL_DAYS } from '@pms/shared';
+import { TRIAL_DAYS } from '@eirady/shared';
 import {
   resolveBillingMode,
   resolveBillingRuntimeConfig,
-} from './billing-mode';
+} from './billing-mode.js';
 
 describe('billing-mode', () => {
   describe('resolveBillingMode', () => {

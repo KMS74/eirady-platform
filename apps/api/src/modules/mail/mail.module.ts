@@ -1,11 +1,11 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { EnvConfig } from '../../config/env.config';
-import { EmailDispatchService } from './email-dispatch.service';
-import { MailService } from './mail.service';
-import { MAIL_TRANSPORT_TOKEN } from './transports/mail-transport.interface';
-import { MockMailTransport } from './transports/mock-mail.transport';
-import { SmtpMailTransport } from './transports/smtp-mail.transport';
+import type { EnvConfig } from '@/config/env.config.js';
+import { EmailDispatchService } from './email-dispatch.service.js';
+import { MailService } from './mail.service.js';
+import { MAIL_TRANSPORT_TOKEN } from './transports/mail-transport.interface.js';
+import { MockMailTransport } from './transports/mock-mail.transport.js';
+import { SmtpMailTransport } from './transports/smtp-mail.transport.js';
 
 @Global()
 @Module({

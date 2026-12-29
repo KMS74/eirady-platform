@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { PropertyDto, SupportedLocale, UnitDto } from '@pms/shared';
+import type { PropertyDto, SupportedLocale, UnitDto } from '@eirady/shared';
 import {
   AlertCircle,
   Building2,

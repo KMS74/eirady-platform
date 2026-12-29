@@ -8,11 +8,11 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import type { CreateContactInquiryResponseDto } from '@pms/shared';
-import type { Request } from 'express';
-import { Public } from '../../common/decorators/public.decorator';
-import { ContactService } from './contact.service';
-import { CreateContactInquiryDto } from './dto/create-contact-inquiry.dto';
+import type { CreateContactInquiryResponseDto } from '@eirady/shared';
+import type { AppRequest } from '@/common/types/http.types.js';
+import { Public } from '@/common/decorators/public.decorator.js';
+import { ContactService } from './contact.service.js';
+import { CreateContactInquiryDto } from './dto/create-contact-inquiry.dto.js';
 
 @ApiTags('Contact')
 @Controller('contact')
@@ -36,11 +36,12 @@ export class ContactController {
   })
   async submitInquiry(
     @Body() dto: CreateContactInquiryDto,
-    @Req() req: Request,
+    @Req() req: AppRequest,
   ): Promise<CreateContactInquiryResponseDto> {
+    const rawUserAgent = req.get('user-agent');
     return this.contactService.submitInquiry(dto, {
       ipAddress: req.ip,
-      userAgent: req.get('user-agent'),
+      userAgent: typeof rawUserAgent === 'string' ? rawUserAgent : undefined,
     });
   }
 }

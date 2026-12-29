@@ -2,11 +2,11 @@ import {
   NotificationType,
   RentEscalationType,
   RentRoundingMode,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   buildEscalationNotificationDrafts,
   buildScheduleNotificationDrafts,
-} from './notification-generator';
+} from './notification-generator.js';
 
 describe('NotificationGenerator (due soon, due today, overdue alerts)', () => {
   it('classifies overdue (incl. partial), due today, and due-soon schedules while ignoring paid, voided, and distant schedules', () => {

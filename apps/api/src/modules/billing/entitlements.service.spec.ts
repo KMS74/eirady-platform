@@ -1,37 +1,39 @@
+import { vi } from 'vitest';
 import { HttpStatus } from '@nestjs/common';
 import {
   BillingErrorCode,
   PlanCode,
   SubscriptionStatus,
-} from '@pms/shared';
-import { PrismaService } from '../../database/prisma.service';
-import { EntitlementsService } from './entitlements.service';
+} from '@eirady/shared';
+import { PrismaService } from '@/database/prisma.service.js';
+import { EntitlementsService } from './entitlements.service.js';
 import {
   FeatureNotInPlanException,
   PlanLimitException,
-} from './exceptions/entitlement.exceptions';
+} from './exceptions/entitlement.exceptions.js';
 
 describe('EntitlementsService', () => {
   const mockPrisma = {
     subscription: {
-      findUnique: jest.fn(),
-      create: jest.fn(),
+      findUnique: vi.fn(),
+      create: vi.fn(),
     },
     unit: {
-      count: jest.fn(),
+      count: vi.fn(),
     },
     property: {
-      count: jest.fn(),
+      count: vi.fn(),
     },
     attachment: {
-      aggregate: jest.fn(),
+      aggregate: vi.fn(),
     },
+    $queryRaw: vi.fn().mockResolvedValue([{ id: 'sub-1' }]),
   };
 
   let service: EntitlementsService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     service = new EntitlementsService(mockPrisma as unknown as PrismaService);
   });
 
@@ -176,7 +178,7 @@ describe('EntitlementsService', () => {
 
   it('uses TRIAL_DAYS_OVERRIDE when provisioning new subscriptions and exposes sandbox billing mode', async () => {
     const mockConfig = {
-      get: jest.fn((key: string) => {
+      get: vi.fn((key: string) => {
         const values: Record<string, unknown> = {
           BILLING_PROVIDER: 'paymob',
           PAYMOB_SECRET_KEY: 'egy_sk_test_pilot_key',
@@ -233,7 +235,7 @@ describe('EntitlementsService', () => {
     async (configuredDays) => {
       const MS_PER_DAY = 24 * 60 * 60 * 1000;
       const mockConfig = {
-        get: jest.fn((key: string) =>
+        get: vi.fn((key: string) =>
           key === 'TRIAL_DAYS_OVERRIDE' ? configuredDays : undefined,
         ),
       };
@@ -292,4 +294,33 @@ describe('EntitlementsService', () => {
       expect(expiredEnt.features.reportsExport).toBe(false);
     },
   );
+
+  it('acquires a FOR UPDATE row lock on Subscription when tx is provided to quota assertions (H6)', async () => {
+    mockPrisma.subscription.findUnique.mockResolvedValue({
+      id: 'sub-lock',
+      ownerId: 'owner-lock',
+      plan: PlanCode.FREE,
+      interval: null,
+      status: SubscriptionStatus.EXPIRED,
+      trialEndsAt: null,
+      currentPeriodStart: null,
+      currentPeriodEnd: null,
+      cancelAtPeriodEnd: false,
+    });
+    mockPrisma.unit.count.mockResolvedValue(2);
+    mockPrisma.property.count.mockResolvedValue(1);
+    mockPrisma.attachment.aggregate.mockResolvedValue({
+      _sum: { sizeBytes: 0 },
+    });
+
+    await service.assertCanCreateUnits(
+      'owner-lock',
+      1,
+      mockPrisma as unknown as Parameters<
+        EntitlementsService['assertCanCreateUnits']
+      >[2],
+    );
+
+    expect(mockPrisma.$queryRaw).toHaveBeenCalledTimes(1);
+  });
 });

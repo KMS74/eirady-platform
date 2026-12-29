@@ -8,7 +8,7 @@ import {
   type LeaseDetailDto,
   type SupportedLocale,
   type UnitInspectionSummaryDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AlertTriangle,
   ArrowLeftRight,

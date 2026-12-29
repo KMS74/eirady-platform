@@ -5,7 +5,7 @@ import {
   AUTH_COOKIE_NAMES,
   DEFAULT_LOCALE,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import * as Sentry from '@sentry/nextjs';
 import { AlertTriangle, Home, RotateCcw } from 'lucide-react';
 import Link from 'next/link';

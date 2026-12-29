@@ -1,6 +1,6 @@
-import { PlanCode, type SupportedLocale } from '@pms/shared';
-import { escapeHtml, renderBrandedEmailShell } from './email-layout';
-import type { RenderedEmailContent } from './verification-email.template';
+import { PlanCode, type SupportedLocale } from '@eirady/shared';
+import { escapeHtml, renderBrandedEmailShell } from './email-layout.js';
+import type { RenderedEmailContent } from './verification-email.template.js';
 
 export type LifecycleEmailKind =
   | 'TRIAL_ENDING_3D'

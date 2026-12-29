@@ -22,14 +22,14 @@ import type {
   AttachmentDto,
   AttachmentEntityType,
   DeleteAttachmentResponseDto,
-} from '@pms/shared';
-import { AuditAction, type Attachment } from '@prisma/client';
+} from '@eirady/shared';
+import { AuditAction, type Attachment, type Prisma } from '@prisma/client';
 import { createHash, randomUUID } from 'crypto';
-import type { EnvConfig } from '../../config/env.config';
-import { PrismaService } from '../../database/prisma.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { EntitlementsService } from '../billing/entitlements.service';
-import { validateAttachmentBuffer } from './domain/file-validator';
+import type { EnvConfig } from '@/config/env.config.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '@/modules/billing/entitlements.service.js';
+import { validateAttachmentBuffer } from './domain/file-validator.js';
 
 export interface UploadedBufferFile {
   originalname: string;
@@ -81,20 +81,31 @@ export class AttachmentsService {
     };
   }
 
+  /**
+   * Signs an already-loaded Attachment entity without executing a redundant DB lookup (M3).
+   */
+  async toSignedDto(attachment: Attachment): Promise<AttachmentDto> {
+    const downloadUrl = await this.createSignedDownloadUrl(attachment);
+    return this.toDto(attachment, downloadUrl);
+  }
+
   async upload(
     ownerId: string,
     entityType: AttachmentEntityType,
     file: UploadedBufferFile | undefined,
+    options?: { bypassQuota?: boolean },
   ): Promise<AttachmentDto> {
     if (!file || !file.buffer) {
       throw new BadRequestException('A file upload is required');
     }
 
     const validated = validateAttachmentBuffer(file.buffer, file.originalname);
-    await this.entitlementsService.assertStorageAvailable(
-      ownerId,
-      file.buffer.length,
-    );
+    if (!options?.bypassQuota) {
+      await this.entitlementsService.assertStorageAvailable(
+        ownerId,
+        file.buffer.length,
+      );
+    }
     const checksumSha256 = createHash('sha256')
       .update(file.buffer)
       .digest('hex');
@@ -113,40 +124,70 @@ export class AttachmentsService {
       }),
     );
 
-    const created = await this.prisma.$transaction(async (tx) => {
-      const attachment = await tx.attachment.create({
-        data: {
-          ownerId,
-          uploadedByUserId: ownerId,
-          entityType,
-          originalName: validated.sanitizedOriginalName,
-          mimeType: validated.detectedMimeType,
-          sizeBytes: file.buffer.length,
-          storageBucket: this.bucket,
-          storageKey,
-          checksumSha256,
-        },
-      });
+    let created: Attachment;
+    try {
+      created = await this.prisma.$transaction(async (tx) => {
+        if (!options?.bypassQuota) {
+          await this.entitlementsService.assertStorageAvailable(
+            ownerId,
+            file.buffer.length,
+            tx,
+          );
+        }
 
-      await this.auditLogs.record(
-        {
-          ownerId,
-          actorUserId: ownerId,
-          entityType: 'ATTACHMENT',
-          entityId: attachment.id,
-          action: AuditAction.CREATE,
-          afterSnapshot: {
-            entityType: attachment.entityType,
-            originalName: attachment.originalName,
-            mimeType: attachment.mimeType,
-            sizeBytes: attachment.sizeBytes,
+        const attachment = await tx.attachment.create({
+          data: {
+            ownerId,
+            uploadedByUserId: ownerId,
+            entityType,
+            originalName: validated.sanitizedOriginalName,
+            mimeType: validated.detectedMimeType,
+            sizeBytes: file.buffer.length,
+            storageBucket: this.bucket,
+            storageKey,
+            checksumSha256,
           },
-        },
-        tx,
-      );
+        });
 
-      return attachment;
-    });
+        await this.auditLogs.record(
+          {
+            ownerId,
+            actorUserId: ownerId,
+            entityType: 'ATTACHMENT',
+            entityId: attachment.id,
+            action: AuditAction.CREATE,
+            afterSnapshot: {
+              entityType: attachment.entityType,
+              originalName: attachment.originalName,
+              mimeType: attachment.mimeType,
+              sizeBytes: attachment.sizeBytes,
+            },
+          },
+          tx,
+        );
+
+        return attachment;
+      });
+    } catch (error) {
+      // Clean up the newly uploaded S3 object if transactional quota check or DB insert fails
+      await this.s3
+        .send(
+          new DeleteObjectCommand({
+            Bucket: this.bucket,
+            Key: storageKey,
+          }),
+        )
+        .catch((cleanupErr) => {
+          this.logger.warn(
+            `Failed cleaning up orphaned S3 object ${storageKey}: ${
+              cleanupErr instanceof Error
+                ? cleanupErr.message
+                : String(cleanupErr)
+            }`,
+          );
+        });
+      throw error;
+    }
 
     const downloadUrl = await this.createSignedDownloadUrl(created);
     return this.toDto(created, downloadUrl);
@@ -155,8 +196,10 @@ export class AttachmentsService {
   async assertOwnedAttachment(
     ownerId: string,
     attachmentId: string,
+    tx?: Prisma.TransactionClient,
   ): Promise<Attachment> {
-    const attachment = await this.prisma.attachment.findFirst({
+    const client = tx ?? this.prisma;
+    const attachment = await client.attachment.findFirst({
       where: { id: attachmentId, ownerId },
     });
     if (!attachment) {
@@ -375,6 +418,12 @@ export class AttachmentsService {
 
   private async ensureBucketExists(): Promise<void> {
     if (this.bucketEnsured) {
+      return;
+    }
+
+    const nodeEnv = this.configService.get('NODE_ENV', { infer: true });
+    if (nodeEnv === 'production') {
+      this.bucketEnsured = true;
       return;
     }
 

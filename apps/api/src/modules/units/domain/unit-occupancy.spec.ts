@@ -1,8 +1,8 @@
-import { parseIsoDateToUtcMidnight } from '../../../common/utils/date.utils';
+import { parseIsoDateToUtcMidnight } from '@/common/utils/date.utils.js';
 import {
   deriveUnitOccupancy,
   type LeaseCandidateForOccupancy,
-} from './unit-occupancy';
+} from './unit-occupancy.js';
 
 function makeLease(
   overrides: Partial<LeaseCandidateForOccupancy> = {},

@@ -1,11 +1,12 @@
+import { type Mock, vi } from 'vitest';
 import { ConflictException, ForbiddenException } from '@nestjs/common';
 import {
   PlanCode,
   SubscriptionStatus,
   TrialExtensionFeatureKey,
   TrialExtensionPurchaseIntent,
-} from '@pms/shared';
-import { BillingService } from './billing.service';
+} from '@eirady/shared';
+import { BillingService } from './billing.service.js';
 
 const validFeedbackPayload = {
   rating: 5,
@@ -31,66 +32,66 @@ describe('BillingService — Sandbox Trial Extension Request & Founder Review', 
   };
 
   let prisma: {
-    user: { findUnique: jest.Mock };
-    subscription: { update: jest.Mock; create: jest.Mock };
-    notification: { create: jest.Mock };
-    emailDispatch: { deleteMany: jest.Mock };
+    user: { findUnique: Mock };
+    subscription: { update: Mock; create: Mock };
+    notification: { create: Mock };
+    emailDispatch: { deleteMany: Mock };
     trialExtensionRequest: {
-      findFirst: jest.Mock;
-      findUnique: jest.Mock;
-      create: jest.Mock;
-      delete: jest.Mock;
-      updateMany: jest.Mock;
+      findFirst: Mock;
+      findUnique: Mock;
+      create: Mock;
+      delete: Mock;
+      updateMany: Mock;
     };
-    $transaction: jest.Mock;
+    $transaction: Mock;
   };
-  let entitlements: { getEntitlements: jest.Mock };
+  let entitlements: { getEntitlements: Mock };
   let mailService: {
-    sendTrialExtensionFounderNotification: jest.Mock;
-    sendTrialExtensionDecisionEmail: jest.Mock;
+    sendTrialExtensionFounderNotification: Mock;
+    sendTrialExtensionDecisionEmail: Mock;
   };
   let service: BillingService;
 
   beforeEach(() => {
     prisma = {
-      user: { findUnique: jest.fn().mockResolvedValue(mockUser) },
+      user: { findUnique: vi.fn().mockResolvedValue(mockUser) },
       subscription: {
-        update: jest.fn(),
-        create: jest.fn(),
+        update: vi.fn(),
+        create: vi.fn(),
       },
-      notification: { create: jest.fn().mockResolvedValue({ id: 'notif-1' }) },
-      emailDispatch: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
+      notification: { create: vi.fn().mockResolvedValue({ id: 'notif-1' }) },
+      emailDispatch: { deleteMany: vi.fn().mockResolvedValue({ count: 0 }) },
       trialExtensionRequest: {
-        findFirst: jest.fn().mockResolvedValue(null),
-        findUnique: jest.fn(),
-        create: jest.fn(),
-        delete: jest.fn(),
-        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        findFirst: vi.fn().mockResolvedValue(null),
+        findUnique: vi.fn(),
+        create: vi.fn(),
+        delete: vi.fn(),
+        updateMany: vi.fn().mockResolvedValue({ count: 1 }),
       },
-      $transaction: jest.fn((fn: (tx: unknown) => Promise<unknown>) =>
+      $transaction: vi.fn((fn: (tx: unknown) => Promise<unknown>) =>
         fn(prisma),
       ),
     };
 
     entitlements = {
-      getEntitlements: jest.fn(),
+      getEntitlements: vi.fn(),
     };
 
     mailService = {
-      sendTrialExtensionFounderNotification: jest
+      sendTrialExtensionFounderNotification: vi
         .fn()
         .mockResolvedValue({ messageId: 'msg-founder', recipient: 'founder@example.eg' }),
-      sendTrialExtensionDecisionEmail: jest
+      sendTrialExtensionDecisionEmail: vi
         .fn()
         .mockResolvedValue({ messageId: 'msg-landlord' }),
     };
 
     service = new BillingService(
       prisma as never,
-      { get: jest.fn() } as never,
+      { get: vi.fn() } as never,
       entitlements as never,
-      { log: jest.fn() } as never,
-      { sendOnce: jest.fn() } as never,
+      { log: vi.fn() } as never,
+      { sendOnce: vi.fn() } as never,
       {} as never,
       { name: 'paymob' } as never,
       mailService as never,

@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { SupportedLocale } from '@pms/shared';
+import type { SupportedLocale } from '@eirady/shared';
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';

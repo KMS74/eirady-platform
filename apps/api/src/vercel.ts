@@ -1,50 +1,64 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
-import type { NestExpressApplication } from '@nestjs/platform-express';
-import { AppModule } from './app.module';
-import { configureNestApp } from './app.setup';
-import type { EnvConfig } from './config/env.config';
-import { initApiSentry } from './observability/sentry';
+import {
+  type NestNodeApplication,
+  NodeAdapter,
+  type NodeRouter,
+} from '@nestjs/platform-node';
+import { AppModule } from './app.module.js';
+import { configureNestApp } from './app.setup.js';
+import type { EnvConfig } from './config/env.config.js';
+import { initApiSentry } from './observability/sentry.js';
 
-type ExpressHandler = (req: IncomingMessage, res: ServerResponse) => void;
+let cachedRouterPromise: Promise<NodeRouter> | null = null;
 
-let cachedHandlerPromise: Promise<ExpressHandler> | null = null;
+export function resolveVercelTrustProxyHops(raw: string | undefined): number {
+  const parsed = Number.parseInt(raw ?? '0', 10);
+  // Vercel always forwards traffic through at least 1 trusted edge proxy hop.
+  // Default to 1 hop when TRUST_PROXY_HOPS=0 so req.ip resolves client IPs
+  // for ThrottlerGuard, audit logs, and tenant digital signatures.
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+}
 
-async function getHandler(): Promise<ExpressHandler> {
-  if (!cachedHandlerPromise) {
-    cachedHandlerPromise = (async () => {
+async function getRouter(): Promise<NodeRouter> {
+  if (!cachedRouterPromise) {
+    cachedRouterPromise = (async () => {
       initApiSentry();
-      const app = await NestFactory.create<NestExpressApplication>(AppModule);
+      const effectiveTrustProxyHops = resolveVercelTrustProxyHops(
+        process.env.TRUST_PROXY_HOPS,
+      );
+      const adapter = new NodeAdapter({
+        trustProxy: (_address: string, hop: number) =>
+          hop < effectiveTrustProxyHops,
+      });
+
+      const app = await NestFactory.create<NestNodeApplication>(
+        AppModule,
+        adapter,
+      );
 
       const configService =
         app.get<ConfigService<EnvConfig, true>>(ConfigService);
       const nodeEnv = configService.get('NODE_ENV', { infer: true });
-      const trustProxyHops = configService.get('TRUST_PROXY_HOPS', {
-        infer: true,
-      });
-
-      if (trustProxyHops > 0) {
-        app.set('trust proxy', trustProxyHops);
-      }
 
       configureNestApp(app, { enableSwagger: nodeEnv !== 'production' });
       await app.init();
 
-      return app.getHttpAdapter().getInstance() as ExpressHandler;
+      return app.getHttpAdapter().getInstance();
     })().catch((err) => {
-      cachedHandlerPromise = null;
+      cachedRouterPromise = null;
       throw err;
     });
   }
 
-  return cachedHandlerPromise;
+  return cachedRouterPromise;
 }
 
 export default async function handler(
   req: IncomingMessage,
   res: ServerResponse,
 ): Promise<void> {
-  const expressHandler = await getHandler();
-  expressHandler(req, res);
+  const router = await getRouter();
+  router(req, res);
 }

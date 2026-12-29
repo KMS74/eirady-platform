@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { PaymentMethod, type SupportedLocale } from '@pms/shared';
+import { PaymentMethod, type SupportedLocale } from '@eirady/shared';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -45,6 +45,12 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { usePaymentDetail } from '@/features/payments/hooks';
+import { ShareReceiptDialog } from '@/features/payments/share-receipt-dialog';
+import {
+  buildPublicReceiptUrl,
+  buildWhatsAppReceiptSummary,
+  getPaymentReceiptShortNo,
+} from '@/features/payments/whatsapp-receipt';
 import { cn, formatCairoDate, formatEgp } from '@/lib/utils';
 
 const METHOD_ICONS: Record<
@@ -63,17 +69,6 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-function buildWhatsAppPhone(rawPhone?: string | null): string | null {
-  if (!rawPhone) return null;
-  const digits = rawPhone.replace(/\D/g, '');
-  if (!digits) return null;
-  // Convert Egyptian local mobile format (01xxxxxxxxx) to international (201xxxxxxxxx)
-  if (digits.length === 11 && digits.startsWith('01')) {
-    return `2${digits}`;
-  }
-  return digits;
-}
-
 export default function PaymentReceiptPage() {
   const params = useParams<{ id: string }>();
   const paymentId = params.id;
@@ -84,7 +79,7 @@ export default function PaymentReceiptPage() {
   const tSched = useTranslations('rentSchedules');
   const tCommon = useTranslations('common');
   const [proofPreviewOpen, setProofPreviewOpen] = React.useState(false);
-
+  const [shareOpen, setShareOpen] = React.useState(false);
   const [copied, setCopied] = React.useState(false);
 
   const {
@@ -124,43 +119,21 @@ export default function PaymentReceiptPage() {
 
   const BackIcon = locale === 'ar' ? ArrowRight : ArrowLeft;
   const MethodIcon = METHOD_ICONS[payment.paymentMethod] ?? CircleDollarSign;
-  const receiptShortNo = `RCP-${payment.id.slice(0, 8).toUpperCase()}`;
+  const receiptShortNo = getPaymentReceiptShortNo(payment.id);
   const isReversed = payment.status === 'REVERSED';
   const unallocatedNum = Number(payment.unallocatedAmount);
-
-  const buildWhatsAppSummary = () => {
-    const issuerLabel = payment.landlordBusinessName
-      ? `${payment.landlordBusinessName} (${payment.landlordName})`
-      : payment.landlordName;
-    const lines = [
-      `*${tPay('receiptTitle')}* (${receiptShortNo})`,
-      `${tPay('receivedFrom')}: ${payment.tenantName}`,
-      `${tPay('propertyUnit')}: ${payment.propertyName} — ${payment.unitNumber}`,
-      `${tPay('amount')}: ${formatEgp(payment.amount, locale)}`,
-      `${tPay('paymentDate')}: ${formatCairoDate(payment.paymentDate, locale)}`,
-      `${tPay('paymentMethod')}: ${tLeases(`paymentMethods.${payment.paymentMethod}`)}`,
-      ...(payment.referenceNumber
-        ? [`${tPay('referenceNumber')}: ${payment.referenceNumber}`]
-        : []),
-      `${tPay('receivedBy')}: ${issuerLabel}`,
-      ...(payment.showPoweredByBranding
-        ? [`— ${tPay('receipt.poweredByEirady')}`]
-        : []),
-    ];
-    return lines.join('\n');
-  };
+  const activeShareUrl = payment.hasActiveReceiptShareLink
+    ? buildPublicReceiptUrl(payment.receiptShareToken)
+    : null;
 
   const handleCopyWhatsApp = async () => {
-    await navigator.clipboard.writeText(buildWhatsAppSummary());
+    await navigator.clipboard.writeText(
+      buildWhatsAppReceiptSummary(payment, locale, activeShareUrl),
+    );
     setCopied(true);
     toast.success(tPay('copiedWhatsApp'));
     window.setTimeout(() => setCopied(false), 2000);
   };
-
-  const whatsAppDigits = buildWhatsAppPhone(payment.tenantPhone);
-  const whatsAppHref = whatsAppDigits
-    ? `https://wa.me/${whatsAppDigits}?text=${encodeURIComponent(buildWhatsAppSummary())}`
-    : null;
 
   return (
     <div className="mx-auto max-w-[780px] space-y-5 print:max-w-none print:space-y-0">
@@ -188,42 +161,62 @@ export default function PaymentReceiptPage() {
             <FileSignature className="h-3.5 w-3.5" />
             <span>{tPay('receipt.viewLease')}</span>
           </Button>
+          {payment.receiptSharedAt && !isReversed ? (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 tabular-nums">
+              <CheckCircle2 className="h-3 w-3" />
+              <span>
+                {tPay('share.sharedOnShort', {
+                  date: formatCairoDate(
+                    payment.receiptSharedAt.slice(0, 10),
+                    locale,
+                  ),
+                })}
+              </span>
+            </span>
+          ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="gap-1.5"
-            onClick={() => void handleCopyWhatsApp()}
-          >
-            {copied ? (
-              <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-            ) : (
-              <Copy className="h-3.5 w-3.5" />
-            )}
-            <span>
-              {copied ? tPay('receipt.copied') : tPay('copyWhatsApp')}
-            </span>
-          </Button>
+          {!isReversed ? (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-1.5"
+                onClick={() => void handleCopyWhatsApp()}
+              >
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+                <span>
+                  {copied ? tPay('receipt.copied') : tPay('copyWhatsApp')}
+                </span>
+              </Button>
 
-          {whatsAppHref ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setShareOpen(true)}
+                className="gap-1.5 border-emerald-500/35 text-emerald-700 hover:bg-emerald-500/10 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span>{tPay('receipt.shareWhatsApp')}</span>
+              </Button>
+            </>
+          ) : payment.hasActiveReceiptShareLink ? (
             <Button
-              render={
-                <a
-                  href={whatsAppHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                />
-              }
-              nativeButton={false}
+              type="button"
               variant="outline"
               size="sm"
-              className="gap-1.5 border-emerald-500/35 text-emerald-700 hover:bg-emerald-500/10 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300"
+              onClick={() => setShareOpen(true)}
+              className="gap-1.5 border-destructive/35 text-destructive hover:bg-destructive/10"
             >
-              <MessageCircle className="h-3.5 w-3.5" />
-              <span>{tPay('receipt.shareWhatsApp')}</span>
+              <AlertTriangle className="h-3.5 w-3.5" />
+              <span>{tPay('share.manageReversedLink')}</span>
             </Button>
           ) : null}
 
@@ -621,6 +614,12 @@ export default function PaymentReceiptPage() {
               }
             : null
         }
+      />
+
+      <ShareReceiptDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        payment={payment}
       />
     </div>
   );

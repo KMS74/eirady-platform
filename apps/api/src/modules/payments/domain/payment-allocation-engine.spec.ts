@@ -1,10 +1,10 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
-import Decimal from 'decimal.js';
+import { Decimal } from 'decimal.js';
 import {
   computeFifoAllocationPlan,
   computeManualAllocationPlan,
   type AllocatableScheduleState,
-} from './payment-allocation-engine';
+} from './payment-allocation-engine.js';
 
 function makeSchedule(
   id: string,

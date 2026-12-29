@@ -8,7 +8,7 @@ import {
   type PaginationMeta,
   type RentScheduleDto,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   ArrowLeft,
   ArrowRight,

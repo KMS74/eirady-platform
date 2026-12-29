@@ -8,7 +8,7 @@ import {
   PLANS,
   PlanCode,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Check, Loader2, Sparkles } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';

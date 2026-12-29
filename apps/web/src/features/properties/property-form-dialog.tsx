@@ -6,7 +6,7 @@ import {
   PropertyType,
   type PropertyDto,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AlertCircle,
   Building,

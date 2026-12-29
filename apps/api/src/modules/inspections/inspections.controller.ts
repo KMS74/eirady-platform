@@ -15,11 +15,11 @@ import type {
   InspectionComparisonResponseDto,
   LeaseInspectionsResponseDto,
   UnitInspectionDetailDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   CurrentUser,
   type AuthenticatedUser,
-} from '../../common/decorators/current-user.decorator';
+} from '@/common/decorators/current-user.decorator.js';
 import {
   AttachInspectionPhotoDto,
   CreateInspectionAddendumDto,
@@ -28,8 +28,8 @@ import {
   ReopenInspectionDto,
   UpdateInspectionDto,
   UpsertInspectionItemsDto,
-} from './dto/inspection.dto';
-import { InspectionsService } from './inspections.service';
+} from './dto/inspection.dto.js';
+import { InspectionsService } from './inspections.service.js';
 
 @ApiTags('Inspections')
 @Controller()

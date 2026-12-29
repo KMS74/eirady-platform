@@ -1,17 +1,19 @@
 import { INestApplication } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
-import { AuthErrorCode } from "@pms/shared";
+import { type NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
+import { AuthErrorCode } from "@eirady/shared";
 import { Prisma } from "@prisma/client";
 import request from "supertest";
-import type { App } from "supertest/types";
-import { AppModule } from "../src/app.module";
-import { configureNestApp } from "../src/app.setup";
+import type { App } from "supertest/types.js";
+import { AppModule } from "@/app.module.js";
+import { configureNestApp } from "@/app.setup.js";
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
-} from "../src/common/utils/date.utils";
-import { PrismaService } from "../src/database/prisma.service";
-import { MockMailTransport } from "../src/modules/mail/transports/mock-mail.transport";
+} from "@/common/utils/date.utils.js";
+import { PrismaService } from "@/database/prisma.service.js";
+import { MockMailTransport } from "@/modules/mail/transports/mock-mail.transport.js";
+import { cleanDatabase } from "./helpers/clean-database.js";
 
 function extractCookieValue(
   setCookieHeader: string[] | string | undefined,
@@ -50,13 +52,13 @@ describe("Phase 1 Foundation & Data Isolation (e2e)", () => {
     process.env.MAIL_PROVIDER = "mock";
     process.env.DATABASE_URL =
       process.env.TEST_DATABASE_URL ??
-      "postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public";
+      "postgresql://eirady_user:eirady_dev_password@localhost:5433/eirady_test?schema=public";
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
 
-    app = moduleFixture.createNestApplication();
+    app = moduleFixture.createNestApplication<NestNodeApplication>(new NodeAdapter());
     configureNestApp(app, { enableSwagger: false });
     await app.init();
 
@@ -74,25 +76,6 @@ describe("Phase 1 Foundation & Data Isolation (e2e)", () => {
       await app.close();
     }
   });
-
-  async function cleanDatabase(db: PrismaService): Promise<void> {
-    await db.auditLog.deleteMany();
-    await db.notification.deleteMany();
-    await db.paymentAllocation.deleteMany();
-    await db.payment.deleteMany();
-    await db.depositTransaction.deleteMany();
-    await db.rentSchedule.deleteMany();
-    await db.rentAmendment.deleteMany();
-    await db.expense.deleteMany();
-    await db.lease.deleteMany();
-    await db.attachment.deleteMany();
-    await db.unit.deleteMany();
-    await db.tenant.deleteMany();
-    await db.property.deleteMany();
-    await db.emailVerificationToken.deleteMany();
-    await db.refreshToken.deleteMany();
-    await db.user.deleteMany();
-  }
 
   it("GET /api/v1/health reports database connectivity", async () => {
     const res = await request(app.getHttpServer())
@@ -124,10 +107,10 @@ describe("Phase 1 Foundation & Data Isolation (e2e)", () => {
     expect(regA.body.user.passwordHash).toBeUndefined();
     expect(regA.body.verificationRequired).toBe(true);
     expect(
-      extractCookieValue(regA.headers["set-cookie"], "pms_access_token"),
+      extractCookieValue(regA.headers["set-cookie"], "eirady_access_token"),
     ).toBeUndefined();
     expect(
-      extractCookieValue(regA.headers["set-cookie"], "pms_refresh_token"),
+      extractCookieValue(regA.headers["set-cookie"], "eirady_refresh_token"),
     ).toBeUndefined();
 
     const ownerAId: string = regA.body.user.id;
@@ -208,11 +191,11 @@ describe("Phase 1 Foundation & Data Isolation (e2e)", () => {
 
     const accessCookieA = extractCookieValue(
       verifyA.headers["set-cookie"],
-      "pms_access_token",
+      "eirady_access_token",
     );
     const refreshCookieA = extractCookieValue(
       verifyA.headers["set-cookie"],
-      "pms_refresh_token",
+      "eirady_refresh_token",
     );
     expect(accessCookieA).toBeDefined();
     expect(refreshCookieA).toBeDefined();
@@ -228,7 +211,7 @@ describe("Phase 1 Foundation & Data Isolation (e2e)", () => {
     expect(
       extractCookieValue(
         replayVerify.headers["set-cookie"],
-        "pms_access_token",
+        "eirady_access_token",
       ),
     ).toBeUndefined();
 
@@ -245,12 +228,12 @@ describe("Phase 1 Foundation & Data Isolation (e2e)", () => {
     // 2. Rotate refresh token and verify replay detection
     const rotated = await request(server)
       .post("/api/v1/auth/refresh")
-      .set("Cookie", [`pms_refresh_token=${refreshCookieA}`])
+      .set("Cookie", [`eirady_refresh_token=${refreshCookieA}`])
       .expect(200);
 
     const newRefreshA = extractCookieValue(
       rotated.headers["set-cookie"],
-      "pms_refresh_token",
+      "eirady_refresh_token",
     );
     expect(newRefreshA).toBeDefined();
     expect(newRefreshA).not.toBe(refreshCookieA);
@@ -258,13 +241,13 @@ describe("Phase 1 Foundation & Data Isolation (e2e)", () => {
     // Replaying the old refresh token revokes the entire token family
     await request(server)
       .post("/api/v1/auth/refresh")
-      .set("Cookie", [`pms_refresh_token=${refreshCookieA}`])
+      .set("Cookie", [`eirady_refresh_token=${refreshCookieA}`])
       .expect(401);
 
     // Even the rotated refresh token is now revoked due to replay detection
     await request(server)
       .post("/api/v1/auth/refresh")
-      .set("Cookie", [`pms_refresh_token=${newRefreshA}`])
+      .set("Cookie", [`eirady_refresh_token=${newRefreshA}`])
       .expect(401);
 
     // Re-login cleanly as Landlord A
@@ -278,7 +261,7 @@ describe("Phase 1 Foundation & Data Isolation (e2e)", () => {
 
     const tokenA = extractCookieValue(
       loginA.headers["set-cookie"],
-      "pms_access_token",
+      "eirady_access_token",
     )!;
     const authHeaderA = `Bearer ${tokenA}`;
 
@@ -445,7 +428,7 @@ describe("Phase 1 Foundation & Data Isolation (e2e)", () => {
 
     const tokenB = extractCookieValue(
       verifyB.headers["set-cookie"],
-      "pms_access_token",
+      "eirady_access_token",
     )!;
     const authHeaderB = `Bearer ${tokenB}`;
 

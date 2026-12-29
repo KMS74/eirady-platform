@@ -7,16 +7,16 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
 import { Queue, Worker } from 'bullmq';
-import IORedis from 'ioredis';
-import type { EnvConfig } from '../../config/env.config';
-import { PrismaService } from '../../database/prisma.service';
-import { MailService } from './mail.service';
+import { Redis as IORedis } from 'ioredis';
+import type { EnvConfig } from '@/config/env.config.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { MailService } from './mail.service.js';
 import type {
   BillingLifecycleEmailInput,
   LifecycleEmailKind,
-} from './templates/billing-lifecycle.template';
+} from './templates/billing-lifecycle.template.js';
 
-const EMAIL_DISPATCH_QUEUE_NAME = 'pms-outbound-emails';
+const EMAIL_DISPATCH_QUEUE_NAME = 'eirady-outbound-emails';
 const SEND_LIFECYCLE_EMAIL_JOB = 'send-lifecycle-email';
 
 export interface DispatchLifecycleEmailParams
@@ -49,7 +49,8 @@ export class EmailDispatchService implements OnModuleInit, OnModuleDestroy {
       { infer: true },
     );
 
-    if (nodeEnv === 'test' || !workerEnabled) {
+    const isServerless = Boolean(process.env.VERCEL);
+    if (nodeEnv === 'test' || !workerEnabled || isServerless) {
       return;
     }
 
@@ -159,11 +160,21 @@ export class EmailDispatchService implements OnModuleInit, OnModuleDestroy {
     try {
       await this.deliverNow(params);
     } catch (err) {
+      await this.prisma.emailDispatch
+        .deleteMany({
+          where: {
+            ownerId: params.ownerId,
+            kind: params.kind,
+            dedupeKey: params.dedupeKey,
+          },
+        })
+        .catch(() => undefined);
       this.logger.error(
         `Direct lifecycle email send failed (${params.kind} -> ${params.to}): ${
           err instanceof Error ? err.message : String(err)
         }`,
       );
+      return { dispatched: false };
     }
 
     return { dispatched: true };

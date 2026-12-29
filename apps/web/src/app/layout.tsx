@@ -3,12 +3,16 @@ import {
   AUTH_COOKIE_NAMES,
   DEFAULT_LOCALE,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale } from 'next-intl/server';
 import { Analytics } from '@vercel/analytics/next';
-import { AppProviders } from '@/components/providers/app-providers';
+import { BrandLogoMark } from '@/components/brand/brand-logo';
+import {
+  AppProviders,
+  LocaleProviders,
+} from '@/components/providers/app-providers';
 import { getCachedMessages } from '@/i18n/cached-messages';
 import {
   DEFAULT_SEO_KEYWORDS,
@@ -111,6 +115,41 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+function RootShellFallback() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-background px-4 py-12 text-foreground"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10"
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(hsl(var(--foreground)/0.045)_1px,transparent_1px)] [background-size:26px_26px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_50%,#000_20%,transparent_100%)]" />
+        <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-emerald-400/14 blur-3xl dark:bg-emerald-500/16 sm:h-80 sm:w-80" />
+      </div>
+
+      <div className="glass-panel flex w-full max-w-xs flex-col items-center rounded-2xl px-6 py-8 text-center sm:max-w-sm sm:px-8 sm:py-9">
+        <div className="relative mb-6 flex items-center justify-center">
+          <span
+            aria-hidden="true"
+            className="absolute -inset-2.5 animate-pulse rounded-2xl bg-brand/15 blur-md"
+          />
+          <BrandLogoMark size="lg" className="relative h-14 w-14 rounded-2xl" />
+        </div>
+
+        <div
+          aria-hidden="true"
+          className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+        >
+          <div className="animate-verify-indeterminate h-full w-2/5 rounded-full bg-linear-to-r from-emerald-600 via-emerald-400 to-teal-400" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 async function LocaleProviderShell({
   children,
 }: {
@@ -121,7 +160,7 @@ async function LocaleProviderShell({
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
-      <AppProviders locale={locale}>{children}</AppProviders>
+      <LocaleProviders locale={locale}>{children}</LocaleProviders>
     </NextIntlClientProvider>
   );
 }
@@ -144,9 +183,11 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
       </head>
       <body className="min-h-dvh overflow-x-hidden font-sans">
-        <React.Suspense fallback={<div className="min-h-dvh bg-background" />}>
-          <LocaleProviderShell>{children}</LocaleProviderShell>
-        </React.Suspense>
+        <AppProviders>
+          <React.Suspense fallback={<RootShellFallback />}>
+            <LocaleProviderShell>{children}</LocaleProviderShell>
+          </React.Suspense>
+        </AppProviders>
         <Analytics />
       </body>
     </html>

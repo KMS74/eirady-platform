@@ -1,6 +1,6 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import type { SupportedLocale } from '@pms/shared';
-import type { Request } from 'express';
+import type { SupportedLocale } from '@eirady/shared';
+import type { AppRequest } from '@/common/types/http.types.js';
 
 export interface AuthenticatedUser {
   userId: string;
@@ -9,7 +9,7 @@ export interface AuthenticatedUser {
   timezone: string;
 }
 
-export interface AuthenticatedRequest extends Request {
+export interface AuthenticatedRequest extends AppRequest {
   user?: AuthenticatedUser;
 }
 

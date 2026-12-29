@@ -3,11 +3,15 @@ import {
   ExecutionContext,
   HttpException,
   Injectable,
+  UnauthorizedException,
 } from '@nestjs/common';
-import { AuthErrorCode } from '@pms/shared';
-import type { Request } from 'express';
-import type { AuthenticatedUser } from '../../common/decorators/current-user.decorator';
-import { PrismaService } from '../../database/prisma.service';
+import { Reflector } from '@nestjs/core';
+import { AuthErrorCode } from '@eirady/shared';
+import type { AppRequest } from '@/common/types/http.types.js';
+import { ALLOW_PENDING_DELETION_KEY } from '@/common/decorators/allow-pending-deletion.decorator.js';
+import type { AuthenticatedUser } from '@/common/decorators/current-user.decorator.js';
+import { IS_PUBLIC_KEY } from '@/common/decorators/public.decorator.js';
+import { PrismaService } from '@/database/prisma.service.js';
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -20,32 +24,56 @@ const ALLOWLISTED_PATHS = [
 
 @Injectable()
 export class AccountDeletionGuard implements CanActivate {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly reflector: Reflector,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (isPublic) {
+      return true;
+    }
+
     const req = context
       .switchToHttp()
-      .getRequest<Request & { user?: AuthenticatedUser }>();
+      .getRequest<AppRequest & { user?: AuthenticatedUser }>();
 
     if (!req.user?.userId) {
+      throw new UnauthorizedException('Authentication required');
+    }
+
+    if (!MUTATING_METHODS.has((req.method ?? '').toUpperCase())) {
       return true;
     }
 
-    if (!MUTATING_METHODS.has(req.method.toUpperCase())) {
+    const allowPendingDeletion = this.reflector.getAllAndOverride<boolean>(
+      ALLOW_PENDING_DELETION_KEY,
+      [context.getHandler(), context.getClass()],
+    );
+    if (allowPendingDeletion) {
       return true;
     }
 
-    const requestPath = req.path || req.originalUrl || '';
-    if (ALLOWLISTED_PATHS.some((allowed) => requestPath.endsWith(allowed))) {
+    const rawPath = (req.path || req.originalUrl || '').split('?')[0] || '';
+    const normalizedPath = rawPath.replace(/\/+$/, '');
+    if (ALLOWLISTED_PATHS.some((allowed) => normalizedPath.endsWith(allowed))) {
       return true;
     }
 
     const user = await this.prisma.user.findUnique({
       where: { id: req.user.userId },
-      select: { deletionScheduledAt: true },
+      select: { id: true, deletionScheduledAt: true },
     });
 
-    if (user?.deletionScheduledAt) {
+    if (!user) {
+      throw new UnauthorizedException('User account no longer exists');
+    }
+
+    if (user.deletionScheduledAt) {
       throw new HttpException(
         {
           statusCode: 423,

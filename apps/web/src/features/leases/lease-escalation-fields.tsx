@@ -9,7 +9,7 @@ import {
   type RentEscalationType as RentEscalationTypeValue,
   type RentRoundingMode as RentRoundingModeValue,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Info, TrendingUp } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import {

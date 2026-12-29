@@ -8,19 +8,20 @@ import {
   type NotificationsListResponseDto,
   type RentEscalationType,
   type RentRoundingMode,
-} from '@pms/shared';
+} from '@eirady/shared';
 import type { Prisma } from '@prisma/client';
-import Decimal from 'decimal.js';
+import { Decimal } from 'decimal.js';
 import {
   getTodayIsoInTimezone,
+  parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils';
-import { ZERO_DECIMAL } from '../../common/utils/decimal.utils';
-import { PrismaService } from '../../database/prisma.service';
+} from '@/common/utils/date.utils.js';
+import { ZERO_DECIMAL } from '@/common/utils/decimal.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
 import {
   buildEscalationNotificationDrafts,
   buildScheduleNotificationDrafts,
-} from './domain/notification-generator';
+} from './domain/notification-generator.js';
 
 const RENT_NOTIFICATION_TYPES: string[] = [
   NotificationType.RENT_DUE_SOON,
@@ -197,11 +198,16 @@ export class NotificationsService {
       asOfDateOverride ??
       getTodayIsoInTimezone(user?.timezone ?? DEFAULT_TIMEZONE);
 
+    const dueSoonCutoffDate = new Date(
+      parseIsoDateToUtcMidnight(todayIso).getTime() + 3 * 86_400_000,
+    );
+
     const [schedules, escalatingLeases] = await Promise.all([
       this.prisma.rentSchedule.findMany({
         where: {
           ownerId,
           isVoided: false,
+          dueDate: { lte: dueSoonCutoffDate },
         },
         include: {
           tenant: { select: { fullName: true } },
@@ -342,25 +348,38 @@ export class NotificationsService {
       );
     });
 
-    const newDrafts = [...newScheduleDrafts, ...newEscalationDrafts];
+    const newDrafts = [
+      ...newScheduleDrafts.map((d) => ({
+        ...d,
+        computedDedupeKey: `${d.type}:${d.entityId}`,
+      })),
+      ...newEscalationDrafts.map((d) => ({
+        ...d,
+        computedDedupeKey: `${d.type}:${d.entityId}:${d.dedupeToken ?? ''}`,
+      })),
+    ];
 
+    let createdCount = 0;
     if (newDrafts.length > 0) {
-      await this.prisma.notification.createMany({
+      const inserted = await this.prisma.notification.createMany({
         data: newDrafts.map((d) => ({
           ownerId,
           type: d.type,
           entityType: d.entityType,
           entityId: d.entityId,
+          dedupeKey: d.computedDedupeKey,
           titleAr: d.titleAr,
           titleEn: d.titleEn,
           bodyAr: d.bodyAr,
           bodyEn: d.bodyEn,
         })),
+        skipDuplicates: true,
       });
+      createdCount = inserted.count;
     }
 
     return {
-      createdCount: newDrafts.length,
+      createdCount,
       checkedSchedulesCount: schedules.length,
       asOfDate: todayIso,
     };
@@ -370,21 +389,52 @@ export class NotificationsService {
     ownersProcessed: number;
     notificationsCreated: number;
   }> {
+    // Only scan owners who have at least one potentially alertable schedule or escalating active lease (L3)
+    const utcHorizonDate = new Date(Date.now() + 4 * 86_400_000);
     const owners = await this.prisma.user.findMany({
+      where: {
+        OR: [
+          {
+            rentSchedules: {
+              some: {
+                isVoided: false,
+                dueDate: { lte: utcHorizonDate },
+              },
+            },
+          },
+          {
+            leases: {
+              some: {
+                status: 'ACTIVE',
+                escalationType: { not: 'NONE' },
+              },
+            },
+          },
+        ],
+      },
       select: { id: true },
     });
 
     let notificationsCreated = 0;
-    for (const owner of owners) {
-      try {
-        const result = await this.scanAndGenerateForOwner(owner.id);
-        notificationsCreated += result.createdCount;
-      } catch (error) {
-        this.logger.error(
-          `Failed scanning notifications for owner ${owner.id}`,
-          error instanceof Error ? error.stack : String(error),
-        );
-      }
+    const CHUNK_SIZE = 5;
+    for (let i = 0; i < owners.length; i += CHUNK_SIZE) {
+      const chunk = owners.slice(i, i + CHUNK_SIZE);
+      const results = await Promise.allSettled(
+        chunk.map((owner) => this.scanAndGenerateForOwner(owner.id)),
+      );
+      results.forEach((outcome, idx) => {
+        if (outcome.status === 'fulfilled') {
+          notificationsCreated += outcome.value.createdCount;
+        } else {
+          const ownerId = chunk[idx]?.id ?? 'unknown';
+          this.logger.error(
+            `Failed scanning notifications for owner ${ownerId}`,
+            outcome.reason instanceof Error
+              ? outcome.reason.stack
+              : String(outcome.reason),
+          );
+        }
+      });
     }
 
     return {

@@ -6,7 +6,7 @@ import {
   type RentEscalationType as RentEscalationTypeValue,
   type RentRoundingMode as RentRoundingModeValue,
   type SupportedCurrency,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   IsEnum,
   IsIn,
@@ -16,11 +16,11 @@ import {
   IsPositive,
   IsString,
   IsUUID,
-  Matches,
   Max,
   MaxLength,
   Min,
 } from 'class-validator';
+import { IsIsoCalendarDate } from '@/common/decorators/is-iso-calendar-date.decorator.js';
 
 export const INITIAL_LEASE_STATUSES = ['DRAFT', 'ACTIVE'] as const;
 export type InitialLeaseStatus = (typeof INITIAL_LEASE_STATUSES)[number];
@@ -39,11 +39,11 @@ export class CreateLeaseDto {
   tenantId: string;
 
   @ApiProperty({ example: '2027-01-01' })
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   startDate: string;
 
   @ApiProperty({ example: '2027-12-31' })
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   endDate: string;
 
   @ApiProperty({ example: 12000 })

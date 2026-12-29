@@ -9,29 +9,29 @@ import {
   type SupportedLocale,
   type TrialExtensionFeatureKey,
   type TrialExtensionPurchaseIntent,
-} from '@pms/shared';
-import type { EnvConfig } from '../../config/env.config';
-import { buildAccountDeletionEmail } from './templates/account-deletion.template';
+} from '@eirady/shared';
+import type { EnvConfig } from '@/config/env.config.js';
+import { buildAccountDeletionEmail } from './templates/account-deletion.template.js';
 import {
   buildBillingLifecycleEmail,
   type LifecycleEmailKind,
-} from './templates/billing-lifecycle.template';
+} from './templates/billing-lifecycle.template.js';
 import {
   buildContactConfirmationEmail,
   buildContactOwnerNotificationEmail,
-} from './templates/contact-inquiry.template';
-import { buildPasswordChangedEmail } from './templates/password-changed.template';
-import { buildPasswordResetEmail } from './templates/password-reset.template';
+} from './templates/contact-inquiry.template.js';
+import { buildPasswordChangedEmail } from './templates/password-changed.template.js';
+import { buildPasswordResetEmail } from './templates/password-reset.template.js';
 import {
   buildTrialExtensionDecisionEmail,
   buildTrialExtensionFounderEmail,
-} from './templates/trial-extension.template';
-import { buildVerificationEmail } from './templates/verification-email.template';
-import { buildWelcomeEmail } from './templates/welcome-email.template';
+} from './templates/trial-extension.template.js';
+import { buildVerificationEmail } from './templates/verification-email.template.js';
+import { buildWelcomeEmail } from './templates/welcome-email.template.js';
 import {
   MAIL_TRANSPORT_TOKEN,
   type MailTransport,
-} from './transports/mail-transport.interface';
+} from './transports/mail-transport.interface.js';
 
 export interface SendEmailVerificationParams {
   to: string;

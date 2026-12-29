@@ -10,7 +10,7 @@ import type {
   PaymentMethod,
   RentEscalationType,
   RentRoundingMode,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   keepPreviousData,
   useMutation,

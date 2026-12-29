@@ -5,7 +5,7 @@ import {
   type SupportedLocale,
   TrialExtensionFeatureKey,
   TrialExtensionPurchaseIntent,
-} from "@pms/shared";
+} from "@eirady/shared";
 import {
   ArrowLeft,
   ArrowRight,

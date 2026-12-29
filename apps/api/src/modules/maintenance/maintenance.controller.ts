@@ -16,11 +16,11 @@ import type {
   MaintenanceRequestDetailDto,
   MaintenanceRequestSummaryDto,
   PaginatedResponseWithSummary,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   CurrentUser,
   type AuthenticatedUser,
-} from '../../common/decorators/current-user.decorator';
+} from '@/common/decorators/current-user.decorator.js';
 import {
   AttachMaintenancePhotoDto,
   CreateMaintenanceDto,
@@ -28,8 +28,8 @@ import {
   ResolveMaintenanceDto,
   TransitionMaintenanceStatusDto,
   UpdateMaintenanceDto,
-} from './dto/maintenance.dto';
-import { MaintenanceService } from './maintenance.service';
+} from './dto/maintenance.dto.js';
+import { MaintenanceService } from './maintenance.service.js';
 
 @ApiTags('Maintenance')
 @Controller('maintenance')

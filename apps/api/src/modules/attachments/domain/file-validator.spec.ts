@@ -2,7 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import {
   MAX_ATTACHMENT_SIZE_BYTES,
   validateAttachmentBuffer,
-} from './file-validator';
+} from './file-validator.js';
 
 describe('validateAttachmentBuffer', () => {
   it('accepts valid PDF, JPEG, PNG, and WEBP magic-byte headers', () => {

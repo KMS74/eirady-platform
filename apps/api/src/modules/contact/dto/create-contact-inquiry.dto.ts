@@ -4,7 +4,7 @@ import {
   ContactPortfolioSize,
   SUPPORTED_LOCALES,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Transform } from 'class-transformer';
 import {
   IsEmail,

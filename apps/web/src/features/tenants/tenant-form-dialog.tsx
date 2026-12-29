@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { SupportedLocale, TenantDto } from '@pms/shared';
+import type { SupportedLocale, TenantDto } from '@eirady/shared';
 import {
   AlertCircle,
   Loader2,

@@ -1,5 +1,5 @@
-import type { RentSchedulePaymentRollbackMode } from '@pms/shared';
-import Decimal from 'decimal.js';
+import type { RentSchedulePaymentRollbackMode } from '@eirady/shared';
+import { Decimal } from 'decimal.js';
 
 export interface ActiveScheduleAllocationInput {
   allocationId: string;

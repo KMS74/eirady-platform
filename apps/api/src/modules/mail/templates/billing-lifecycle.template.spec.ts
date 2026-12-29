@@ -1,5 +1,5 @@
-import { PlanCode } from '@pms/shared';
-import { buildBillingLifecycleEmail } from './billing-lifecycle.template';
+import { PlanCode } from '@eirady/shared';
+import { buildBillingLifecycleEmail } from './billing-lifecycle.template.js';
 
 describe('buildBillingLifecycleEmail', () => {
   it('renders Arabic trial ending and soft-downgrade emails with escaped HTML', () => {

@@ -1,6 +1,6 @@
 'use client';
 
-import type { LeaseStatus, RentScheduleStatus } from '@pms/shared';
+import type { LeaseStatus, RentScheduleStatus } from '@eirady/shared';
 import {
   AlertTriangle,
   Ban,

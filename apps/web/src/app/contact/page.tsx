@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { AUTH_COOKIE_NAMES, type SupportedLocale } from '@pms/shared';
+import { AUTH_COOKIE_NAMES, type SupportedLocale } from '@eirady/shared';
 import type { Metadata } from 'next';
 import { getLocale } from 'next-intl/server';
 import { cookies } from 'next/headers';

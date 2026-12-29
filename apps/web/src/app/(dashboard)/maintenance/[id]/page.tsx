@@ -6,7 +6,7 @@ import {
   PlanCode,
   type MaintenancePhotoDto,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   ArrowLeft,
   ArrowRight,

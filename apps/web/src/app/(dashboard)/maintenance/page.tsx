@@ -7,7 +7,7 @@ import {
   type MaintenancePriority as MaintenancePriorityValue,
   type MaintenanceStatus as MaintenanceStatusValue,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AlertOctagon,
   CheckCircle2,

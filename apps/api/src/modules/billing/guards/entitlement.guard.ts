@@ -5,10 +5,10 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { FeatureKey } from '@pms/shared';
-import type { AuthenticatedRequest } from '../../../common/decorators/current-user.decorator';
-import { REQUIRED_FEATURE_KEY } from '../../../common/decorators/requires-feature.decorator';
-import { EntitlementsService } from '../entitlements.service';
+import type { FeatureKey } from '@eirady/shared';
+import type { AuthenticatedRequest } from '@/common/decorators/current-user.decorator.js';
+import { REQUIRED_FEATURE_KEY } from '@/common/decorators/requires-feature.decorator.js';
+import { EntitlementsService } from '@/modules/billing/entitlements.service.js';
 
 @Injectable()
 export class EntitlementGuard implements CanActivate {

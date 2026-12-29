@@ -7,7 +7,7 @@ import {
   RentScheduleStatus,
   type RentScheduleDto,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { CalendarClock, History, Pencil, RotateCcw, Wallet } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';

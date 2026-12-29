@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { SupportedLocale, UnitDto } from '@pms/shared';
+import type { SupportedLocale, UnitDto } from '@eirady/shared';
 import {
   ArrowLeft,
   ArrowRight,

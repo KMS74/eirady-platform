@@ -1,21 +1,20 @@
-import { Global, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { APP_GUARD } from '@nestjs/core';
-import type { EnvConfig } from '../../config/env.config';
-import { BillingController } from './billing.controller';
-import { BillingService } from './billing.service';
-import { EntitlementsService } from './entitlements.service';
-import { EntitlementGuard } from './guards/entitlement.guard';
-import { BILLING_PROVIDER_TOKEN } from './providers/billing-provider.interface';
-import { MockBillingProvider } from './providers/mock.provider';
-import { PaymobBillingProvider } from './providers/paymob.provider';
+import type { EnvConfig } from '@/config/env.config.js';
+import { BillingController } from './billing.controller.js';
+import { BillingService } from './billing.service.js';
+import { EntitlementsModule } from './entitlements.module.js';
+import { BILLING_PROVIDER_TOKEN } from './providers/billing-provider.interface.js';
+import { MockBillingProvider } from './providers/mock.provider.js';
+import { PaymobBillingProvider } from './providers/paymob.provider.js';
+import { TrialExtensionsService } from './trial-extensions.service.js';
 
-@Global()
 @Module({
+  imports: [EntitlementsModule],
   controllers: [BillingController],
   providers: [
-    EntitlementsService,
     BillingService,
+    TrialExtensionsService,
     MockBillingProvider,
     PaymobBillingProvider,
     {
@@ -30,11 +29,7 @@ import { PaymobBillingProvider } from './providers/paymob.provider';
         return selected === 'paymob' ? paymobProvider : mockProvider;
       },
     },
-    {
-      provide: APP_GUARD,
-      useClass: EntitlementGuard,
-    },
   ],
-  exports: [EntitlementsService, BillingService, MockBillingProvider],
+  exports: [BillingService, TrialExtensionsService, MockBillingProvider],
 })
 export class BillingModule {}

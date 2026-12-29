@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { BillingInvoiceStatus, type SupportedLocale } from '@pms/shared';
+import { BillingInvoiceStatus, type SupportedLocale } from '@eirady/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   CheckCircle2,

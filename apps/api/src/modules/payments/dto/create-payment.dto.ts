@@ -3,7 +3,7 @@ import {
   PaymentMethod,
   type PaymentAllocationStrategy,
   type PaymentMethod as PaymentMethodValue,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -15,12 +15,12 @@ import {
   IsPositive,
   IsString,
   IsUUID,
-  Matches,
   Max,
   MaxLength,
   MinLength,
   ValidateNested,
 } from 'class-validator';
+import { IsIsoCalendarDate } from '@/common/decorators/is-iso-calendar-date.decorator.js';
 
 export const ALLOCATION_STRATEGIES = ['FIFO', 'MANUAL'] as const;
 
@@ -48,7 +48,7 @@ export class CreatePaymentDto {
   amount: number;
 
   @ApiProperty({ example: '2026-12-12' })
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   paymentDate: string;
 
   @ApiProperty({ enum: PaymentMethod, example: PaymentMethod.INSTAPAY })

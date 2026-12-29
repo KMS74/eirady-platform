@@ -6,7 +6,7 @@ import type {
   PropertyDto,
   PropertyStatus,
   PropertyType,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   keepPreviousData,
   useMutation,

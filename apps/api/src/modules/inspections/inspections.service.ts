@@ -28,24 +28,24 @@ import {
   type SupportedCurrency,
   type UnitInspectionDetailDto,
   type UnitInspectionSummaryDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { AuditAction, Prisma, TransactionStatus } from '@prisma/client';
 import { randomBytes } from 'crypto';
-import Decimal from 'decimal.js';
+import { Decimal } from 'decimal.js';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils';
-import { PrismaService } from '../../database/prisma.service';
-import { AttachmentsService } from '../attachments/attachments.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { EntitlementsService } from '../billing/entitlements.service';
-import { calculateDepositSummary } from '../leases/domain/deposit-calculator';
+} from '@/common/utils/date.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AttachmentsService } from '@/modules/attachments/attachments.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '@/modules/billing/entitlements.service.js';
+import { calculateDepositSummary } from '@/modules/leases/domain/deposit-calculator.js';
 import {
   buildInspectionComparison,
   type ComparableInspectionSnapshot,
-} from './domain/inspection-comparison';
+} from './domain/inspection-comparison.js';
 import {
   evaluateInspectionAddendum,
   evaluateInspectionCreation,
@@ -55,7 +55,7 @@ import {
   evaluateInspectionReopen,
   evaluateInspectionShare,
   parseSignaturePngDataUrl,
-} from './domain/inspection-mutation-policy';
+} from './domain/inspection-mutation-policy.js';
 import type {
   AcknowledgeInspectionDto,
   AttachInspectionPhotoDto,
@@ -65,7 +65,7 @@ import type {
   ReopenInspectionDto,
   UpdateInspectionDto,
   UpsertInspectionItemsDto,
-} from './dto/inspection.dto';
+} from './dto/inspection.dto.js';
 
 interface AttachmentRow {
   id: string;
@@ -945,12 +945,18 @@ export class InspectionsService {
         });
       }
 
-      // Upsert items in place to preserve existing item IDs and their photo links
+      // Batch new checklist items via createMany and update existing items in bounded chunks (H4)
+      const itemsToCreate: Prisma.InspectionItemCreateManyInput[] = [];
+      const itemsToUpdate: Array<{
+        id: string;
+        data: Prisma.InspectionItemUpdateInput;
+      }> = [];
+
       for (const item of normalizedItems) {
         const match = existingByKey.get(item.areaKey);
         if (match) {
-          await tx.inspectionItem.update({
-            where: { id: match.id },
+          itemsToUpdate.push({
+            id: match.id,
             data: {
               label: item.label,
               condition: item.condition,
@@ -962,21 +968,36 @@ export class InspectionsService {
             },
           });
         } else {
-          await tx.inspectionItem.create({
-            data: {
-              ownerId,
-              inspectionId: existing.id,
-              areaKey: item.areaKey,
-              label: item.label,
-              condition: item.condition,
-              notes: item.notes,
-              quantity: item.quantity,
-              room: item.room,
-              estimatedRepairCost: item.estimatedRepairCost,
-              sortOrder: item.sortOrder,
-            },
+          itemsToCreate.push({
+            ownerId,
+            inspectionId: existing.id,
+            areaKey: item.areaKey,
+            label: item.label,
+            condition: item.condition,
+            notes: item.notes,
+            quantity: item.quantity,
+            room: item.room,
+            estimatedRepairCost: item.estimatedRepairCost,
+            sortOrder: item.sortOrder,
           });
         }
+      }
+
+      if (itemsToCreate.length > 0) {
+        await tx.inspectionItem.createMany({ data: itemsToCreate });
+      }
+
+      const UPDATE_CHUNK_SIZE = 10;
+      for (let i = 0; i < itemsToUpdate.length; i += UPDATE_CHUNK_SIZE) {
+        const chunk = itemsToUpdate.slice(i, i + UPDATE_CHUNK_SIZE);
+        await Promise.all(
+          chunk.map((entry) =>
+            tx.inspectionItem.update({
+              where: { id: entry.id },
+              data: entry.data,
+            }),
+          ),
+        );
       }
 
       await this.auditLogs.record(
@@ -1528,6 +1549,7 @@ export class InspectionsService {
         size: parsedSignature.buffer.length,
         buffer: parsedSignature.buffer,
       },
+      { bypassQuota: true },
     );
 
     const signedAt = new Date();
@@ -1544,55 +1566,62 @@ export class InspectionsService {
           ? 'move-out inspection'
           : 'periodic inspection';
 
-    await this.prisma.$transaction(async (tx) => {
-      const updated = await tx.unitInspection.updateMany({
-        where: { id: existing.id, tenantSignedAt: null },
-        data: {
-          tenantSignedAt: signedAt,
-          tenantSignerName: signerName,
-          tenantSignoffComment: comment,
-          tenantSignatureAttachmentId: uploaded.id,
-          tenantSignerIp: meta.ipAddress?.slice(0, 64) ?? null,
-          tenantSignerUserAgent: meta.userAgent?.slice(0, 255) ?? null,
-        },
-      });
-      if (updated.count === 0) {
-        throw new ConflictException(
-          'This inspection has already been signed by the tenant',
-        );
-      }
-
-      await this.auditLogs.record(
-        {
-          ownerId: existing.ownerId,
-          actorUserId: null,
-          entityType: 'INSPECTION',
-          entityId: existing.id,
-          action: AuditAction.UPDATE,
-          afterSnapshot: {
-            tenantSignedAt: signedAt.toISOString(),
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        const updated = await tx.unitInspection.updateMany({
+          where: { id: existing.id, tenantSignedAt: null },
+          data: {
+            tenantSignedAt: signedAt,
             tenantSignerName: signerName,
+            tenantSignoffComment: comment,
             tenantSignatureAttachmentId: uploaded.id,
+            tenantSignerIp: meta.ipAddress?.slice(0, 64) ?? null,
+            tenantSignerUserAgent: meta.userAgent?.slice(0, 255) ?? null,
           },
-          reason: 'INSPECTION_TENANT_SIGNED',
-          ipAddress: meta.ipAddress?.slice(0, 64) ?? null,
-        },
-        tx,
-      );
+        });
+        if (updated.count === 0) {
+          throw new ConflictException(
+            'This inspection has already been signed by the tenant',
+          );
+        }
 
-      await tx.notification.create({
-        data: {
-          ownerId: existing.ownerId,
-          type: NotificationType.INSPECTION_TENANT_SIGNED,
-          titleAr: `وقّع المستأجر على ${typeAr} الوحدة ${existing.lease.unit.unitNumber}`,
-          titleEn: `Tenant signed ${typeEn} for unit ${existing.lease.unit.unitNumber}`,
-          bodyAr: `أقرّ ${signerName} ووقّع إلكترونياً على ${typeAr} الوحدة ${existing.lease.unit.unitNumber} (${existing.lease.property.name}).`,
-          bodyEn: `${signerName} reviewed and digitally signed the ${typeEn} for unit ${existing.lease.unit.unitNumber} (${existing.lease.property.name}).`,
-          entityType: 'LEASE',
-          entityId: existing.leaseId,
-        },
+        await this.auditLogs.record(
+          {
+            ownerId: existing.ownerId,
+            actorUserId: null,
+            entityType: 'INSPECTION',
+            entityId: existing.id,
+            action: AuditAction.UPDATE,
+            afterSnapshot: {
+              tenantSignedAt: signedAt.toISOString(),
+              tenantSignerName: signerName,
+              tenantSignatureAttachmentId: uploaded.id,
+            },
+            reason: 'INSPECTION_TENANT_SIGNED',
+            ipAddress: meta.ipAddress?.slice(0, 64) ?? null,
+          },
+          tx,
+        );
+
+        await tx.notification.create({
+          data: {
+            ownerId: existing.ownerId,
+            type: NotificationType.INSPECTION_TENANT_SIGNED,
+            titleAr: `وقّع المستأجر على ${typeAr} الوحدة ${existing.lease.unit.unitNumber}`,
+            titleEn: `Tenant signed ${typeEn} for unit ${existing.lease.unit.unitNumber}`,
+            bodyAr: `أقرّ ${signerName} ووقّع إلكترونياً على ${typeAr} الوحدة ${existing.lease.unit.unitNumber} (${existing.lease.property.name}).`,
+            bodyEn: `${signerName} reviewed and digitally signed the ${typeEn} for unit ${existing.lease.unit.unitNumber} (${existing.lease.property.name}).`,
+            entityType: 'LEASE',
+            entityId: existing.leaseId,
+          },
+        });
       });
-    });
+    } catch (error) {
+      await this.attachmentsService
+        .remove(existing.ownerId, uploaded.id)
+        .catch(() => undefined);
+      throw error;
+    }
 
     const fresh = await this.prisma.unitInspection.findUnique({
       where: { id: existing.id },

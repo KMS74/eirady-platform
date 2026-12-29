@@ -1,5 +1,5 @@
-import type { SupportedLocale } from '@pms/shared';
-import { escapeHtml, renderBrandedEmailShell } from './email-layout';
+import type { SupportedLocale } from '@eirady/shared';
+import { escapeHtml, renderBrandedEmailShell } from './email-layout.js';
 
 export interface VerificationEmailTemplateInput {
   fullName: string;

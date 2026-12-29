@@ -1,4 +1,4 @@
-import type { SupportedLocale } from '@pms/shared';
+import type { SupportedLocale } from '@eirady/shared';
 import { ApiClientError } from './client';
 
 const ARABIC_MESSAGE_RULES: Array<{ pattern: RegExp; message: string }> = [

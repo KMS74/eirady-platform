@@ -12,7 +12,7 @@ import {
   type MaintenancePriority as MaintenancePriorityValue,
   type MaintenanceStatus as MaintenanceStatusValue,
   type PaymentMethod as PaymentMethodValue,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -24,13 +24,13 @@ import {
   IsOptional,
   IsString,
   IsUUID,
-  Matches,
   Max,
   MaxLength,
   Min,
   MinLength,
   ValidateNested,
 } from 'class-validator';
+import { IsIsoCalendarDate } from '@/common/decorators/is-iso-calendar-date.decorator.js';
 
 export class CreateMaintenanceDto {
   @ApiProperty({ format: 'uuid' })
@@ -113,7 +113,7 @@ export class CreateMaintenanceDto {
 
   @ApiPropertyOptional({ example: '2026-12-27' })
   @IsOptional()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   reportedAt?: string;
 
   @ApiPropertyOptional({
@@ -176,7 +176,7 @@ export class UpdateMaintenanceDto {
 
   @ApiPropertyOptional({ example: '2026-12-27' })
   @IsOptional()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   reportedAt?: string;
 }
 
@@ -249,7 +249,7 @@ export class ResolveMaintenanceDto {
 
   @ApiPropertyOptional({ example: '2026-12-27' })
   @IsOptional()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   resolvedAt?: string;
 
   @ApiPropertyOptional({ nullable: true })

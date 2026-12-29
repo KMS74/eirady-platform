@@ -13,15 +13,15 @@ import type {
   PaginatedResponse,
   TenantDetailDto,
   TenantDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator';
-import { CreateTenantDto } from './dto/create-tenant.dto';
-import { ListTenantsQueryDto } from './dto/list-tenants-query.dto';
-import { UpdateTenantDto } from './dto/update-tenant.dto';
-import { TenantsService } from './tenants.service';
+} from '@/common/decorators/current-user.decorator.js';
+import { CreateTenantDto } from './dto/create-tenant.dto.js';
+import { ListTenantsQueryDto } from './dto/list-tenants-query.dto.js';
+import { UpdateTenantDto } from './dto/update-tenant.dto.js';
+import { TenantsService } from './tenants.service.js';
 
 @ApiTags('Tenants')
 @Controller('tenants')

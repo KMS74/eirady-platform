@@ -1,4 +1,4 @@
-import { escapeCsvCell, serializeToCsv } from './csv-serializer';
+import { escapeCsvCell, serializeToCsv } from './csv-serializer.js';
 
 describe('csv-serializer', () => {
   it('neutralizes spreadsheet formula injection prefixes (=, +, -, @, tab, CR)', () => {

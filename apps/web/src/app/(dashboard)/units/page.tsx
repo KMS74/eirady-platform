@@ -5,7 +5,7 @@ import type {
   SupportedLocale,
   UnitDto,
   UnitOccupancyStatus,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   CheckCircle2,
   Copy,

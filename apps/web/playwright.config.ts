@@ -30,7 +30,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'pnpm --filter @pms/api start:prod',
+      command: 'pnpm --filter @eirady/api start:prod',
       url: apiHealthURL,
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,

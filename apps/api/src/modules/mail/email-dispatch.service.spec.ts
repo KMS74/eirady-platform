@@ -1,24 +1,26 @@
+import { vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
-import { PrismaService } from '../../database/prisma.service';
-import { EmailDispatchService } from './email-dispatch.service';
-import { MailService } from './mail.service';
+import { PrismaService } from '@/database/prisma.service.js';
+import { EmailDispatchService } from './email-dispatch.service.js';
+import { MailService } from './mail.service.js';
 
 describe('EmailDispatchService', () => {
   const mockPrisma = {
     emailDispatch: {
-      create: jest.fn(),
+      create: vi.fn(),
+      deleteMany: vi.fn().mockResolvedValue({ count: 1 }),
     },
   };
 
   const mockMailService = {
-    sendBillingLifecycleEmail: jest
+    sendBillingLifecycleEmail: vi
       .fn()
       .mockResolvedValue({ messageId: 'msg-1' }),
   };
 
   const mockConfig = {
-    get: jest.fn((key: string) => {
+    get: vi.fn((key: string) => {
       if (key === 'NODE_ENV') return 'test';
       if (key === 'ENABLE_NOTIFICATIONS_WORKER') return false;
       return undefined;
@@ -28,7 +30,7 @@ describe('EmailDispatchService', () => {
   let service: EmailDispatchService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     service = new EmailDispatchService(
       mockPrisma as unknown as PrismaService,
       mockMailService as unknown as MailService,
@@ -71,5 +73,30 @@ describe('EmailDispatchService', () => {
 
     expect(res).toEqual({ dispatched: false });
     expect(mockMailService.sendBillingLifecycleEmail).not.toHaveBeenCalled();
+  });
+
+  it('rolls back the dedupe record when direct fallback email delivery fails so future retries can succeed (H7)', async () => {
+    mockPrisma.emailDispatch.create.mockResolvedValueOnce({ id: 'ed-fail' });
+    mockMailService.sendBillingLifecycleEmail.mockRejectedValueOnce(
+      new Error('SMTP temporary failure'),
+    );
+
+    const res = await service.dispatchLifecycleEmailOnce({
+      ownerId: 'owner-1',
+      to: 'landlord@example.eg',
+      fullName: 'Ahmed',
+      locale: 'ar',
+      kind: 'TRIAL_ENDING_1D',
+      dedupeKey: 'sub-1:2026-12-24',
+    });
+
+    expect(res).toEqual({ dispatched: false });
+    expect(mockPrisma.emailDispatch.deleteMany).toHaveBeenCalledWith({
+      where: {
+        ownerId: 'owner-1',
+        kind: 'TRIAL_ENDING_1D',
+        dedupeKey: 'sub-1:2026-12-24',
+      },
+    });
   });
 });

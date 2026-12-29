@@ -9,9 +9,9 @@ export const SUPPORTED_CURRENCIES = ['EGP'] as const;
 export type SupportedCurrency = (typeof SUPPORTED_CURRENCIES)[number];
 
 export const AUTH_COOKIE_NAMES = {
-  ACCESS_TOKEN: 'pms_access_token',
-  REFRESH_TOKEN: 'pms_refresh_token',
-  LOCALE: 'pms_locale',
+  ACCESS_TOKEN: 'eirady_access_token',
+  REFRESH_TOKEN: 'eirady_refresh_token',
+  LOCALE: 'eirady_locale',
 } as const;
 
 export const DEFAULT_PAGE_SIZE = 20;

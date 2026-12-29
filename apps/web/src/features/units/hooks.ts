@@ -9,7 +9,7 @@ import type {
   UnitDto,
   UnitOccupancyStatus,
   UnitType,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   keepPreviousData,
   useMutation,

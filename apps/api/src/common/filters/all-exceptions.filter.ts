@@ -4,24 +4,26 @@ import {
   ExceptionFilter,
   HttpException,
   HttpStatus,
+  Injectable,
   Logger,
 } from '@nestjs/common';
 import type {
   ApiErrorEntitlementMeta,
   ApiErrorResponse,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Prisma } from '@prisma/client';
-import type { Request, Response } from 'express';
-import { captureApiException } from '../../observability/sentry';
+import type { AppRequest, AppResponse } from '@/common/types/http.types.js';
+import { captureApiException } from '@/observability/sentry.js';
 
+@Injectable()
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name);
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
-    const response = ctx.getResponse<Response>();
-    const request = ctx.getRequest<Request>();
+    const response = ctx.getResponse<AppResponse>();
+    const request = ctx.getRequest<AppRequest>();
 
     let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
     let error = 'Internal Server Error';
@@ -89,6 +91,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
       this.logger.error(exception.message, exception.stack);
     }
 
+    const rawUrl = request.originalUrl || request.url || '/';
+    const safePath = rawUrl.split('?')[0] || '/';
+
     if (statusCode >= HttpStatus.INTERNAL_SERVER_ERROR) {
       const requestIdHeader =
         response.getHeader('X-Request-Id') ?? request.headers['x-request-id'];
@@ -100,9 +105,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
             : undefined;
       captureApiException(exception, {
         requestId,
-        path: request.url,
+        path: safePath,
         method: request.method,
       });
+    }
+
+    if (response.headersSent) {
+      return;
     }
 
     const payload: ApiErrorResponse = {
@@ -113,7 +122,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
       ...(details ? { details } : {}),
       ...(entitlement ? { entitlement } : {}),
       timestamp: new Date().toISOString(),
-      path: request.url,
+      path: safePath,
     };
 
     response.status(statusCode).json(payload);

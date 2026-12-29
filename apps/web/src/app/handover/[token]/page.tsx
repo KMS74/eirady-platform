@@ -8,7 +8,7 @@ import {
   type InspectionPhotoDto,
   type PublicInspectionViewDto,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AlertTriangle,
   Building2,

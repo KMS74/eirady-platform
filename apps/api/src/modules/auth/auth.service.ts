@@ -23,22 +23,22 @@ import {
   TRIAL_DAYS,
   TRIAL_PLAN,
   type UserProfileDto,
-} from "@pms/shared";
+} from "@eirady/shared";
 import { AuditAction, type User } from "@prisma/client";
 import * as argon2 from "argon2";
 import { createHash, randomBytes } from "crypto";
-import type { EnvConfig } from "../../config/env.config";
-import { PrismaService } from "../../database/prisma.service";
-import { AuditLogsService } from "../audit-logs/audit-logs.service";
-import { MailService } from "../mail/mail.service";
-import { UsersService } from "../users/users.service";
-import type { ForgotPasswordDto } from "./dto/forgot-password.dto";
-import type { LoginDto } from "./dto/login.dto";
-import type { RegisterDto } from "./dto/register.dto";
-import type { ResendVerificationDto } from "./dto/resend-verification.dto";
-import type { ResetPasswordDto } from "./dto/reset-password.dto";
-import type { VerifyEmailDto } from "./dto/verify-email.dto";
-import type { JwtAccessPayload } from "./guards/jwt-auth.guard";
+import type { EnvConfig } from "@/config/env.config.js";
+import { PrismaService } from "@/database/prisma.service.js";
+import { AuditLogsService } from "@/modules/audit-logs/audit-logs.service.js";
+import { MailService } from "@/modules/mail/mail.service.js";
+import { UsersService } from "@/modules/users/users.service.js";
+import type { ForgotPasswordDto } from "./dto/forgot-password.dto.js";
+import type { LoginDto } from "./dto/login.dto.js";
+import type { RegisterDto } from "./dto/register.dto.js";
+import type { ResendVerificationDto } from "./dto/resend-verification.dto.js";
+import type { ResetPasswordDto } from "./dto/reset-password.dto.js";
+import type { VerifyEmailDto } from "./dto/verify-email.dto.js";
+import type { JwtAccessPayload } from "./guards/jwt-auth.guard.js";
 
 export interface SessionMeta {
   userAgent?: string;
@@ -94,10 +94,6 @@ export class AuthService {
       throw new ConflictException("An account with this email already exists");
     }
 
-    const passwordHash = await argon2.hash(dto.password, {
-      type: argon2.argon2id,
-    });
-
     const now = new Date();
     const ttlSeconds = this.configService.get(
       "EMAIL_VERIFICATION_TTL_SECONDS",
@@ -123,8 +119,24 @@ export class AuthService {
         now.getTime() - latestToken.createdAt.getTime() <
           cooldownSeconds * 1000;
 
-      let rawTokenToSend: string | null = null;
-      let effectiveExpiresAt = latestToken?.expiresAt ?? verificationExpiresAt;
+      // Security (C1): Never overwrite passwordHash or profile fields while an
+      // active verification link is still within cooldown and unrevoked.
+      if (withinCooldown) {
+        return {
+          user: this.usersService.toProfileDto(existing),
+          verificationRequired: true,
+          verificationExpiresAt: (
+            latestToken?.expiresAt ?? verificationExpiresAt
+          ).toISOString(),
+          resendCooldownSeconds: cooldownSeconds,
+        };
+      }
+
+      const passwordHash = await argon2.hash(dto.password, {
+        type: argon2.argon2id,
+      });
+      const rawTokenToSend = this.generateOpaqueVerificationToken();
+      const tokenHashToSend = this.hashVerificationToken(rawTokenToSend);
 
       const updatedUser = await this.prisma.$transaction(async (tx) => {
         const user = await tx.user.update({
@@ -137,52 +149,49 @@ export class AuthService {
           },
         });
 
-        if (!withinCooldown) {
-          await tx.emailVerificationToken.updateMany({
-            where: {
-              userId: existing.id,
-              usedAt: null,
-              revokedAt: null,
-            },
-            data: { revokedAt: now },
-          });
+        await tx.emailVerificationToken.updateMany({
+          where: {
+            userId: existing.id,
+            usedAt: null,
+            revokedAt: null,
+          },
+          data: { revokedAt: now },
+        });
 
-          rawTokenToSend = this.generateOpaqueVerificationToken();
-          effectiveExpiresAt = verificationExpiresAt;
-
-          await tx.emailVerificationToken.create({
-            data: {
-              userId: existing.id,
-              email: normalizedEmail,
-              tokenHash: this.hashVerificationToken(rawTokenToSend),
-              expiresAt: verificationExpiresAt,
-            },
-          });
-        }
+        await tx.emailVerificationToken.create({
+          data: {
+            userId: existing.id,
+            email: normalizedEmail,
+            tokenHash: tokenHashToSend,
+            expiresAt: verificationExpiresAt,
+          },
+        });
 
         return user;
       });
 
-      if (rawTokenToSend) {
-        await this.sendVerificationEmailOrCleanup(
-          {
-            to: updatedUser.email,
-            fullName: updatedUser.fullName,
-            locale: this.resolveLocale(updatedUser.preferredLanguage),
-            rawToken: rawTokenToSend,
-            expiresInSeconds: ttlSeconds,
-          },
-          this.hashVerificationToken(rawTokenToSend),
-        );
-      }
+      await this.sendVerificationEmailOrCleanup(
+        {
+          to: updatedUser.email,
+          fullName: updatedUser.fullName,
+          locale: this.resolveLocale(updatedUser.preferredLanguage),
+          rawToken: rawTokenToSend,
+          expiresInSeconds: ttlSeconds,
+        },
+        tokenHashToSend,
+      );
 
       return {
         user: this.usersService.toProfileDto(updatedUser),
         verificationRequired: true,
-        verificationExpiresAt: effectiveExpiresAt.toISOString(),
+        verificationExpiresAt: verificationExpiresAt.toISOString(),
         resendCooldownSeconds: cooldownSeconds,
       };
     }
+
+    const passwordHash = await argon2.hash(dto.password, {
+      type: argon2.argon2id,
+    });
 
     const trialDays = this.getTrialDays();
     const trialEndsAt = new Date(

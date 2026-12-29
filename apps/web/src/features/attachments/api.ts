@@ -4,7 +4,7 @@ import type {
   AttachmentDto,
   AttachmentEntityType,
   DeleteAttachmentResponseDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { ApiClientError, apiFetch } from '@/lib/api/client';
 import { openUpgradeDialog } from '@/lib/billing/upgrade-events';
 

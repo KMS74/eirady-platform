@@ -1,4 +1,4 @@
-import { InspectionStatus, InspectionType, LeaseStatus } from '@pms/shared';
+import { InspectionStatus, InspectionType, LeaseStatus } from '@eirady/shared';
 import {
   evaluateInspectionAddendum,
   evaluateInspectionCreation,
@@ -8,7 +8,7 @@ import {
   evaluateInspectionReopen,
   evaluateInspectionShare,
   parseSignaturePngDataUrl,
-} from './inspection-mutation-policy';
+} from './inspection-mutation-policy.js';
 
 describe('inspection-mutation-policy', () => {
   describe('evaluateInspectionCreation', () => {

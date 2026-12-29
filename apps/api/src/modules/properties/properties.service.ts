@@ -11,24 +11,24 @@ import {
   type PropertyFinancialSummaryDto,
   type PropertyStatus,
   type PropertyType,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { AuditAction, Prisma } from '@prisma/client';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
-} from '../../common/utils/date.utils';
-import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils';
-import { PrismaService } from '../../database/prisma.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { EntitlementsService } from '../billing/entitlements.service';
+} from '@/common/utils/date.utils.js';
+import { toMoneyString, ZERO_DECIMAL } from '@/common/utils/decimal.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '@/modules/billing/entitlements.service.js';
 import {
   deriveUnitOccupancy,
   type LeaseCandidateForOccupancy,
-} from '../units/domain/unit-occupancy';
-import { UnitsService } from '../units/units.service';
-import type { CreatePropertyDto } from './dto/create-property.dto';
-import type { ListPropertiesQueryDto } from './dto/list-properties-query.dto';
-import type { UpdatePropertyDto } from './dto/update-property.dto';
+} from '@/modules/units/domain/unit-occupancy.js';
+import { UnitsService } from '@/modules/units/units.service.js';
+import type { CreatePropertyDto } from './dto/create-property.dto.js';
+import type { ListPropertiesQueryDto } from './dto/list-properties-query.dto.js';
+import type { UpdatePropertyDto } from './dto/update-property.dto.js';
 
 interface PropertyWithUnitsForRollup {
   id: string;
@@ -97,9 +97,9 @@ export class PropertiesService {
     timezone: string,
     dto: CreatePropertyDto,
   ): Promise<PropertyDto> {
-    await this.entitlementsService.assertCanCreateProperties(ownerId, 1);
-
     const created = await this.prisma.$transaction(async (tx) => {
+      await this.entitlementsService.assertCanCreateProperties(ownerId, 1, tx);
+
       const property = await tx.property.create({
         data: {
           ownerId,
@@ -289,24 +289,31 @@ export class PropertiesService {
 
     if (dto.status === 'ARCHIVED' && existing.status !== 'ARCHIVED') {
       await this.assertNoActiveLeases(ownerId, propertyId);
-    } else if (dto.status === 'ACTIVE' && existing.status === 'ARCHIVED') {
-      await this.entitlementsService.assertCanCreateProperties(ownerId, 1);
-      const nonArchivedUnitsCount = await this.prisma.unit.count({
-        where: {
-          ownerId,
-          propertyId,
-          administrativeStatus: { not: 'ARCHIVED' },
-        },
-      });
-      if (nonArchivedUnitsCount > 0) {
-        await this.entitlementsService.assertCanCreateUnits(
-          ownerId,
-          nonArchivedUnitsCount,
-        );
-      }
     }
 
     const updated = await this.prisma.$transaction(async (tx) => {
+      if (dto.status === 'ACTIVE' && existing.status === 'ARCHIVED') {
+        await this.entitlementsService.assertCanCreateProperties(
+          ownerId,
+          1,
+          tx,
+        );
+        const nonArchivedUnitsCount = await tx.unit.count({
+          where: {
+            ownerId,
+            propertyId,
+            administrativeStatus: { not: 'ARCHIVED' },
+          },
+        });
+        if (nonArchivedUnitsCount > 0) {
+          await this.entitlementsService.assertCanCreateUnits(
+            ownerId,
+            nonArchivedUnitsCount,
+            tx,
+          );
+        }
+      }
+
       const property = await tx.property.update({
         where: { id: propertyId },
         data: {

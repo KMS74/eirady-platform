@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { LeaseStatus, SupportedLocale } from '@pms/shared';
+import type { LeaseStatus, SupportedLocale } from '@eirady/shared';
 import {
   AlertCircle,
   Eye,

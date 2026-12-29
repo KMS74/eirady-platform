@@ -3,7 +3,7 @@ import {
   extractScheduleSnapshot,
   type CurrentRentScheduleState,
   type RollbackContext,
-} from './rent-schedule-rollback';
+} from './rent-schedule-rollback.js';
 
 function makeCurrent(
   overrides: Partial<CurrentRentScheduleState> = {},

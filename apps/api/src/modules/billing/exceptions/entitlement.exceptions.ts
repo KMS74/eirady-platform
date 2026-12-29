@@ -4,7 +4,7 @@ import {
   type FeatureKey,
   type PlanCode,
   type PlanLimitResource,
-} from '@pms/shared';
+} from '@eirady/shared';
 
 export class PlanLimitException extends HttpException {
   constructor(params: {

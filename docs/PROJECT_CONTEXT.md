@@ -1,8 +1,8 @@
-# Project Context — Financial-First Property Management SaaS
+# Project Context — Eirady (`إيرادي`)
 
 ## 1. Product Vision & Positioning
 
-- **Positioning**: Financial-First Property Management SaaS for the Egyptian rental market.
+- **Positioning**: **Eirady (`إيرادي`)** — Financial-first rental & property management SaaS for the Egyptian rental market.
 - **Core Value Proposition**: *"Know exactly how much rent you should collect, how much you have collected, what remains outstanding, and how much your properties actually generate."*
 - **Primary Audience**: Individual landlords in Egypt managing 1–10 rental units who currently rely on spreadsheets, paper notebooks, or WhatsApp messages.
 - **Secondary Audience**: Larger private portfolios and small property management offices.
@@ -28,7 +28,7 @@
 ## 3. Target Monorepo Structure
 
 ```text
-property-management-saas/
+eirady/
 ├── .github/workflows/ci.yml
 ├── apps/
 │   ├── api/                            # NestJS Modular Monolith (Port 4000)

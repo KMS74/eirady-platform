@@ -7,6 +7,7 @@ import {
   Post,
   Req,
   Res,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -20,23 +21,26 @@ import {
   type SupportedLocale,
   type UserProfileDto,
   type VerifyEmailResponseDto,
-} from '@pms/shared';
-import type { Request, Response } from 'express';
+} from '@eirady/shared';
+import type {
+  AppRequest as Request,
+  AppResponse as Response,
+} from '@/common/types/http.types.js';
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator';
-import { Public } from '../../common/decorators/public.decorator';
-import type { EnvConfig } from '../../config/env.config';
-import { UsersService } from '../users/users.service';
-import { clearAuthCookies, setAuthCookies } from './auth-cookies.helper';
-import { AuthService } from './auth.service';
-import { ForgotPasswordDto } from './dto/forgot-password.dto';
-import { LoginDto } from './dto/login.dto';
-import { RegisterDto } from './dto/register.dto';
-import { ResendVerificationDto } from './dto/resend-verification.dto';
-import { ResetPasswordDto } from './dto/reset-password.dto';
-import { VerifyEmailDto } from './dto/verify-email.dto';
+} from '@/common/decorators/current-user.decorator.js';
+import { Public } from '@/common/decorators/public.decorator.js';
+import type { EnvConfig } from '@/config/env.config.js';
+import { UsersService } from '@/modules/users/users.service.js';
+import { clearAuthCookies, setAuthCookies } from './auth-cookies.helper.js';
+import { AuthService } from './auth.service.js';
+import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
+import { LoginDto } from './dto/login.dto.js';
+import { RegisterDto } from './dto/register.dto.js';
+import { ResendVerificationDto } from './dto/resend-verification.dto.js';
+import { ResetPasswordDto } from './dto/reset-password.dto.js';
+import { VerifyEmailDto } from './dto/verify-email.dto.js';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -162,16 +166,28 @@ export class AuthController {
   ): Promise<{ user: UserProfileDto }> {
     const rawRefresh: unknown =
       req.cookies?.[AUTH_COOKIE_NAMES.REFRESH_TOKEN];
-    const result = await this.authService.refresh(
-      typeof rawRefresh === 'string' ? rawRefresh : undefined,
-      {
-        userAgent: req.headers['user-agent'],
-        ipAddress: req.ip,
-      },
-    );
+    try {
+      const result = await this.authService.refresh(
+        typeof rawRefresh === 'string' ? rawRefresh : undefined,
+        {
+          userAgent: req.headers['user-agent'],
+          ipAddress: req.ip,
+        },
+      );
 
-    this.attachCookies(res, result.tokens, result.user.preferredLanguage);
-    return { user: result.user };
+      this.attachCookies(res, result.tokens, result.user.preferredLanguage);
+      return { user: result.user };
+    } catch (error) {
+      if (error instanceof UnauthorizedException) {
+        const isProd =
+          this.configService.get('NODE_ENV', { infer: true }) === 'production';
+        const cookieDomain = this.configService.get('COOKIE_DOMAIN', {
+          infer: true,
+        });
+        clearAuthCookies(res, isProd, cookieDomain);
+      }
+      throw error;
+    }
   }
 
   @Public()

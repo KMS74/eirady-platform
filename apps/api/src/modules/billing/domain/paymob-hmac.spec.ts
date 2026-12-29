@@ -2,7 +2,7 @@ import {
   buildPaymobTransactionHmacConcatenation,
   computePaymobTransactionHmac,
   verifyPaymobTransactionHmac,
-} from './paymob-hmac';
+} from './paymob-hmac.js';
 
 describe('Paymob Transaction Callback HMAC Verification', () => {
   const secret = 'paymob_test_hmac_secret_key_egypt_2026';

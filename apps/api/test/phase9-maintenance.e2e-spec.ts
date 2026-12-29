@@ -1,11 +1,13 @@
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { type NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import request from 'supertest';
-import type { App } from 'supertest/types';
-import { AppModule } from '../src/app.module';
-import { configureNestApp } from '../src/app.setup';
-import { PrismaService } from '../src/database/prisma.service';
-import { MockMailTransport } from '../src/modules/mail/transports/mock-mail.transport';
+import type { App } from 'supertest/types.js';
+import { AppModule } from '@/app.module.js';
+import { configureNestApp } from '@/app.setup.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { MockMailTransport } from '@/modules/mail/transports/mock-mail.transport.js';
+import { cleanDatabase } from './helpers/clean-database.js';
 
 // Minimal valid 1x1 PNG buffer (magic bytes: 89 50 4E 47 0D 0A 1A 0A)
 const VALID_PNG_BUFFER = Buffer.from(
@@ -22,11 +24,11 @@ function extractAccessToken(
       ? [setCookieHeader]
       : [];
   for (const item of list) {
-    if (item.startsWith('pms_access_token=')) {
-      return item.split(';')[0]!.slice('pms_access_token='.length);
+    if (item.startsWith('eirady_access_token=')) {
+      return item.split(';')[0]!.slice('eirady_access_token='.length);
     }
   }
-  throw new Error('pms_access_token cookie not found');
+  throw new Error('eirady_access_token cookie not found');
 }
 
 function extractVerificationToken(text: string): string {
@@ -41,33 +43,6 @@ describe('Phase 9 Maintenance Tickets & Milestone 2F Periodic Inspections (e2e)'
   let app: INestApplication<App>;
   let prisma: PrismaService;
   let mockMail: MockMailTransport;
-
-  async function cleanDatabase(db: PrismaService): Promise<void> {
-    await db.auditLog.deleteMany();
-    await db.notification.deleteMany();
-    await db.maintenanceRequest.deleteMany();
-    await db.paymentAllocation.deleteMany();
-    await db.payment.deleteMany();
-    await db.depositTransaction.deleteMany();
-    await db.inspectionAddendum.deleteMany();
-    await db.inspectionItem.deleteMany();
-    await db.unitInspection.deleteMany();
-    await db.rentSchedule.deleteMany();
-    await db.rentAmendment.deleteMany();
-    await db.expense.deleteMany();
-    await db.lease.deleteMany();
-    await db.attachment.deleteMany();
-    await db.unit.deleteMany();
-    await db.property.deleteMany();
-    await db.tenant.deleteMany();
-    await db.billingInvoice.deleteMany();
-    await db.subscription.deleteMany();
-    await db.emailVerificationToken.deleteMany();
-    await db.passwordResetToken.deleteMany();
-    await db.refreshToken.deleteMany();
-    await db.emailDispatch.deleteMany();
-    await db.user.deleteMany();
-  }
 
   async function registerAndLogin(email: string, fullName: string) {
     mockMail.clearOutbox();
@@ -100,13 +75,13 @@ describe('Phase 9 Maintenance Tickets & Milestone 2F Periodic Inspections (e2e)'
     process.env.MAIL_PROVIDER = 'mock';
     process.env.DATABASE_URL =
       process.env.TEST_DATABASE_URL ??
-      'postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public';
+      'postgresql://eirady_user:eirady_dev_password@localhost:5433/eirady_test?schema=public';
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
 
-    app = moduleFixture.createNestApplication();
+    app = moduleFixture.createNestApplication<NestNodeApplication>(new NodeAdapter());
     configureNestApp(app, { enableSwagger: false });
     await app.init();
 
@@ -129,8 +104,8 @@ describe('Phase 9 Maintenance Tickets & Milestone 2F Periodic Inspections (e2e)'
     const owner1 = await registerAndLogin('maint.owner1@eirady.eg', 'مالك صيانة 1');
     const owner2 = await registerAndLogin('maint.owner2@eirady.eg', 'مالك صيانة 2');
 
-    const auth1 = { Cookie: `pms_access_token=${owner1.accessToken}` };
-    const auth2 = { Cookie: `pms_access_token=${owner2.accessToken}` };
+    const auth1 = { Cookie: `eirady_access_token=${owner1.accessToken}` };
+    const auth2 = { Cookie: `eirady_access_token=${owner2.accessToken}` };
 
     // 1. Setup Property, Occupied Unit, Vacant Unit, Tenant, Active Lease + Collected Deposit
     const propRes = await request(app.getHttpServer())

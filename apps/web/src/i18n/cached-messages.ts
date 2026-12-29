@@ -1,4 +1,4 @@
-import type { SupportedLocale } from '@pms/shared';
+import type { SupportedLocale } from '@eirady/shared';
 import { cacheLife, cacheTag } from 'next/cache';
 
 export async function getCachedMessages(locale: SupportedLocale) {

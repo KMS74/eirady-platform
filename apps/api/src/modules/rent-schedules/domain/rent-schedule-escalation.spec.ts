@@ -3,8 +3,8 @@ import {
   RentRoundingMode,
   applyEscalationMoney,
   computeEscalationTimeline,
-} from '@pms/shared';
-import { buildMonthlyScheduleSpecs } from './rent-schedule-engine';
+} from '@eirady/shared';
+import { buildMonthlyScheduleSpecs } from './rent-schedule-engine.js';
 
 describe('rent-schedule-engine: automatic rent escalation', () => {
   it('compounds 10% yearly escalation across a 3-year lease (10,000 -> 11,000 -> 12,100)', () => {

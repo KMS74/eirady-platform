@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { MonthlyCashFlowPointDto, SupportedLocale } from '@pms/shared';
+import type { MonthlyCashFlowPointDto, SupportedLocale } from '@eirady/shared';
 import { useTranslations } from 'next-intl';
 import {
   Area,

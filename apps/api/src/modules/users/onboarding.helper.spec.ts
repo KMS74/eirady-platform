@@ -1,4 +1,4 @@
-import { deriveOnboardingStatus } from './onboarding.helper';
+import { deriveOnboardingStatus } from './onboarding.helper.js';
 
 describe('deriveOnboardingStatus', () => {
   it('computes partial completion accurately for a newly verified landlord', () => {

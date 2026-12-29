@@ -4,7 +4,7 @@ import * as React from 'react';
 import {
   type BillingMode,
   isTrialExtensionEligible,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   Check,
   Clock,

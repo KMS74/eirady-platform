@@ -12,26 +12,29 @@ import type {
   UnitDetailDto,
   UnitDto,
   UnitType,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { AuditAction, Prisma } from '@prisma/client';
-import { getTodayIsoInTimezone } from '../../common/utils/date.utils';
-import { PrismaService } from '../../database/prisma.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { EntitlementsService } from '../billing/entitlements.service';
+import {
+  getTodayIsoInTimezone,
+  parseIsoDateToUtcMidnight,
+} from '@/common/utils/date.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '@/modules/billing/entitlements.service.js';
 import {
   deriveUnitOccupancy,
   toUnitLeaseBriefDto,
   type LeaseCandidateForOccupancy,
-} from './domain/unit-occupancy';
-import { evaluateUnitDeletionEligibility } from './domain/unit-deletion';
+} from './domain/unit-occupancy.js';
+import { evaluateUnitDeletionEligibility } from './domain/unit-deletion.js';
 import {
   normalizeDuplicateUnitCopies,
   normalizeFloorValue,
-} from './domain/unit-duplication';
-import type { CreateUnitDto } from './dto/create-unit.dto';
-import type { DuplicateUnitDto } from './dto/duplicate-unit.dto';
-import type { ListUnitsQueryDto } from './dto/list-units-query.dto';
-import type { UpdateUnitDto } from './dto/update-unit.dto';
+} from './domain/unit-duplication.js';
+import type { CreateUnitDto } from './dto/create-unit.dto.js';
+import type { DuplicateUnitDto } from './dto/duplicate-unit.dto.js';
+import type { ListUnitsQueryDto } from './dto/list-units-query.dto.js';
+import type { UpdateUnitDto } from './dto/update-unit.dto.js';
 
 interface UnitWithRelations {
   id: string;
@@ -92,13 +95,11 @@ export class UnitsService {
       throw new NotFoundException('Property not found');
     }
 
-    if ((dto.administrativeStatus ?? 'ACTIVE') !== 'ARCHIVED') {
-      if (property.status === 'ARCHIVED') {
-        throw new ConflictException(
-          'Cannot create an active unit inside an archived property',
-        );
-      }
-      await this.entitlementsService.assertCanCreateUnits(ownerId, 1);
+    const isCreatingActive = (dto.administrativeStatus ?? 'ACTIVE') !== 'ARCHIVED';
+    if (isCreatingActive && property.status === 'ARCHIVED') {
+      throw new ConflictException(
+        'Cannot create an active unit inside an archived property',
+      );
     }
 
     const trimmedUnitNumber = dto.unitNumber.trim();
@@ -117,6 +118,10 @@ export class UnitsService {
     }
 
     const created = await this.prisma.$transaction(async (tx) => {
+      if (isCreatingActive) {
+        await this.entitlementsService.assertCanCreateUnits(ownerId, 1, tx);
+      }
+
       const unit = await tx.unit.create({
         data: {
           ownerId,
@@ -174,6 +179,14 @@ export class UnitsService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 50;
     const todayIso = getTodayIsoInTimezone(timezone);
+    const todayDate = parseIsoDateToUtcMidnight(todayIso);
+
+    const activeOccupancyLeaseFilter: Prisma.LeaseWhereInput = {
+      status: 'ACTIVE',
+      startDate: { lte: todayDate },
+      endDate: { gte: todayDate },
+      OR: [{ terminatedAt: null }, { terminatedAt: { gte: todayDate } }],
+    };
 
     const where: Prisma.UnitWhereInput = {
       ownerId,
@@ -181,6 +194,11 @@ export class UnitsService {
       ...(query.administrativeStatus
         ? { administrativeStatus: query.administrativeStatus }
         : {}),
+      ...(query.occupancyStatus === 'OCCUPIED'
+        ? { leases: { some: activeOccupancyLeaseFilter } }
+        : query.occupancyStatus === 'VACANT'
+          ? { leases: { none: activeOccupancyLeaseFilter } }
+          : {}),
       ...(query.search && query.search.trim().length > 0
         ? {
             OR: [
@@ -203,36 +221,31 @@ export class UnitsService {
         : {}),
     };
 
-    const allMatchingUnits = await this.prisma.unit.findMany({
-      where,
-      include: {
-        property: { select: { name: true } },
-        leases: {
-          where: { status: 'ACTIVE' },
-          include: { tenant: { select: { fullName: true } } },
-          orderBy: { startDate: 'desc' },
+    const [total, pageUnits] = await Promise.all([
+      this.prisma.unit.count({ where }),
+      this.prisma.unit.findMany({
+        where,
+        include: {
+          property: { select: { name: true } },
+          leases: {
+            where: { status: 'ACTIVE' },
+            include: { tenant: { select: { fullName: true } } },
+            orderBy: { startDate: 'desc' },
+          },
         },
-      },
-      orderBy: [{ property: { name: 'asc' } }, { unitNumber: 'asc' }],
-    });
-
-    const mapped = allMatchingUnits.map((u) => this.mapUnitToDto(u, todayIso));
-    const filtered = query.occupancyStatus
-      ? mapped.filter((u) => u.occupancyStatus === query.occupancyStatus)
-      : mapped;
-
-    const total = filtered.length;
-    const totalPages = Math.max(1, Math.ceil(total / limit));
-    const startIndex = (page - 1) * limit;
-    const paginated = filtered.slice(startIndex, startIndex + limit);
+        orderBy: [{ property: { name: 'asc' } }, { unitNumber: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
 
     return {
-      data: paginated,
+      data: pageUnits.map((u) => this.mapUnitToDto(u, todayIso)),
       meta: {
         page,
         limit,
         total,
-        totalPages,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
       },
     };
   }
@@ -280,17 +293,14 @@ export class UnitsService {
       throw new NotFoundException('Unit not found');
     }
 
-    if (
+    const isActivatingArchivedUnit =
       existing.administrativeStatus === 'ARCHIVED' &&
       dto.administrativeStatus !== undefined &&
-      dto.administrativeStatus !== 'ARCHIVED'
-    ) {
-      if (existing.property.status === 'ARCHIVED') {
-        throw new ConflictException(
-          'Cannot activate a unit inside an archived property',
-        );
-      }
-      await this.entitlementsService.assertCanCreateUnits(ownerId, 1);
+      dto.administrativeStatus !== 'ARCHIVED';
+    if (isActivatingArchivedUnit && existing.property.status === 'ARCHIVED') {
+      throw new ConflictException(
+        'Cannot activate a unit inside an archived property',
+      );
     }
 
     const nextUnitNumber =
@@ -315,6 +325,10 @@ export class UnitsService {
     }
 
     const updated = await this.prisma.$transaction(async (tx) => {
+      if (isActivatingArchivedUnit) {
+        await this.entitlementsService.assertCanCreateUnits(ownerId, 1, tx);
+      }
+
       const unit = await tx.unit.update({
         where: { id: unitId },
         data: {
@@ -434,15 +448,10 @@ export class UnitsService {
       );
     }
 
-    if (sourceUnit.administrativeStatus !== 'ARCHIVED') {
-      if (targetPropertyStatus === 'ARCHIVED') {
-        throw new ConflictException(
-          'Cannot duplicate an active unit into an archived property',
-        );
-      }
-      await this.entitlementsService.assertCanCreateUnits(
-        ownerId,
-        normalized.length,
+    const isDuplicatingActive = sourceUnit.administrativeStatus !== 'ARCHIVED';
+    if (isDuplicatingActive && targetPropertyStatus === 'ARCHIVED') {
+      throw new ConflictException(
+        'Cannot duplicate an active unit into an archived property',
       );
     }
 
@@ -470,53 +479,56 @@ export class UnitsService {
     }
 
     const createdUnits = await this.prisma.$transaction(async (tx) => {
-      const results: UnitWithRelations[] = [];
-
-      for (const item of normalized) {
-        const unit = await tx.unit.create({
-          data: {
-            ownerId,
-            propertyId: targetPropertyId,
-            unitNumber: item.unitNumber,
-            floor: item.floor,
-            unitType: sourceUnit.unitType,
-            areaSqm: sourceUnit.areaSqm,
-            notes: sourceUnit.notes,
-            administrativeStatus: sourceUnit.administrativeStatus,
-          },
-          include: {
-            property: { select: { name: true } },
-            leases: {
-              include: { tenant: { select: { fullName: true } } },
-              orderBy: { startDate: 'desc' },
-            },
-          },
-        });
-
-        await this.auditLogs.record(
-          {
-            ownerId,
-            actorUserId: ownerId,
-            entityType: 'UNIT',
-            entityId: unit.id,
-            action: AuditAction.CREATE,
-            reason: `Duplicated from unit "${sourceUnit.unitNumber}"`,
-            afterSnapshot: {
-              propertyId: unit.propertyId,
-              unitNumber: unit.unitNumber,
-              floor: unit.floor,
-              unitType: unit.unitType,
-              administrativeStatus: unit.administrativeStatus,
-              duplicatedFromUnitId: sourceUnit.id,
-            },
-          },
+      if (isDuplicatingActive) {
+        await this.entitlementsService.assertCanCreateUnits(
+          ownerId,
+          normalized.length,
           tx,
         );
-
-        results.push(unit);
       }
 
-      return results;
+      // Batch insert all duplicated units + audit logs in 2 SQL statements (H4)
+      const inserted = await tx.unit.createManyAndReturn({
+        data: normalized.map((item) => ({
+          ownerId,
+          propertyId: targetPropertyId,
+          unitNumber: item.unitNumber,
+          floor: item.floor,
+          unitType: sourceUnit.unitType,
+          areaSqm: sourceUnit.areaSqm,
+          notes: sourceUnit.notes,
+          administrativeStatus: sourceUnit.administrativeStatus,
+        })),
+        include: {
+          property: { select: { name: true } },
+        },
+      });
+
+      await tx.auditLog.createMany({
+        data: inserted.map((unit) => ({
+          ownerId,
+          actorUserId: ownerId,
+          entityType: 'UNIT',
+          entityId: unit.id,
+          action: AuditAction.CREATE,
+          reason: `Duplicated from unit "${sourceUnit.unitNumber}"`,
+          afterSnapshot: {
+            propertyId: unit.propertyId,
+            unitNumber: unit.unitNumber,
+            floor: unit.floor,
+            unitType: unit.unitType,
+            administrativeStatus: unit.administrativeStatus,
+            duplicatedFromUnitId: sourceUnit.id,
+          },
+        })),
+      });
+
+      return inserted.map(
+        (unit): UnitWithRelations => ({
+          ...unit,
+          leases: [],
+        }),
+      );
     });
 
     const todayIso = getTodayIsoInTimezone(timezone);
@@ -546,6 +558,8 @@ export class UnitsService {
         historicalLeasesCount,
         rentSchedulesCount,
         expensesCount,
+        inspectionsCount,
+        maintenanceRequestsCount,
       ] = await Promise.all([
         tx.lease.count({ where: { ownerId, unitId, status: 'ACTIVE' } }),
         tx.lease.count({ where: { ownerId, unitId, status: 'DRAFT' } }),
@@ -558,6 +572,8 @@ export class UnitsService {
         }),
         tx.rentSchedule.count({ where: { ownerId, unitId } }),
         tx.expense.count({ where: { ownerId, unitId } }),
+        tx.unitInspection.count({ where: { ownerId, unitId } }),
+        tx.maintenanceRequest.count({ where: { ownerId, unitId } }),
       ]);
 
       const eligibility = evaluateUnitDeletionEligibility({
@@ -566,6 +582,8 @@ export class UnitsService {
         historicalLeasesCount,
         rentSchedulesCount,
         expensesCount,
+        inspectionsCount,
+        maintenanceRequestsCount,
       });
 
       if (!eligibility.allowed) {

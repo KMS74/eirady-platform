@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { SUPPORTED_LOCALES, type SupportedLocale } from '@pms/shared';
+import { SUPPORTED_LOCALES, type SupportedLocale } from '@eirady/shared';
 import { BadgeCheck, Loader2, Monitor, Moon, Sun } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
@@ -95,11 +95,6 @@ export function SettingsForms() {
         preferredLanguage: values.preferredLanguage,
       });
       applyLocalizedZodErrorMap(values.preferredLanguage);
-      if (typeof document !== 'undefined') {
-        document.documentElement.lang = values.preferredLanguage;
-        document.documentElement.dir =
-          values.preferredLanguage === 'ar' ? 'rtl' : 'ltr';
-      }
       toast.success(tSettings('profileSaved'));
       router.refresh();
     } catch (error) {
@@ -107,7 +102,7 @@ export function SettingsForms() {
     }
   };
 
-  if (isLoading) {
+  if (!mounted || isLoading) {
     return (
       <div className="space-y-6">
         <Skeleton className="h-40 w-full rounded-xl" />

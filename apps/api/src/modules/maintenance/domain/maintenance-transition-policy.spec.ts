@@ -5,13 +5,13 @@ import {
   MaintenanceStatus,
   mapInspectionAreaToMaintenanceCategory,
   mapMaintenanceCategoryToExpenseCategory,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   evaluateMaintenanceDelete,
   evaluateMaintenanceMutation,
   evaluateMaintenanceResolution,
   evaluateMaintenanceStatusTransition,
-} from './maintenance-transition-policy';
+} from './maintenance-transition-policy.js';
 
 describe('maintenance-transition-policy', () => {
   it('enforces valid OPEN/IN_PROGRESS/CANCELED transitions and blocks terminal statuses', () => {

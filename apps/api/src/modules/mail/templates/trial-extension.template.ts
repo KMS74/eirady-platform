@@ -4,8 +4,8 @@ import {
   type SupportedLocale,
   type TrialExtensionFeatureKey,
   type TrialExtensionPurchaseIntent,
-} from '@pms/shared';
-import { escapeHtml, renderBrandedEmailShell } from './email-layout';
+} from '@eirady/shared';
+import { escapeHtml, renderBrandedEmailShell } from './email-layout.js';
 
 const FEATURE_LABELS_EN: Record<TrialExtensionFeatureKey, string> = {
   AUTO_ALLOCATION: 'Automatic payment allocation (FIFO)',

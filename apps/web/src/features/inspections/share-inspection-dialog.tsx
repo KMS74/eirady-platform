@@ -5,7 +5,7 @@ import {
   InspectionType,
   type SupportedLocale,
   type UnitInspectionDetailDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   Check,
   CheckCircle2,

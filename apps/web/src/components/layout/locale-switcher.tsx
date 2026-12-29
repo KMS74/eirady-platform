@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { SupportedLocale } from '@pms/shared';
+import type { SupportedLocale } from '@eirady/shared';
 import { Languages } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -23,10 +23,6 @@ export function LocaleSwitcher({
     const nextLocale: SupportedLocale = locale === 'ar' ? 'en' : 'ar';
     setClientLocaleCookie(nextLocale);
     applyLocalizedZodErrorMap(nextLocale);
-    if (typeof document !== 'undefined') {
-      document.documentElement.lang = nextLocale;
-      document.documentElement.dir = nextLocale === 'ar' ? 'rtl' : 'ltr';
-    }
     onLocaleSelected?.(nextLocale);
     startTransition(() => {
       router.refresh();

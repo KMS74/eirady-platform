@@ -12,7 +12,7 @@ import {
   type InspectionComparisonRowDto,
   type InspectionPhotoDto,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AlertTriangle,
   ArrowLeft,

@@ -1,7 +1,7 @@
 import {
   planSchedulePaymentRollback,
   type ActiveScheduleAllocationInput,
-} from './rent-schedule-payment-rollback';
+} from './rent-schedule-payment-rollback.js';
 
 describe('planSchedulePaymentRollback', () => {
   const schedJan = 'sched-jan';

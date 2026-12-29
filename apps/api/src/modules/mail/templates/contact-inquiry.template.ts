@@ -2,8 +2,8 @@ import {
   ContactInquiryTopic,
   ContactPortfolioSize,
   type SupportedLocale,
-} from '@pms/shared';
-import { escapeHtml, renderBrandedEmailShell } from './email-layout';
+} from '@eirady/shared';
+import { escapeHtml, renderBrandedEmailShell } from './email-layout.js';
 
 export interface RenderedEmailTemplate {
   subject: string;

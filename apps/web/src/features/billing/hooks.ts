@@ -12,7 +12,7 @@ import type {
   SubscriptionDto,
   TrialExtensionRequestDto,
   TrialExtensionReviewSummaryDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api/client';
 

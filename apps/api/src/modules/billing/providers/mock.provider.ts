@@ -1,15 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomInt } from 'crypto';
-import type { EnvConfig } from '../../../config/env.config';
-import { computePaymobTransactionHmac } from '../domain/paymob-hmac';
+import type { EnvConfig } from '@/config/env.config.js';
+import { computePaymobTransactionHmac } from '@/modules/billing/domain/paymob-hmac.js';
 import type {
   BillingProvider,
   CreateCheckoutInput,
   CreateCheckoutResult,
   ParsedBillingWebhook,
-} from './billing-provider.interface';
-import { parsePaymobWebhookPayload } from './paymob.provider';
+} from './billing-provider.interface.js';
+import { parsePaymobWebhookPayload } from './paymob.provider.js';
 
 export const MOCK_PAYMOB_HMAC_SECRET =
   'mock_paymob_hmac_secret_for_local_dev_and_e2e_2026';

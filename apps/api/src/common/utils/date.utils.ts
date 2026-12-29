@@ -1,4 +1,5 @@
-import { DEFAULT_TIMEZONE } from '@pms/shared';
+import { BadRequestException } from '@nestjs/common';
+import { DEFAULT_TIMEZONE } from '@eirady/shared';
 
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -30,11 +31,11 @@ export function toIsoDateString(date: Date): string {
  */
 export function parseIsoDateToUtcMidnight(isoDate: string): Date {
   if (!ISO_DATE_REGEX.test(isoDate)) {
-    throw new Error(`Invalid ISO calendar date: ${isoDate}`);
+    throw new BadRequestException(`Invalid ISO calendar date: ${isoDate}`);
   }
   const parsed = new Date(`${isoDate}T00:00:00.000Z`);
   if (Number.isNaN(parsed.getTime()) || toIsoDateString(parsed) !== isoDate) {
-    throw new Error(`Non-existent calendar date: ${isoDate}`);
+    throw new BadRequestException(`Non-existent calendar date: ${isoDate}`);
   }
   return parsed;
 }

@@ -1,4 +1,4 @@
-import { buildPasswordResetEmail } from './password-reset.template';
+import { buildPasswordResetEmail } from './password-reset.template.js';
 
 describe('buildPasswordResetEmail', () => {
   it('renders Arabic RTL password reset email with escaped HTML', () => {

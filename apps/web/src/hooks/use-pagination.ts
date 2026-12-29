@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@pms/shared';
+import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@eirady/shared';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 export interface UsePaginationOptions {

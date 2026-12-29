@@ -6,12 +6,12 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import nodemailer, { type Transporter } from 'nodemailer';
-import type { EnvConfig } from '../../../config/env.config';
+import type { EnvConfig } from '@/config/env.config.js';
 import type {
   MailTransport,
   SendMailInput,
   SendMailResult,
-} from './mail-transport.interface';
+} from './mail-transport.interface.js';
 
 @Injectable()
 export class SmtpMailTransport

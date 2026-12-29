@@ -10,21 +10,22 @@ import {
   PlanCode,
   SubscriptionStatus,
   TRIAL_PLAN,
-} from '@pms/shared';
-import type { EnvConfig } from '../../config/env.config';
-import { PrismaService } from '../../database/prisma.service';
-import { resolveBillingRuntimeConfig } from './domain/billing-mode';
+} from '@eirady/shared';
+import type { Prisma } from '@prisma/client';
+import type { EnvConfig } from '@/config/env.config.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { resolveBillingRuntimeConfig } from './domain/billing-mode.js';
 import {
   computeDaysRemaining,
   computeGraceEndsAt,
   resolveEffectivePlan,
   resolveEffectiveStatus,
   type SubscriptionStateSnapshot,
-} from './domain/subscription-state';
+} from './domain/subscription-state.js';
 import {
   FeatureNotInPlanException,
   PlanLimitException,
-} from './exceptions/entitlement.exceptions';
+} from './exceptions/entitlement.exceptions.js';
 
 const BYTES_PER_MIB = 1024 * 1024;
 
@@ -54,8 +55,13 @@ export class EntitlementsService {
     });
   }
 
-  async ensureSubscriptionRecord(ownerId: string, now = new Date()) {
-    const existing = await this.prisma.subscription.findUnique({
+  async ensureSubscriptionRecord(
+    ownerId: string,
+    now = new Date(),
+    tx?: Prisma.TransactionClient,
+  ) {
+    const client = tx ?? this.prisma;
+    const existing = await client.subscription.findUnique({
       where: { ownerId },
     });
     if (existing) {
@@ -64,37 +70,76 @@ export class EntitlementsService {
 
     const { trialDays } = this.getRuntimeConfig();
 
-    return this.prisma.subscription.create({
-      data: {
-        ownerId,
-        plan: TRIAL_PLAN,
-        status: SubscriptionStatus.TRIALING,
-        trialEndsAt: new Date(now.getTime() + trialDays * 24 * 60 * 60 * 1000),
-      },
-    });
+    try {
+      return await client.subscription.create({
+        data: {
+          ownerId,
+          plan: TRIAL_PLAN,
+          status: SubscriptionStatus.TRIALING,
+          trialEndsAt: new Date(
+            now.getTime() + trialDays * 24 * 60 * 60 * 1000,
+          ),
+        },
+      });
+    } catch (err) {
+      if (
+        typeof err === 'object' &&
+        err !== null &&
+        'code' in err &&
+        (err as { code?: string }).code === 'P2002'
+      ) {
+        const concurrent = await client.subscription.findUnique({
+          where: { ownerId },
+        });
+        if (concurrent) {
+          return concurrent;
+        }
+      }
+      throw err;
+    }
+  }
+
+  /**
+   * Acquires a row-level FOR UPDATE lock on the owner's Subscription row to
+   * serialize concurrent property, unit, lease, and storage quota checks (H6).
+   */
+  async lockOwnerSubscription(
+    tx: Prisma.TransactionClient,
+    ownerId: string,
+    now = new Date(),
+  ): Promise<void> {
+    await this.ensureSubscriptionRecord(ownerId, now, tx);
+    await tx.$queryRaw`
+      SELECT id
+      FROM "subscriptions"
+      WHERE owner_id = ${ownerId}::uuid
+      FOR UPDATE
+    `;
   }
 
   async getEntitlements(
     ownerId: string,
     now = new Date(),
+    tx?: Prisma.TransactionClient,
   ): Promise<EntitlementsDto> {
+    const client = tx ?? this.prisma;
     const [sub, activeUnits, activeProperties, storageAgg] = await Promise.all([
-      this.ensureSubscriptionRecord(ownerId, now),
+      this.ensureSubscriptionRecord(ownerId, now, tx),
       // Only active (non-archived) units inside non-archived properties count against active unit cap
-      this.prisma.unit.count({
+      client.unit.count({
         where: {
           ownerId,
           administrativeStatus: { not: 'ARCHIVED' },
           property: { status: { not: 'ARCHIVED' } },
         },
       }),
-      this.prisma.property.count({
+      client.property.count({
         where: {
           ownerId,
           status: { not: 'ARCHIVED' },
         },
       }),
-      this.prisma.attachment.aggregate({
+      client.attachment.aggregate({
         where: { ownerId },
         _sum: { sizeBytes: true },
       }),
@@ -183,8 +228,13 @@ export class EntitlementsService {
   async assertCanCreateProperties(
     ownerId: string,
     additionalCount = 1,
+    tx?: Prisma.TransactionClient,
   ): Promise<void> {
-    const ent = await this.getEntitlements(ownerId);
+    const now = new Date();
+    if (tx) {
+      await this.lockOwnerSubscription(tx, ownerId, now);
+    }
+    const ent = await this.getEntitlements(ownerId, now, tx);
     const limit = ent.limits.properties;
     if (limit === null) {
       return;
@@ -206,8 +256,13 @@ export class EntitlementsService {
   async assertCanCreateUnits(
     ownerId: string,
     additionalCount = 1,
+    tx?: Prisma.TransactionClient,
   ): Promise<void> {
-    const ent = await this.getEntitlements(ownerId);
+    const now = new Date();
+    if (tx) {
+      await this.lockOwnerSubscription(tx, ownerId, now);
+    }
+    const ent = await this.getEntitlements(ownerId, now, tx);
 
     // If the portfolio currently exceeds the property cap after a downgrade,
     // block adding new active units until properties are archived or the plan is upgraded.
@@ -249,8 +304,15 @@ export class EntitlementsService {
    * existing active leases & payments keep working (including endDate extensions),
    * while creating or activating new leases requires upgrading or archiving extra properties/units.
    */
-  async assertPortfolioWithinCapsForNewLease(ownerId: string): Promise<void> {
-    const ent = await this.getEntitlements(ownerId);
+  async assertPortfolioWithinCapsForNewLease(
+    ownerId: string,
+    tx?: Prisma.TransactionClient,
+  ): Promise<void> {
+    const now = new Date();
+    if (tx) {
+      await this.lockOwnerSubscription(tx, ownerId, now);
+    }
+    const ent = await this.getEntitlements(ownerId, now, tx);
 
     if (ent.limits.properties !== null && ent.isOverPropertyLimit) {
       throw new PlanLimitException({
@@ -279,8 +341,13 @@ export class EntitlementsService {
   async assertStorageAvailable(
     ownerId: string,
     additionalBytes: number,
+    tx?: Prisma.TransactionClient,
   ): Promise<void> {
-    const ent = await this.getEntitlements(ownerId);
+    const now = new Date();
+    if (tx) {
+      await this.lockOwnerSubscription(tx, ownerId, now);
+    }
+    const ent = await this.getEntitlements(ownerId, now, tx);
     const maxBytes = ent.limits.storageMb * BYTES_PER_MIB;
     const desiredBytes = ent.usage.storageBytes + additionalBytes;
 

@@ -38,7 +38,7 @@ Run these steps in order:
 5. **Brevo SMTP**:
    - Verify a single sender email address (e.g. your Gmail) under **Senders & IP**.
    - Generate an SMTP key. Set `MAIL_FROM="Eirady <your-verified-sender>"`.
-   - Optional local verification: `pnpm --filter @pms/api mail:test`.
+   - Optional local verification: `pnpm --filter @eirady/api mail:test`.
 6. **Paymob (start with Sandbox/Test keys)**:
    - Collect `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, and comma-separated `PAYMOB_INTEGRATION_IDS`.
 7. **Vercel (create project first so you know your final `*.vercel.app` URL)**:
@@ -62,7 +62,7 @@ Run these steps in order:
     - Optional: set `SENTRY_DSN` on Render and `NEXT_PUBLIC_SENTRY_DSN` on Vercel.
 12. **Run the post-deploy smoke test**:
     ```bash
-    pnpm --filter @pms/api smoke -- --api https://<service>.onrender.com --web https://<project>.vercel.app
+    pnpm --filter @eirady/api smoke -- --api https://<service>.onrender.com --web https://<project>.vercel.app
     ```
     Optionally pass `SMOKE_EMAIL` and `SMOKE_PASSWORD` to verify cookie attributes (`HttpOnly; Secure; SameSite=Lax`, no `Domain`).
 
@@ -177,7 +177,7 @@ If you don't have an international credit/debit card for Render, you can host **
    - **Root Directory:** `apps/api`
    - **Build Command (Override ON):**
      ```bash
-     cd ../.. && pnpm --filter @pms/shared build && pnpm --filter @pms/api prisma:generate && pnpm --filter @pms/api prisma:deploy && pnpm --filter @pms/api build
+     cd ../.. && pnpm --filter @eirady/shared build && pnpm --filter @eirady/api prisma:generate && pnpm --filter @eirady/api prisma:deploy && pnpm --filter @eirady/api build
      ```
 2. **Environment variables on `eirady-api` (Production):**
    - `NODE_ENV=production`

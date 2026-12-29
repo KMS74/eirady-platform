@@ -9,7 +9,7 @@ import {
   type MaintenanceCategory as MaintenanceCategoryValue,
   type MaintenancePriority as MaintenancePriorityValue,
   type MaintenanceStatus as MaintenanceStatusValue,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AlertOctagon,
   CheckCircle2,

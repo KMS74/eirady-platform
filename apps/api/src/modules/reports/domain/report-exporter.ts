@@ -1,4 +1,4 @@
-import type { SupportedLocale } from '@pms/shared';
+import type { SupportedLocale } from '@eirady/shared';
 import ExcelJS from 'exceljs';
 
 export interface ExportColumnDef<TRow> {

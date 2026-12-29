@@ -1,12 +1,14 @@
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { type NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import request from 'supertest';
-import type { App } from 'supertest/types';
-import { AppModule } from '../src/app.module';
-import { configureNestApp } from '../src/app.setup';
-import { getTodayIsoInTimezone } from '../src/common/utils/date.utils';
-import { PrismaService } from '../src/database/prisma.service';
-import { MockMailTransport } from '../src/modules/mail/transports/mock-mail.transport';
+import type { App } from 'supertest/types.js';
+import { AppModule } from '@/app.module.js';
+import { configureNestApp } from '@/app.setup.js';
+import { getTodayIsoInTimezone } from '@/common/utils/date.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { MockMailTransport } from '@/modules/mail/transports/mock-mail.transport.js';
+import { cleanDatabase } from './helpers/clean-database.js';
 
 function extractAccessToken(
   setCookieHeader: string[] | string | undefined,
@@ -17,11 +19,11 @@ function extractAccessToken(
       ? [setCookieHeader]
       : [];
   for (const item of list) {
-    if (item.startsWith('pms_access_token=')) {
-      return item.split(';')[0]!.slice('pms_access_token='.length);
+    if (item.startsWith('eirady_access_token=')) {
+      return item.split(';')[0]!.slice('eirady_access_token='.length);
     }
   }
-  throw new Error('pms_access_token cookie not found');
+  throw new Error('eirady_access_token cookie not found');
 }
 
 function extractVerificationToken(text: string): string {
@@ -42,13 +44,13 @@ describe('Phase 3 Financial Domain — Payments, Allocations, Concurrency, Rever
     process.env.MAIL_PROVIDER = 'mock';
     process.env.DATABASE_URL =
       process.env.TEST_DATABASE_URL ??
-      'postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public';
+      'postgresql://eirady_user:eirady_dev_password@localhost:5433/eirady_test?schema=public';
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
 
-    app = moduleFixture.createNestApplication();
+    app = moduleFixture.createNestApplication<NestNodeApplication>(new NodeAdapter());
     configureNestApp(app, { enableSwagger: false });
     await app.init();
 
@@ -66,25 +68,6 @@ describe('Phase 3 Financial Domain — Payments, Allocations, Concurrency, Rever
       await app.close();
     }
   });
-
-  async function cleanDatabase(db: PrismaService): Promise<void> {
-    await db.auditLog.deleteMany();
-    await db.notification.deleteMany();
-    await db.paymentAllocation.deleteMany();
-    await db.payment.deleteMany();
-    await db.depositTransaction.deleteMany();
-    await db.rentSchedule.deleteMany();
-    await db.rentAmendment.deleteMany();
-    await db.expense.deleteMany();
-    await db.lease.deleteMany();
-    await db.attachment.deleteMany();
-    await db.unit.deleteMany();
-    await db.tenant.deleteMany();
-    await db.property.deleteMany();
-    await db.emailVerificationToken.deleteMany();
-    await db.refreshToken.deleteMany();
-    await db.user.deleteMany();
-  }
 
   async function registerAndVerifyOwner(
     server: App,
@@ -478,6 +461,84 @@ describe('Phase 3 Financial Domain — Payments, Allocations, Concurrency, Rever
     await request(server)
       .get(`/api/v1/expenses/${exp1.body.id}`)
       .set('Authorization', authB)
+      .expect(404);
+
+    // 9. Shareable public payment receipt links, privacy scoping, reversal & revocation
+    // Cross-owner IDOR block on share & revoke
+    await request(server)
+      .post(`/api/v1/payments/${manualPay.body.id}/receipt-share`)
+      .set('Authorization', authB)
+      .send({})
+      .expect(404);
+
+    await request(server)
+      .delete(`/api/v1/payments/${manualPay.body.id}/receipt-share`)
+      .set('Authorization', authB)
+      .expect(404);
+
+    // Generate share link for a POSTED payment
+    const sharedPay = await request(server)
+      .post(`/api/v1/payments/${fifoRace1.body.id}/receipt-share`)
+      .set('Authorization', authA)
+      .send({ expiresInDays: 90 })
+      .expect(200);
+
+    expect(sharedPay.body.receiptShareToken).toBeTruthy();
+    expect(sharedPay.body.receiptSharedAt).toBeTruthy();
+    expect(sharedPay.body.hasActiveReceiptShareLink).toBe(true);
+
+    // Calling again without regenerate reuses the active token idempotently
+    const reusedShare = await request(server)
+      .post(`/api/v1/payments/${fifoRace1.body.id}/receipt-share`)
+      .set('Authorization', authA)
+      .send({})
+      .expect(200);
+    expect(reusedShare.body.receiptShareToken).toBe(
+      sharedPay.body.receiptShareToken,
+    );
+
+    // Zero-login public view returns strictly receipt-scoped fields
+    const publicReceipt = await request(server)
+      .get(`/api/v1/public/receipts/${sharedPay.body.receiptShareToken}`)
+      .expect(200);
+    expect(publicReceipt.body.status).toBe('POSTED');
+    expect(publicReceipt.body.amount).toBe('3000.00');
+    expect(publicReceipt.body.receiptNumber).toMatch(/^RCP-[A-F0-9]{8}$/);
+    expect(publicReceipt.body.tenantPhone).toBeUndefined();
+    expect(publicReceipt.body.leaseId).toBeUndefined();
+    expect(publicReceipt.body.ownerId).toBeUndefined();
+
+    // Reverse the shared payment -> new share attempts return 409, existing public link shows REVERSED
+    await request(server)
+      .post(`/api/v1/payments/${fifoRace1.body.id}/reverse`)
+      .set('Authorization', authA)
+      .send({ reason: 'إلغاء بعد المشاركة للتأكد من الختم' })
+      .expect(200);
+
+    await request(server)
+      .post(`/api/v1/payments/${fifoRace1.body.id}/receipt-share`)
+      .set('Authorization', authA)
+      .send({})
+      .expect(409);
+
+    const publicReversed = await request(server)
+      .get(`/api/v1/public/receipts/${sharedPay.body.receiptShareToken}`)
+      .expect(200);
+    expect(publicReversed.body.status).toBe('REVERSED');
+    expect(publicReversed.body.reversalReason).toBe(
+      'إلغاء بعد المشاركة للتأكد من الختم',
+    );
+
+    // Revoking the share link causes the public endpoint to return 404
+    const revoked = await request(server)
+      .delete(`/api/v1/payments/${fifoRace1.body.id}/receipt-share`)
+      .set('Authorization', authA)
+      .expect(200);
+    expect(revoked.body.receiptShareToken).toBeNull();
+    expect(revoked.body.hasActiveReceiptShareLink).toBe(false);
+
+    await request(server)
+      .get(`/api/v1/public/receipts/${sharedPay.body.receiptShareToken}`)
       .expect(404);
   });
 });

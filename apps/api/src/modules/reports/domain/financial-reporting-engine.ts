@@ -3,13 +3,13 @@ import {
   type ExpenseCategory as ExpenseCategoryType,
   type ExpenseCategoryBreakdownDto,
   type MonthlyCashFlowPointDto,
-} from '@pms/shared';
-import Decimal from 'decimal.js';
-import { parseIsoDateToUtcMidnight } from '../../../common/utils/date.utils';
+} from '@eirady/shared';
+import { Decimal } from 'decimal.js';
+import { parseIsoDateToUtcMidnight } from '@/common/utils/date.utils.js';
 import {
   ZERO_DECIMAL,
   toMoneyString,
-} from '../../../common/utils/decimal.utils';
+} from '@/common/utils/decimal.utils.js';
 
 function toDecimal(value: Decimal | string | number): Decimal {
   return value instanceof Decimal ? value : new Decimal(value);

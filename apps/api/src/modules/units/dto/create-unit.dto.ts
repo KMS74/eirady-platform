@@ -4,7 +4,7 @@ import {
   UnitType,
   type UnitAdministrativeStatus as UnitAdministrativeStatusType,
   type UnitType as UnitTypeValue,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   IsEnum,
   IsNumber,

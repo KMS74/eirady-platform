@@ -7,7 +7,7 @@ import {
   ExpenseCategory,
   PaymentMethod,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   Banknote,
   Building,

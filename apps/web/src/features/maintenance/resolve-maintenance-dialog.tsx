@@ -9,7 +9,7 @@ import {
   type MaintenanceRequestDetailDto,
   type PaymentMethod as PaymentMethodValue,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { CheckCircle2, Loader2, Receipt, ShieldAlert } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
