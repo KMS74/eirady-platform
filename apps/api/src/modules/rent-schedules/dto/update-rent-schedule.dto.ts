@@ -8,16 +8,16 @@ import {
   IsPositive,
   IsString,
   IsUUID,
-  Matches,
   Max,
   MaxLength,
   MinLength,
 } from 'class-validator';
+import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator';
 
 export class UpdateRentScheduleDto {
   @ApiPropertyOptional({ example: '2026-12-10' })
   @IsOptional()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   dueDate?: string;
 
   @ApiPropertyOptional({ example: 12000 })

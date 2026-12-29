@@ -26,6 +26,7 @@ describe('EntitlementsService', () => {
     attachment: {
       aggregate: jest.fn(),
     },
+    $queryRaw: jest.fn().mockResolvedValue([{ id: 'sub-1' }]),
   };
 
   let service: EntitlementsService;
@@ -292,4 +293,33 @@ describe('EntitlementsService', () => {
       expect(expiredEnt.features.reportsExport).toBe(false);
     },
   );
+
+  it('acquires a FOR UPDATE row lock on Subscription when tx is provided to quota assertions (H6)', async () => {
+    mockPrisma.subscription.findUnique.mockResolvedValue({
+      id: 'sub-lock',
+      ownerId: 'owner-lock',
+      plan: PlanCode.FREE,
+      interval: null,
+      status: SubscriptionStatus.EXPIRED,
+      trialEndsAt: null,
+      currentPeriodStart: null,
+      currentPeriodEnd: null,
+      cancelAtPeriodEnd: false,
+    });
+    mockPrisma.unit.count.mockResolvedValue(2);
+    mockPrisma.property.count.mockResolvedValue(1);
+    mockPrisma.attachment.aggregate.mockResolvedValue({
+      _sum: { sizeBytes: 0 },
+    });
+
+    await service.assertCanCreateUnits(
+      'owner-lock',
+      1,
+      mockPrisma as unknown as Parameters<
+        EntitlementsService['assertCanCreateUnits']
+      >[2],
+    );
+
+    expect(mockPrisma.$queryRaw).toHaveBeenCalledTimes(1);
+  });
 });

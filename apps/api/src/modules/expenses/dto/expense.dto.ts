@@ -16,12 +16,12 @@ import {
   IsPositive,
   IsString,
   IsUUID,
-  Matches,
   Max,
   MaxLength,
   Min,
   MinLength,
 } from 'class-validator';
+import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator';
 
 export class CreateExpenseDto {
   @ApiProperty({ format: 'uuid' })
@@ -50,7 +50,7 @@ export class CreateExpenseDto {
   description: string;
 
   @ApiProperty({ example: '2026-12-12' })
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   expenseDate: string;
 
   @ApiProperty({ enum: PaymentMethod, example: PaymentMethod.CASH })
@@ -115,12 +115,12 @@ export class ListExpensesQueryDto {
 
   @ApiPropertyOptional({ example: '2026-01-01' })
   @IsOptional()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   fromDate?: string;
 
   @ApiPropertyOptional({ example: '2026-12-31' })
   @IsOptional()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   toDate?: string;
 
   @ApiPropertyOptional()

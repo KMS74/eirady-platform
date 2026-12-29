@@ -48,7 +48,7 @@ import {
   type Subscription,
   type TrialExtensionRequest,
 } from '@prisma/client';
-import { createHash, randomBytes, randomInt, randomUUID } from 'crypto';
+import { createHash, randomBytes, randomInt } from 'crypto';
 import type { EnvConfig } from '../../config/env.config';
 import { toMoneyString } from '../../common/utils/decimal.utils';
 import { PrismaService } from '../../database/prisma.service';
@@ -704,18 +704,9 @@ export class BillingService {
     const parsed = this.provider.parseWebhook(input);
 
     if (!parsed.hmacValid) {
-      await this.prisma.billingWebhookEvent
-        .create({
-          data: {
-            provider: parsed.provider,
-            eventKey: `invalid:${randomUUID()}`,
-            payload: input.body as Prisma.InputJsonValue,
-            hmacValid: false,
-            errorNote: 'Invalid HMAC signature',
-          },
-        })
-        .catch(() => undefined);
-
+      this.logger.warn(
+        `Rejected ${parsed.provider} webhook with invalid HMAC signature (txnId=${parsed.providerTxnId ?? 'unknown'}, orderId=${parsed.providerOrderId ?? 'unknown'})`,
+      );
       throw new UnauthorizedException('Invalid webhook HMAC signature');
     }
 

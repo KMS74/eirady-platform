@@ -14,22 +14,20 @@ import {
   IsInt,
   IsOptional,
   IsUUID,
-  Matches,
   Max,
   Min,
 } from 'class-validator';
-
-const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator';
 
 export class DashboardSummaryQueryDto {
   @ApiPropertyOptional({ example: '2026-03-01' })
   @IsOptional()
-  @Matches(ISO_DATE_PATTERN, { message: 'fromDate must be YYYY-MM-DD' })
+  @IsIsoCalendarDate()
   fromDate?: string;
 
   @ApiPropertyOptional({ example: '2026-03-31' })
   @IsOptional()
-  @Matches(ISO_DATE_PATTERN, { message: 'toDate must be YYYY-MM-DD' })
+  @IsIsoCalendarDate()
   toDate?: string;
 
   @ApiPropertyOptional()
@@ -49,17 +47,17 @@ export class DashboardSummaryQueryDto {
 export class ReportFilterQueryDto {
   @ApiPropertyOptional({ example: '2026-01-01' })
   @IsOptional()
-  @Matches(ISO_DATE_PATTERN, { message: 'fromDate must be YYYY-MM-DD' })
+  @IsIsoCalendarDate()
   fromDate?: string;
 
   @ApiPropertyOptional({ example: '2026-12-31' })
   @IsOptional()
-  @Matches(ISO_DATE_PATTERN, { message: 'toDate must be YYYY-MM-DD' })
+  @IsIsoCalendarDate()
   toDate?: string;
 
   @ApiPropertyOptional({ example: '2026-12-12' })
   @IsOptional()
-  @Matches(ISO_DATE_PATTERN, { message: 'asOfDate must be YYYY-MM-DD' })
+  @IsIsoCalendarDate()
   asOfDate?: string;
 
   @ApiPropertyOptional()

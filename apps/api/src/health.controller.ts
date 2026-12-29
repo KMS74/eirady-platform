@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import IORedis from 'ioredis';
 import { Public } from './common/decorators/public.decorator';
 import type { EnvConfig } from './config/env.config';
@@ -13,9 +14,22 @@ import { AttachmentsService } from './modules/attachments/attachments.service';
 
 type CheckState = 'ok' | 'error' | 'skipped';
 
+interface ReadinessSnapshot {
+  checks: {
+    database: CheckState;
+    redis: CheckState;
+    s3: CheckState;
+  };
+  expiresAtMs: number;
+}
+
+const READINESS_CACHE_TTL_MS = 5_000;
+
 @ApiTags('Health')
 @Controller('health')
 export class HealthController {
+  private readinessCache: ReadinessSnapshot | null = null;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly attachmentsService: AttachmentsService,
@@ -23,6 +37,7 @@ export class HealthController {
   ) {}
 
   @Public()
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   @Get()
   @ApiOperation({ summary: 'API and PostgreSQL health check' })
   async check(): Promise<{
@@ -41,6 +56,7 @@ export class HealthController {
   }
 
   @Public()
+  @SkipThrottle()
   @Get('live')
   @ApiOperation({ summary: 'Process liveness probe' })
   live(): {
@@ -56,6 +72,7 @@ export class HealthController {
   }
 
   @Public()
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
   @Get('ready')
   @ApiOperation({
     summary: 'Readiness probe checking PostgreSQL, Redis, and S3 connectivity',
@@ -70,7 +87,45 @@ export class HealthController {
     uptimeSeconds: number;
     timestamp: string;
   }> {
+    const nowMs = Date.now();
+    const timestamp = new Date(nowMs).toISOString();
+
+    let checks: ReadinessSnapshot['checks'];
+    if (this.readinessCache && this.readinessCache.expiresAtMs > nowMs) {
+      checks = this.readinessCache.checks;
+    } else {
+      checks = await this.evaluateReadinessChecks();
+      this.readinessCache = {
+        checks,
+        expiresAtMs: nowMs + READINESS_CACHE_TTL_MS,
+      };
+    }
+
+    if (
+      checks.database === 'error' ||
+      checks.redis === 'error' ||
+      checks.s3 === 'error'
+    ) {
+      throw new ServiceUnavailableException({
+        status: 'degraded',
+        checks,
+        timestamp,
+      });
+    }
+
+    return {
+      status: 'ok' as const,
+      checks,
+      uptimeSeconds: Math.round(process.uptime()),
+      timestamp,
+    };
+  }
+
+  private async evaluateReadinessChecks(): Promise<
+    ReadinessSnapshot['checks']
+  > {
     const nodeEnv = this.configService.get('NODE_ENV', { infer: true });
+    const isServerless = Boolean(process.env.VERCEL);
 
     let database: CheckState = 'error';
     try {
@@ -85,7 +140,7 @@ export class HealthController {
       'ENABLE_NOTIFICATIONS_WORKER',
       { infer: true },
     );
-    if (nodeEnv !== 'test' && workerEnabled) {
+    if (nodeEnv !== 'test' && workerEnabled && !isServerless) {
       redis = await this.checkRedis();
     }
 
@@ -95,22 +150,7 @@ export class HealthController {
       s3 = s3Ok ? 'ok' : 'error';
     }
 
-    const payload = {
-      status: 'ok' as const,
-      checks: { database, redis, s3 },
-      uptimeSeconds: Math.round(process.uptime()),
-      timestamp: new Date().toISOString(),
-    };
-
-    if (database === 'error' || redis === 'error' || s3 === 'error') {
-      throw new ServiceUnavailableException({
-        status: 'degraded',
-        checks: { database, redis, s3 },
-        timestamp: payload.timestamp,
-      });
-    }
-
-    return payload;
+    return { database, redis, s3 };
   }
 
   private async checkRedis(): Promise<CheckState> {

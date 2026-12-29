@@ -41,9 +41,10 @@ export class NotificationsWorkerService
       { infer: true },
     );
 
-    if (nodeEnv === 'test' || !workerEnabled) {
+    const isServerless = Boolean(process.env.VERCEL);
+    if (nodeEnv === 'test' || !workerEnabled || isServerless) {
       this.logger.log(
-        `Notifications BullMQ worker skipped (NODE_ENV=${nodeEnv}, enabled=${String(workerEnabled)})`,
+        `Notifications BullMQ worker skipped (NODE_ENV=${nodeEnv}, enabled=${String(workerEnabled)}, serverless=${String(isServerless)})`,
       );
       return;
     }

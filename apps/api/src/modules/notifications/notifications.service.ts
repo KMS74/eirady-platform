@@ -342,25 +342,38 @@ export class NotificationsService {
       );
     });
 
-    const newDrafts = [...newScheduleDrafts, ...newEscalationDrafts];
+    const newDrafts = [
+      ...newScheduleDrafts.map((d) => ({
+        ...d,
+        computedDedupeKey: `${d.type}:${d.entityId}`,
+      })),
+      ...newEscalationDrafts.map((d) => ({
+        ...d,
+        computedDedupeKey: `${d.type}:${d.entityId}:${d.dedupeToken ?? ''}`,
+      })),
+    ];
 
+    let createdCount = 0;
     if (newDrafts.length > 0) {
-      await this.prisma.notification.createMany({
+      const inserted = await this.prisma.notification.createMany({
         data: newDrafts.map((d) => ({
           ownerId,
           type: d.type,
           entityType: d.entityType,
           entityId: d.entityId,
+          dedupeKey: d.computedDedupeKey,
           titleAr: d.titleAr,
           titleEn: d.titleEn,
           bodyAr: d.bodyAr,
           bodyEn: d.bodyEn,
         })),
+        skipDuplicates: true,
       });
+      createdCount = inserted.count;
     }
 
     return {
-      createdCount: newDrafts.length,
+      createdCount,
       checkedSchedulesCount: schedules.length,
       asOfDate: todayIso,
     };

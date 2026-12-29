@@ -1,4 +1,8 @@
-import { BadGatewayException, ConflictException } from '@nestjs/common';
+import {
+  BadGatewayException,
+  ConflictException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import {
   BillingErrorCode,
   BillingInterval,
@@ -374,5 +378,31 @@ describe('BillingService — Pending Checkout Lifecycle & Duplicate Prevention',
         checkoutUrl: null,
       },
     });
+  });
+
+  it('rejects invalid-HMAC webhooks with 401 without persisting untrusted JSON payloads to DB (H5)', async () => {
+    provider.parseWebhook.mockReturnValue({
+      provider: 'paymob',
+      hmacValid: false,
+      eventKey: 'paymob:forged:failed',
+      invoiceReference: null,
+      providerOrderId: 'FORGED-1',
+      providerTxnId: 'FORGED-TX',
+      success: false,
+      pending: false,
+      amountCents: 0,
+      currency: 'EGP',
+      paymentMethodLabel: null,
+    });
+
+    await expect(
+      service.handleWebhook({
+        body: { hugeUntrustedPayload: 'x'.repeat(1000) },
+        query: { hmac: 'invalid' },
+      }),
+    ).rejects.toThrow(UnauthorizedException);
+
+    expect(prisma.billingWebhookEvent.create).not.toHaveBeenCalled();
+    expect(prisma.billingWebhookEvent.upsert).not.toHaveBeenCalled();
   });
 });

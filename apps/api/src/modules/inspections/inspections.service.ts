@@ -1528,6 +1528,7 @@ export class InspectionsService {
         size: parsedSignature.buffer.length,
         buffer: parsedSignature.buffer,
       },
+      { bypassQuota: true },
     );
 
     const signedAt = new Date();
@@ -1544,55 +1545,62 @@ export class InspectionsService {
           ? 'move-out inspection'
           : 'periodic inspection';
 
-    await this.prisma.$transaction(async (tx) => {
-      const updated = await tx.unitInspection.updateMany({
-        where: { id: existing.id, tenantSignedAt: null },
-        data: {
-          tenantSignedAt: signedAt,
-          tenantSignerName: signerName,
-          tenantSignoffComment: comment,
-          tenantSignatureAttachmentId: uploaded.id,
-          tenantSignerIp: meta.ipAddress?.slice(0, 64) ?? null,
-          tenantSignerUserAgent: meta.userAgent?.slice(0, 255) ?? null,
-        },
-      });
-      if (updated.count === 0) {
-        throw new ConflictException(
-          'This inspection has already been signed by the tenant',
-        );
-      }
-
-      await this.auditLogs.record(
-        {
-          ownerId: existing.ownerId,
-          actorUserId: null,
-          entityType: 'INSPECTION',
-          entityId: existing.id,
-          action: AuditAction.UPDATE,
-          afterSnapshot: {
-            tenantSignedAt: signedAt.toISOString(),
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        const updated = await tx.unitInspection.updateMany({
+          where: { id: existing.id, tenantSignedAt: null },
+          data: {
+            tenantSignedAt: signedAt,
             tenantSignerName: signerName,
+            tenantSignoffComment: comment,
             tenantSignatureAttachmentId: uploaded.id,
+            tenantSignerIp: meta.ipAddress?.slice(0, 64) ?? null,
+            tenantSignerUserAgent: meta.userAgent?.slice(0, 255) ?? null,
           },
-          reason: 'INSPECTION_TENANT_SIGNED',
-          ipAddress: meta.ipAddress?.slice(0, 64) ?? null,
-        },
-        tx,
-      );
+        });
+        if (updated.count === 0) {
+          throw new ConflictException(
+            'This inspection has already been signed by the tenant',
+          );
+        }
 
-      await tx.notification.create({
-        data: {
-          ownerId: existing.ownerId,
-          type: NotificationType.INSPECTION_TENANT_SIGNED,
-          titleAr: `وقّع المستأجر على ${typeAr} الوحدة ${existing.lease.unit.unitNumber}`,
-          titleEn: `Tenant signed ${typeEn} for unit ${existing.lease.unit.unitNumber}`,
-          bodyAr: `أقرّ ${signerName} ووقّع إلكترونياً على ${typeAr} الوحدة ${existing.lease.unit.unitNumber} (${existing.lease.property.name}).`,
-          bodyEn: `${signerName} reviewed and digitally signed the ${typeEn} for unit ${existing.lease.unit.unitNumber} (${existing.lease.property.name}).`,
-          entityType: 'LEASE',
-          entityId: existing.leaseId,
-        },
+        await this.auditLogs.record(
+          {
+            ownerId: existing.ownerId,
+            actorUserId: null,
+            entityType: 'INSPECTION',
+            entityId: existing.id,
+            action: AuditAction.UPDATE,
+            afterSnapshot: {
+              tenantSignedAt: signedAt.toISOString(),
+              tenantSignerName: signerName,
+              tenantSignatureAttachmentId: uploaded.id,
+            },
+            reason: 'INSPECTION_TENANT_SIGNED',
+            ipAddress: meta.ipAddress?.slice(0, 64) ?? null,
+          },
+          tx,
+        );
+
+        await tx.notification.create({
+          data: {
+            ownerId: existing.ownerId,
+            type: NotificationType.INSPECTION_TENANT_SIGNED,
+            titleAr: `وقّع المستأجر على ${typeAr} الوحدة ${existing.lease.unit.unitNumber}`,
+            titleEn: `Tenant signed ${typeEn} for unit ${existing.lease.unit.unitNumber}`,
+            bodyAr: `أقرّ ${signerName} ووقّع إلكترونياً على ${typeAr} الوحدة ${existing.lease.unit.unitNumber} (${existing.lease.property.name}).`,
+            bodyEn: `${signerName} reviewed and digitally signed the ${typeEn} for unit ${existing.lease.unit.unitNumber} (${existing.lease.property.name}).`,
+            entityType: 'LEASE',
+            entityId: existing.leaseId,
+          },
+        });
       });
-    });
+    } catch (error) {
+      await this.attachmentsService
+        .remove(existing.ownerId, uploaded.id)
+        .catch(() => undefined);
+      throw error;
+    }
 
     const fresh = await this.prisma.unitInspection.findUnique({
       where: { id: existing.id },

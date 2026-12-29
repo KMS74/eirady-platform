@@ -17,13 +17,13 @@ import {
   IsOptional,
   IsString,
   IsUUID,
-  Matches,
   Max,
   MaxLength,
   Min,
   MinLength,
   ValidateNested,
 } from 'class-validator';
+import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator';
 
 export class CreateInspectionDto {
   @ApiProperty({ enum: InspectionType, example: InspectionType.MOVE_IN })
@@ -35,7 +35,7 @@ export class CreateInspectionDto {
     description: 'Inspection calendar date (YYYY-MM-DD). Defaults to today in owner timezone.',
   })
   @IsOptional()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   inspectedAt?: string;
 
   @ApiPropertyOptional({ example: 14520.5, nullable: true })
@@ -120,7 +120,7 @@ export class CreateInspectionDto {
 export class UpdateInspectionDto {
   @ApiPropertyOptional({ example: '2026-12-26' })
   @IsOptional()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   inspectedAt?: string;
 
   @ApiPropertyOptional({ example: 14520.5, nullable: true })

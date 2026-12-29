@@ -94,10 +94,6 @@ export class AuthService {
       throw new ConflictException("An account with this email already exists");
     }
 
-    const passwordHash = await argon2.hash(dto.password, {
-      type: argon2.argon2id,
-    });
-
     const now = new Date();
     const ttlSeconds = this.configService.get(
       "EMAIL_VERIFICATION_TTL_SECONDS",
@@ -123,8 +119,24 @@ export class AuthService {
         now.getTime() - latestToken.createdAt.getTime() <
           cooldownSeconds * 1000;
 
-      let rawTokenToSend: string | null = null;
-      let effectiveExpiresAt = latestToken?.expiresAt ?? verificationExpiresAt;
+      // Security (C1): Never overwrite passwordHash or profile fields while an
+      // active verification link is still within cooldown and unrevoked.
+      if (withinCooldown) {
+        return {
+          user: this.usersService.toProfileDto(existing),
+          verificationRequired: true,
+          verificationExpiresAt: (
+            latestToken?.expiresAt ?? verificationExpiresAt
+          ).toISOString(),
+          resendCooldownSeconds: cooldownSeconds,
+        };
+      }
+
+      const passwordHash = await argon2.hash(dto.password, {
+        type: argon2.argon2id,
+      });
+      const rawTokenToSend = this.generateOpaqueVerificationToken();
+      const tokenHashToSend = this.hashVerificationToken(rawTokenToSend);
 
       const updatedUser = await this.prisma.$transaction(async (tx) => {
         const user = await tx.user.update({
@@ -137,52 +149,49 @@ export class AuthService {
           },
         });
 
-        if (!withinCooldown) {
-          await tx.emailVerificationToken.updateMany({
-            where: {
-              userId: existing.id,
-              usedAt: null,
-              revokedAt: null,
-            },
-            data: { revokedAt: now },
-          });
+        await tx.emailVerificationToken.updateMany({
+          where: {
+            userId: existing.id,
+            usedAt: null,
+            revokedAt: null,
+          },
+          data: { revokedAt: now },
+        });
 
-          rawTokenToSend = this.generateOpaqueVerificationToken();
-          effectiveExpiresAt = verificationExpiresAt;
-
-          await tx.emailVerificationToken.create({
-            data: {
-              userId: existing.id,
-              email: normalizedEmail,
-              tokenHash: this.hashVerificationToken(rawTokenToSend),
-              expiresAt: verificationExpiresAt,
-            },
-          });
-        }
+        await tx.emailVerificationToken.create({
+          data: {
+            userId: existing.id,
+            email: normalizedEmail,
+            tokenHash: tokenHashToSend,
+            expiresAt: verificationExpiresAt,
+          },
+        });
 
         return user;
       });
 
-      if (rawTokenToSend) {
-        await this.sendVerificationEmailOrCleanup(
-          {
-            to: updatedUser.email,
-            fullName: updatedUser.fullName,
-            locale: this.resolveLocale(updatedUser.preferredLanguage),
-            rawToken: rawTokenToSend,
-            expiresInSeconds: ttlSeconds,
-          },
-          this.hashVerificationToken(rawTokenToSend),
-        );
-      }
+      await this.sendVerificationEmailOrCleanup(
+        {
+          to: updatedUser.email,
+          fullName: updatedUser.fullName,
+          locale: this.resolveLocale(updatedUser.preferredLanguage),
+          rawToken: rawTokenToSend,
+          expiresInSeconds: ttlSeconds,
+        },
+        tokenHashToSend,
+      );
 
       return {
         user: this.usersService.toProfileDto(updatedUser),
         verificationRequired: true,
-        verificationExpiresAt: effectiveExpiresAt.toISOString(),
+        verificationExpiresAt: verificationExpiresAt.toISOString(),
         resendCooldownSeconds: cooldownSeconds,
       };
     }
+
+    const passwordHash = await argon2.hash(dto.password, {
+      type: argon2.argon2id,
+    });
 
     const trialDays = this.getTrialDays();
     const trialEndsAt = new Date(

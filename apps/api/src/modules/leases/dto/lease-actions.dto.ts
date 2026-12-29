@@ -20,12 +20,12 @@ import {
   IsPositive,
   IsString,
   IsUUID,
-  Matches,
   Max,
   MaxLength,
   Min,
   MinLength,
 } from 'class-validator';
+import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator';
 
 export class UpdateLeaseDto {
   @ApiPropertyOptional({ format: 'uuid', description: 'Editable only while DRAFT' })
@@ -51,7 +51,7 @@ export class UpdateLeaseDto {
     description: 'Editable on DRAFT or ACTIVE with no financial activity',
   })
   @IsOptional()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   startDate?: string;
 
   @ApiPropertyOptional({
@@ -60,7 +60,7 @@ export class UpdateLeaseDto {
       'Editable on DRAFT, ACTIVE with no financial activity, or extended later on any ACTIVE lease',
   })
   @IsOptional()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   endDate?: string;
 
   @ApiPropertyOptional({
@@ -168,7 +168,7 @@ export class DeleteLeaseDto {
 
 export class TerminateLeaseDto {
   @ApiProperty({ example: '2026-12-31' })
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   terminatedAt: string;
 
   @ApiProperty({ example: 'إنهاء العقد بالتراضي وتسليم الوحدة' })
@@ -184,7 +184,7 @@ export class AmendLeaseRentDto {
     description:
       'Effective period start date (YYYY-MM-DD). Only unallocated schedules on or after this date are updated.',
   })
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   effectiveFromPeriodStart: string;
 
   @ApiProperty({ example: 14000 })
@@ -215,7 +215,7 @@ export class CreateDepositTransactionDto {
   amount: number;
 
   @ApiProperty({ example: '2026-12-12' })
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsIsoCalendarDate()
   transactionDate: string;
 
   @ApiPropertyOptional({ enum: PaymentMethod, example: PaymentMethod.INSTAPAY })

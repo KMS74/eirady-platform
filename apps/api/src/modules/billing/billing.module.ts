@@ -1,6 +1,5 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { APP_GUARD } from '@nestjs/core';
 import type { EnvConfig } from '../../config/env.config';
 import { BillingController } from './billing.controller';
 import { BillingService } from './billing.service';
@@ -16,6 +15,7 @@ import { PaymobBillingProvider } from './providers/paymob.provider';
   providers: [
     EntitlementsService,
     BillingService,
+    EntitlementGuard,
     MockBillingProvider,
     PaymobBillingProvider,
     {
@@ -30,11 +30,12 @@ import { PaymobBillingProvider } from './providers/paymob.provider';
         return selected === 'paymob' ? paymobProvider : mockProvider;
       },
     },
-    {
-      provide: APP_GUARD,
-      useClass: EntitlementGuard,
-    },
   ],
-  exports: [EntitlementsService, BillingService, MockBillingProvider],
+  exports: [
+    EntitlementsService,
+    BillingService,
+    EntitlementGuard,
+    MockBillingProvider,
+  ],
 })
 export class BillingModule {}

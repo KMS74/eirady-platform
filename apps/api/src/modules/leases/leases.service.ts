@@ -286,10 +286,6 @@ export class LeasesService {
       escalationRounding: dto.escalationRounding,
     });
 
-    await this.entitlementsService.assertPortfolioWithinCapsForNewLease(
-      ownerId,
-    );
-
     const [property, unit, tenant] = await Promise.all([
       this.prisma.property.findFirst({
         where: { id: dto.propertyId, ownerId },
@@ -331,15 +327,26 @@ export class LeasesService {
           'Cannot create an active lease on an archived unit',
         );
       }
-      await this.assertNoOverlappingActiveLease(
-        ownerId,
-        dto.unitId,
-        startDate,
-        endDate,
-      );
     }
 
     const createdId = await this.prisma.$transaction(async (tx) => {
+      await this.entitlementsService.assertPortfolioWithinCapsForNewLease(
+        ownerId,
+        tx,
+      );
+
+      if (desiredStatus === 'ACTIVE') {
+        await this.lockUnitRowOrThrow(tx, ownerId, dto.unitId);
+        await this.assertNoOverlappingActiveLease(
+          ownerId,
+          dto.unitId,
+          startDate,
+          endDate,
+          undefined,
+          tx,
+        );
+      }
+
       const lease = await tx.lease.create({
         data: {
           ownerId,
@@ -1250,41 +1257,47 @@ export class LeasesService {
     timezone: string,
     leaseId: string,
   ): Promise<LeaseDetailDto> {
-    const lease = await this.prisma.lease.findFirst({
-      where: { id: leaseId, ownerId },
-      include: {
-        property: { select: { status: true } },
-        unit: { select: { administrativeStatus: true } },
-      },
-    });
-    if (!lease) {
-      throw new NotFoundException('Lease not found');
-    }
-    if (lease.status !== 'DRAFT') {
-      throw new ConflictException('Only DRAFT leases can be activated');
-    }
-    if (lease.property.status === 'ARCHIVED') {
-      throw new ConflictException(
-        'Cannot activate a lease under an archived property',
-      );
-    }
-    if (lease.unit.administrativeStatus === 'ARCHIVED') {
-      throw new ConflictException('Cannot activate a lease on an archived unit');
-    }
-
-    await this.entitlementsService.assertPortfolioWithinCapsForNewLease(
-      ownerId,
-    );
-
-    await this.assertNoOverlappingActiveLease(
-      ownerId,
-      lease.unitId,
-      lease.startDate,
-      lease.endDate,
-      lease.id,
-    );
-
     await this.prisma.$transaction(async (tx) => {
+      await this.entitlementsService.assertPortfolioWithinCapsForNewLease(
+        ownerId,
+        tx,
+      );
+      await this.lockLeaseRowOrThrow(tx, ownerId, leaseId);
+
+      const lease = await tx.lease.findFirst({
+        where: { id: leaseId, ownerId },
+        include: {
+          property: { select: { status: true } },
+          unit: { select: { administrativeStatus: true } },
+        },
+      });
+      if (!lease) {
+        throw new NotFoundException('Lease not found');
+      }
+      if (lease.status !== 'DRAFT') {
+        throw new ConflictException('Only DRAFT leases can be activated');
+      }
+      if (lease.property.status === 'ARCHIVED') {
+        throw new ConflictException(
+          'Cannot activate a lease under an archived property',
+        );
+      }
+      if (lease.unit.administrativeStatus === 'ARCHIVED') {
+        throw new ConflictException(
+          'Cannot activate a lease on an archived unit',
+        );
+      }
+
+      await this.lockUnitRowOrThrow(tx, ownerId, lease.unitId);
+      await this.assertNoOverlappingActiveLease(
+        ownerId,
+        lease.unitId,
+        lease.startDate,
+        lease.endDate,
+        lease.id,
+        tx,
+      );
+
       await tx.lease.update({
         where: { id: leaseId },
         data: { status: 'ACTIVE' },
@@ -1314,25 +1327,28 @@ export class LeasesService {
     timezone: string,
     leaseId: string,
   ): Promise<LeaseDetailDto> {
-    const lease = await this.prisma.lease.findFirst({
-      where: { id: leaseId, ownerId },
-    });
-    if (!lease) {
-      throw new NotFoundException('Lease not found');
-    }
-    if (lease.status !== 'ACTIVE') {
-      throw new ConflictException('Only ACTIVE leases can be marked EXPIRED');
-    }
-
     const todayIso = getTodayIsoInTimezone(timezone);
-    const endIso = toIsoDateString(lease.endDate);
-    if (todayIso < endIso) {
-      throw new BadRequestException(
-        `Lease endDate (${endIso}) has not passed yet. Use early termination instead.`,
-      );
-    }
 
     await this.prisma.$transaction(async (tx) => {
+      await this.lockLeaseRowOrThrow(tx, ownerId, leaseId);
+
+      const lease = await tx.lease.findFirst({
+        where: { id: leaseId, ownerId },
+      });
+      if (!lease) {
+        throw new NotFoundException('Lease not found');
+      }
+      if (lease.status !== 'ACTIVE') {
+        throw new ConflictException('Only ACTIVE leases can be marked EXPIRED');
+      }
+
+      const endIso = toIsoDateString(lease.endDate);
+      if (todayIso < endIso) {
+        throw new BadRequestException(
+          `Lease endDate (${endIso}) has not passed yet. Use early termination instead.`,
+        );
+      }
+
       await tx.lease.update({
         where: { id: leaseId },
         data: { status: 'EXPIRED' },
@@ -1361,58 +1377,62 @@ export class LeasesService {
     leaseId: string,
     dto: TerminateLeaseDto,
   ): Promise<LeaseDetailDto> {
-    const lease = await this.prisma.lease.findFirst({
-      where: { id: leaseId, ownerId },
-      include: {
-        rentSchedules: {
-          include: {
-            allocations: {
-              select: {
-                amount: true,
-                isReversed: true,
-                payment: { select: { status: true } },
+    const terminatedDate = parseIsoDateToUtcMidnight(dto.terminatedAt);
+
+    await this.prisma.$transaction(async (tx) => {
+      await this.lockLeaseRowOrThrow(tx, ownerId, leaseId);
+      await this.lockLeaseSchedules(tx, ownerId, leaseId);
+
+      const lease = await tx.lease.findFirst({
+        where: { id: leaseId, ownerId },
+        include: {
+          rentSchedules: {
+            include: {
+              allocations: {
+                select: {
+                  amount: true,
+                  isReversed: true,
+                  payment: { select: { status: true } },
+                },
               },
             },
           },
         },
-      },
-    });
+      });
 
-    if (!lease) {
-      throw new NotFoundException('Lease not found');
-    }
-    if (lease.status !== 'ACTIVE') {
-      throw new ConflictException('Only ACTIVE leases can be terminated');
-    }
+      if (!lease) {
+        throw new NotFoundException('Lease not found');
+      }
+      if (lease.status !== 'ACTIVE') {
+        throw new ConflictException('Only ACTIVE leases can be terminated');
+      }
 
-    const terminatedDate = parseIsoDateToUtcMidnight(dto.terminatedAt);
-    if (
-      terminatedDate.getTime() < lease.startDate.getTime() ||
-      terminatedDate.getTime() > lease.endDate.getTime()
-    ) {
-      throw new BadRequestException(
-        'terminatedAt must fall within the lease startDate and endDate',
+      if (
+        terminatedDate.getTime() < lease.startDate.getTime() ||
+        terminatedDate.getTime() > lease.endDate.getTime()
+      ) {
+        throw new BadRequestException(
+          'terminatedAt must fall within the lease startDate and endDate',
+        );
+      }
+
+      const futureSchedules = lease.rentSchedules.filter(
+        (s) =>
+          !s.isVoided && toIsoDateString(s.periodStart) > dto.terminatedAt,
       );
-    }
 
-    const futureSchedules = lease.rentSchedules.filter(
-      (s) =>
-        !s.isVoided && toIsoDateString(s.periodStart) > dto.terminatedAt,
-    );
-
-    const hasAllocatedPostTerminationSchedule = futureSchedules.some((s) =>
-      s.allocations.some(
-        (a) => !a.isReversed && a.payment.status === 'POSTED',
-      ),
-    );
-
-    if (hasAllocatedPostTerminationSchedule) {
-      throw new ConflictException(
-        'One or more schedules starting after the termination date already have allocated payments. Reverse or reallocate those payments before terminating.',
+      const hasAllocatedPostTerminationSchedule = futureSchedules.some((s) =>
+        s.allocations.some(
+          (a) => !a.isReversed && a.payment.status === 'POSTED',
+        ),
       );
-    }
 
-    await this.prisma.$transaction(async (tx) => {
+      if (hasAllocatedPostTerminationSchedule) {
+        throw new ConflictException(
+          'One or more schedules starting after the termination date already have allocated payments. Reverse or reallocate those payments before terminating.',
+        );
+      }
+
       await tx.lease.update({
         where: { id: leaseId },
         data: {
@@ -1464,115 +1484,120 @@ export class LeasesService {
     leaseId: string,
     dto: AmendLeaseRentDto,
   ): Promise<LeaseDetailDto> {
-    const lease = await this.prisma.lease.findFirst({
-      where: { id: leaseId, ownerId },
-      include: {
-        rentAmendments: {
-          orderBy: { effectiveFromPeriodStart: 'asc' },
-        },
-        rentSchedules: {
-          where: { isVoided: false },
-          include: {
-            allocations: {
-              select: {
-                amount: true,
-                isReversed: true,
-                payment: { select: { status: true } },
-              },
-            },
-          },
-          orderBy: { periodStart: 'asc' },
-        },
-      },
-    });
-
-    if (!lease) {
-      throw new NotFoundException('Lease not found');
-    }
-    if (lease.status !== 'ACTIVE') {
-      throw new ConflictException(
-        'Rent amendments can only be applied to ACTIVE leases',
-      );
-    }
-
     const effectiveDate = parseIsoDateToUtcMidnight(
       dto.effectiveFromPeriodStart,
     );
-    if (
-      effectiveDate.getTime() < lease.startDate.getTime() ||
-      effectiveDate.getTime() > lease.endDate.getTime()
-    ) {
-      throw new BadRequestException(
-        'effectiveFromPeriodStart must fall within the lease term',
-      );
-    }
-
     const newRentDecimal = new Prisma.Decimal(dto.newRent);
 
-    const affectedSchedules = lease.rentSchedules.filter(
-      (s) => toIsoDateString(s.periodStart) >= dto.effectiveFromPeriodStart,
-    );
-    if (affectedSchedules.length === 0) {
-      throw new BadRequestException(
-        'No future rent schedules exist on or after effectiveFromPeriodStart',
-      );
-    }
-
-    const effectiveCurrentRent = affectedSchedules[0]!.amountDue;
-    if (
-      newRentDecimal.equals(effectiveCurrentRent) &&
-      newRentDecimal.equals(lease.monthlyRent)
-    ) {
-      throw new BadRequestException(
-        'newRent must differ from the current monthly rent',
-      );
-    }
-
-    const hasAllocatedScheduleInWindow = affectedSchedules.some((s) =>
-      s.allocations.some(
-        (a) => !a.isReversed && a.payment.status === 'POSTED',
-      ),
-    );
-    if (hasAllocatedScheduleInWindow) {
-      throw new ConflictException(
-        'Cannot amend rent across schedules that already have allocated payments. Choose a later effectiveFromPeriodStart to preserve settled historical schedules.',
-      );
-    }
-
-    // Recompute schedule amounts from the original base rent + all amendments (including this one) + escalation
-    const firstAmendment = lease.rentAmendments[0];
-    const baseMonthlyRent = firstAmendment
-      ? firstAmendment.previousRent.toFixed(2)
-      : lease.monthlyRent.toFixed(2);
-    const recomputedSpecs = buildMonthlyScheduleSpecs({
-      startDateIso: toIsoDateString(lease.startDate),
-      endDateIso: toIsoDateString(lease.endDate),
-      dueDay: lease.dueDay,
-      baseMonthlyRent,
-      escalation: {
-        type: lease.escalationType as RentEscalationTypeValue,
-        value: lease.escalationValue ? lease.escalationValue.toFixed(2) : null,
-        intervalMonths: lease.escalationIntervalMonths,
-        rounding: lease.escalationRounding as RentRoundingModeValue,
-      },
-      amendments: [
-        ...lease.rentAmendments.map((a) => ({
-          effectiveFromPeriodStartIso: toIsoDateString(
-            a.effectiveFromPeriodStart,
-          ),
-          newRent: a.newRent.toFixed(2),
-        })),
-        {
-          effectiveFromPeriodStartIso: dto.effectiveFromPeriodStart,
-          newRent: newRentDecimal.toFixed(2),
-        },
-      ],
-    });
-    const specAmountByPeriodStart = new Map(
-      recomputedSpecs.map((spec) => [spec.periodStartIso, spec.amountDue]),
-    );
-
     await this.prisma.$transaction(async (tx) => {
+      await this.lockLeaseRowOrThrow(tx, ownerId, leaseId);
+      await this.lockLeaseSchedules(tx, ownerId, leaseId);
+
+      const lease = await tx.lease.findFirst({
+        where: { id: leaseId, ownerId },
+        include: {
+          rentAmendments: {
+            orderBy: { effectiveFromPeriodStart: 'asc' },
+          },
+          rentSchedules: {
+            where: { isVoided: false },
+            include: {
+              allocations: {
+                select: {
+                  amount: true,
+                  isReversed: true,
+                  payment: { select: { status: true } },
+                },
+              },
+            },
+            orderBy: { periodStart: 'asc' },
+          },
+        },
+      });
+
+      if (!lease) {
+        throw new NotFoundException('Lease not found');
+      }
+      if (lease.status !== 'ACTIVE') {
+        throw new ConflictException(
+          'Rent amendments can only be applied to ACTIVE leases',
+        );
+      }
+
+      if (
+        effectiveDate.getTime() < lease.startDate.getTime() ||
+        effectiveDate.getTime() > lease.endDate.getTime()
+      ) {
+        throw new BadRequestException(
+          'effectiveFromPeriodStart must fall within the lease term',
+        );
+      }
+
+      const affectedSchedules = lease.rentSchedules.filter(
+        (s) => toIsoDateString(s.periodStart) >= dto.effectiveFromPeriodStart,
+      );
+      if (affectedSchedules.length === 0) {
+        throw new BadRequestException(
+          'No future rent schedules exist on or after effectiveFromPeriodStart',
+        );
+      }
+
+      const effectiveCurrentRent = affectedSchedules[0]!.amountDue;
+      if (
+        newRentDecimal.equals(effectiveCurrentRent) &&
+        newRentDecimal.equals(lease.monthlyRent)
+      ) {
+        throw new BadRequestException(
+          'newRent must differ from the current monthly rent',
+        );
+      }
+
+      const hasAllocatedScheduleInWindow = affectedSchedules.some((s) =>
+        s.allocations.some(
+          (a) => !a.isReversed && a.payment.status === 'POSTED',
+        ),
+      );
+      if (hasAllocatedScheduleInWindow) {
+        throw new ConflictException(
+          'Cannot amend rent across schedules that already have allocated payments. Choose a later effectiveFromPeriodStart to preserve settled historical schedules.',
+        );
+      }
+
+      // Recompute schedule amounts from the original base rent + all amendments (including this one) + escalation
+      const firstAmendment = lease.rentAmendments[0];
+      const baseMonthlyRent = firstAmendment
+        ? firstAmendment.previousRent.toFixed(2)
+        : lease.monthlyRent.toFixed(2);
+      const recomputedSpecs = buildMonthlyScheduleSpecs({
+        startDateIso: toIsoDateString(lease.startDate),
+        endDateIso: toIsoDateString(lease.endDate),
+        dueDay: lease.dueDay,
+        baseMonthlyRent,
+        escalation: {
+          type: lease.escalationType as RentEscalationTypeValue,
+          value: lease.escalationValue
+            ? lease.escalationValue.toFixed(2)
+            : null,
+          intervalMonths: lease.escalationIntervalMonths,
+          rounding: lease.escalationRounding as RentRoundingModeValue,
+        },
+        amendments: [
+          ...lease.rentAmendments.map((a) => ({
+            effectiveFromPeriodStartIso: toIsoDateString(
+              a.effectiveFromPeriodStart,
+            ),
+            newRent: a.newRent.toFixed(2),
+          })),
+          {
+            effectiveFromPeriodStartIso: dto.effectiveFromPeriodStart,
+            newRent: newRentDecimal.toFixed(2),
+          },
+        ],
+      });
+      const specAmountByPeriodStart = new Map(
+        recomputedSpecs.map((spec) => [spec.periodStartIso, spec.amountDue]),
+      );
+
       await tx.rentAmendment.create({
         data: {
           ownerId,
@@ -1590,15 +1615,24 @@ export class LeasesService {
         data: { monthlyRent: newRentDecimal },
       });
 
+      // Group affected schedules by target amount to batch writes via updateMany
+      const scheduleIdsByAmount = new Map<string, string[]>();
       for (const sched of affectedSchedules) {
         const periodKey = toIsoDateString(sched.periodStart);
-        const targetAmount =
+        const targetAmountStr = (
           specAmountByPeriodStart.get(periodKey) ??
-          new Decimal(newRentDecimal.toFixed(2));
-        await tx.rentSchedule.update({
-          where: { id: sched.id },
+          new Decimal(newRentDecimal.toFixed(2))
+        ).toFixed(2);
+        const ids = scheduleIdsByAmount.get(targetAmountStr) ?? [];
+        ids.push(sched.id);
+        scheduleIdsByAmount.set(targetAmountStr, ids);
+      }
+
+      for (const [amountStr, ids] of scheduleIdsByAmount.entries()) {
+        await tx.rentSchedule.updateMany({
+          where: { id: { in: ids }, ownerId },
           data: {
-            amountDue: new Prisma.Decimal(targetAmount.toFixed(2)),
+            amountDue: new Prisma.Decimal(amountStr),
           },
         });
       }
@@ -1639,6 +1673,8 @@ export class LeasesService {
       sourceInspectionId?: string | null;
     },
   ): Promise<{ id: string }> {
+    await this.lockLeaseRowOrThrow(tx, ownerId, leaseId);
+
     const lease = await tx.lease.findFirst({
       where: { id: leaseId, ownerId },
       include: { depositTransactions: true },
@@ -1715,14 +1751,6 @@ export class LeasesService {
     leaseId: string,
     dto: CreateDepositTransactionDto,
   ): Promise<LeaseDetailDto> {
-    const lease = await this.prisma.lease.findFirst({
-      where: { id: leaseId, ownerId },
-      include: { depositTransactions: true },
-    });
-    if (!lease) {
-      throw new NotFoundException('Lease not found');
-    }
-
     if (dto.attachmentId) {
       await this.attachmentsService.assertOwnedAttachment(
         ownerId,
@@ -1730,50 +1758,64 @@ export class LeasesService {
       );
     }
 
-    if (dto.sourceInspectionId) {
-      if (dto.type !== 'DEDUCTION') {
-        throw new BadRequestException(
-          'sourceInspectionId can only be linked to a security deposit DEDUCTION',
-        );
-      }
-      const inspection = await this.prisma.unitInspection.findFirst({
-        where: {
-          id: dto.sourceInspectionId,
-          ownerId,
-          leaseId: lease.id,
-        },
-        select: { id: true, type: true, status: true },
-      });
-      if (!inspection) {
-        throw new NotFoundException(
-          'Source inspection not found for this lease',
-        );
-      }
-      if (inspection.type !== 'MOVE_OUT' || inspection.status !== 'FINALIZED') {
-        throw new ConflictException(
-          'Security deposit deductions can only be linked to a FINALIZED MOVE_OUT inspection',
-        );
-      }
-    }
-
-    const currentSummary = calculateDepositSummary(
-      lease.securityDeposit,
-      lease.depositTransactions,
-    );
-    const amountDecimal = new Decimal(dto.amount);
-
-    if (dto.type === 'DEDUCTION' || dto.type === 'REFUND') {
-      const held = new Decimal(currentSummary.heldBalance);
-      if (amountDecimal.gt(held)) {
-        throw new ConflictException(
-          `Deposit ${dto.type.toLowerCase()} (${amountDecimal.toFixed(2)}) cannot exceed currently held deposit balance (${held.toFixed(2)})`,
-        );
-      }
+    if (dto.sourceInspectionId && dto.type !== 'DEDUCTION') {
+      throw new BadRequestException(
+        'sourceInspectionId can only be linked to a security deposit DEDUCTION',
+      );
     }
 
     const txDate = parseIsoDateToUtcMidnight(dto.transactionDate);
 
     await this.prisma.$transaction(async (tx) => {
+      await this.lockLeaseRowOrThrow(tx, ownerId, leaseId);
+
+      const lease = await tx.lease.findFirst({
+        where: { id: leaseId, ownerId },
+        include: { depositTransactions: true },
+      });
+      if (!lease) {
+        throw new NotFoundException('Lease not found');
+      }
+
+      if (dto.sourceInspectionId) {
+        const inspection = await tx.unitInspection.findFirst({
+          where: {
+            id: dto.sourceInspectionId,
+            ownerId,
+            leaseId: lease.id,
+          },
+          select: { id: true, type: true, status: true },
+        });
+        if (!inspection) {
+          throw new NotFoundException(
+            'Source inspection not found for this lease',
+          );
+        }
+        if (
+          inspection.type !== 'MOVE_OUT' ||
+          inspection.status !== 'FINALIZED'
+        ) {
+          throw new ConflictException(
+            'Security deposit deductions can only be linked to a FINALIZED MOVE_OUT inspection',
+          );
+        }
+      }
+
+      const currentSummary = calculateDepositSummary(
+        lease.securityDeposit,
+        lease.depositTransactions,
+      );
+      const amountDecimal = new Decimal(dto.amount);
+
+      if (dto.type === 'DEDUCTION' || dto.type === 'REFUND') {
+        const held = new Decimal(currentSummary.heldBalance);
+        if (amountDecimal.gt(held)) {
+          throw new ConflictException(
+            `Deposit ${dto.type.toLowerCase()} (${amountDecimal.toFixed(2)}) cannot exceed currently held deposit balance (${held.toFixed(2)})`,
+          );
+        }
+      }
+
       const created = await tx.depositTransaction.create({
         data: {
           ownerId,
@@ -1830,44 +1872,48 @@ export class LeasesService {
     depositId: string,
     dto: ReverseDepositTransactionDto,
   ): Promise<LeaseDetailDto> {
-    const lease = await this.prisma.lease.findFirst({
-      where: { id: leaseId, ownerId },
-      include: { depositTransactions: true },
-    });
-    if (!lease) {
-      throw new NotFoundException('Lease not found');
-    }
+    await this.prisma.$transaction(async (tx) => {
+      await this.lockLeaseRowOrThrow(tx, ownerId, leaseId);
 
-    const target = lease.depositTransactions.find((d) => d.id === depositId);
-    if (!target) {
-      throw new NotFoundException('Deposit transaction not found');
-    }
-    if (target.status === 'REVERSED') {
-      throw new ConflictException('Deposit transaction is already reversed');
-    }
+      const lease = await tx.lease.findFirst({
+        where: { id: leaseId, ownerId },
+        include: { depositTransactions: true },
+      });
+      if (!lease) {
+        throw new NotFoundException('Lease not found');
+      }
 
-    // Ensure reversing a COLLECTION does not leave held deposit balance negative
-    if (target.type === 'COLLECTION') {
-      const remainingEntries = lease.depositTransactions.filter(
-        (d) => d.id !== depositId && d.status === 'POSTED',
-      );
-      let remainingCollected = ZERO_DECIMAL;
-      let remainingOutflows = ZERO_DECIMAL;
-      for (const item of remainingEntries) {
-        if (item.type === 'COLLECTION') {
-          remainingCollected = remainingCollected.plus(item.amount.toFixed(2));
-        } else {
-          remainingOutflows = remainingOutflows.plus(item.amount.toFixed(2));
+      const target = lease.depositTransactions.find((d) => d.id === depositId);
+      if (!target) {
+        throw new NotFoundException('Deposit transaction not found');
+      }
+      if (target.status === 'REVERSED') {
+        throw new ConflictException('Deposit transaction is already reversed');
+      }
+
+      // Ensure reversing a COLLECTION does not leave held deposit balance negative
+      if (target.type === 'COLLECTION') {
+        const remainingEntries = lease.depositTransactions.filter(
+          (d) => d.id !== depositId && d.status === 'POSTED',
+        );
+        let remainingCollected = ZERO_DECIMAL;
+        let remainingOutflows = ZERO_DECIMAL;
+        for (const item of remainingEntries) {
+          if (item.type === 'COLLECTION') {
+            remainingCollected = remainingCollected.plus(
+              item.amount.toFixed(2),
+            );
+          } else {
+            remainingOutflows = remainingOutflows.plus(item.amount.toFixed(2));
+          }
+        }
+        if (remainingCollected.lt(remainingOutflows)) {
+          throw new ConflictException(
+            'Cannot reverse deposit collection while deductions or refunds depend on it',
+          );
         }
       }
-      if (remainingCollected.lt(remainingOutflows)) {
-        throw new ConflictException(
-          'Cannot reverse deposit collection while deductions or refunds depend on it',
-        );
-      }
-    }
 
-    await this.prisma.$transaction(async (tx) => {
       await tx.depositTransaction.update({
         where: { id: depositId },
         data: {
@@ -1901,6 +1947,52 @@ export class LeasesService {
     });
 
     return this.findOne(ownerId, timezone, leaseId);
+  }
+
+  private async lockLeaseRowOrThrow(
+    tx: Prisma.TransactionClient,
+    ownerId: string,
+    leaseId: string,
+  ): Promise<void> {
+    const locked = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id
+      FROM "leases"
+      WHERE id = ${leaseId}::uuid AND owner_id = ${ownerId}::uuid
+      FOR UPDATE
+    `;
+    if (locked.length === 0) {
+      throw new NotFoundException('Lease not found');
+    }
+  }
+
+  private async lockUnitRowOrThrow(
+    tx: Prisma.TransactionClient,
+    ownerId: string,
+    unitId: string,
+  ): Promise<void> {
+    const locked = await tx.$queryRaw<Array<{ id: string }>>`
+      SELECT id
+      FROM "units"
+      WHERE id = ${unitId}::uuid AND owner_id = ${ownerId}::uuid
+      FOR UPDATE
+    `;
+    if (locked.length === 0) {
+      throw new NotFoundException('Unit not found');
+    }
+  }
+
+  private async lockLeaseSchedules(
+    tx: Prisma.TransactionClient,
+    ownerId: string,
+    leaseId: string,
+  ): Promise<void> {
+    await tx.$queryRaw`
+      SELECT id
+      FROM "rent_schedules"
+      WHERE lease_id = ${leaseId}::uuid AND owner_id = ${ownerId}::uuid
+      ORDER BY due_date ASC, period_start ASC, id ASC
+      FOR UPDATE
+    `;
   }
 
   private async loadActivityDeps(

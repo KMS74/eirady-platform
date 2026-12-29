@@ -187,6 +187,44 @@ describe('AuthService', () => {
     expect(mockPrisma.refreshToken.create).not.toHaveBeenCalled();
   });
 
+  it('prevents pre-verification account takeover by refusing to overwrite passwordHash during resend cooldown (C1)', async () => {
+    const now = new Date();
+    const tokenExpiry = new Date(now.getTime() + 86_400_000);
+    mockPrisma.user.findUnique.mockResolvedValueOnce({
+      id: 'u-victim',
+      email: 'victim@example.eg',
+      emailVerifiedAt: null,
+      passwordHash: 'victim-original-argon2-hash',
+      fullName: 'Victim Landlord',
+      businessName: null,
+      phone: '+201000000001',
+      preferredLanguage: 'ar',
+      timezone: 'Africa/Cairo',
+      deletionScheduledAt: null,
+      createdAt: now,
+      updatedAt: now,
+    });
+    mockPrisma.emailVerificationToken.findFirst.mockResolvedValueOnce({
+      id: 'tok-active',
+      createdAt: new Date(now.getTime() - 5_000), // 5s ago (< 60s cooldown)
+      expiresAt: tokenExpiry,
+    });
+
+    const result = await authService.register({
+      fullName: 'Attacker Name',
+      email: 'victim@example.eg',
+      password: 'AttackerPassword#999',
+      preferredLanguage: 'en',
+    });
+
+    expect(result.verificationRequired).toBe(true);
+    expect(result.user.fullName).toBe('Victim Landlord');
+    expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    expect(mockPrisma.emailVerificationToken.updateMany).not.toHaveBeenCalled();
+    expect(mockPrisma.emailVerificationToken.create).not.toHaveBeenCalled();
+    expect(mockMailService.sendEmailVerification).not.toHaveBeenCalled();
+  });
+
   it('rejects login when password verification fails (even if unverified)', async () => {
     const hash = await argon2.hash('CorrectPassword#123', {
       type: argon2.argon2id,

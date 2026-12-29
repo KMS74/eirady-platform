@@ -132,6 +132,7 @@ export class BillingController {
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60000, limit: 60 } })
   @HttpCode(HttpStatus.OK)
   @Post('webhooks/paymob')
   @ApiOperation({ summary: 'Paymob processed transaction callback (HMAC-verified & idempotent)' })
@@ -143,6 +144,7 @@ export class BillingController {
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60000, limit: 60 } })
   @HttpCode(HttpStatus.OK)
   @Get('webhooks/paymob')
   @ApiOperation({ summary: 'Paymob GET transaction callback fallback (HMAC-verified)' })

@@ -322,7 +322,7 @@ export class MaintenanceService {
         leaseId = activeLease?.id ?? null;
       }
 
-      let sourceInspectionItemId: string | null =
+      const sourceInspectionItemId: string | null =
         dto.sourceInspectionItemId ?? null;
       if (sourceInspectionItemId) {
         const item = await tx.inspectionItem.findFirst({

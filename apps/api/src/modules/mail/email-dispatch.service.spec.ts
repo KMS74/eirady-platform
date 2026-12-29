@@ -8,6 +8,7 @@ describe('EmailDispatchService', () => {
   const mockPrisma = {
     emailDispatch: {
       create: jest.fn(),
+      deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
     },
   };
 
@@ -71,5 +72,30 @@ describe('EmailDispatchService', () => {
 
     expect(res).toEqual({ dispatched: false });
     expect(mockMailService.sendBillingLifecycleEmail).not.toHaveBeenCalled();
+  });
+
+  it('rolls back the dedupe record when direct fallback email delivery fails so future retries can succeed (H7)', async () => {
+    mockPrisma.emailDispatch.create.mockResolvedValueOnce({ id: 'ed-fail' });
+    mockMailService.sendBillingLifecycleEmail.mockRejectedValueOnce(
+      new Error('SMTP temporary failure'),
+    );
+
+    const res = await service.dispatchLifecycleEmailOnce({
+      ownerId: 'owner-1',
+      to: 'landlord@example.eg',
+      fullName: 'Ahmed',
+      locale: 'ar',
+      kind: 'TRIAL_ENDING_1D',
+      dedupeKey: 'sub-1:2026-12-24',
+    });
+
+    expect(res).toEqual({ dispatched: false });
+    expect(mockPrisma.emailDispatch.deleteMany).toHaveBeenCalledWith({
+      where: {
+        ownerId: 'owner-1',
+        kind: 'TRIAL_ENDING_1D',
+        dedupeKey: 'sub-1:2026-12-24',
+      },
+    });
   });
 });

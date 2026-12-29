@@ -114,6 +114,7 @@ export class ExpensesService {
       await this.attachmentsService.assertOwnedAttachment(
         ownerId,
         dto.attachmentId,
+        tx,
       );
     }
 

@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
@@ -18,12 +19,18 @@ describe('date.utils', () => {
     expect(toIsoDateString(parsed)).toBe('2027-02-28');
   });
 
-  it('rejects impossible calendar dates such as Feb 29 in a non-leap year', () => {
+  it('rejects impossible calendar dates with BadRequestException (HTTP 400) rather than raw 500 Error', () => {
+    expect(() => parseIsoDateToUtcMidnight('2027-02-29')).toThrow(
+      BadRequestException,
+    );
     expect(() => parseIsoDateToUtcMidnight('2027-02-29')).toThrow(
       /Non-existent calendar date/,
     );
     expect(() => parseIsoDateToUtcMidnight('2026-04-31')).toThrow(
       /Non-existent calendar date/,
+    );
+    expect(() => parseIsoDateToUtcMidnight('12-12-2026')).toThrow(
+      BadRequestException,
     );
     expect(() => parseIsoDateToUtcMidnight('12-12-2026')).toThrow(
       /Invalid ISO calendar date/,

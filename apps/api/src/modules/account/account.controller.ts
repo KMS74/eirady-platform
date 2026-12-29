@@ -15,6 +15,7 @@ import {
   AUTH_COOKIE_NAMES,
 } from '@pms/shared';
 import type { Request, Response } from 'express';
+import { AllowPendingDeletion } from '../../common/decorators/allow-pending-deletion.decorator';
 import {
   type AuthenticatedUser,
   CurrentUser,
@@ -27,6 +28,7 @@ import { RequestAccountDeletionDto } from './dto/request-deletion.dto';
 export class AccountController {
   constructor(private readonly accountService: AccountService) {}
 
+  @AllowPendingDeletion()
   @Throttle({ default: { limit: 3, ttl: 3600000 } })
   @Get('export')
   @ApiOperation({
@@ -60,6 +62,7 @@ export class AccountController {
     });
   }
 
+  @AllowPendingDeletion()
   @Post('deletion/cancel')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

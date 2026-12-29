@@ -92,13 +92,11 @@ export class UnitsService {
       throw new NotFoundException('Property not found');
     }
 
-    if ((dto.administrativeStatus ?? 'ACTIVE') !== 'ARCHIVED') {
-      if (property.status === 'ARCHIVED') {
-        throw new ConflictException(
-          'Cannot create an active unit inside an archived property',
-        );
-      }
-      await this.entitlementsService.assertCanCreateUnits(ownerId, 1);
+    const isCreatingActive = (dto.administrativeStatus ?? 'ACTIVE') !== 'ARCHIVED';
+    if (isCreatingActive && property.status === 'ARCHIVED') {
+      throw new ConflictException(
+        'Cannot create an active unit inside an archived property',
+      );
     }
 
     const trimmedUnitNumber = dto.unitNumber.trim();
@@ -117,6 +115,10 @@ export class UnitsService {
     }
 
     const created = await this.prisma.$transaction(async (tx) => {
+      if (isCreatingActive) {
+        await this.entitlementsService.assertCanCreateUnits(ownerId, 1, tx);
+      }
+
       const unit = await tx.unit.create({
         data: {
           ownerId,
@@ -280,17 +282,14 @@ export class UnitsService {
       throw new NotFoundException('Unit not found');
     }
 
-    if (
+    const isActivatingArchivedUnit =
       existing.administrativeStatus === 'ARCHIVED' &&
       dto.administrativeStatus !== undefined &&
-      dto.administrativeStatus !== 'ARCHIVED'
-    ) {
-      if (existing.property.status === 'ARCHIVED') {
-        throw new ConflictException(
-          'Cannot activate a unit inside an archived property',
-        );
-      }
-      await this.entitlementsService.assertCanCreateUnits(ownerId, 1);
+      dto.administrativeStatus !== 'ARCHIVED';
+    if (isActivatingArchivedUnit && existing.property.status === 'ARCHIVED') {
+      throw new ConflictException(
+        'Cannot activate a unit inside an archived property',
+      );
     }
 
     const nextUnitNumber =
@@ -315,6 +314,10 @@ export class UnitsService {
     }
 
     const updated = await this.prisma.$transaction(async (tx) => {
+      if (isActivatingArchivedUnit) {
+        await this.entitlementsService.assertCanCreateUnits(ownerId, 1, tx);
+      }
+
       const unit = await tx.unit.update({
         where: { id: unitId },
         data: {
@@ -434,15 +437,10 @@ export class UnitsService {
       );
     }
 
-    if (sourceUnit.administrativeStatus !== 'ARCHIVED') {
-      if (targetPropertyStatus === 'ARCHIVED') {
-        throw new ConflictException(
-          'Cannot duplicate an active unit into an archived property',
-        );
-      }
-      await this.entitlementsService.assertCanCreateUnits(
-        ownerId,
-        normalized.length,
+    const isDuplicatingActive = sourceUnit.administrativeStatus !== 'ARCHIVED';
+    if (isDuplicatingActive && targetPropertyStatus === 'ARCHIVED') {
+      throw new ConflictException(
+        'Cannot duplicate an active unit into an archived property',
       );
     }
 
@@ -470,6 +468,14 @@ export class UnitsService {
     }
 
     const createdUnits = await this.prisma.$transaction(async (tx) => {
+      if (isDuplicatingActive) {
+        await this.entitlementsService.assertCanCreateUnits(
+          ownerId,
+          normalized.length,
+          tx,
+        );
+      }
+
       const results: UnitWithRelations[] = [];
 
       for (const item of normalized) {

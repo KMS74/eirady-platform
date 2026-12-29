@@ -24,9 +24,11 @@ async function getHandler(): Promise<ExpressHandler> {
         infer: true,
       });
 
-      if (trustProxyHops > 0) {
-        app.set('trust proxy', trustProxyHops);
-      }
+      // Vercel always forwards traffic through at least 1 trusted edge proxy hop.
+      // Default to 1 hop when TRUST_PROXY_HOPS=0 so req.ip resolves client IPs
+      // for ThrottlerGuard, audit logs, and tenant digital signatures.
+      const effectiveTrustProxyHops = trustProxyHops > 0 ? trustProxyHops : 1;
+      app.set('trust proxy', effectiveTrustProxyHops);
 
       configureNestApp(app, { enableSwagger: nodeEnv !== 'production' });
       await app.init();

@@ -392,7 +392,7 @@ model Lease {
   property            Property             @relation(fields: [propertyId, ownerId], references: [id, ownerId], onDelete: Restrict)
   unit                Unit                 @relation(fields: [unitId, propertyId, ownerId], references: [id, propertyId, ownerId], onDelete: Restrict)
   tenant              Tenant               @relation(fields: [tenantId, ownerId], references: [id, ownerId], onDelete: Restrict)
-  contractAttachment  Attachment?          @relation("LeaseContractAttachment", fields: [contractAttachmentId], references: [id], onDelete: SetNull)
+  contractAttachment  Attachment?          @relation("LeaseContractAttachment", fields: [contractAttachmentId, ownerId], references: [id, ownerId], onDelete: Restrict)
   rentAmendments      RentAmendment[]
   rentSchedules       RentSchedule[]
   payments            Payment[]
@@ -405,6 +405,7 @@ model Lease {
   @@index([unitId, status, startDate, endDate])
   @@index([tenantId, status])
   @@index([propertyId, status])
+  @@index([contractAttachmentId, ownerId])
   @@map("leases")
 }
 
@@ -424,6 +425,7 @@ model RentAmendment {
   createdBy User  @relation("ActorRentAmendments", fields: [createdByUserId], references: [id], onDelete: Restrict)
 
   @@index([ownerId, leaseId, effectiveFromPeriodStart])
+  @@index([createdByUserId])
   @@map("rent_amendments")
 }
 
@@ -456,6 +458,7 @@ model RentSchedule {
   @@index([ownerId, isVoided, dueDate])
   @@index([leaseId, dueDate])
   @@index([tenantId, isVoided, dueDate])
+  @@index([unitId, ownerId])
   @@map("rent_schedules")
 }
 
@@ -482,7 +485,7 @@ model Payment {
   owner             User                @relation("OwnerPayments", fields: [ownerId], references: [id], onDelete: Restrict)
   tenant            Tenant              @relation(fields: [tenantId, ownerId], references: [id, ownerId], onDelete: Restrict)
   lease             Lease               @relation(fields: [leaseId, ownerId], references: [id, ownerId], onDelete: Restrict)
-  receiptAttachment Attachment?         @relation("PaymentReceiptAttachment", fields: [receiptAttachmentId], references: [id], onDelete: SetNull)
+  receiptAttachment Attachment?         @relation("PaymentReceiptAttachment", fields: [receiptAttachmentId, ownerId], references: [id, ownerId], onDelete: Restrict)
   reversedBy        User?               @relation("ReversedByPayments", fields: [reversedByUserId], references: [id], onDelete: Restrict)
   allocations       PaymentAllocation[]
 
@@ -491,6 +494,8 @@ model Payment {
   @@index([ownerId, status, paymentDate])
   @@index([leaseId, status, paymentDate])
   @@index([tenantId, status, paymentDate])
+  @@index([receiptAttachmentId, ownerId])
+  @@index([reversedByUserId])
   @@map("payments")
 }
 
@@ -538,13 +543,15 @@ model DepositTransaction {
   owner            User            @relation("OwnerDepositTransactions", fields: [ownerId], references: [id], onDelete: Restrict)
   lease            Lease           @relation(fields: [leaseId, ownerId], references: [id, ownerId], onDelete: Restrict)
   tenant           Tenant          @relation(fields: [tenantId, ownerId], references: [id, ownerId], onDelete: Restrict)
-  attachment       Attachment?     @relation("DepositAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
+  attachment       Attachment?     @relation("DepositAttachment", fields: [attachmentId, ownerId], references: [id, ownerId], onDelete: Restrict)
   sourceInspection   UnitInspection?     @relation("InspectionDeductions", fields: [sourceInspectionId, ownerId], references: [id, ownerId], onDelete: Restrict)
   reversedBy         User?               @relation("ReversedByDepositTransactions", fields: [reversedByUserId], references: [id], onDelete: Restrict)
   maintenanceRequest MaintenanceRequest? @relation("MaintenanceDepositDeduction")
 
   @@index([ownerId, leaseId, status])
   @@index([sourceInspectionId])
+  @@index([attachmentId, ownerId])
+  @@index([reversedByUserId])
   @@map("deposit_transactions")
 }
 
@@ -586,7 +593,7 @@ model UnitInspection {
   owner                     User                 @relation(fields: [ownerId], references: [id], onDelete: Restrict)
   unit                      Unit                 @relation(fields: [unitId, ownerId], references: [id, ownerId], onDelete: Restrict)
   lease                     Lease                @relation(fields: [leaseId, ownerId], references: [id, ownerId], onDelete: Restrict)
-  tenantSignatureAttachment Attachment?          @relation("InspectionTenantSignature", fields: [tenantSignatureAttachmentId], references: [id], onDelete: SetNull)
+  tenantSignatureAttachment Attachment?          @relation("InspectionTenantSignature", fields: [tenantSignatureAttachmentId, ownerId], references: [id, ownerId], onDelete: Restrict)
   items                     InspectionItem[]
   addendums                 InspectionAddendum[]
   photos                    Attachment[]         @relation("InspectionPhotos")
@@ -595,6 +602,7 @@ model UnitInspection {
   @@unique([id, ownerId])
   @@index([leaseId, type])
   @@index([ownerId, unitId, inspectedAt])
+  @@index([tenantSignatureAttachmentId, ownerId])
   @@map("unit_inspections")
 }
 
@@ -659,8 +667,8 @@ model Expense {
 
   owner              User                @relation("OwnerExpenses", fields: [ownerId], references: [id], onDelete: Restrict)
   property           Property            @relation(fields: [propertyId, ownerId], references: [id, ownerId], onDelete: Restrict)
-  unit               Unit?               @relation(fields: [unitId], references: [id], onDelete: Restrict)
-  attachment         Attachment?         @relation("ExpenseAttachment", fields: [attachmentId], references: [id], onDelete: SetNull)
+  unit               Unit?               @relation(fields: [unitId, propertyId, ownerId], references: [id, propertyId, ownerId], onDelete: Restrict)
+  attachment         Attachment?         @relation("ExpenseAttachment", fields: [attachmentId, ownerId], references: [id, ownerId], onDelete: Restrict)
   reversedBy         User?               @relation("ReversedByExpenses", fields: [reversedByUserId], references: [id], onDelete: Restrict)
   maintenanceRequest MaintenanceRequest? @relation("MaintenanceExpense")
 
@@ -668,6 +676,9 @@ model Expense {
   @@index([ownerId, status, expenseDate])
   @@index([propertyId, status, expenseDate])
   @@index([ownerId, category])
+  @@index([unitId, propertyId, ownerId])
+  @@index([attachmentId, ownerId])
+  @@index([reversedByUserId])
   @@map("expenses")
 }
 
@@ -745,6 +756,7 @@ model Attachment {
   @@unique([id, ownerId])
   @@unique([storageBucket, storageKey])
   @@index([ownerId, entityType])
+  @@index([uploadedByUserId])
   @@index([inspectionId])
   @@index([inspectionItemId])
   @@index([inspectionAddendumId])
@@ -762,11 +774,13 @@ model Notification {
   bodyEn     String    @map("body_en") @db.Text
   entityType String?   @map("entity_type") @db.VarChar(60)
   entityId   String?   @map("entity_id") @db.Uuid
+  dedupeKey  String?   @map("dedupe_key") @db.VarChar(180)
   readAt     DateTime? @map("read_at") @db.Timestamptz(3)
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
   owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
+  @@unique([ownerId, dedupeKey])
   @@index([ownerId, readAt, createdAt])
   @@map("notifications")
 }
@@ -789,6 +803,7 @@ model AuditLog {
 
   @@index([ownerId, entityType, entityId, createdAt])
   @@index([ownerId, createdAt])
+  @@index([actorUserId])
   @@map("audit_logs")
 }
 
@@ -849,6 +864,7 @@ model BillingInvoice {
   @@index([ownerId, createdAt])
   @@index([ownerId, status])
   @@index([status, expiresAt])
+  @@index([subscriptionId])
   @@map("billing_invoices")
 }
 

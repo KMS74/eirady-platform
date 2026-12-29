@@ -429,44 +429,46 @@ export class RentSchedulesService {
     scheduleId: string,
     dto: UpdateRentScheduleDto,
   ): Promise<RentScheduleDto> {
-    const existing = await this.prisma.rentSchedule.findFirst({
-      where: { id: scheduleId, ownerId },
-      include: {
-        allocations: {
-          select: {
-            amount: true,
-            isReversed: true,
-            payment: { select: { status: true } },
+    const updated = await this.prisma.$transaction(async (tx) => {
+      await this.lockScheduleAndParentLeaseOrThrow(tx, ownerId, scheduleId);
+
+      const existing = await tx.rentSchedule.findFirst({
+        where: { id: scheduleId, ownerId },
+        include: {
+          allocations: {
+            select: {
+              amount: true,
+              isReversed: true,
+              payment: { select: { status: true } },
+            },
           },
         },
-      },
-    });
+      });
 
-    if (!existing) {
-      throw new NotFoundException('Rent schedule not found');
-    }
-
-    if (existing.isVoided) {
-      throw new ConflictException('Cannot modify a voided rent schedule');
-    }
-
-    let validAllocated = ZERO_DECIMAL;
-    for (const alloc of existing.allocations) {
-      if (!alloc.isReversed && alloc.payment.status === 'POSTED') {
-        validAllocated = validAllocated.plus(alloc.amount.toFixed(2));
+      if (!existing) {
+        throw new NotFoundException('Rent schedule not found');
       }
-    }
 
-    if (dto.amountDue !== undefined) {
-      const nextAmount = new Decimal(dto.amountDue);
-      if (nextAmount.lt(validAllocated)) {
-        throw new ConflictException(
-          `Cannot reduce amountDue (${nextAmount.toFixed(2)}) below already allocated amount (${validAllocated.toFixed(2)})`,
-        );
+      if (existing.isVoided) {
+        throw new ConflictException('Cannot modify a voided rent schedule');
       }
-    }
 
-    const updated = await this.prisma.$transaction(async (tx) => {
+      let validAllocated = ZERO_DECIMAL;
+      for (const alloc of existing.allocations) {
+        if (!alloc.isReversed && alloc.payment.status === 'POSTED') {
+          validAllocated = validAllocated.plus(alloc.amount.toFixed(2));
+        }
+      }
+
+      if (dto.amountDue !== undefined) {
+        const nextAmount = new Decimal(dto.amountDue);
+        if (nextAmount.lt(validAllocated)) {
+          throw new ConflictException(
+            `Cannot reduce amountDue (${nextAmount.toFixed(2)}) below already allocated amount (${validAllocated.toFixed(2)})`,
+          );
+        }
+      }
+
       const record = await tx.rentSchedule.update({
         where: { id: scheduleId },
         data: {
@@ -542,37 +544,39 @@ export class RentSchedulesService {
     scheduleId: string,
     dto: VoidRentScheduleDto,
   ): Promise<RentScheduleDto> {
-    const existing = await this.prisma.rentSchedule.findFirst({
-      where: { id: scheduleId, ownerId },
-      include: {
-        allocations: {
-          select: {
-            amount: true,
-            isReversed: true,
-            payment: { select: { status: true } },
+    const updated = await this.prisma.$transaction(async (tx) => {
+      await this.lockScheduleAndParentLeaseOrThrow(tx, ownerId, scheduleId);
+
+      const existing = await tx.rentSchedule.findFirst({
+        where: { id: scheduleId, ownerId },
+        include: {
+          allocations: {
+            select: {
+              amount: true,
+              isReversed: true,
+              payment: { select: { status: true } },
+            },
           },
         },
-      },
-    });
+      });
 
-    if (!existing) {
-      throw new NotFoundException('Rent schedule not found');
-    }
+      if (!existing) {
+        throw new NotFoundException('Rent schedule not found');
+      }
 
-    if (existing.isVoided) {
-      throw new ConflictException('Rent schedule is already voided');
-    }
+      if (existing.isVoided) {
+        throw new ConflictException('Rent schedule is already voided');
+      }
 
-    const hasValidAllocation = existing.allocations.some(
-      (a) => !a.isReversed && a.payment.status === 'POSTED',
-    );
-    if (hasValidAllocation) {
-      throw new ConflictException(
-        'Cannot void a rent schedule that has active payment allocations',
+      const hasValidAllocation = existing.allocations.some(
+        (a) => !a.isReversed && a.payment.status === 'POSTED',
       );
-    }
+      if (hasValidAllocation) {
+        throw new ConflictException(
+          'Cannot void a rent schedule that has active payment allocations',
+        );
+      }
 
-    const updated = await this.prisma.$transaction(async (tx) => {
       const record = await tx.rentSchedule.update({
         where: { id: scheduleId },
         data: {
@@ -734,6 +738,8 @@ export class RentSchedulesService {
     dto: RollbackRentScheduleDto,
   ): Promise<RentScheduleDto> {
     const updated = await this.prisma.$transaction(async (tx) => {
+      await this.lockScheduleAndParentLeaseOrThrow(tx, ownerId, scheduleId);
+
       const existing = await tx.rentSchedule.findFirst({
         where: { id: scheduleId, ownerId },
         include: {
@@ -1281,5 +1287,39 @@ export class RentSchedulesService {
       unallocatedPaymentIds: result.unallocatedPaymentIds,
       affectedScheduleIds: result.plan.affectedScheduleIds,
     };
+  }
+
+  /**
+   * Acquires row-level FOR UPDATE locks in canonical hierarchy order:
+   * 1) Parent Lease -> 2) Target RentSchedule
+   * This strictly serializes schedule edits/voids/rollbacks against concurrent
+   * payment allocations in PaymentsService without risk of deadlocks (C2).
+   */
+  private async lockScheduleAndParentLeaseOrThrow(
+    tx: Prisma.TransactionClient,
+    ownerId: string,
+    scheduleId: string,
+  ): Promise<void> {
+    const scheduleLookup = await tx.rentSchedule.findFirst({
+      where: { id: scheduleId, ownerId },
+      select: { id: true, leaseId: true },
+    });
+    if (!scheduleLookup) {
+      throw new NotFoundException('Rent schedule not found');
+    }
+
+    await tx.$queryRaw`
+      SELECT id
+      FROM "leases"
+      WHERE id = ${scheduleLookup.leaseId}::uuid AND owner_id = ${ownerId}::uuid
+      FOR UPDATE
+    `;
+
+    await tx.$queryRaw`
+      SELECT id
+      FROM "rent_schedules"
+      WHERE id = ${scheduleId}::uuid AND owner_id = ${ownerId}::uuid
+      FOR UPDATE
+    `;
   }
 }
