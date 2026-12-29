@@ -5,7 +5,7 @@ import {
   type PaymentAllocationStrategy,
   type PaymentMethod as PaymentMethodValue,
   type TransactionStatus as TransactionStatusValue,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -23,7 +23,7 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
-import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator.js';
+import { IsIsoCalendarDate } from '@/common/decorators/is-iso-calendar-date.decorator.js';
 import {
   ALLOCATION_STRATEGIES,
   ManualAllocationInputDto,

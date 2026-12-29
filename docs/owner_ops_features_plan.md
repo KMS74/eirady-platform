@@ -135,7 +135,7 @@ New pure builder `buildEscalationNotificationDrafts(leases, todayIso, leadDays =
 It uses the existing dedupe-by-entity mechanism (`entityType: 'LEASE'`, `entityId`, per-step key).
 
 #### Web (Phase 1)
-- **Create/Edit lease dialogs** (`features/leases/*`): add a collapsible section, «الزيادة السنوية», with a type segmented control (none / percent / fixed), a value, an interval (default "كل 12 شهر"), and rounding. It also shows a **live preview table** (Year 1: 10,000 • Year 2: 11,000 • Year 3: 12,100), computed client-side with the same logic. The logic is moved into `@pms/shared` so the API and web share one implementation.
+- **Create/Edit lease dialogs** (`features/leases/*`): add a collapsible section, «الزيادة السنوية», with a type segmented control (none / percent / fixed), a value, an interval (default "كل 12 شهر"), and rounding. It also shows a **live preview table** (Year 1: 10,000 • Year 2: 11,000 • Year 3: 12,100), computed client-side with the same logic. The logic is moved into `@eirady/shared` so the API and web share one implementation.
 - **Lease detail page** ([page.tsx](file:///d:/Learning/React/Property%20Management%20SaaS/apps/web/src/app/(dashboard)/leases/%5Bid%5D/page.tsx)): a summary chip «زيادة 10% سنويًا — الزيادة الجاية 2027-01-01 ← 11,000 ج.م», and the "Amendments" tab also lists the auto-escalation timeline.
 - `messages/ar.json` and `en.json`: new `leases.escalation.*` keys.
 
@@ -320,7 +320,7 @@ POST/DELETE /maintenance/:id/photos
 ### Automated Tests
 ```powershell
 pnpm db:generate
-pnpm --filter @pms/api prisma:migrate   # creates & applies each phase's migration on local docker Postgres
+pnpm --filter @eirady/api prisma:migrate   # creates & applies each phase's migration on local docker Postgres
 pnpm typecheck                          # shared + api + web
 pnpm lint
 pnpm test                               # jest: new escalation, comparison, mutation-policy, transition-policy specs + existing suites

@@ -6,7 +6,7 @@ import type {
   PaymentMethod,
   SupportedLocale,
   TransactionStatus,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   CheckCircle2,
   Coins,

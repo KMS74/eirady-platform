@@ -1,10 +1,13 @@
 import { defineConfig } from 'vitest/config';
-import { swcPlugin } from './vitest.shared.js';
+import { apiResolveAlias, swcPlugin } from './vitest.shared.js';
 
 // E2E suites share one PostgreSQL test database, so they run sequentially
 // in a single fork (equivalent to Jest's --runInBand).
 export default defineConfig({
   plugins: [swcPlugin],
+  resolve: {
+    alias: apiResolveAlias,
+  },
   test: {
     globals: true,
     environment: 'node',

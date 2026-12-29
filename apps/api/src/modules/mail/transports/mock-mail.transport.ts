@@ -1,7 +1,7 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
-import type { EnvConfig } from '../../../config/env.config.js';
+import type { EnvConfig } from '@/config/env.config.js';
 import type {
   MailTransport,
   SendMailInput,

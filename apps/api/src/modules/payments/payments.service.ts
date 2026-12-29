@@ -14,18 +14,18 @@ import {
   type PaymentsListSummaryDto,
   type SupportedCurrency,
   type TransactionStatus,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { AuditAction, Prisma } from '@prisma/client';
 import { Decimal } from 'decimal.js';
 import {
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils.js';
-import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils.js';
-import { PrismaService } from '../../database/prisma.service.js';
-import { AttachmentsService } from '../attachments/attachments.service.js';
-import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
-import { EntitlementsService } from '../billing/entitlements.service.js';
+} from '@/common/utils/date.utils.js';
+import { toMoneyString, ZERO_DECIMAL } from '@/common/utils/decimal.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AttachmentsService } from '@/modules/attachments/attachments.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '@/modules/billing/entitlements.service.js';
 import {
   computeFifoAllocationPlan,
   computeManualAllocationPlan,

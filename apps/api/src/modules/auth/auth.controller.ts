@@ -20,18 +20,18 @@ import {
   type SupportedLocale,
   type UserProfileDto,
   type VerifyEmailResponseDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import type {
   AppRequest as Request,
   AppResponse as Response,
-} from '../../common/types/http.types.js';
+} from '@/common/types/http.types.js';
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator.js';
-import { Public } from '../../common/decorators/public.decorator.js';
-import type { EnvConfig } from '../../config/env.config.js';
-import { UsersService } from '../users/users.service.js';
+} from '@/common/decorators/current-user.decorator.js';
+import { Public } from '@/common/decorators/public.decorator.js';
+import type { EnvConfig } from '@/config/env.config.js';
+import { UsersService } from '@/modules/users/users.service.js';
 import { clearAuthCookies, setAuthCookies } from './auth-cookies.helper.js';
 import { AuthService } from './auth.service.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';

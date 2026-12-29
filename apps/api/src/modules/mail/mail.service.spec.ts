@@ -5,8 +5,8 @@ import {
   ContactPortfolioSize,
   PlanCode,
   SubscriptionStatus,
-} from '@pms/shared';
-import type { EnvConfig } from '../../config/env.config.js';
+} from '@eirady/shared';
+import type { EnvConfig } from '@/config/env.config.js';
 import { MailService } from './mail.service.js';
 import type { MailTransport } from './transports/mail-transport.interface.js';
 

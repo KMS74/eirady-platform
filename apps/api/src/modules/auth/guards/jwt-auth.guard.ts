@@ -11,11 +11,11 @@ import {
   AUTH_COOKIE_NAMES,
   SUPPORTED_LOCALES,
   type SupportedLocale,
-} from '@pms/shared';
-import type { AppRequest } from '../../../common/types/http.types.js';
-import type { AuthenticatedRequest } from '../../../common/decorators/current-user.decorator.js';
-import { IS_PUBLIC_KEY } from '../../../common/decorators/public.decorator.js';
-import type { EnvConfig } from '../../../config/env.config.js';
+} from '@eirady/shared';
+import type { AppRequest } from '@/common/types/http.types.js';
+import type { AuthenticatedRequest } from '@/common/decorators/current-user.decorator.js';
+import { IS_PUBLIC_KEY } from '@/common/decorators/public.decorator.js';
+import type { EnvConfig } from '@/config/env.config.js';
 
 export interface JwtAccessPayload {
   sub: string;

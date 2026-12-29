@@ -42,8 +42,8 @@ jobs:
     name: Typecheck, Lint, Unit Tests & API Build
     runs-on: ubuntu-latest
     env:
-      DATABASE_URL: postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public
-      DIRECT_URL: postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public
+      DATABASE_URL: postgresql://eirady_user:eirady_dev_password@localhost:5433/eirady_test?schema=public
+      DIRECT_URL: postgresql://eirady_user:eirady_dev_password@localhost:5433/eirady_test?schema=public
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -62,8 +62,8 @@ jobs:
 
       - name: Generate & validate Prisma client
         run: |
-          pnpm --filter @pms/api prisma:generate
-          pnpm --filter @pms/api exec prisma validate
+          pnpm --filter @eirady/api prisma:generate
+          pnpm --filter @eirady/api exec prisma validate
 
       - name: Typecheck all packages
         run: pnpm typecheck
@@ -75,7 +75,7 @@ jobs:
         run: pnpm test
 
       - name: Build API bundle
-        run: pnpm --filter @pms/api build
+        run: pnpm --filter @eirady/api build
 
   e2e:
     name: PostgreSQL & S3 E2E Tests
@@ -89,13 +89,13 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: pms_user
-          POSTGRES_PASSWORD: pms_dev_password
-          POSTGRES_DB: pms_test
+          POSTGRES_USER: eirady_user
+          POSTGRES_PASSWORD: eirady_dev_password
+          POSTGRES_DB: eirady_test
         ports:
           - 5433:5432
         options: >-
-          --health-cmd="pg_isready -U pms_user -d pms_test"
+          --health-cmd="pg_isready -U eirady_user -d eirady_test"
           --health-interval=5s
           --health-timeout=5s
           --health-retries=10
@@ -113,17 +113,17 @@ jobs:
       s3:
         image: rustfs/rustfs:latest
         env:
-          RUSTFS_ACCESS_KEY: pms_minio_admin
-          RUSTFS_SECRET_KEY: pms_minio_secret_key
+          RUSTFS_ACCESS_KEY: eirady_minio_admin
+          RUSTFS_SECRET_KEY: eirady_minio_secret_key
           RUSTFS_CONSOLE_ENABLE: "false"
         ports:
           - 9000:9000
 
     env:
       NODE_ENV: test
-      DATABASE_URL: postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public
-      DIRECT_URL: postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public
-      TEST_DATABASE_URL: postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public
+      DATABASE_URL: postgresql://eirady_user:eirady_dev_password@localhost:5433/eirady_test?schema=public
+      DIRECT_URL: postgresql://eirady_user:eirady_dev_password@localhost:5433/eirady_test?schema=public
+      TEST_DATABASE_URL: postgresql://eirady_user:eirady_dev_password@localhost:5433/eirady_test?schema=public
       JWT_ACCESS_SECRET: ci_test_jwt_access_secret_at_least_32_chars_long
       JWT_REFRESH_SECRET: ci_test_jwt_refresh_secret_at_least_32_chars_long
       REDIS_HOST: localhost
@@ -132,9 +132,9 @@ jobs:
       MAIL_PROVIDER: mock
       S3_ENDPOINT: http://localhost:9000
       S3_REGION: us-east-1
-      S3_ACCESS_KEY: pms_minio_admin
-      S3_SECRET_KEY: pms_minio_secret_key
-      S3_BUCKET: pms-attachments
+      S3_ACCESS_KEY: eirady_minio_admin
+      S3_SECRET_KEY: eirady_minio_secret_key
+      S3_BUCKET: eirady-attachments
       S3_FORCE_PATH_STYLE: "true"
 
     steps:
@@ -155,9 +155,9 @@ jobs:
 
       - name: Build shared package & prepare database
         run: |
-          pnpm --filter @pms/shared build
-          pnpm --filter @pms/api prisma:generate
-          pnpm --filter @pms/api prisma:deploy
+          pnpm --filter @eirady/shared build
+          pnpm --filter @eirady/api prisma:generate
+          pnpm --filter @eirady/api prisma:deploy
 
       - name: Run PostgreSQL + S3 E2E tests
         run: pnpm test:e2e

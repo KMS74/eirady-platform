@@ -2,7 +2,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   RentScheduleStatus,
   type RentScheduleStatus as RentScheduleStatusType,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Transform, Type } from 'class-transformer';
 import {
   IsBoolean,
@@ -13,7 +13,7 @@ import {
   Max,
   Min,
 } from 'class-validator';
-import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator.js';
+import { IsIsoCalendarDate } from '@/common/decorators/is-iso-calendar-date.decorator.js';
 
 export class ListRentSchedulesQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })

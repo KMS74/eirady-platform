@@ -20,17 +20,17 @@ import {
   type RentSchedulesListSummaryDto,
   type RollbackRentSchedulePaymentResponseDto,
   type SupportedCurrency,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { AuditAction, Prisma } from '@prisma/client';
 import { Decimal } from 'decimal.js';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils.js';
-import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils.js';
-import { PrismaService } from '../../database/prisma.service.js';
-import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
+} from '@/common/utils/date.utils.js';
+import { toMoneyString, ZERO_DECIMAL } from '@/common/utils/decimal.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
 import {
   buildMonthlyScheduleSpecs,
   deriveRentScheduleFinancialState,

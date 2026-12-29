@@ -6,7 +6,7 @@ import {
   type ExpenseDto,
   type SupportedLocale,
   type TransactionStatus,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   CheckCircle2,
   Paperclip,

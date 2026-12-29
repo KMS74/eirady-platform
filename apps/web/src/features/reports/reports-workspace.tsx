@@ -10,7 +10,7 @@ import {
   RentScheduleStatus,
   ReportExportFormat,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AlertTriangle,
   Banknote,

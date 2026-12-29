@@ -1,6 +1,6 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
-import type { SupportedLocale } from '@pms/shared';
-import type { AppRequest } from '../types/http.types.js';
+import type { SupportedLocale } from '@eirady/shared';
+import type { AppRequest } from '@/common/types/http.types.js';
 
 export interface AuthenticatedUser {
   userId: string;

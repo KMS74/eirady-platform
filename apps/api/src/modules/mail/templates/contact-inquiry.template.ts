@@ -2,7 +2,7 @@ import {
   ContactInquiryTopic,
   ContactPortfolioSize,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { escapeHtml, renderBrandedEmailShell } from './email-layout.js';
 
 export interface RenderedEmailTemplate {

@@ -1,4 +1,4 @@
-# Implementation Plan — Property Management SaaS
+# Implementation Plan — Eirady (`إيرادي`)
 
 This document tracks incremental delivery across **Phase 0** through **Phase 8**. No milestone is marked `[x]` until its backend validation, authorization, frontend integration, strict TypeScript/ESLint checks, and automated unit/integration tests pass.
 
@@ -39,7 +39,7 @@ This document tracks incremental delivery across **Phase 0** through **Phase 8**
 ### 1.1 Monorepo & Infrastructure Setup
 - [x] Configure `pnpm-workspace.yaml`, root `package.json` scripts (`dev`, `build`, `lint`, `typecheck`, `test`), shared `tsconfig.base.json` (`"strict": true`, no implicit `any`), and ESLint/Prettier config.
 - [x] Create `docker-compose.yml` with health-checked services:
-  - PostgreSQL 16 (`5433:5432`, with `pms_dev` and `pms_test` databases)
+  - PostgreSQL 16 (`5433:5432`, with `eirady_dev` and `eirady_test` databases)
   - Redis 7 (`6379`)
   - RustFS S3-compatible object storage (`9000` API / `9001` Console)
 - [x] Create `.env.example` and Zod-validated environment loaders for `apps/api` and `apps/web`.

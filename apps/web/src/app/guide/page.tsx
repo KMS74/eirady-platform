@@ -3,7 +3,7 @@ import {
   AUTH_COOKIE_NAMES,
   SUPPORTED_LOCALES,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import type { Metadata } from 'next';
 import { getLocale } from 'next-intl/server';
 import { cookies } from 'next/headers';

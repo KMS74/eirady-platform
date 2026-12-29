@@ -15,11 +15,11 @@ import type {
   PaginatedResponse,
   PropertyDetailDto,
   PropertyDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator.js';
+} from '@/common/decorators/current-user.decorator.js';
 import { CreatePropertyDto } from './dto/create-property.dto.js';
 import { ListPropertiesQueryDto } from './dto/list-properties-query.dto.js';
 import { UpdatePropertyDto } from './dto/update-property.dto.js';

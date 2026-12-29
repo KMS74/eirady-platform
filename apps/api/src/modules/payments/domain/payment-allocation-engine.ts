@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { Decimal } from 'decimal.js';
-import { ZERO_DECIMAL } from '../../../common/utils/decimal.utils.js';
+import { ZERO_DECIMAL } from '@/common/utils/decimal.utils.js';
 
 export interface AllocatableScheduleState {
   id: string;

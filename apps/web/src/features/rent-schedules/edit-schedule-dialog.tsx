@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { RentScheduleDto, SupportedLocale } from '@pms/shared';
+import type { RentScheduleDto, SupportedLocale } from '@eirady/shared';
 import { Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Controller, useForm } from 'react-hook-form';

@@ -1,4 +1,4 @@
-import type { SupportedLocale } from '@pms/shared';
+import type { SupportedLocale } from '@eirady/shared';
 import { z } from 'zod';
 
 export type ValidationMessageKey =

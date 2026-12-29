@@ -14,7 +14,7 @@ import type {
   RentScheduleStatus,
   ReportExportFormat,
   SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { useQuery } from '@tanstack/react-query';
 import { ApiClientError, apiFetch } from '@/lib/api/client';
 
@@ -245,7 +245,7 @@ export async function downloadReportExport(input: {
       | {
           message?: string;
           code?: string;
-          entitlement?: import('@pms/shared').ApiErrorEntitlementMeta;
+          entitlement?: import('@eirady/shared').ApiErrorEntitlementMeta;
         }
       | undefined;
     try {

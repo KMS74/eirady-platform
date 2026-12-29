@@ -8,13 +8,13 @@ import {
   type RentRoundingMode,
   type RentScheduleStatus as RentScheduleStatusType,
   type SharedRentEscalationRule,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Decimal } from 'decimal.js';
 import {
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../../common/utils/date.utils.js';
-import { ZERO_DECIMAL } from '../../../common/utils/decimal.utils.js';
+} from '@/common/utils/date.utils.js';
+import { ZERO_DECIMAL } from '@/common/utils/decimal.utils.js';
 
 export interface RentAmendmentWindow {
   effectiveFromPeriodStartIso: string;

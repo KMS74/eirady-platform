@@ -6,7 +6,7 @@ import {
   type ExpenseCategory as ExpenseCategoryValue,
   type PaymentMethod as PaymentMethodValue,
   type TransactionStatus as TransactionStatusValue,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Type } from 'class-transformer';
 import {
   IsEnum,
@@ -21,7 +21,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator.js';
+import { IsIsoCalendarDate } from '@/common/decorators/is-iso-calendar-date.decorator.js';
 
 export class CreateExpenseDto {
   @ApiProperty({ format: 'uuid' })

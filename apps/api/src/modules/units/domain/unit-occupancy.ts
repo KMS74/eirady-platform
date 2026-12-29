@@ -5,10 +5,10 @@ import {
   type SupportedCurrency,
   type UnitLeaseBriefDto,
   type UnitOccupancyStatus as UnitOccupancyStatusType,
-} from '@pms/shared';
+} from '@eirady/shared';
 import type { Decimal } from '@prisma/client/runtime/library';
-import { toIsoDateString } from '../../../common/utils/date.utils.js';
-import { toMoneyString } from '../../../common/utils/decimal.utils.js';
+import { toIsoDateString } from '@/common/utils/date.utils.js';
+import { toMoneyString } from '@/common/utils/decimal.utils.js';
 
 export interface LeaseCandidateForOccupancy {
   id: string;

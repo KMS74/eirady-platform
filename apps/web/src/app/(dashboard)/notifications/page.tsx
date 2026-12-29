@@ -5,7 +5,7 @@ import {
   NotificationCategory,
   type PaginationMeta,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AlertCircle,
   CheckCheck,

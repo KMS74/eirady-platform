@@ -6,12 +6,12 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { AuthErrorCode } from '@pms/shared';
-import type { AppRequest } from '../../common/types/http.types.js';
-import { ALLOW_PENDING_DELETION_KEY } from '../../common/decorators/allow-pending-deletion.decorator.js';
-import type { AuthenticatedUser } from '../../common/decorators/current-user.decorator.js';
-import { IS_PUBLIC_KEY } from '../../common/decorators/public.decorator.js';
-import { PrismaService } from '../../database/prisma.service.js';
+import { AuthErrorCode } from '@eirady/shared';
+import type { AppRequest } from '@/common/types/http.types.js';
+import { ALLOW_PENDING_DELETION_KEY } from '@/common/decorators/allow-pending-deletion.decorator.js';
+import type { AuthenticatedUser } from '@/common/decorators/current-user.decorator.js';
+import { IS_PUBLIC_KEY } from '@/common/decorators/public.decorator.js';
+import { PrismaService } from '@/database/prisma.service.js';
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 

@@ -4,7 +4,7 @@ import {
   ItemCondition,
   type InspectionType as InspectionTypeValue,
   type ItemCondition as ItemConditionValue,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -23,7 +23,7 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
-import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator.js';
+import { IsIsoCalendarDate } from '@/common/decorators/is-iso-calendar-date.decorator.js';
 
 export class CreateInspectionDto {
   @ApiProperty({ enum: InspectionType, example: InspectionType.MOVE_IN })

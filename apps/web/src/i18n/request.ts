@@ -3,7 +3,7 @@ import {
   DEFAULT_LOCALE,
   SUPPORTED_LOCALES,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { getRequestConfig } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import { getCachedMessages } from './cached-messages';

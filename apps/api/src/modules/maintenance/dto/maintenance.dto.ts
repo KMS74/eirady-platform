@@ -12,7 +12,7 @@ import {
   type MaintenancePriority as MaintenancePriorityValue,
   type MaintenanceStatus as MaintenanceStatusValue,
   type PaymentMethod as PaymentMethodValue,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -30,7 +30,7 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
-import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator.js';
+import { IsIsoCalendarDate } from '@/common/decorators/is-iso-calendar-date.decorator.js';
 
 export class CreateMaintenanceDto {
   @ApiProperty({ format: 'uuid' })

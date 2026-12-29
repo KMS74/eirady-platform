@@ -1,4 +1,4 @@
-import { PlanCode, SubscriptionStatus } from '@pms/shared';
+import { PlanCode, SubscriptionStatus } from '@eirady/shared';
 import {
   buildTrialExtensionDecisionEmail,
   buildTrialExtensionFounderEmail,

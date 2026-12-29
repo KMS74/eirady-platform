@@ -10,7 +10,7 @@ import {
   type MaintenancePriority as MaintenancePriorityValue,
   type MaintenanceRequestDetailDto,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Camera, Loader2, Wrench, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';

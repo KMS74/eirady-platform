@@ -1,4 +1,4 @@
-import { PlanCode } from '@pms/shared';
+import { PlanCode } from '@eirady/shared';
 import { buildBillingLifecycleEmail } from './billing-lifecycle.template.js';
 
 describe('buildBillingLifecycleEmail', () => {

@@ -81,7 +81,7 @@ describe('validateEnv production fail-fast checks', () => {
     ).toThrow(/APP_PUBLIC_URL/);
 
     expect(() =>
-      validateEnv({ ...BASE_PROD_ENV, S3_ACCESS_KEY: 'pms_minio_admin' }),
+      validateEnv({ ...BASE_PROD_ENV, S3_ACCESS_KEY: 'eirady_minio_admin' }),
     ).toThrow(/S3_ENDPOINT/);
 
     const withoutDirectUrl = { ...BASE_PROD_ENV };

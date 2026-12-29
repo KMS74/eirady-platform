@@ -17,11 +17,11 @@ import type {
   LeaseDetailDto,
   LeaseDto,
   PaginatedResponse,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator.js';
+} from '@/common/decorators/current-user.decorator.js';
 import { CreateLeaseDto } from './dto/create-lease.dto.js';
 import {
   AmendLeaseRentDto,

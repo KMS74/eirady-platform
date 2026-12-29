@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { EnvConfig } from '../../config/env.config.js';
+import type { EnvConfig } from '@/config/env.config.js';
 import { BillingController } from './billing.controller.js';
 import { BillingService } from './billing.service.js';
 import { EntitlementsModule } from './entitlements.module.js';

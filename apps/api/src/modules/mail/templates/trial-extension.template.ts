@@ -4,7 +4,7 @@ import {
   type SupportedLocale,
   type TrialExtensionFeatureKey,
   type TrialExtensionPurchaseIntent,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { escapeHtml, renderBrandedEmailShell } from './email-layout.js';
 
 const FEATURE_LABELS_EN: Record<TrialExtensionFeatureKey, string> = {

@@ -15,16 +15,16 @@ import {
   AUTH_COOKIE_NAMES,
   type OnboardingStatusDto,
   type UserProfileDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import type {
   AppRequest as Request,
   AppResponse as Response,
-} from '../../common/types/http.types.js';
+} from '@/common/types/http.types.js';
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator.js';
-import type { EnvConfig } from '../../config/env.config.js';
+} from '@/common/decorators/current-user.decorator.js';
+import type { EnvConfig } from '@/config/env.config.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { UsersService } from './users.service.js';

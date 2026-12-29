@@ -2,7 +2,7 @@ import {
   BillingErrorCode,
   BillingInvoiceStatus,
   type BillingInvoiceDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 
 export function isActivePendingInvoice(
   invoice: BillingInvoiceDto | null | undefined,

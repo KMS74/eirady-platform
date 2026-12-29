@@ -1,4 +1,4 @@
-import { ContactInquiryTopic, ContactPortfolioSize } from '@pms/shared';
+import { ContactInquiryTopic, ContactPortfolioSize } from '@eirady/shared';
 import {
   buildContactConfirmationEmail,
   buildContactOwnerNotificationEmail,

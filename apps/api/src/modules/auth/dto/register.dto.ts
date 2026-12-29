@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { SUPPORTED_LOCALES, type SupportedLocale } from '@pms/shared';
+import { SUPPORTED_LOCALES, type SupportedLocale } from '@eirady/shared';
 import { Transform } from 'class-transformer';
 import {
   IsEmail,

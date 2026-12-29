@@ -7,14 +7,14 @@ import {
   BillingInvoiceStatus,
   PlanCode,
   SubscriptionStatus,
-} from '@pms/shared';
+} from '@eirady/shared';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { AppModule } from '../src/app.module.js';
-import { configureNestApp } from '../src/app.setup.js';
-import { PrismaService } from '../src/database/prisma.service.js';
-import { MockBillingProvider } from '../src/modules/billing/providers/mock.provider.js';
-import { MockMailTransport } from '../src/modules/mail/transports/mock-mail.transport.js';
+import { AppModule } from '@/app.module.js';
+import { configureNestApp } from '@/app.setup.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { MockBillingProvider } from '@/modules/billing/providers/mock.provider.js';
+import { MockMailTransport } from '@/modules/mail/transports/mock-mail.transport.js';
 import { cleanDatabase } from './helpers/clean-database.js';
 
 function extractAccessToken(
@@ -26,11 +26,11 @@ function extractAccessToken(
       ? [setCookieHeader]
       : [];
   for (const item of list) {
-    if (item.startsWith('pms_access_token=')) {
-      return item.split(';')[0]!.slice('pms_access_token='.length);
+    if (item.startsWith('eirady_access_token=')) {
+      return item.split(';')[0]!.slice('eirady_access_token='.length);
     }
   }
-  throw new Error('pms_access_token cookie not found');
+  throw new Error('eirady_access_token cookie not found');
 }
 
 function extractVerificationToken(text: string): string {
@@ -53,7 +53,7 @@ describe('Phase 6 SaaS Monetization — Subscriptions, Entitlements, Paymob HMAC
     process.env.MAIL_PROVIDER = 'mock';
     process.env.DATABASE_URL =
       process.env.TEST_DATABASE_URL ??
-      'postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public';
+      'postgresql://eirady_user:eirady_dev_password@localhost:5433/eirady_test?schema=public';
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],

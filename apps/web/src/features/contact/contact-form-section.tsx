@@ -8,7 +8,7 @@ import {
   type CreateContactInquiryPayload,
   type CreateContactInquiryResponseDto,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AlertCircle,
   ArrowLeft,

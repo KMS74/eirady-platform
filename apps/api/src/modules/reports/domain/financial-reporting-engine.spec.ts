@@ -1,4 +1,4 @@
-import { ExpenseCategory } from '@pms/shared';
+import { ExpenseCategory } from '@eirady/shared';
 import {
   buildExpenseCategoryBreakdown,
   buildMonthlyCashFlowSeries,

@@ -1,10 +1,10 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { DashboardSummaryDto } from '@pms/shared';
+import type { DashboardSummaryDto } from '@eirady/shared';
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator.js';
+} from '@/common/decorators/current-user.decorator.js';
 import { DashboardSummaryQueryDto } from './dto/reports-query.dto.js';
 import { ReportsService } from './reports.service.js';
 

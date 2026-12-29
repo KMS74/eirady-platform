@@ -1,6 +1,6 @@
 'use client';
 
-import type { SupportedLocale } from '@pms/shared';
+import type { SupportedLocale } from '@eirady/shared';
 import {
   ArrowLeft,
   ArrowRight,

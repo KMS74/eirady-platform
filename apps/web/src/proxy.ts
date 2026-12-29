@@ -1,4 +1,4 @@
-import { AUTH_COOKIE_NAMES } from '@pms/shared';
+import { AUTH_COOKIE_NAMES } from '@eirady/shared';
 import { NextResponse, type NextRequest } from 'next/server';
 
 const PROTECTED_PREFIXES = [

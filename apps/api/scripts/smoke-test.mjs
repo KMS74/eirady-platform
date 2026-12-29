@@ -119,9 +119,9 @@ async function main() {
         typeof res.headers.getSetCookie === 'function'
           ? res.headers.getSetCookie()
           : (res.headers.get('set-cookie') ?? '').split(/,(?=\s*[^;]+=)/);
-      const accessCookie = setCookies.find((c) => c.includes('pms_access_token='));
+      const accessCookie = setCookies.find((c) => c.includes('eirady_access_token='));
       if (!accessCookie) {
-        throw new Error(`Missing pms_access_token in Set-Cookie: ${JSON.stringify(setCookies)}`);
+        throw new Error(`Missing eirady_access_token in Set-Cookie: ${JSON.stringify(setCookies)}`);
       }
       if (/;\s*domain=/i.test(accessCookie)) {
         throw new Error(`Expected host-only cookie (no Domain attribute), got: ${accessCookie}`);

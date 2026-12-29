@@ -7,9 +7,9 @@ import {
   TransactionStatus,
   UnitAdministrativeStatus,
 } from '@prisma/client';
-import { PrismaService } from '../../database/prisma.service.js';
-import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
-import { MailService } from '../mail/mail.service.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
+import { MailService } from '@/modules/mail/mail.service.js';
 import { UsersService } from './users.service.js';
 
 describe('UsersService.getOnboardingStatus', () => {

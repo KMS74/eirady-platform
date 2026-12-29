@@ -4,7 +4,7 @@ import {
   PropertyType,
   type PropertyStatus as PropertyStatusValue,
   type PropertyType as PropertyTypeValue,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   IsEnum,
   IsOptional,

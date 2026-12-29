@@ -6,7 +6,7 @@ import {
   PLANS,
   PlanCode,
   SubscriptionStatus,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Decimal } from 'decimal.js';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;

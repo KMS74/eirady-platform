@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { DEFAULT_TIMEZONE } from '@pms/shared';
+import { DEFAULT_TIMEZONE } from '@eirady/shared';
 
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 

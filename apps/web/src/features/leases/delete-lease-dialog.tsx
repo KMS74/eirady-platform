@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { LeaseDetailDto, SupportedLocale } from '@pms/shared';
+import type { LeaseDetailDto, SupportedLocale } from '@eirady/shared';
 import { AlertTriangle, Loader2, ShieldAlert, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';

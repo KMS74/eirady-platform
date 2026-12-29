@@ -13,10 +13,10 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
-import { Public } from '../../common/decorators/public.decorator.js';
-import type { EnvConfig } from '../../config/env.config.js';
-import { AccountService } from '../account/account.service.js';
-import { BillingService } from '../billing/billing.service.js';
+import { Public } from '@/common/decorators/public.decorator.js';
+import type { EnvConfig } from '@/config/env.config.js';
+import { AccountService } from '@/modules/account/account.service.js';
+import { BillingService } from '@/modules/billing/billing.service.js';
 import { NotificationsService } from './notifications.service.js';
 
 @ApiExcludeController()

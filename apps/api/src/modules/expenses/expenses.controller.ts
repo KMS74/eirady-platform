@@ -15,11 +15,11 @@ import type {
   ExpenseDto,
   ExpensesListSummaryDto,
   PaginatedResponseWithSummary,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator.js';
+} from '@/common/decorators/current-user.decorator.js';
 import {
   CreateExpenseDto,
   ListExpensesQueryDto,

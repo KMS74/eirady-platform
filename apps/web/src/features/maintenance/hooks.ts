@@ -13,7 +13,7 @@ import {
   type MaintenanceStatus,
   type PaginatedResponseWithSummary,
   type PaymentMethod,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { uploadAttachmentFile } from '@/features/attachments/api';
 import { compressInspectionPhoto } from '@/features/inspections/image-compression';

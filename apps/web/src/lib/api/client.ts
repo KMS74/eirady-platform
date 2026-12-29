@@ -1,7 +1,7 @@
 import type {
   ApiErrorEntitlementMeta,
   ApiErrorResponse,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { openUpgradeDialog } from '@/lib/billing/upgrade-events';
 
 export const API_BASE_URL =

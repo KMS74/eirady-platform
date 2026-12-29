@@ -16,13 +16,13 @@ import type {
   OverdueRentReportDto,
   PropertyProfitabilityReportDto,
   RentCollectionReportDto,
-} from '@pms/shared';
-import type { AppResponse as Response } from '../../common/types/http.types.js';
+} from '@eirady/shared';
+import type { AppResponse as Response } from '@/common/types/http.types.js';
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator.js';
-import { RequiresFeature } from '../../common/decorators/requires-feature.decorator.js';
+} from '@/common/decorators/current-user.decorator.js';
+import { RequiresFeature } from '@/common/decorators/requires-feature.decorator.js';
 import {
   ExportReportQueryDto,
   ReportFilterQueryDto,

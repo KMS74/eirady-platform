@@ -1,7 +1,7 @@
 import { type Mock, vi } from 'vitest';
-import { ContactInquiryTopic, ContactPortfolioSize } from '@pms/shared';
-import type { PrismaService } from '../../database/prisma.service.js';
-import type { MailService } from '../mail/mail.service.js';
+import { ContactInquiryTopic, ContactPortfolioSize } from '@eirady/shared';
+import type { PrismaService } from '@/database/prisma.service.js';
+import type { MailService } from '@/modules/mail/mail.service.js';
 import { ContactService } from './contact.service.js';
 
 describe('ContactService', () => {

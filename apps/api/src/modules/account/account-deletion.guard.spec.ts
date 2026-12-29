@@ -5,10 +5,10 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { AuthErrorCode } from '@pms/shared';
-import { ALLOW_PENDING_DELETION_KEY } from '../../common/decorators/allow-pending-deletion.decorator.js';
-import { IS_PUBLIC_KEY } from '../../common/decorators/public.decorator.js';
-import type { PrismaService } from '../../database/prisma.service.js';
+import { AuthErrorCode } from '@eirady/shared';
+import { ALLOW_PENDING_DELETION_KEY } from '@/common/decorators/allow-pending-deletion.decorator.js';
+import { IS_PUBLIC_KEY } from '@/common/decorators/public.decorator.js';
+import type { PrismaService } from '@/database/prisma.service.js';
 import { AccountDeletionGuard } from './account-deletion.guard.js';
 
 describe('AccountDeletionGuard', () => {

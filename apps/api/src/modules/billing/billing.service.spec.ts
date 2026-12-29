@@ -9,7 +9,7 @@ import {
   BillingInterval,
   PlanCode,
   SubscriptionStatus,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Prisma } from '@prisma/client';
 import { BillingService } from './billing.service.js';
 

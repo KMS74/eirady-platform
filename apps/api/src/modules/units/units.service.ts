@@ -12,15 +12,15 @@ import type {
   UnitDetailDto,
   UnitDto,
   UnitType,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { AuditAction, Prisma } from '@prisma/client';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
-} from '../../common/utils/date.utils.js';
-import { PrismaService } from '../../database/prisma.service.js';
-import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
-import { EntitlementsService } from '../billing/entitlements.service.js';
+} from '@/common/utils/date.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '@/modules/billing/entitlements.service.js';
 import {
   deriveUnitOccupancy,
   toUnitLeaseBriefDto,

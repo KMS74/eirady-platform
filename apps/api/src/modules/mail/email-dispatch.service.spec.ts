@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
-import { PrismaService } from '../../database/prisma.service.js';
+import { PrismaService } from '@/database/prisma.service.js';
 import { EmailDispatchService } from './email-dispatch.service.js';
 import { MailService } from './mail.service.js';
 

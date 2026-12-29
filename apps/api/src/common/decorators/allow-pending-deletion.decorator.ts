@@ -1,6 +1,6 @@
 import { SetMetadata } from '@nestjs/common';
 
-export const ALLOW_PENDING_DELETION_KEY = 'pms_allow_pending_deletion';
+export const ALLOW_PENDING_DELETION_KEY = 'eirady_allow_pending_deletion';
 
 /**
  * Marks a mutating route as permitted even while the authenticated account

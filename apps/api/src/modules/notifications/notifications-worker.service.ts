@@ -5,15 +5,15 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DEFAULT_TIMEZONE } from '@pms/shared';
+import { DEFAULT_TIMEZONE } from '@eirady/shared';
 import { Queue, Worker } from 'bullmq';
 import { Redis as IORedis } from 'ioredis';
-import type { EnvConfig } from '../../config/env.config.js';
-import { AccountService } from '../account/account.service.js';
-import { BillingService } from '../billing/billing.service.js';
+import type { EnvConfig } from '@/config/env.config.js';
+import { AccountService } from '@/modules/account/account.service.js';
+import { BillingService } from '@/modules/billing/billing.service.js';
 import { NotificationsService } from './notifications.service.js';
 
-const NOTIFICATIONS_QUEUE_NAME = 'pms-daily-notifications';
+const NOTIFICATIONS_QUEUE_NAME = 'eirady-daily-notifications';
 const DAILY_SCAN_JOB_NAME = 'daily-rent-schedule-alerts';
 const DAILY_SUBSCRIPTION_LIFECYCLE_JOB_NAME = 'daily-subscription-lifecycle';
 

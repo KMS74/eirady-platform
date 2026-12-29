@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { SUPPORTED_LOCALES, type SupportedLocale } from '@pms/shared';
+import { SUPPORTED_LOCALES, type SupportedLocale } from '@eirady/shared';
 import { BadgeCheck, Loader2, Monitor, Moon, Sun } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';

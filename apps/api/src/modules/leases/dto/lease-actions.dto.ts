@@ -10,7 +10,7 @@ import {
   type PaymentMethod as PaymentMethodValue,
   type RentEscalationType as RentEscalationTypeValue,
   type RentRoundingMode as RentRoundingModeValue,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Type } from 'class-transformer';
 import {
   IsEnum,
@@ -25,7 +25,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator.js';
+import { IsIsoCalendarDate } from '@/common/decorators/is-iso-calendar-date.decorator.js';
 
 export class UpdateLeaseDto {
   @ApiPropertyOptional({ format: 'uuid', description: 'Editable only while DRAFT' })

@@ -4,7 +4,7 @@ import type {
   AppNextFunction,
   AppRequest,
   AppResponse,
-} from '../types/http.types.js';
+} from '@/common/types/http.types.js';
 
 const httpLogger = new Logger('HTTP');
 

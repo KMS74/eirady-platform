@@ -2,7 +2,7 @@ import {
   NotificationType,
   RentEscalationType,
   RentRoundingMode,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   buildEscalationNotificationDrafts,
   buildScheduleNotificationDrafts,

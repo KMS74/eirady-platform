@@ -10,7 +10,7 @@ import type {
   SupportedLocale,
   UserProfileDto,
   VerifyEmailResponseDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api/client';
 import { setClientLocaleCookie } from '@/lib/utils';

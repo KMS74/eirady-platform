@@ -5,7 +5,7 @@ import {
   type InspectionStatus as InspectionStatusValue,
   type InspectionType as InspectionTypeValue,
   type LeaseStatus as LeaseStatusValue,
-} from '@pms/shared';
+} from '@eirady/shared';
 
 export type InspectionPolicyResult =
   | { allowed: true }

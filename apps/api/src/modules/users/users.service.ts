@@ -11,7 +11,7 @@ import {
   SUPPORTED_LOCALES,
   type SupportedLocale,
   type UserProfileDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AuditAction,
   LeaseStatus,
@@ -22,9 +22,9 @@ import {
 } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { createHash } from 'crypto';
-import { PrismaService } from '../../database/prisma.service.js';
-import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
-import { MailService } from '../mail/mail.service.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
+import { MailService } from '@/modules/mail/mail.service.js';
 import type { ChangePasswordDto } from './dto/change-password.dto.js';
 import type { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { deriveOnboardingStatus } from './onboarding.helper.js';

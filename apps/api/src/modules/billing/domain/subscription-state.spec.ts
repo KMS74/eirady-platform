@@ -3,7 +3,7 @@ import {
   NotificationType,
   PlanCode,
   SubscriptionStatus,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   addBillingInterval,
   computeCheckoutQuote,

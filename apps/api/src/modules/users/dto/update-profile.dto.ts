@@ -8,7 +8,7 @@ import {
   ValidationOptions,
 } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { SUPPORTED_LOCALES, type SupportedLocale } from '@pms/shared';
+import { SUPPORTED_LOCALES, type SupportedLocale } from '@eirady/shared';
 
 function IsIanaTimezone(validationOptions?: ValidationOptions) {
   return function (object: object, propertyName: string) {

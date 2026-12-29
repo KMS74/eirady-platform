@@ -1,6 +1,6 @@
 'use client';
 
-import { BillingInvoiceStatus, type SupportedLocale } from '@pms/shared';
+import { BillingInvoiceStatus, type SupportedLocale } from '@eirady/shared';
 import {
   ArrowLeft,
   ArrowRight,

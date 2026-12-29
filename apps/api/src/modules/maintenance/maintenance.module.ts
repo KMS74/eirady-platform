@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { AttachmentsModule } from '../attachments/attachments.module.js';
-import { ExpensesModule } from '../expenses/expenses.module.js';
-import { LeasesModule } from '../leases/leases.module.js';
+import { AttachmentsModule } from '@/modules/attachments/attachments.module.js';
+import { ExpensesModule } from '@/modules/expenses/expenses.module.js';
+import { LeasesModule } from '@/modules/leases/leases.module.js';
 import { MaintenanceController } from './maintenance.controller.js';
 import { MaintenanceService } from './maintenance.service.js';
 

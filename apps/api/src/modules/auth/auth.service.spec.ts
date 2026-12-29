@@ -8,12 +8,12 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import { AuthErrorCode } from '@pms/shared';
+import { AuthErrorCode } from '@eirady/shared';
 import * as argon2 from 'argon2';
-import { PrismaService } from '../../database/prisma.service.js';
-import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
-import { MailService } from '../mail/mail.service.js';
-import { UsersService } from '../users/users.service.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
+import { MailService } from '@/modules/mail/mail.service.js';
+import { UsersService } from '@/modules/users/users.service.js';
 import { AuthService } from './auth.service.js';
 
 describe('AuthService', () => {

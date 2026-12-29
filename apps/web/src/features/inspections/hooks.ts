@@ -8,7 +8,7 @@ import {
   type ItemCondition,
   type LeaseInspectionsResponseDto,
   type UnitInspectionDetailDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { uploadAttachmentFile } from '@/features/attachments/api';
 import { apiFetch } from '@/lib/api/client';

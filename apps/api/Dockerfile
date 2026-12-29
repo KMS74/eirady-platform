@@ -11,15 +11,15 @@ FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs tsconfig.base.json ./
 COPY packages/shared/package.json ./packages/shared/
 COPY apps/api/package.json ./apps/api/
-RUN pnpm install --frozen-lockfile --filter @pms/shared... --filter @pms/api...
+RUN pnpm install --frozen-lockfile --filter @eirady/shared... --filter @eirady/api...
 
 # 2. Build shared package, Prisma client, and NestJS API
 FROM deps AS builder
 COPY packages/shared ./packages/shared
 COPY apps/api ./apps/api
-RUN pnpm --filter @pms/shared build \
-  && pnpm --filter @pms/api prisma:generate \
-  && pnpm --filter @pms/api build
+RUN pnpm --filter @eirady/shared build \
+  && pnpm --filter @eirady/api prisma:generate \
+  && pnpm --filter @eirady/api build
 
 # 3. Lean production runtime image
 FROM base AS runner

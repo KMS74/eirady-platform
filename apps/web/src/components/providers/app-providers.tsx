@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { SupportedLocale } from '@pms/shared';
+import type { SupportedLocale } from '@eirady/shared';
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip';
 import { MotionConfig } from 'motion/react';
 import { ThemeProvider, useTheme } from 'next-themes';

@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   PropertyType,
   type PropertyType as PropertyTypeValue,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   IsEnum,
   IsOptional,

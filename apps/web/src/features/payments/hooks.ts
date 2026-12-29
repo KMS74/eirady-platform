@@ -8,7 +8,7 @@ import type {
   PaymentMethod,
   PaymentsListSummaryDto,
   TransactionStatus,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   keepPreviousData,
   useMutation,

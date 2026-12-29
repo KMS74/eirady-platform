@@ -1,4 +1,4 @@
-import { AUTH_COOKIE_NAMES, type SupportedLocale } from '@pms/shared';
+import { AUTH_COOKIE_NAMES, type SupportedLocale } from '@eirady/shared';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 

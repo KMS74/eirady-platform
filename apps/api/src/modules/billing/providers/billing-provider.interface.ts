@@ -1,4 +1,4 @@
-import type { BillingInterval, PlanCode } from '@pms/shared';
+import type { BillingInterval, PlanCode } from '@eirady/shared';
 
 export const BILLING_PROVIDER_TOKEN = Symbol('BILLING_PROVIDER_TOKEN');
 

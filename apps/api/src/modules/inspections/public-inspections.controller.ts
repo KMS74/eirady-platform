@@ -10,9 +10,9 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import type { PublicInspectionViewDto } from '@pms/shared';
-import type { AppRequest } from '../../common/types/http.types.js';
-import { Public } from '../../common/decorators/public.decorator.js';
+import type { PublicInspectionViewDto } from '@eirady/shared';
+import type { AppRequest } from '@/common/types/http.types.js';
+import { Public } from '@/common/decorators/public.decorator.js';
 import { AcknowledgeInspectionDto } from './dto/inspection.dto.js';
 import { InspectionsService } from './inspections.service.js';
 

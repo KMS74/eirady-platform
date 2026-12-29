@@ -366,7 +366,7 @@ Ordered by **revenue impact ÷ effort**, building on the existing engines:
 - Commands:
 ```powershell
 pnpm db:generate
-pnpm --filter @pms/api prisma:migrate
+pnpm --filter @eirady/api prisma:migrate
 pnpm typecheck
 pnpm lint
 pnpm test

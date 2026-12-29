@@ -1,4 +1,4 @@
-import type { SupportedLocale } from '@pms/shared';
+import type { SupportedLocale } from '@eirady/shared';
 import { renderBrandedEmailShell } from './email-layout.js';
 import type { RenderedEmailContent } from './verification-email.template.js';
 

@@ -10,10 +10,10 @@ import {
 import type {
   ApiErrorEntitlementMeta,
   ApiErrorResponse,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Prisma } from '@prisma/client';
-import type { AppRequest, AppResponse } from '../types/http.types.js';
-import { captureApiException } from '../../observability/sentry.js';
+import type { AppRequest, AppResponse } from '@/common/types/http.types.js';
+import { captureApiException } from '@/observability/sentry.js';
 
 @Injectable()
 @Catch()

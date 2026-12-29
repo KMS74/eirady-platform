@@ -10,10 +10,10 @@ import {
   PlanCode,
   SubscriptionStatus,
   TRIAL_PLAN,
-} from '@pms/shared';
+} from '@eirady/shared';
 import type { Prisma } from '@prisma/client';
-import type { EnvConfig } from '../../config/env.config.js';
-import { PrismaService } from '../../database/prisma.service.js';
+import type { EnvConfig } from '@/config/env.config.js';
+import { PrismaService } from '@/database/prisma.service.js';
 import { resolveBillingRuntimeConfig } from './domain/billing-mode.js';
 import {
   computeDaysRemaining,

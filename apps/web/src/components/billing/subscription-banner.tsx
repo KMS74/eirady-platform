@@ -1,6 +1,6 @@
 'use client';
 
-import { SubscriptionStatus } from '@pms/shared';
+import { SubscriptionStatus } from '@eirady/shared';
 import { AlertTriangle, Sparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

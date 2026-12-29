@@ -5,7 +5,7 @@ import type {
   PaymentAllocationStrategy,
   PaymentDto,
   SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';

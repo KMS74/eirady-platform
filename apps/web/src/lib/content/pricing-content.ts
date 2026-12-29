@@ -3,7 +3,7 @@ import {
   type PlanCode,
   type SupportedLocale,
   TRIAL_DAYS,
-} from '@pms/shared';
+} from '@eirady/shared';
 
 export interface PlanMarketingCopy {
   name: string;

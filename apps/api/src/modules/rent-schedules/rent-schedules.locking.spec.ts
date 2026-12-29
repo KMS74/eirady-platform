@@ -1,8 +1,8 @@
 import { vi } from 'vitest';
 import { ConflictException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import type { PrismaService } from '../../database/prisma.service.js';
-import type { AuditLogsService } from '../audit-logs/audit-logs.service.js';
+import type { PrismaService } from '@/database/prisma.service.js';
+import type { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
 import { RentSchedulesService } from './rent-schedules.service.js';
 
 describe('RentSchedulesService — Row-Level Locking (C2)', () => {
