@@ -70,8 +70,8 @@ pnpm db:seed
 ```
 
 **Seeded Demo Landlord Accounts** (Password: `Password#2026`):
-- Arabic (RTL): `ahmed.mansour@eirady.eg`
-- English (LTR): `sara.elshafei@eirady.eg`
+- Account 1 (Cairo Residential & Retail — Active Pro): `karim.hassan@eirady.eg`
+- Account 2 (Commercial Offices & Villas — Pro Trial): `nadia.farouk@eirady.eg`
 
 ### 4. Start API & Web Apps
 ```bash
