@@ -1,3 +1,4 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { AUTH_COOKIE_NAMES } from '@eirady/shared';
 import {
   INestApplication,
@@ -7,9 +8,25 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
-import helmet from 'helmet';
+import helmet, { type HelmetOptions } from 'helmet';
 import { createRequestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
 import type { EnvConfig } from './config/env.config.js';
+
+type HelmetMiddleware = (
+  req: IncomingMessage,
+  res: ServerResponse,
+  next: (err?: unknown) => void,
+) => void;
+type HelmetFactory = (options?: Readonly<HelmetOptions>) => HelmetMiddleware;
+
+// Helmet v8 ships `"types": "./index.d.cts"` with `export { helmet as default }`
+// and no `"types"` condition in `exports`. Under Vercel's `@vercel/node` TS pass,
+// default-importing `helmet` from ESM can resolve to the CJS namespace object
+// (`TS2349: This expression is not callable`). Unwrap safely for both ESM and CJS.
+export const createHelmetMiddleware: HelmetFactory =
+  typeof helmet === 'function'
+    ? helmet
+    : (helmet as unknown as { default: HelmetFactory }).default;
 
 export function configureNestApp(
   app: INestApplication,
@@ -24,7 +41,7 @@ export function configureNestApp(
     type: VersioningType.URI,
     defaultVersion: '1',
   });
-  app.use(helmet());
+  app.use(createHelmetMiddleware());
   app.use(cookieParser());
   app.use(createRequestLoggerMiddleware({ silent: nodeEnv === 'test' }));
 

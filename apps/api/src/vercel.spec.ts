@@ -6,7 +6,7 @@ import {
 } from '@nestjs/platform-node';
 import { Test } from '@nestjs/testing';
 import cookieParser from 'cookie-parser';
-import helmet from 'helmet';
+import { createHelmetMiddleware } from './app.setup.js';
 import { createRequestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
 import type { AppRequest, AppResponse } from './common/types/http.types.js';
 import { resolveVercelTrustProxyHops } from './vercel.js';
@@ -51,7 +51,7 @@ describe('Vercel NodeAdapter handler compatibility', () => {
     }).compile();
 
     const app = moduleRef.createNestApplication<NestNodeApplication>(adapter);
-    app.use(helmet());
+    app.use(createHelmetMiddleware());
     app.use(cookieParser());
     app.use(createRequestLoggerMiddleware({ silent: true }));
     await app.init();
