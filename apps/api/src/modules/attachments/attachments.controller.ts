@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-node';
 import { ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
+import { Throttle } from '@/common/throttler/index.js';
 import type {
   AttachmentDownloadUrlDto,
   AttachmentDto,

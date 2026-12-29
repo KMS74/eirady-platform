@@ -1,6 +1,6 @@
 import { Controller, Get, Param } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
+import { Throttle } from '@/common/throttler/index.js';
 import type { PublicPaymentReceiptDto } from '@eirady/shared';
 import { Public } from '@/common/decorators/public.decorator.js';
 import { PaymentsService } from './payments.service.js';

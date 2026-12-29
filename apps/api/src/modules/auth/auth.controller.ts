@@ -11,7 +11,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
+import { Throttle } from '@/common/throttler/index.js';
 import {
   AUTH_COOKIE_NAMES,
   type ForgotPasswordResponseDto,
