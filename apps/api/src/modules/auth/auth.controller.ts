@@ -7,6 +7,7 @@ import {
   Post,
   Req,
   Res,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -165,16 +166,28 @@ export class AuthController {
   ): Promise<{ user: UserProfileDto }> {
     const rawRefresh: unknown =
       req.cookies?.[AUTH_COOKIE_NAMES.REFRESH_TOKEN];
-    const result = await this.authService.refresh(
-      typeof rawRefresh === 'string' ? rawRefresh : undefined,
-      {
-        userAgent: req.headers['user-agent'],
-        ipAddress: req.ip,
-      },
-    );
+    try {
+      const result = await this.authService.refresh(
+        typeof rawRefresh === 'string' ? rawRefresh : undefined,
+        {
+          userAgent: req.headers['user-agent'],
+          ipAddress: req.ip,
+        },
+      );
 
-    this.attachCookies(res, result.tokens, result.user.preferredLanguage);
-    return { user: result.user };
+      this.attachCookies(res, result.tokens, result.user.preferredLanguage);
+      return { user: result.user };
+    } catch (error) {
+      if (error instanceof UnauthorizedException) {
+        const isProd =
+          this.configService.get('NODE_ENV', { infer: true }) === 'production';
+        const cookieDomain = this.configService.get('COOKIE_DOMAIN', {
+          infer: true,
+        });
+        clearAuthCookies(res, isProd, cookieDomain);
+      }
+      throw error;
+    }
   }
 
   @Public()
