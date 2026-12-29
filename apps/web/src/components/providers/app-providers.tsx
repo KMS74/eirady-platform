@@ -28,7 +28,39 @@ function ThemedToaster({ locale }: { locale: SupportedLocale }) {
 const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? React.useLayoutEffect : React.useEffect;
 
-export function AppProviders({
+export function AppProviders({ children }: { children: React.ReactNode }) {
+  const [queryClient] = React.useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 30_000,
+            retry: 1,
+            refetchOnWindowFocus: false,
+          },
+        },
+      }),
+  );
+
+  return (
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+    >
+      <QueryClientProvider client={queryClient}>
+        <MotionConfig reducedMotion="user">
+          <TooltipPrimitive.Provider delay={250}>
+            {children}
+          </TooltipPrimitive.Provider>
+        </MotionConfig>
+      </QueryClientProvider>
+    </ThemeProvider>
+  );
+}
+
+export function LocaleProviders({
   children,
   locale,
 }: {
@@ -38,11 +70,8 @@ export function AppProviders({
   const pathname = usePathname();
   const direction = locale === 'ar' ? 'rtl' : 'ltr';
 
-  // Synchronize Zod's global validation messages with the active app language
   applyLocalizedZodErrorMap(locale);
 
-  // Keep <html lang dir> synchronized with the active locale on mount, locale changes,
-  // and route transitions (guards against static RootLayout PPR defaults).
   useIsomorphicLayoutEffect(() => {
     syncDocumentLocale(getClientLocaleCookie() ?? locale);
   }, [locale, pathname]);
@@ -66,36 +95,10 @@ export function AppProviders({
     };
   }, [locale]);
 
-  const [queryClient] = React.useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: {
-            staleTime: 30_000,
-            retry: 1,
-            refetchOnWindowFocus: false,
-          },
-        },
-      }),
-  );
-
   return (
     <DirectionProvider direction={direction}>
-      <ThemeProvider
-        attribute="class"
-        defaultTheme="system"
-        enableSystem
-        disableTransitionOnChange
-      >
-        <QueryClientProvider client={queryClient}>
-          <MotionConfig reducedMotion="user">
-            <TooltipPrimitive.Provider delay={250}>
-              {children}
-              <ThemedToaster locale={locale} />
-            </TooltipPrimitive.Provider>
-          </MotionConfig>
-        </QueryClientProvider>
-      </ThemeProvider>
+      {children}
+      <ThemedToaster locale={locale} />
     </DirectionProvider>
   );
 }

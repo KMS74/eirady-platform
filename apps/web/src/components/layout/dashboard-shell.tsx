@@ -22,7 +22,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
   const redirectingRef = React.useRef(false);
 
-  const { data: user, isPending, isError, error, refetch } = useCurrentUser();
+  const { isError, error, refetch } = useCurrentUser();
   const isUnauthorized =
     error instanceof ApiClientError && error.statusCode === 401;
 
@@ -64,22 +64,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         }}
         variant="standalone"
       />
-    );
-  }
-
-  if (isPending || !user) {
-    return (
-      <div className="flex min-h-screen w-full items-center justify-center bg-background p-6">
-        <div className="w-full max-w-5xl space-y-4">
-          <Skeleton className="h-12 w-56 rounded-lg" />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <Skeleton className="h-28 w-full rounded-xl" />
-            <Skeleton className="h-28 w-full rounded-xl" />
-            <Skeleton className="h-28 w-full rounded-xl" />
-          </div>
-          <Skeleton className="h-64 w-full rounded-xl" />
-        </div>
-      </div>
     );
   }
 
