@@ -828,6 +828,43 @@
       "poweredByEirady": "Powered by Eirady — Simple Property Management",
       "reversedStamp": "CANCELED",
       "reversedAtLabel": "Canceled on"
+    },
+    "share": {
+      "dialogTitle": "Share Payment Receipt",
+      "dialogDescription": "Send a verified receipt link via WhatsApp so the tenant can view and download the official PDF without logging in.",
+      "generating": "Preparing receipt link...",
+      "linkActive": "Receipt link is active",
+      "lastSharedAt": "Last shared: {date}",
+      "sharedOnShort": "Shared {date}",
+      "sharedBadge": "Receipt sent",
+      "expiresAt": "Valid until {date}",
+      "copyLink": "Copy Link",
+      "copiedLinkToast": "Receipt link copied to clipboard",
+      "copyFailed": "Could not copy to clipboard",
+      "previewPublic": "Preview",
+      "privacyNote": "This link shows only this payment’s receipt details and covered months — no other account or lease balances are exposed.",
+      "regenerateLink": "Generate New Link",
+      "revokeLink": "Revoke Link",
+      "generateLink": "Create Receipt Link",
+      "generatedToast": "Shareable receipt link is ready",
+      "regeneratedToast": "New receipt link generated (old link invalidated)",
+      "revokedToast": "Receipt share link revoked",
+      "noLinkTitle": "No active receipt link",
+      "expiredTitle": "Receipt link expired",
+      "noLinkDesc": "Generate a fresh link to share this receipt with the tenant on WhatsApp.",
+      "reversedBlockedTitle": "Canceled payment cannot be shared as valid",
+      "reversedBlockedDesc": "If this link was shared before cancellation, tenants will see a clear CANCELED watermark, or you can revoke the link completely below.",
+      "manageReversedLink": "Revoke Receipt Link"
+    },
+    "recordedSuccess": {
+      "title": "Payment Recorded",
+      "subtitle": "Receipt {receiptNo} has been issued and added to your ledger.",
+      "monthsCovered": "{count, plural, one {Covered # month} other {Covered # months}}",
+      "savedAsCreditOnly": "Saved fully as advance balance",
+      "shareWhatsAppCta": "Send Receipt on WhatsApp",
+      "viewReceiptCta": "View / Print Receipt",
+      "recordAnother": "Record Another",
+      "done": "Done"
     }
   },
   "expenses": {

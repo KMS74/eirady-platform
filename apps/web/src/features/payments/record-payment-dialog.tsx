@@ -6,24 +6,31 @@ import {
   AttachmentEntityType,
   PaymentMethod,
   type PaymentAllocationStrategy,
+  type PaymentDetailDto,
   type SupportedLocale,
 } from '@eirady/shared';
 import {
   AlertCircle,
   Banknote,
   Building2,
+  Check,
   CheckCircle2,
   CircleDollarSign,
+  Copy,
   Landmark,
   Layers,
   Loader2,
+  MessageCircle,
   Paperclip,
+  Plus,
+  Printer,
   RotateCcw,
   Smartphone,
   Sparkles,
   Wallet,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
@@ -66,7 +73,13 @@ import {
   moneyAmountSchema,
   requiredUuidSchema,
 } from '@/lib/validations/schemas';
-import { useCreatePayment } from './hooks';
+import { useCreatePayment, useCreateReceiptShareLink } from './hooks';
+import {
+  buildPublicReceiptUrl,
+  buildWhatsAppReceiptHref,
+  buildWhatsAppReceiptSummary,
+  getPaymentReceiptShortNo,
+} from './whatsapp-receipt';
 
 const PAYMENT_METHOD_VALUES = [
   PaymentMethod.INSTAPAY,
@@ -129,6 +142,7 @@ export function RecordPaymentDialog({
 
   const leasesQuery = useLeases({ limit: 100 });
   const createPaymentMutation = useCreatePayment();
+  const createShareMutation = useCreateReceiptShareLink();
 
   const [uploading, setUploading] = React.useState(false);
   const [receiptAttachment, setReceiptAttachment] =
@@ -137,6 +151,9 @@ export function RecordPaymentDialog({
     Record<string, string>
   >({});
   const [idempotencyKey, setIdempotencyKey] = React.useState('');
+  const [createdPayment, setCreatedPayment] =
+    React.useState<PaymentDetailDto | null>(null);
+  const [copiedSummary, setCopiedSummary] = React.useState(false);
 
   const {
     register,
@@ -213,26 +230,56 @@ export function RecordPaymentDialog({
     };
   }, [enteredPiastres, unpaidSchedules]);
 
+  const wasOpenRef = React.useRef(false);
+
+  const resetFormForNewPayment = React.useCallback(() => {
+    const freshKey =
+      typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? `pay-${crypto.randomUUID()}`
+        : `pay-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    setIdempotencyKey(freshKey);
+    setReceiptAttachment(null);
+    setManualAmounts({});
+    setCreatedPayment(null);
+    setCopiedSummary(false);
+    reset({
+      leaseId: defaultLeaseId ?? leasesQuery.data?.data[0]?.id ?? '',
+      amount: defaultAmount ?? 0,
+      paymentDate: new Date().toISOString().slice(0, 10),
+      paymentMethod: PaymentMethod.INSTAPAY,
+      referenceNumber: '',
+      notes: '',
+      allocationStrategy: 'FIFO',
+    });
+  }, [defaultLeaseId, defaultAmount, leasesQuery.data, reset]);
+
   React.useEffect(() => {
-    if (open) {
-      const freshKey =
-        typeof crypto !== 'undefined' && 'randomUUID' in crypto
-          ? `pay-${crypto.randomUUID()}`
-          : `pay-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-      setIdempotencyKey(freshKey);
-      setReceiptAttachment(null);
-      setManualAmounts({});
-      reset({
-        leaseId: defaultLeaseId ?? leasesQuery.data?.data[0]?.id ?? '',
-        amount: defaultAmount ?? 0,
-        paymentDate: new Date().toISOString().slice(0, 10),
-        paymentMethod: PaymentMethod.INSTAPAY,
-        referenceNumber: '',
-        notes: '',
-        allocationStrategy: 'FIFO',
-      });
+    if (open && !wasOpenRef.current) {
+      resetFormForNewPayment();
+    } else if (!open && wasOpenRef.current) {
+      setCreatedPayment(null);
     }
-  }, [open, defaultLeaseId, defaultAmount, leasesQuery.data, reset]);
+    wasOpenRef.current = open;
+  }, [open, resetFormForNewPayment]);
+
+  // Populate default lease once leases finish loading on initial dialog open
+  React.useEffect(() => {
+    if (
+      open &&
+      !createdPayment &&
+      !selectedLeaseId &&
+      leasesQuery.data?.data[0]?.id
+    ) {
+      setValue('leaseId', defaultLeaseId ?? leasesQuery.data.data[0].id);
+    }
+  }, [
+    open,
+    createdPayment,
+    selectedLeaseId,
+    defaultLeaseId,
+    leasesQuery.data,
+    setValue,
+  ]);
 
   React.useEffect(() => {
     setManualAmounts({});
@@ -282,8 +329,20 @@ export function RecordPaymentDialog({
         allocationStrategy: values.allocationStrategy,
         manualAllocations,
       });
-      onOpenChange(false);
+      setCreatedPayment(created);
       onCreated?.(created.id);
+      // Pre-generate the public receipt share link in the background so 1-click WhatsApp
+      // sharing includes the PDF link with zero popup-blocker delay.
+      void createShareMutation
+        .mutateAsync({ paymentId: created.id, expiresInDays: 90 })
+        .then((withShare) => {
+          setCreatedPayment((prev) =>
+            prev && prev.id === withShare.id ? withShare : prev,
+          );
+        })
+        .catch(() => {
+          // Fallback: WhatsApp text still works even if link pre-generation fails
+        });
     } catch (error) {
       toast.error(localizeApiError(error, locale));
     }
@@ -291,6 +350,184 @@ export function RecordPaymentDialog({
 
   const leases = leasesQuery.data?.data ?? [];
   const selectedLease = leases.find((l) => l.id === selectedLeaseId);
+
+  if (createdPayment) {
+    const shareUrl = buildPublicReceiptUrl(createdPayment.receiptShareToken);
+    const whatsAppHref = buildWhatsAppReceiptHref(
+      createdPayment,
+      locale,
+      shareUrl,
+    );
+    const activeAllocCount = createdPayment.allocations.filter(
+      (a) => !a.isReversed,
+    ).length;
+    const unallocatedNum = Number(createdPayment.unallocatedAmount);
+    const receiptShortNo = getPaymentReceiptShortNo(createdPayment.id);
+
+    const handleCopySuccessSummary = async () => {
+      try {
+        await navigator.clipboard.writeText(
+          buildWhatsAppReceiptSummary(createdPayment, locale, shareUrl),
+        );
+        setCopiedSummary(true);
+        toast.success(tPay('copiedWhatsApp'));
+        window.setTimeout(() => setCopiedSummary(false), 2000);
+      } catch {
+        toast.error(tPay('share.copyFailed'));
+      }
+    };
+
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <div className="flex items-start gap-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="h-6 w-6" />
+              </div>
+              <div className="space-y-1">
+                <DialogTitle className="text-lg font-semibold">
+                  {tPay('recordedSuccess.title')}
+                </DialogTitle>
+                <DialogDescription className="text-xs sm:text-sm">
+                  {tPay('recordedSuccess.subtitle', {
+                    receiptNo: receiptShortNo,
+                  })}
+                </DialogDescription>
+              </div>
+            </div>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="rounded-xl border border-border/70 bg-muted/35 p-4">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-xs text-muted-foreground">
+                  {tPay('receipt.amountReceived')}
+                </span>
+                <span className="font-mono text-xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  {formatEgp(createdPayment.amount, locale)}
+                </span>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2 border-t border-border/60 pt-3 text-xs">
+                <div>
+                  <span className="block text-[11px] text-muted-foreground">
+                    {tLeases('tenant')}
+                  </span>
+                  <span className="font-semibold text-foreground">
+                    {createdPayment.tenantName}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[11px] text-muted-foreground">
+                    {tPay('propertyUnit')}
+                  </span>
+                  <span className="font-medium text-foreground">
+                    {createdPayment.propertyName} — {createdPayment.unitNumber}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[11px] text-muted-foreground">
+                    {tPay('allocatedAmount')}
+                  </span>
+                  <span className="font-medium text-foreground tabular-nums">
+                    {activeAllocCount > 0
+                      ? tPay('recordedSuccess.monthsCovered', {
+                          count: activeAllocCount,
+                        })
+                      : tPay('recordedSuccess.savedAsCreditOnly')}
+                  </span>
+                </div>
+                {unallocatedNum > 0 ? (
+                  <div>
+                    <span className="block text-[11px] text-muted-foreground">
+                      {tPay('unallocatedCredit')}
+                    </span>
+                    <span className="font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
+                      {formatEgp(createdPayment.unallocatedAmount, locale)}
+                    </span>
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <a
+                href={whatsAppHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700"
+              >
+                {createShareMutation.isPending && !shareUrl ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <MessageCircle className="h-4 w-4" />
+                )}
+                <span>{tPay('recordedSuccess.shareWhatsAppCta')}</span>
+              </a>
+
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-10 gap-1.5 rounded-xl"
+                  onClick={() => void handleCopySuccessSummary()}
+                >
+                  {copiedSummary ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                  <span>
+                    {copiedSummary
+                      ? tPay('receipt.copied')
+                      : tPay('copyWhatsApp')}
+                  </span>
+                </Button>
+
+                <Button
+                  render={
+                    <Link
+                      href={`/payments/${createdPayment.id}/receipt`}
+                      onClick={() => onOpenChange(false)}
+                    />
+                  }
+                  nativeButton={false}
+                  variant="outline"
+                  size="sm"
+                  className="h-10 gap-1.5 rounded-xl"
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  <span>{tPay('recordedSuccess.viewReceiptCta')}</span>
+                </Button>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-border/60 pt-3">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="gap-1.5 text-xs"
+                onClick={resetFormForNewPayment}
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>{tPay('recordedSuccess.recordAnother')}</span>
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => onOpenChange(false)}
+              >
+                {tPay('recordedSuccess.done')}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

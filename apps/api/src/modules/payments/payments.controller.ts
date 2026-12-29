@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -26,6 +27,7 @@ import {
   ListPaymentsQueryDto,
   ReversePaymentDto,
 } from './dto/payment-actions.dto.js';
+import { CreateReceiptShareLinkDto } from './dto/receipt-share.dto.js';
 import { PaymentsService } from './payments.service.js';
 
 @ApiTags('Payments')
@@ -94,5 +96,35 @@ export class PaymentsController {
     @Body() dto: ReversePaymentDto,
   ): Promise<PaymentDetailDto> {
     return this.paymentsService.reverse(user.userId, id, dto);
+  }
+
+  @Post(':id/receipt-share')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Generate (or reuse) a privacy-scoped public share link for a posted payment receipt and mark it shared',
+  })
+  async createReceiptShareLink(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CreateReceiptShareLinkDto,
+  ): Promise<PaymentDetailDto> {
+    return this.paymentsService.createOrTouchReceiptShareLink(
+      user.userId,
+      id,
+      dto,
+    );
+  }
+
+  @Delete(':id/receipt-share')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Revoke the active public share link for a payment receipt',
+  })
+  async revokeReceiptShareLink(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<PaymentDetailDto> {
+    return this.paymentsService.revokeReceiptShareLink(user.userId, id);
   }
 }
