@@ -230,6 +230,8 @@ export function RecordPaymentDialog({
     };
   }, [enteredPiastres, unpaidSchedules]);
 
+  const wasOpenRef = React.useRef(false);
+
   const resetFormForNewPayment = React.useCallback(() => {
     const freshKey =
       typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -252,12 +254,32 @@ export function RecordPaymentDialog({
   }, [defaultLeaseId, defaultAmount, leasesQuery.data, reset]);
 
   React.useEffect(() => {
-    if (open) {
+    if (open && !wasOpenRef.current) {
       resetFormForNewPayment();
-    } else {
+    } else if (!open && wasOpenRef.current) {
       setCreatedPayment(null);
     }
+    wasOpenRef.current = open;
   }, [open, resetFormForNewPayment]);
+
+  // Populate default lease once leases finish loading on initial dialog open
+  React.useEffect(() => {
+    if (
+      open &&
+      !createdPayment &&
+      !selectedLeaseId &&
+      leasesQuery.data?.data[0]?.id
+    ) {
+      setValue('leaseId', defaultLeaseId ?? leasesQuery.data.data[0].id);
+    }
+  }, [
+    open,
+    createdPayment,
+    selectedLeaseId,
+    defaultLeaseId,
+    leasesQuery.data,
+    setValue,
+  ]);
 
   React.useEffect(() => {
     setManualAmounts({});
