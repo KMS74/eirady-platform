@@ -552,41 +552,98 @@ export class PaymentsService {
         : {}),
     };
 
-    const records = await this.prisma.payment.findMany({
-      where,
-      include: {
-        tenant: { select: { fullName: true, phone: true } },
-        lease: {
-          select: {
-            propertyId: true,
-            unitId: true,
-            property: { select: { name: true, address: true, city: true } },
-            unit: { select: { unitNumber: true } },
-          },
-        },
-        allocations: {
-          include: {
-            rentSchedule: {
-              select: {
-                periodStart: true,
-                periodEnd: true,
-                dueDate: true,
-                amountDue: true,
-              },
-            },
-          },
-          orderBy: { createdAt: 'asc' },
+    const paymentInclude = {
+      tenant: { select: { fullName: true, phone: true } },
+      lease: {
+        select: {
+          propertyId: true,
+          unitId: true,
+          property: { select: { name: true, address: true, city: true } },
+          unit: { select: { unitNumber: true } },
         },
       },
+      allocations: {
+        include: {
+          rentSchedule: {
+            select: {
+              periodStart: true,
+              periodEnd: true,
+              dueDate: true,
+              amountDue: true,
+            },
+          },
+        },
+        orderBy: { createdAt: 'asc' as const },
+      },
+    };
+
+    // Fast SQL-paginated path when not filtering by derived unallocated credit (H2)
+    if (!query.hasUnallocatedCredit) {
+      const postedWhere: Prisma.PaymentWhereInput = {
+        AND: [where, { status: 'POSTED' }],
+      };
+      const skip = (page - 1) * limit;
+
+      const [total, pageRecords, collectedAgg, allocatedAgg] =
+        await Promise.all([
+          this.prisma.payment.count({ where }),
+          this.prisma.payment.findMany({
+            where,
+            include: paymentInclude,
+            orderBy: [{ paymentDate: 'desc' }, { createdAt: 'desc' }],
+            skip,
+            take: limit,
+          }),
+          this.prisma.payment.aggregate({
+            where: postedWhere,
+            _sum: { amount: true },
+          }),
+          this.prisma.paymentAllocation.aggregate({
+            where: {
+              ownerId,
+              isReversed: false,
+              payment: postedWhere,
+            },
+            _sum: { amount: true },
+          }),
+        ]);
+
+      const collectedAmount = collectedAgg._sum.amount
+        ? new Decimal(collectedAgg._sum.amount.toFixed(2))
+        : ZERO_DECIMAL;
+      const allocatedAmount = allocatedAgg._sum.amount
+        ? new Decimal(allocatedAgg._sum.amount.toFixed(2))
+        : ZERO_DECIMAL;
+      const unallocatedAmount = Decimal.max(
+        ZERO_DECIMAL,
+        collectedAmount.minus(allocatedAmount),
+      );
+
+      return {
+        data: pageRecords.map((r) => this.mapPaymentToDto(r)),
+        meta: {
+          page,
+          limit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
+        },
+        summary: {
+          collectedAmount: toMoneyString(collectedAmount),
+          allocatedAmount: toMoneyString(allocatedAmount),
+          unallocatedAmount: toMoneyString(unallocatedAmount),
+        },
+      };
+    }
+
+    const records = await this.prisma.payment.findMany({
+      where: { AND: [where, { status: 'POSTED' }] },
+      include: paymentInclude,
       orderBy: [{ paymentDate: 'desc' }, { createdAt: 'desc' }],
     });
 
-    let mapped = records.map((r) => this.mapPaymentToDto(r));
-    if (query.hasUnallocatedCredit) {
-      mapped = mapped.filter(
-        (p) => p.status === 'POSTED' && Number(p.unallocatedAmount) > 0,
-      );
-    }
+    const mapped = records
+      .map((r) => this.mapPaymentToDto(r))
+      .filter((p) => p.status === 'POSTED' && Number(p.unallocatedAmount) > 0);
 
     let collectedAmount = ZERO_DECIMAL;
     let allocatedAmount = ZERO_DECIMAL;
@@ -661,17 +718,9 @@ export class PaymentsService {
     const entitlements = await this.entitlementsService.getEntitlements(ownerId);
     const canCustomBrand = entitlements.features.receiptBranding;
 
-    let receiptAttachmentDto = null;
-    if (payment.receiptAttachment) {
-      const signed = await this.attachmentsService.getDownloadUrl(
-        ownerId,
-        payment.receiptAttachment.id,
-      );
-      receiptAttachmentDto = this.attachmentsService.toDto(
-        payment.receiptAttachment,
-        signed.downloadUrl,
-      );
-    }
+    const receiptAttachmentDto = payment.receiptAttachment
+      ? await this.attachmentsService.toSignedDto(payment.receiptAttachment)
+      : null;
 
     const allocationsDto: PaymentAllocationItemDto[] = payment.allocations.map(
       (a) => ({

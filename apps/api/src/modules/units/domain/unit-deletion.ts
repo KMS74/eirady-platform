@@ -4,13 +4,17 @@ export interface UnitDeletionDependencies {
   historicalLeasesCount: number;
   rentSchedulesCount: number;
   expensesCount: number;
+  inspectionsCount?: number;
+  maintenanceRequestsCount?: number;
 }
 
 export type UnitDeletionBlockCode =
   | 'ACTIVE_LEASE'
   | 'DRAFT_LEASE'
   | 'HISTORICAL_LEASES'
-  | 'LINKED_EXPENSES';
+  | 'LINKED_EXPENSES'
+  | 'LINKED_INSPECTIONS'
+  | 'LINKED_MAINTENANCE';
 
 export type UnitDeletionCheckResult =
   | { allowed: true }
@@ -51,6 +55,24 @@ export function evaluateUnitDeletionEligibility(
       code: 'LINKED_EXPENSES',
       message:
         'Cannot delete a unit that has linked expense records. Archive the unit instead to preserve the financial ledger.',
+    };
+  }
+
+  if ((deps.inspectionsCount ?? 0) > 0) {
+    return {
+      allowed: false,
+      code: 'LINKED_INSPECTIONS',
+      message:
+        'Cannot delete a unit that has unit inspection records. Archive the unit instead to preserve handover evidence.',
+    };
+  }
+
+  if ((deps.maintenanceRequestsCount ?? 0) > 0) {
+    return {
+      allowed: false,
+      code: 'LINKED_MAINTENANCE',
+      message:
+        'Cannot delete a unit that has linked maintenance requests. Archive the unit instead to preserve maintenance history.',
     };
   }
 

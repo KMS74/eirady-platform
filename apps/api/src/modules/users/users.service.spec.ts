@@ -1,19 +1,20 @@
 import { NotFoundException } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
 import {
   LeaseStatus,
   PropertyStatus,
   TransactionStatus,
   UnitAdministrativeStatus,
 } from '@prisma/client';
-import type { PrismaService } from '../../database/prisma.service';
-import type { AuditLogsService } from '../audit-logs/audit-logs.service';
-import type { MailService } from '../mail/mail.service';
+import { PrismaService } from '../../database/prisma.service';
+import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import { MailService } from '../mail/mail.service';
 import { UsersService } from './users.service';
 
 describe('UsersService.getOnboardingStatus', () => {
   const userId = 'owner-1';
 
-  function createService() {
+  async function createService() {
     const prisma = {
       user: { findUnique: jest.fn() },
       property: { count: jest.fn() },
@@ -23,17 +24,21 @@ describe('UsersService.getOnboardingStatus', () => {
       payment: { count: jest.fn() },
     };
 
-    const service = new UsersService(
-      prisma as unknown as PrismaService,
-      {} as AuditLogsService,
-      {} as MailService,
-    );
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        UsersService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: AuditLogsService, useValue: { record: jest.fn() } },
+        { provide: MailService, useValue: { sendPasswordChangedEmail: jest.fn() } },
+      ],
+    }).compile();
 
+    const service = moduleRef.get(UsersService);
     return { service, prisma };
   }
 
   it('excludes archived properties and archived/parent-archived units when computing onboarding status', async () => {
-    const { service, prisma } = createService();
+    const { service, prisma } = await createService();
     prisma.user.findUnique.mockResolvedValue({
       emailVerifiedAt: new Date('2026-12-19T10:00:00Z'),
       businessName: null,
@@ -77,7 +82,7 @@ describe('UsersService.getOnboardingStatus', () => {
   });
 
   it('marks add_property and add_unit as incomplete once active counts drop to zero', async () => {
-    const { service, prisma } = createService();
+    const { service, prisma } = await createService();
     prisma.user.findUnique.mockResolvedValue({
       emailVerifiedAt: new Date('2026-12-19T10:00:00Z'),
       businessName: null,
@@ -105,7 +110,7 @@ describe('UsersService.getOnboardingStatus', () => {
   });
 
   it('throws NotFoundException if user does not exist', async () => {
-    const { service, prisma } = createService();
+    const { service, prisma } = await createService();
     prisma.user.findUnique.mockResolvedValue(null);
     prisma.property.count.mockResolvedValue(0);
     prisma.unit.count.mockResolvedValue(0);

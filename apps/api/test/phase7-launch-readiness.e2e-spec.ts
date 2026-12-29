@@ -14,6 +14,7 @@ import { PrismaService } from '../src/database/prisma.service';
 import { AccountService } from '../src/modules/account/account.service';
 import { BillingService } from '../src/modules/billing/billing.service';
 import { MockMailTransport } from '../src/modules/mail/transports/mock-mail.transport';
+import { cleanDatabase } from './helpers/clean-database';
 
 function extractCookie(
   setCookieHeader: string[] | string | undefined,
@@ -81,30 +82,6 @@ describe('Phase 7 Launch Readiness — Recovery, Lifecycle Emails, Export/Deleti
       await app.close();
     }
   });
-
-  async function cleanDatabase(db: PrismaService): Promise<void> {
-    await db.emailDispatch.deleteMany();
-    await db.passwordResetToken.deleteMany();
-    await db.emailVerificationToken.deleteMany();
-    await db.billingWebhookEvent.deleteMany();
-    await db.billingInvoice.deleteMany();
-    await db.subscription.deleteMany();
-    await db.auditLog.deleteMany();
-    await db.notification.deleteMany();
-    await db.paymentAllocation.deleteMany();
-    await db.payment.deleteMany();
-    await db.depositTransaction.deleteMany();
-    await db.rentSchedule.deleteMany();
-    await db.rentAmendment.deleteMany();
-    await db.expense.deleteMany();
-    await db.lease.deleteMany();
-    await db.attachment.deleteMany();
-    await db.unit.deleteMany();
-    await db.tenant.deleteMany();
-    await db.property.deleteMany();
-    await db.refreshToken.deleteMany();
-    await db.user.deleteMany();
-  }
 
   async function registerAndVerifyUser(email: string, password: string) {
     mockMail.clearOutbox();

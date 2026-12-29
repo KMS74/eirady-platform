@@ -453,16 +453,7 @@ export class MaintenanceService {
       ...(query.status ? { status: query.status } : {}),
     };
 
-    const [
-      rows,
-      total,
-      openCount,
-      inProgressCount,
-      urgentCount,
-      resolvedCount,
-      canceledCount,
-      actualCostAgg,
-    ] = await Promise.all([
+    const [rows, total, summaryBuckets] = await Promise.all([
       this.prisma.maintenanceRequest.findMany({
         where: filteredWhere,
         include: MAINTENANCE_INCLUDE,
@@ -471,32 +462,46 @@ export class MaintenanceService {
         take: limit,
       }),
       this.prisma.maintenanceRequest.count({ where: filteredWhere }),
-      this.prisma.maintenanceRequest.count({
-        where: { ...baseWhere, status: MaintenanceStatus.OPEN },
-      }),
-      this.prisma.maintenanceRequest.count({
-        where: { ...baseWhere, status: MaintenanceStatus.IN_PROGRESS },
-      }),
-      this.prisma.maintenanceRequest.count({
-        where: {
-          ...baseWhere,
-          priority: MaintenancePriority.URGENT,
-          status: {
-            in: [MaintenanceStatus.OPEN, MaintenanceStatus.IN_PROGRESS],
-          },
-        },
-      }),
-      this.prisma.maintenanceRequest.count({
-        where: { ...baseWhere, status: MaintenanceStatus.RESOLVED },
-      }),
-      this.prisma.maintenanceRequest.count({
-        where: { ...baseWhere, status: MaintenanceStatus.CANCELED },
-      }),
-      this.prisma.maintenanceRequest.aggregate({
-        where: { ...baseWhere, status: MaintenanceStatus.RESOLVED },
+      this.prisma.maintenanceRequest.groupBy({
+        by: ['status', 'priority'],
+        where: baseWhere,
+        _count: { _all: true },
         _sum: { actualCost: true },
       }),
     ]);
+
+    let openCount = 0;
+    let inProgressCount = 0;
+    let urgentCount = 0;
+    let resolvedCount = 0;
+    let canceledCount = 0;
+    let totalActualCost = new Decimal(0);
+
+    for (const bucket of summaryBuckets) {
+      const count = bucket._count._all;
+      if (bucket.status === MaintenanceStatus.OPEN) {
+        openCount += count;
+      } else if (bucket.status === MaintenanceStatus.IN_PROGRESS) {
+        inProgressCount += count;
+      } else if (bucket.status === MaintenanceStatus.RESOLVED) {
+        resolvedCount += count;
+        if (bucket._sum.actualCost) {
+          totalActualCost = totalActualCost.plus(
+            bucket._sum.actualCost.toFixed(2),
+          );
+        }
+      } else if (bucket.status === MaintenanceStatus.CANCELED) {
+        canceledCount += count;
+      }
+
+      if (
+        bucket.priority === MaintenancePriority.URGENT &&
+        (bucket.status === MaintenanceStatus.OPEN ||
+          bucket.status === MaintenanceStatus.IN_PROGRESS)
+      ) {
+        urgentCount += count;
+      }
+    }
 
     return {
       data: rows.map((row) => this.toSummaryDto(row)),
@@ -512,9 +517,7 @@ export class MaintenanceService {
         urgentCount,
         resolvedCount,
         canceledCount,
-        totalActualCost: actualCostAgg._sum.actualCost
-          ? toMoneyString(actualCostAgg._sum.actualCost)
-          : '0.00',
+        totalActualCost: totalActualCost.toFixed(2),
         currency: DEFAULT_CURRENCY,
       },
     };

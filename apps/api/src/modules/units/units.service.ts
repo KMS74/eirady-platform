@@ -14,7 +14,10 @@ import type {
   UnitType,
 } from '@pms/shared';
 import { AuditAction, Prisma } from '@prisma/client';
-import { getTodayIsoInTimezone } from '../../common/utils/date.utils';
+import {
+  getTodayIsoInTimezone,
+  parseIsoDateToUtcMidnight,
+} from '../../common/utils/date.utils';
 import { PrismaService } from '../../database/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import { EntitlementsService } from '../billing/entitlements.service';
@@ -176,6 +179,14 @@ export class UnitsService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 50;
     const todayIso = getTodayIsoInTimezone(timezone);
+    const todayDate = parseIsoDateToUtcMidnight(todayIso);
+
+    const activeOccupancyLeaseFilter: Prisma.LeaseWhereInput = {
+      status: 'ACTIVE',
+      startDate: { lte: todayDate },
+      endDate: { gte: todayDate },
+      OR: [{ terminatedAt: null }, { terminatedAt: { gte: todayDate } }],
+    };
 
     const where: Prisma.UnitWhereInput = {
       ownerId,
@@ -183,6 +194,11 @@ export class UnitsService {
       ...(query.administrativeStatus
         ? { administrativeStatus: query.administrativeStatus }
         : {}),
+      ...(query.occupancyStatus === 'OCCUPIED'
+        ? { leases: { some: activeOccupancyLeaseFilter } }
+        : query.occupancyStatus === 'VACANT'
+          ? { leases: { none: activeOccupancyLeaseFilter } }
+          : {}),
       ...(query.search && query.search.trim().length > 0
         ? {
             OR: [
@@ -205,36 +221,31 @@ export class UnitsService {
         : {}),
     };
 
-    const allMatchingUnits = await this.prisma.unit.findMany({
-      where,
-      include: {
-        property: { select: { name: true } },
-        leases: {
-          where: { status: 'ACTIVE' },
-          include: { tenant: { select: { fullName: true } } },
-          orderBy: { startDate: 'desc' },
+    const [total, pageUnits] = await Promise.all([
+      this.prisma.unit.count({ where }),
+      this.prisma.unit.findMany({
+        where,
+        include: {
+          property: { select: { name: true } },
+          leases: {
+            where: { status: 'ACTIVE' },
+            include: { tenant: { select: { fullName: true } } },
+            orderBy: { startDate: 'desc' },
+          },
         },
-      },
-      orderBy: [{ property: { name: 'asc' } }, { unitNumber: 'asc' }],
-    });
-
-    const mapped = allMatchingUnits.map((u) => this.mapUnitToDto(u, todayIso));
-    const filtered = query.occupancyStatus
-      ? mapped.filter((u) => u.occupancyStatus === query.occupancyStatus)
-      : mapped;
-
-    const total = filtered.length;
-    const totalPages = Math.max(1, Math.ceil(total / limit));
-    const startIndex = (page - 1) * limit;
-    const paginated = filtered.slice(startIndex, startIndex + limit);
+        orderBy: [{ property: { name: 'asc' } }, { unitNumber: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
 
     return {
-      data: paginated,
+      data: pageUnits.map((u) => this.mapUnitToDto(u, todayIso)),
       meta: {
         page,
         limit,
         total,
-        totalPages,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
       },
     };
   }
@@ -476,53 +487,48 @@ export class UnitsService {
         );
       }
 
-      const results: UnitWithRelations[] = [];
+      // Batch insert all duplicated units + audit logs in 2 SQL statements (H4)
+      const inserted = await tx.unit.createManyAndReturn({
+        data: normalized.map((item) => ({
+          ownerId,
+          propertyId: targetPropertyId,
+          unitNumber: item.unitNumber,
+          floor: item.floor,
+          unitType: sourceUnit.unitType,
+          areaSqm: sourceUnit.areaSqm,
+          notes: sourceUnit.notes,
+          administrativeStatus: sourceUnit.administrativeStatus,
+        })),
+        include: {
+          property: { select: { name: true } },
+        },
+      });
 
-      for (const item of normalized) {
-        const unit = await tx.unit.create({
-          data: {
-            ownerId,
-            propertyId: targetPropertyId,
-            unitNumber: item.unitNumber,
-            floor: item.floor,
-            unitType: sourceUnit.unitType,
-            areaSqm: sourceUnit.areaSqm,
-            notes: sourceUnit.notes,
-            administrativeStatus: sourceUnit.administrativeStatus,
+      await tx.auditLog.createMany({
+        data: inserted.map((unit) => ({
+          ownerId,
+          actorUserId: ownerId,
+          entityType: 'UNIT',
+          entityId: unit.id,
+          action: AuditAction.CREATE,
+          reason: `Duplicated from unit "${sourceUnit.unitNumber}"`,
+          afterSnapshot: {
+            propertyId: unit.propertyId,
+            unitNumber: unit.unitNumber,
+            floor: unit.floor,
+            unitType: unit.unitType,
+            administrativeStatus: unit.administrativeStatus,
+            duplicatedFromUnitId: sourceUnit.id,
           },
-          include: {
-            property: { select: { name: true } },
-            leases: {
-              include: { tenant: { select: { fullName: true } } },
-              orderBy: { startDate: 'desc' },
-            },
-          },
-        });
+        })),
+      });
 
-        await this.auditLogs.record(
-          {
-            ownerId,
-            actorUserId: ownerId,
-            entityType: 'UNIT',
-            entityId: unit.id,
-            action: AuditAction.CREATE,
-            reason: `Duplicated from unit "${sourceUnit.unitNumber}"`,
-            afterSnapshot: {
-              propertyId: unit.propertyId,
-              unitNumber: unit.unitNumber,
-              floor: unit.floor,
-              unitType: unit.unitType,
-              administrativeStatus: unit.administrativeStatus,
-              duplicatedFromUnitId: sourceUnit.id,
-            },
-          },
-          tx,
-        );
-
-        results.push(unit);
-      }
-
-      return results;
+      return inserted.map(
+        (unit): UnitWithRelations => ({
+          ...unit,
+          leases: [],
+        }),
+      );
     });
 
     const todayIso = getTodayIsoInTimezone(timezone);
@@ -552,6 +558,8 @@ export class UnitsService {
         historicalLeasesCount,
         rentSchedulesCount,
         expensesCount,
+        inspectionsCount,
+        maintenanceRequestsCount,
       ] = await Promise.all([
         tx.lease.count({ where: { ownerId, unitId, status: 'ACTIVE' } }),
         tx.lease.count({ where: { ownerId, unitId, status: 'DRAFT' } }),
@@ -564,6 +572,8 @@ export class UnitsService {
         }),
         tx.rentSchedule.count({ where: { ownerId, unitId } }),
         tx.expense.count({ where: { ownerId, unitId } }),
+        tx.unitInspection.count({ where: { ownerId, unitId } }),
+        tx.maintenanceRequest.count({ where: { ownerId, unitId } }),
       ]);
 
       const eligibility = evaluateUnitDeletionEligibility({
@@ -572,6 +582,8 @@ export class UnitsService {
         historicalLeasesCount,
         rentSchedulesCount,
         expensesCount,
+        inspectionsCount,
+        maintenanceRequestsCount,
       });
 
       if (!eligibility.allowed) {

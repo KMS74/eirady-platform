@@ -1,5 +1,7 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
+import type { EnvConfig } from '../../../config/env.config';
 import type {
   MailTransport,
   SendMailInput,
@@ -22,6 +24,11 @@ export class MockMailTransport implements MailTransport {
   private readonly logger = new Logger(MockMailTransport.name);
   private readonly outbox: SentMockMail[] = [];
 
+  constructor(
+    @Optional()
+    private readonly configService?: ConfigService<EnvConfig, true>,
+  ) {}
+
   async sendMail(input: SendMailInput): Promise<SendMailResult> {
     const messageId = `mock-${randomUUID()}@eirady.local`;
     const entry: SentMockMail = {
@@ -35,7 +42,8 @@ export class MockMailTransport implements MailTransport {
     };
     this.outbox.push(entry);
 
-    if (process.env.NODE_ENV !== 'test') {
+    const nodeEnv = this.configService?.get('NODE_ENV', { infer: true });
+    if (nodeEnv !== 'test') {
       this.logger.log(
         `[MockMail] Captured email to=${entry.to} subject="${entry.subject}" messageId=${messageId}`,
       );

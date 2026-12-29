@@ -81,6 +81,14 @@ export class AttachmentsService {
     };
   }
 
+  /**
+   * Signs an already-loaded Attachment entity without executing a redundant DB lookup (M3).
+   */
+  async toSignedDto(attachment: Attachment): Promise<AttachmentDto> {
+    const downloadUrl = await this.createSignedDownloadUrl(attachment);
+    return this.toDto(attachment, downloadUrl);
+  }
+
   async upload(
     ownerId: string,
     entityType: AttachmentEntityType,

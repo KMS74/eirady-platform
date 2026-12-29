@@ -391,17 +391,9 @@ export class ExpensesService {
     }
 
     const baseDto = this.mapExpenseToDto(expense);
-    let attachmentDto = null;
-    if (expense.attachment) {
-      const signed = await this.attachmentsService.getDownloadUrl(
-        ownerId,
-        expense.attachment.id,
-      );
-      attachmentDto = this.attachmentsService.toDto(
-        expense.attachment,
-        signed.downloadUrl,
-      );
-    }
+    const attachmentDto = expense.attachment
+      ? await this.attachmentsService.toSignedDto(expense.attachment)
+      : null;
 
     return {
       ...baseDto,

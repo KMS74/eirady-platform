@@ -33,6 +33,7 @@ import {
   DecideTrialExtensionDto,
 } from './dto/trial-extension.dto';
 import { EntitlementsService } from './entitlements.service';
+import { TrialExtensionsService } from './trial-extensions.service';
 
 @ApiTags('Billing & Subscriptions')
 @Controller('billing')
@@ -40,6 +41,7 @@ export class BillingController {
   constructor(
     private readonly billingService: BillingService,
     private readonly entitlementsService: EntitlementsService,
+    private readonly trialExtensionsService: TrialExtensionsService,
   ) {}
 
   @Public()
@@ -187,7 +189,7 @@ export class BillingController {
   async getLatestTrialExtensionRequest(
     @CurrentUser() user: AuthenticatedUser,
   ): Promise<TrialExtensionRequestDto | null> {
-    return this.billingService.getLatestTrialExtensionRequest(user.userId);
+    return this.trialExtensionsService.getLatest(user.userId);
   }
 
   @Throttle({ default: { ttl: 60000, limit: 5 } })
@@ -199,7 +201,7 @@ export class BillingController {
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: CreateTrialExtensionRequestDto,
   ): Promise<TrialExtensionRequestDto> {
-    return this.billingService.requestTrialExtension(user.userId, dto);
+    return this.trialExtensionsService.requestExtension(user.userId, dto);
   }
 
   @Public()
@@ -211,7 +213,7 @@ export class BillingController {
   async getTrialExtensionReview(
     @Query('token') token: string,
   ): Promise<TrialExtensionReviewSummaryDto> {
-    return this.billingService.getTrialExtensionReview(token);
+    return this.trialExtensionsService.getReview(token);
   }
 
   @Public()
@@ -224,6 +226,6 @@ export class BillingController {
   async decideTrialExtension(
     @Body() dto: DecideTrialExtensionDto,
   ): Promise<TrialExtensionReviewSummaryDto> {
-    return this.billingService.decideTrialExtension(dto);
+    return this.trialExtensionsService.decide(dto);
   }
 }

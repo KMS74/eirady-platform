@@ -27,6 +27,10 @@ export function escapeCsvCell(value: unknown): string {
   return str;
 }
 
+export function formatCsvRow(row: ReadonlyArray<unknown>): string {
+  return `${row.map((cell) => escapeCsvCell(cell)).join(',')}\r\n`;
+}
+
 export function serializeToCsv(
   headers: readonly string[],
   rows: ReadonlyArray<ReadonlyArray<unknown>>,

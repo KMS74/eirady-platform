@@ -6,6 +6,7 @@ import { AppModule } from '../src/app.module';
 import { configureNestApp } from '../src/app.setup';
 import { PrismaService } from '../src/database/prisma.service';
 import { MockMailTransport } from '../src/modules/mail/transports/mock-mail.transport';
+import { cleanDatabase } from './helpers/clean-database';
 
 // Minimal valid 1x1 PNG buffer (magic bytes: 89 50 4E 47 0D 0A 1A 0A)
 const VALID_PNG_BUFFER = Buffer.from(
@@ -41,33 +42,6 @@ describe('Phase 8 Unit Inspections — Move-In/Out, Photos, Finalize Lock, Compa
   let app: INestApplication<App>;
   let prisma: PrismaService;
   let mockMail: MockMailTransport;
-
-  async function cleanDatabase(db: PrismaService): Promise<void> {
-    await db.auditLog.deleteMany();
-    await db.notification.deleteMany();
-    await db.maintenanceRequest.deleteMany();
-    await db.paymentAllocation.deleteMany();
-    await db.payment.deleteMany();
-    await db.depositTransaction.deleteMany();
-    await db.inspectionAddendum.deleteMany();
-    await db.inspectionItem.deleteMany();
-    await db.unitInspection.deleteMany();
-    await db.rentSchedule.deleteMany();
-    await db.rentAmendment.deleteMany();
-    await db.expense.deleteMany();
-    await db.lease.deleteMany();
-    await db.attachment.deleteMany();
-    await db.unit.deleteMany();
-    await db.property.deleteMany();
-    await db.tenant.deleteMany();
-    await db.billingInvoice.deleteMany();
-    await db.subscription.deleteMany();
-    await db.emailVerificationToken.deleteMany();
-    await db.passwordResetToken.deleteMany();
-    await db.refreshToken.deleteMany();
-    await db.emailDispatch.deleteMany();
-    await db.user.deleteMany();
-  }
 
   async function registerAndLogin(email: string, fullName: string) {
     mockMail.clearOutbox();

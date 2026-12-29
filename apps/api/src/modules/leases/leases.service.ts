@@ -37,12 +37,15 @@ import { PrismaService } from '../../database/prisma.service';
 import { AttachmentsService } from '../attachments/attachments.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import { EntitlementsService } from '../billing/entitlements.service';
-import { buildMonthlyScheduleSpecs } from '../rent-schedules/domain/rent-schedule-engine';
+import {
+  buildMonthlyScheduleSpecs,
+} from '../rent-schedules/domain/rent-schedule-engine';
 import {
   RentSchedulesService,
   type ScheduleRecordWithRelations,
 } from '../rent-schedules/rent-schedules.service';
 import { calculateDepositSummary } from './domain/deposit-calculator';
+import { LeaseDepositsService } from './lease-deposits.service';
 import {
   classifyLeaseUpdate,
   evaluateLeaseDeletion,
@@ -115,6 +118,7 @@ export class LeasesService {
     private readonly attachmentsService: AttachmentsService,
     private readonly auditLogs: AuditLogsService,
     private readonly entitlementsService: EntitlementsService,
+    private readonly leaseDepositsService: LeaseDepositsService,
   ) {}
 
   private mapLeaseToDto(
@@ -574,17 +578,9 @@ export class LeasesService {
     const todayIso = getTodayIsoInTimezone(timezone);
     const baseDto = this.mapLeaseToDto(lease, todayIso);
 
-    let contractAttachmentDto = null;
-    if (lease.contractAttachment) {
-      const signed = await this.attachmentsService.getDownloadUrl(
-        ownerId,
-        lease.contractAttachment.id,
-      );
-      contractAttachmentDto = this.attachmentsService.toDto(
-        lease.contractAttachment,
-        signed.downloadUrl,
-      );
-    }
+    const contractAttachmentDto = lease.contractAttachment
+      ? await this.attachmentsService.toSignedDto(lease.contractAttachment)
+      : null;
 
     const rentSchedulesDto = lease.rentSchedules.map((sched) =>
       this.rentSchedulesService.mapScheduleToDto(
@@ -1673,76 +1669,12 @@ export class LeasesService {
       sourceInspectionId?: string | null;
     },
   ): Promise<{ id: string }> {
-    await this.lockLeaseRowOrThrow(tx, ownerId, leaseId);
-
-    const lease = await tx.lease.findFirst({
-      where: { id: leaseId, ownerId },
-      include: { depositTransactions: true },
-    });
-    if (!lease) {
-      throw new NotFoundException('Lease not found');
-    }
-
-    const currentSummary = calculateDepositSummary(
-      lease.securityDeposit,
-      lease.depositTransactions,
-    );
-    const amountDecimal = new Decimal(params.amount);
-    const held = new Decimal(currentSummary.heldBalance);
-    if (amountDecimal.gt(held)) {
-      throw new ConflictException(
-        `Deposit deduction (${amountDecimal.toFixed(2)}) cannot exceed currently held deposit balance (${held.toFixed(2)})`,
-      );
-    }
-
-    const txDate = parseIsoDateToUtcMidnight(params.transactionDate);
-    const created = await tx.depositTransaction.create({
-      data: {
-        ownerId,
-        leaseId: lease.id,
-        tenantId: lease.tenantId,
-        type: 'DEDUCTION',
-        amount: new Prisma.Decimal(params.amount),
-        currency: lease.currency,
-        transactionDate: txDate,
-        paymentMethod: null,
-        referenceNumber: null,
-        reason: params.reason.trim() || null,
-        attachmentId: null,
-        sourceInspectionId: params.sourceInspectionId ?? null,
-        status: 'POSTED',
-      },
-      select: {
-        id: true,
-        type: true,
-        amount: true,
-        reason: true,
-        sourceInspectionId: true,
-      },
-    });
-
-    await this.auditLogs.record(
-      {
-        ownerId,
-        actorUserId: ownerId,
-        entityType: 'DEPOSIT_TRANSACTION',
-        entityId: created.id,
-        action: AuditAction.CREATE,
-        afterSnapshot: {
-          leaseId: lease.id,
-          type: created.type,
-          amount: created.amount.toFixed(2),
-          transactionDate: params.transactionDate,
-          ...(created.sourceInspectionId
-            ? { sourceInspectionId: created.sourceInspectionId }
-            : {}),
-        },
-        reason: created.reason,
-      },
+    return this.leaseDepositsService.recordDeductionInTransaction(
       tx,
+      ownerId,
+      leaseId,
+      params,
     );
-
-    return { id: created.id };
   }
 
   async recordDepositTransaction(
@@ -1751,117 +1683,7 @@ export class LeasesService {
     leaseId: string,
     dto: CreateDepositTransactionDto,
   ): Promise<LeaseDetailDto> {
-    if (dto.attachmentId) {
-      await this.attachmentsService.assertOwnedAttachment(
-        ownerId,
-        dto.attachmentId,
-      );
-    }
-
-    if (dto.sourceInspectionId && dto.type !== 'DEDUCTION') {
-      throw new BadRequestException(
-        'sourceInspectionId can only be linked to a security deposit DEDUCTION',
-      );
-    }
-
-    const txDate = parseIsoDateToUtcMidnight(dto.transactionDate);
-
-    await this.prisma.$transaction(async (tx) => {
-      await this.lockLeaseRowOrThrow(tx, ownerId, leaseId);
-
-      const lease = await tx.lease.findFirst({
-        where: { id: leaseId, ownerId },
-        include: { depositTransactions: true },
-      });
-      if (!lease) {
-        throw new NotFoundException('Lease not found');
-      }
-
-      if (dto.sourceInspectionId) {
-        const inspection = await tx.unitInspection.findFirst({
-          where: {
-            id: dto.sourceInspectionId,
-            ownerId,
-            leaseId: lease.id,
-          },
-          select: { id: true, type: true, status: true },
-        });
-        if (!inspection) {
-          throw new NotFoundException(
-            'Source inspection not found for this lease',
-          );
-        }
-        if (
-          inspection.type !== 'MOVE_OUT' ||
-          inspection.status !== 'FINALIZED'
-        ) {
-          throw new ConflictException(
-            'Security deposit deductions can only be linked to a FINALIZED MOVE_OUT inspection',
-          );
-        }
-      }
-
-      const currentSummary = calculateDepositSummary(
-        lease.securityDeposit,
-        lease.depositTransactions,
-      );
-      const amountDecimal = new Decimal(dto.amount);
-
-      if (dto.type === 'DEDUCTION' || dto.type === 'REFUND') {
-        const held = new Decimal(currentSummary.heldBalance);
-        if (amountDecimal.gt(held)) {
-          throw new ConflictException(
-            `Deposit ${dto.type.toLowerCase()} (${amountDecimal.toFixed(2)}) cannot exceed currently held deposit balance (${held.toFixed(2)})`,
-          );
-        }
-      }
-
-      const created = await tx.depositTransaction.create({
-        data: {
-          ownerId,
-          leaseId: lease.id,
-          tenantId: lease.tenantId,
-          type: dto.type,
-          amount: new Prisma.Decimal(dto.amount),
-          currency: lease.currency,
-          transactionDate: txDate,
-          paymentMethod: dto.paymentMethod ?? null,
-          referenceNumber:
-            dto.referenceNumber && dto.referenceNumber.trim().length > 0
-              ? dto.referenceNumber.trim()
-              : null,
-          reason:
-            dto.reason && dto.reason.trim().length > 0
-              ? dto.reason.trim()
-              : null,
-          attachmentId: dto.attachmentId ?? null,
-          sourceInspectionId: dto.sourceInspectionId ?? null,
-          status: 'POSTED',
-        },
-      });
-
-      await this.auditLogs.record(
-        {
-          ownerId,
-          actorUserId: ownerId,
-          entityType: 'DEPOSIT_TRANSACTION',
-          entityId: created.id,
-          action: AuditAction.CREATE,
-          afterSnapshot: {
-            leaseId: lease.id,
-            type: created.type,
-            amount: created.amount.toFixed(2),
-            transactionDate: dto.transactionDate,
-            ...(created.sourceInspectionId
-              ? { sourceInspectionId: created.sourceInspectionId }
-              : {}),
-          },
-          reason: created.reason,
-        },
-        tx,
-      );
-    });
-
+    await this.leaseDepositsService.recordTransaction(ownerId, leaseId, dto);
     return this.findOne(ownerId, timezone, leaseId);
   }
 
@@ -1872,80 +1694,12 @@ export class LeasesService {
     depositId: string,
     dto: ReverseDepositTransactionDto,
   ): Promise<LeaseDetailDto> {
-    await this.prisma.$transaction(async (tx) => {
-      await this.lockLeaseRowOrThrow(tx, ownerId, leaseId);
-
-      const lease = await tx.lease.findFirst({
-        where: { id: leaseId, ownerId },
-        include: { depositTransactions: true },
-      });
-      if (!lease) {
-        throw new NotFoundException('Lease not found');
-      }
-
-      const target = lease.depositTransactions.find((d) => d.id === depositId);
-      if (!target) {
-        throw new NotFoundException('Deposit transaction not found');
-      }
-      if (target.status === 'REVERSED') {
-        throw new ConflictException('Deposit transaction is already reversed');
-      }
-
-      // Ensure reversing a COLLECTION does not leave held deposit balance negative
-      if (target.type === 'COLLECTION') {
-        const remainingEntries = lease.depositTransactions.filter(
-          (d) => d.id !== depositId && d.status === 'POSTED',
-        );
-        let remainingCollected = ZERO_DECIMAL;
-        let remainingOutflows = ZERO_DECIMAL;
-        for (const item of remainingEntries) {
-          if (item.type === 'COLLECTION') {
-            remainingCollected = remainingCollected.plus(
-              item.amount.toFixed(2),
-            );
-          } else {
-            remainingOutflows = remainingOutflows.plus(item.amount.toFixed(2));
-          }
-        }
-        if (remainingCollected.lt(remainingOutflows)) {
-          throw new ConflictException(
-            'Cannot reverse deposit collection while deductions or refunds depend on it',
-          );
-        }
-      }
-
-      await tx.depositTransaction.update({
-        where: { id: depositId },
-        data: {
-          status: 'REVERSED',
-          reversedAt: new Date(),
-          reversedByUserId: ownerId,
-          reversalReason: dto.reason.trim(),
-        },
-      });
-
-      await this.auditLogs.record(
-        {
-          ownerId,
-          actorUserId: ownerId,
-          entityType: 'DEPOSIT_TRANSACTION',
-          entityId: depositId,
-          action: AuditAction.REVERSE,
-          beforeSnapshot: {
-            status: 'POSTED',
-            type: target.type,
-            amount: target.amount.toFixed(2),
-          },
-          afterSnapshot: {
-            status: 'REVERSED',
-            reversalReason: dto.reason.trim(),
-          },
-          reason: dto.reason.trim(),
-        },
-        tx,
-      );
-    });
-
+    await this.leaseDepositsService.reverseTransaction(
+      ownerId,
+      leaseId,
+      depositId,
+      dto,
+    );
     return this.findOne(ownerId, timezone, leaseId);
   }
 

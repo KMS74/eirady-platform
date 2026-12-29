@@ -945,12 +945,18 @@ export class InspectionsService {
         });
       }
 
-      // Upsert items in place to preserve existing item IDs and their photo links
+      // Batch new checklist items via createMany and update existing items in bounded chunks (H4)
+      const itemsToCreate: Prisma.InspectionItemCreateManyInput[] = [];
+      const itemsToUpdate: Array<{
+        id: string;
+        data: Prisma.InspectionItemUpdateInput;
+      }> = [];
+
       for (const item of normalizedItems) {
         const match = existingByKey.get(item.areaKey);
         if (match) {
-          await tx.inspectionItem.update({
-            where: { id: match.id },
+          itemsToUpdate.push({
+            id: match.id,
             data: {
               label: item.label,
               condition: item.condition,
@@ -962,21 +968,36 @@ export class InspectionsService {
             },
           });
         } else {
-          await tx.inspectionItem.create({
-            data: {
-              ownerId,
-              inspectionId: existing.id,
-              areaKey: item.areaKey,
-              label: item.label,
-              condition: item.condition,
-              notes: item.notes,
-              quantity: item.quantity,
-              room: item.room,
-              estimatedRepairCost: item.estimatedRepairCost,
-              sortOrder: item.sortOrder,
-            },
+          itemsToCreate.push({
+            ownerId,
+            inspectionId: existing.id,
+            areaKey: item.areaKey,
+            label: item.label,
+            condition: item.condition,
+            notes: item.notes,
+            quantity: item.quantity,
+            room: item.room,
+            estimatedRepairCost: item.estimatedRepairCost,
+            sortOrder: item.sortOrder,
           });
         }
+      }
+
+      if (itemsToCreate.length > 0) {
+        await tx.inspectionItem.createMany({ data: itemsToCreate });
+      }
+
+      const UPDATE_CHUNK_SIZE = 10;
+      for (let i = 0; i < itemsToUpdate.length; i += UPDATE_CHUNK_SIZE) {
+        const chunk = itemsToUpdate.slice(i, i + UPDATE_CHUNK_SIZE);
+        await Promise.all(
+          chunk.map((entry) =>
+            tx.inspectionItem.update({
+              where: { id: entry.id },
+              data: entry.data,
+            }),
+          ),
+        );
       }
 
       await this.auditLogs.record(

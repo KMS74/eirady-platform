@@ -22,15 +22,18 @@ const createArchive = require('archiver') as (
   options?: { zlib?: { level?: number } },
 ) => Archiver;
 import { createHash } from 'crypto';
+import { PassThrough } from 'node:stream';
 import type { Response } from 'express';
 import { PrismaService } from '../../database/prisma.service';
 import { AttachmentsService } from '../attachments/attachments.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import { MailService } from '../mail/mail.service';
-import { serializeToCsv } from './csv-serializer';
+import { formatCsvRow } from './csv-serializer';
 import type { RequestAccountDeletionDto } from './dto/request-deletion.dto';
 
 export const ACCOUNT_DELETION_GRACE_DAYS = 14;
+const EXPORT_CURSOR_BATCH_SIZE = 500;
+const EXPORT_SIGN_CONCURRENCY = 10;
 const ALLOWED_CONFIRMATIONS = new Set(['DELETE', 'حذف']);
 
 export interface AccountActionMeta {
@@ -49,112 +52,50 @@ export class AccountService {
     private readonly mailService: MailService,
   ) {}
 
-  async streamFullExportZip(ownerId: string, res: Response): Promise<void> {
-    const [
-      properties,
-      units,
-      tenants,
-      leases,
-      rentSchedules,
-      payments,
-      paymentAllocations,
-      depositTransactions,
-      expenses,
-      unitInspections,
-      inspectionItems,
-      inspectionAddendums,
-      maintenanceRequests,
-      billingInvoices,
-      attachments,
-    ] = await Promise.all([
-      this.prisma.property.findMany({
-        where: { ownerId },
-        orderBy: { createdAt: 'asc' },
-      }),
-      this.prisma.unit.findMany({
-        where: { ownerId },
-        orderBy: { createdAt: 'asc' },
-      }),
-      this.prisma.tenant.findMany({
-        where: { ownerId },
-        orderBy: { createdAt: 'asc' },
-      }),
-      this.prisma.lease.findMany({
-        where: { ownerId },
-        orderBy: { createdAt: 'asc' },
-      }),
-      this.prisma.rentSchedule.findMany({
-        where: { ownerId },
-        orderBy: { dueDate: 'asc' },
-      }),
-      this.prisma.payment.findMany({
-        where: { ownerId },
-        orderBy: { paymentDate: 'asc' },
-      }),
-      this.prisma.paymentAllocation.findMany({
-        where: { ownerId },
-        orderBy: { createdAt: 'asc' },
-      }),
-      this.prisma.depositTransaction.findMany({
-        where: { ownerId },
-        orderBy: { transactionDate: 'asc' },
-      }),
-      this.prisma.expense.findMany({
-        where: { ownerId },
-        orderBy: { expenseDate: 'asc' },
-      }),
-      this.prisma.unitInspection.findMany({
-        where: { ownerId },
-        orderBy: { inspectedAt: 'asc' },
-      }),
-      this.prisma.inspectionItem.findMany({
-        where: { ownerId },
-        orderBy: [{ inspectionId: 'asc' }, { sortOrder: 'asc' }],
-      }),
-      this.prisma.inspectionAddendum.findMany({
-        where: { ownerId },
-        orderBy: [{ inspectionId: 'asc' }, { createdAt: 'asc' }],
-      }),
-      this.prisma.maintenanceRequest.findMany({
-        where: { ownerId },
-        orderBy: { reportedAt: 'asc' },
-      }),
-      this.prisma.billingInvoice.findMany({
-        where: { ownerId },
-        orderBy: { createdAt: 'asc' },
-      }),
-      this.prisma.attachment.findMany({
-        where: { ownerId },
-        orderBy: { createdAt: 'asc' },
-      }),
-    ]);
+  private async appendCursorStreamedCsv<TRow extends { id: string }>(
+    archive: Archiver,
+    filename: string,
+    headers: readonly string[],
+    fetchBatch: (cursorId?: string) => Promise<TRow[]>,
+    mapBatchToRows: (
+      batch: TRow[],
+    ) => Promise<ReadonlyArray<ReadonlyArray<unknown>>> | ReadonlyArray<ReadonlyArray<unknown>>,
+  ): Promise<void> {
+    const stream = new PassThrough();
+    archive.append(stream, { name: filename });
 
-    const attachmentRows = await Promise.all(
-      attachments.map(async (att) => {
-        let signedUrl = '';
-        try {
-          signedUrl = await this.attachmentsService.getPresignedUrlForKey(
-            att.storageKey,
-            att.originalName,
-            att.mimeType,
-            86400,
-            att.storageBucket,
-          );
-        } catch {
-          signedUrl = '';
+    try {
+      // UTF-8 BOM so Microsoft Excel renders Arabic text cleanly
+      stream.write(`\uFEFF${formatCsvRow(headers)}`);
+
+      let cursorId: string | undefined;
+      while (true) {
+        const batch = await fetchBatch(cursorId);
+        if (batch.length === 0) {
+          break;
         }
-        return [
-          att.id,
-          att.entityType,
-          att.originalName,
-          att.mimeType,
-          att.sizeBytes,
-          att.createdAt,
-          signedUrl,
-        ];
-      }),
-    );
 
+        const rows = await mapBatchToRows(batch);
+        for (const row of rows) {
+          if (!stream.write(formatCsvRow(row))) {
+            await new Promise<void>((resolve) => stream.once('drain', resolve));
+          }
+        }
+
+        if (batch.length < EXPORT_CURSOR_BATCH_SIZE) {
+          break;
+        }
+        cursorId = batch[batch.length - 1]?.id;
+      }
+
+      stream.end();
+    } catch (err) {
+      stream.destroy(err instanceof Error ? err : new Error(String(err)));
+      throw err;
+    }
+  }
+
+  async streamFullExportZip(ownerId: string, res: Response): Promise<void> {
     const dateStamp = new Date().toISOString().slice(0, 10);
     res.setHeader('Content-Type', 'application/zip');
     res.setHeader(
@@ -163,27 +104,36 @@ export class AccountService {
     );
 
     const archive = createArchive('zip', { zlib: { level: 6 } });
-    archive.on('error', (err: Error) => {
-      this.logger.error(`Account export ZIP stream error: ${err.message}`);
-      if (!res.headersSent) {
-        res.status(500).end();
-      } else {
-        res.end();
-      }
-    });
-
     const finished = new Promise<void>((resolve, reject) => {
       res.on('close', () => resolve());
       res.on('finish', () => resolve());
-      archive.on('error', reject);
+      archive.on('error', (err: Error) => {
+        this.logger.error(`Account export ZIP stream error: ${err.message}`);
+        if (!res.headersSent) {
+          res.status(500).end();
+        } else {
+          res.end();
+        }
+        reject(err);
+      });
     });
 
     archive.pipe(res);
 
-    archive.append(
-      serializeToCsv(
-        ['id', 'name', 'propertyType', 'address', 'city', 'district', 'status', 'createdAt'],
-        properties.map((p) => [
+    // Stream each table sequentially in cursor-paginated batches (1 DB connection, flat heap) (H1)
+    await this.appendCursorStreamedCsv(
+      archive,
+      'properties.csv',
+      ['id', 'name', 'propertyType', 'address', 'city', 'district', 'status', 'createdAt'],
+      (cursorId) =>
+        this.prisma.property.findMany({
+          where: { ownerId },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          take: EXPORT_CURSOR_BATCH_SIZE,
+          ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+        }),
+      (batch) =>
+        batch.map((p) => [
           p.id,
           p.name,
           p.propertyType,
@@ -193,14 +143,21 @@ export class AccountService {
           p.status,
           p.createdAt,
         ]),
-      ),
-      { name: 'properties.csv' },
     );
 
-    archive.append(
-      serializeToCsv(
-        ['id', 'propertyId', 'unitNumber', 'unitType', 'floor', 'areaSqm', 'administrativeStatus', 'notes', 'createdAt'],
-        units.map((u) => [
+    await this.appendCursorStreamedCsv(
+      archive,
+      'units.csv',
+      ['id', 'propertyId', 'unitNumber', 'unitType', 'floor', 'areaSqm', 'administrativeStatus', 'notes', 'createdAt'],
+      (cursorId) =>
+        this.prisma.unit.findMany({
+          where: { ownerId },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          take: EXPORT_CURSOR_BATCH_SIZE,
+          ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+        }),
+      (batch) =>
+        batch.map((u) => [
           u.id,
           u.propertyId,
           u.unitNumber,
@@ -211,14 +168,21 @@ export class AccountService {
           u.notes,
           u.createdAt,
         ]),
-      ),
-      { name: 'units.csv' },
     );
 
-    archive.append(
-      serializeToCsv(
-        ['id', 'fullName', 'phone', 'email', 'notes', 'createdAt'],
-        tenants.map((t) => [
+    await this.appendCursorStreamedCsv(
+      archive,
+      'tenants.csv',
+      ['id', 'fullName', 'phone', 'email', 'notes', 'createdAt'],
+      (cursorId) =>
+        this.prisma.tenant.findMany({
+          where: { ownerId },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          take: EXPORT_CURSOR_BATCH_SIZE,
+          ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+        }),
+      (batch) =>
+        batch.map((t) => [
           t.id,
           t.fullName,
           t.phone,
@@ -226,14 +190,21 @@ export class AccountService {
           t.notes,
           t.createdAt,
         ]),
-      ),
-      { name: 'tenants.csv' },
     );
 
-    archive.append(
-      serializeToCsv(
-        ['id', 'propertyId', 'unitId', 'tenantId', 'status', 'startDate', 'endDate', 'monthlyRent', 'securityDeposit', 'currency', 'createdAt'],
-        leases.map((l) => [
+    await this.appendCursorStreamedCsv(
+      archive,
+      'leases.csv',
+      ['id', 'propertyId', 'unitId', 'tenantId', 'status', 'startDate', 'endDate', 'monthlyRent', 'securityDeposit', 'currency', 'createdAt'],
+      (cursorId) =>
+        this.prisma.lease.findMany({
+          where: { ownerId },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          take: EXPORT_CURSOR_BATCH_SIZE,
+          ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+        }),
+      (batch) =>
+        batch.map((l) => [
           l.id,
           l.propertyId,
           l.unitId,
@@ -246,14 +217,21 @@ export class AccountService {
           l.currency,
           l.createdAt,
         ]),
-      ),
-      { name: 'leases.csv' },
     );
 
-    archive.append(
-      serializeToCsv(
-        ['id', 'leaseId', 'periodStart', 'periodEnd', 'dueDate', 'amountDue', 'currency', 'isVoided', 'voidReason', 'createdAt'],
-        rentSchedules.map((rs) => [
+    await this.appendCursorStreamedCsv(
+      archive,
+      'rent-schedules.csv',
+      ['id', 'leaseId', 'periodStart', 'periodEnd', 'dueDate', 'amountDue', 'currency', 'isVoided', 'voidReason', 'createdAt'],
+      (cursorId) =>
+        this.prisma.rentSchedule.findMany({
+          where: { ownerId },
+          orderBy: [{ dueDate: 'asc' }, { id: 'asc' }],
+          take: EXPORT_CURSOR_BATCH_SIZE,
+          ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+        }),
+      (batch) =>
+        batch.map((rs) => [
           rs.id,
           rs.leaseId,
           rs.periodStart,
@@ -265,14 +243,21 @@ export class AccountService {
           rs.voidReason,
           rs.createdAt,
         ]),
-      ),
-      { name: 'rent-schedules.csv' },
     );
 
-    archive.append(
-      serializeToCsv(
-        ['id', 'leaseId', 'paymentDate', 'amount', 'currency', 'paymentMethod', 'referenceNumber', 'status', 'notes', 'createdAt'],
-        payments.map((p) => [
+    await this.appendCursorStreamedCsv(
+      archive,
+      'payments.csv',
+      ['id', 'leaseId', 'paymentDate', 'amount', 'currency', 'paymentMethod', 'referenceNumber', 'status', 'notes', 'createdAt'],
+      (cursorId) =>
+        this.prisma.payment.findMany({
+          where: { ownerId },
+          orderBy: [{ paymentDate: 'asc' }, { id: 'asc' }],
+          take: EXPORT_CURSOR_BATCH_SIZE,
+          ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+        }),
+      (batch) =>
+        batch.map((p) => [
           p.id,
           p.leaseId,
           p.paymentDate,
@@ -284,14 +269,21 @@ export class AccountService {
           p.notes,
           p.createdAt,
         ]),
-      ),
-      { name: 'payments.csv' },
     );
 
-    archive.append(
-      serializeToCsv(
-        ['id', 'paymentId', 'rentScheduleId', 'amount', 'isReversed', 'createdAt'],
-        paymentAllocations.map((pa) => [
+    await this.appendCursorStreamedCsv(
+      archive,
+      'payment-allocations.csv',
+      ['id', 'paymentId', 'rentScheduleId', 'amount', 'isReversed', 'createdAt'],
+      (cursorId) =>
+        this.prisma.paymentAllocation.findMany({
+          where: { ownerId },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          take: EXPORT_CURSOR_BATCH_SIZE,
+          ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+        }),
+      (batch) =>
+        batch.map((pa) => [
           pa.id,
           pa.paymentId,
           pa.rentScheduleId,
@@ -299,14 +291,21 @@ export class AccountService {
           pa.isReversed,
           pa.createdAt,
         ]),
-      ),
-      { name: 'payment-allocations.csv' },
     );
 
-    archive.append(
-      serializeToCsv(
-        ['id', 'leaseId', 'type', 'amount', 'currency', 'transactionDate', 'status', 'createdAt'],
-        depositTransactions.map((dt) => [
+    await this.appendCursorStreamedCsv(
+      archive,
+      'deposit-transactions.csv',
+      ['id', 'leaseId', 'type', 'amount', 'currency', 'transactionDate', 'status', 'createdAt'],
+      (cursorId) =>
+        this.prisma.depositTransaction.findMany({
+          where: { ownerId },
+          orderBy: [{ transactionDate: 'asc' }, { id: 'asc' }],
+          take: EXPORT_CURSOR_BATCH_SIZE,
+          ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+        }),
+      (batch) =>
+        batch.map((dt) => [
           dt.id,
           dt.leaseId,
           dt.type,
@@ -316,14 +315,21 @@ export class AccountService {
           dt.status,
           dt.createdAt,
         ]),
-      ),
-      { name: 'deposit-transactions.csv' },
     );
 
-    archive.append(
-      serializeToCsv(
-        ['id', 'propertyId', 'unitId', 'category', 'amount', 'currency', 'expenseDate', 'vendor', 'description', 'status', 'createdAt'],
-        expenses.map((e) => [
+    await this.appendCursorStreamedCsv(
+      archive,
+      'expenses.csv',
+      ['id', 'propertyId', 'unitId', 'category', 'amount', 'currency', 'expenseDate', 'vendor', 'description', 'status', 'createdAt'],
+      (cursorId) =>
+        this.prisma.expense.findMany({
+          where: { ownerId },
+          orderBy: [{ expenseDate: 'asc' }, { id: 'asc' }],
+          take: EXPORT_CURSOR_BATCH_SIZE,
+          ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+        }),
+      (batch) =>
+        batch.map((e) => [
           e.id,
           e.propertyId,
           e.unitId,
@@ -336,40 +342,47 @@ export class AccountService {
           e.status,
           e.createdAt,
         ]),
-      ),
-      { name: 'expenses.csv' },
     );
 
-    archive.append(
-      serializeToCsv(
-        [
-          'id',
-          'leaseId',
-          'unitId',
-          'type',
-          'status',
-          'inspectedAt',
-          'electricityMeter',
-          'waterMeter',
-          'gasMeter',
-          'electricityCardBalance',
-          'waterCardBalance',
-          'gasCardBalance',
-          'electricityCardHandedOver',
-          'waterCardHandedOver',
-          'gasCardHandedOver',
-          'keysCount',
-          'generalNotes',
-          'finalizedAt',
-          'revisionNumber',
-          'originalFinalizedAt',
-          'lastReopenReason',
-          'tenantSignedAt',
-          'tenantSignerName',
-          'tenantSignoffComment',
-          'createdAt',
-        ],
-        unitInspections.map((ins) => [
+    await this.appendCursorStreamedCsv(
+      archive,
+      'unit-inspections.csv',
+      [
+        'id',
+        'leaseId',
+        'unitId',
+        'type',
+        'status',
+        'inspectedAt',
+        'electricityMeter',
+        'waterMeter',
+        'gasMeter',
+        'electricityCardBalance',
+        'waterCardBalance',
+        'gasCardBalance',
+        'electricityCardHandedOver',
+        'waterCardHandedOver',
+        'gasCardHandedOver',
+        'keysCount',
+        'generalNotes',
+        'finalizedAt',
+        'revisionNumber',
+        'originalFinalizedAt',
+        'lastReopenReason',
+        'tenantSignedAt',
+        'tenantSignerName',
+        'tenantSignoffComment',
+        'createdAt',
+      ],
+      (cursorId) =>
+        this.prisma.unitInspection.findMany({
+          where: { ownerId },
+          orderBy: [{ inspectedAt: 'asc' }, { id: 'asc' }],
+          take: EXPORT_CURSOR_BATCH_SIZE,
+          ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+        }),
+      (batch) =>
+        batch.map((ins) => [
           ins.id,
           ins.leaseId,
           ins.unitId,
@@ -396,14 +409,21 @@ export class AccountService {
           ins.tenantSignoffComment,
           ins.createdAt,
         ]),
-      ),
-      { name: 'unit-inspections.csv' },
     );
 
-    archive.append(
-      serializeToCsv(
-        ['id', 'inspectionId', 'areaKey', 'label', 'condition', 'quantity', 'room', 'estimatedRepairCost', 'notes', 'sortOrder'],
-        inspectionItems.map((item) => [
+    await this.appendCursorStreamedCsv(
+      archive,
+      'inspection-items.csv',
+      ['id', 'inspectionId', 'areaKey', 'label', 'condition', 'quantity', 'room', 'estimatedRepairCost', 'notes', 'sortOrder'],
+      (cursorId) =>
+        this.prisma.inspectionItem.findMany({
+          where: { ownerId },
+          orderBy: [{ inspectionId: 'asc' }, { sortOrder: 'asc' }, { id: 'asc' }],
+          take: EXPORT_CURSOR_BATCH_SIZE,
+          ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+        }),
+      (batch) =>
+        batch.map((item) => [
           item.id,
           item.inspectionId,
           item.areaKey,
@@ -415,47 +435,61 @@ export class AccountService {
           item.notes,
           item.sortOrder,
         ]),
-      ),
-      { name: 'inspection-items.csv' },
     );
 
-    archive.append(
-      serializeToCsv(
-        ['id', 'inspectionId', 'note', 'createdAt'],
-        inspectionAddendums.map((add) => [
+    await this.appendCursorStreamedCsv(
+      archive,
+      'inspection-addendums.csv',
+      ['id', 'inspectionId', 'note', 'createdAt'],
+      (cursorId) =>
+        this.prisma.inspectionAddendum.findMany({
+          where: { ownerId },
+          orderBy: [{ inspectionId: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+          take: EXPORT_CURSOR_BATCH_SIZE,
+          ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+        }),
+      (batch) =>
+        batch.map((add) => [
           add.id,
           add.inspectionId,
           add.note,
           add.createdAt,
         ]),
-      ),
-      { name: 'inspection-addendums.csv' },
     );
 
-    archive.append(
-      serializeToCsv(
-        [
-          'id',
-          'propertyId',
-          'unitId',
-          'leaseId',
-          'sourceInspectionItemId',
-          'title',
-          'category',
-          'priority',
-          'status',
-          'costBearer',
-          'estimatedCost',
-          'actualCost',
-          'vendor',
-          'reportedAt',
-          'resolvedAt',
-          'resolutionNotes',
-          'expenseId',
-          'depositTransactionId',
-          'createdAt',
-        ],
-        maintenanceRequests.map((m) => [
+    await this.appendCursorStreamedCsv(
+      archive,
+      'maintenance-requests.csv',
+      [
+        'id',
+        'propertyId',
+        'unitId',
+        'leaseId',
+        'sourceInspectionItemId',
+        'title',
+        'category',
+        'priority',
+        'status',
+        'costBearer',
+        'estimatedCost',
+        'actualCost',
+        'vendor',
+        'reportedAt',
+        'resolvedAt',
+        'resolutionNotes',
+        'expenseId',
+        'depositTransactionId',
+        'createdAt',
+      ],
+      (cursorId) =>
+        this.prisma.maintenanceRequest.findMany({
+          where: { ownerId },
+          orderBy: [{ reportedAt: 'asc' }, { id: 'asc' }],
+          take: EXPORT_CURSOR_BATCH_SIZE,
+          ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+        }),
+      (batch) =>
+        batch.map((m) => [
           m.id,
           m.propertyId,
           m.unitId,
@@ -476,14 +510,21 @@ export class AccountService {
           m.depositTransactionId,
           m.createdAt,
         ]),
-      ),
-      { name: 'maintenance-requests.csv' },
     );
 
-    archive.append(
-      serializeToCsv(
-        ['id', 'number', 'plan', 'interval', 'listPrice', 'creditApplied', 'amount', 'currency', 'status', 'paidAt', 'periodStart', 'periodEnd', 'createdAt'],
-        billingInvoices.map((inv) => [
+    await this.appendCursorStreamedCsv(
+      archive,
+      'billing-invoices.csv',
+      ['id', 'number', 'plan', 'interval', 'listPrice', 'creditApplied', 'amount', 'currency', 'status', 'paidAt', 'periodStart', 'periodEnd', 'createdAt'],
+      (cursorId) =>
+        this.prisma.billingInvoice.findMany({
+          where: { ownerId },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          take: EXPORT_CURSOR_BATCH_SIZE,
+          ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+        }),
+      (batch) =>
+        batch.map((inv) => [
           inv.id,
           inv.number,
           inv.plan,
@@ -498,16 +539,52 @@ export class AccountService {
           inv.periodEnd,
           inv.createdAt,
         ]),
-      ),
-      { name: 'billing-invoices.csv' },
     );
 
-    archive.append(
-      serializeToCsv(
-        ['id', 'entityType', 'originalName', 'mimeType', 'sizeBytes', 'createdAt', 'signedDownloadUrl24h'],
-        attachmentRows,
-      ),
-      { name: 'attachments.csv' },
+    await this.appendCursorStreamedCsv(
+      archive,
+      'attachments.csv',
+      ['id', 'entityType', 'originalName', 'mimeType', 'sizeBytes', 'createdAt', 'signedDownloadUrl24h'],
+      (cursorId) =>
+        this.prisma.attachment.findMany({
+          where: { ownerId },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+          take: EXPORT_CURSOR_BATCH_SIZE,
+          ...(cursorId ? { cursor: { id: cursorId }, skip: 1 } : {}),
+        }),
+      async (batch) => {
+        const rows: ReadonlyArray<unknown>[] = [];
+        for (let i = 0; i < batch.length; i += EXPORT_SIGN_CONCURRENCY) {
+          const chunk = batch.slice(i, i + EXPORT_SIGN_CONCURRENCY);
+          const signedChunk = await Promise.all(
+            chunk.map(async (att) => {
+              let signedUrl = '';
+              try {
+                signedUrl = await this.attachmentsService.getPresignedUrlForKey(
+                  att.storageKey,
+                  att.originalName,
+                  att.mimeType,
+                  86400,
+                  att.storageBucket,
+                );
+              } catch {
+                signedUrl = '';
+              }
+              return [
+                att.id,
+                att.entityType,
+                att.originalName,
+                att.mimeType,
+                att.sizeBytes,
+                att.createdAt,
+                signedUrl,
+              ];
+            }),
+          );
+          rows.push(...signedChunk);
+        }
+        return rows;
+      },
     );
 
     await archive.finalize();

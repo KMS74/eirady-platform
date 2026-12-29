@@ -13,6 +13,7 @@ import { AuditLogsModule } from './modules/audit-logs/audit-logs.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 import { BillingModule } from './modules/billing/billing.module';
+import { EntitlementsModule } from './modules/billing/entitlements.module';
 import { EntitlementGuard } from './modules/billing/guards/entitlement.guard';
 import { ContactModule } from './modules/contact/contact.module';
 import { ExpensesModule } from './modules/expenses/expenses.module';
@@ -44,6 +45,7 @@ import { UsersModule } from './modules/users/users.module';
     DatabaseModule,
     MailModule,
     AuditLogsModule,
+    EntitlementsModule,
     UsersModule,
     AuthModule,
     BillingModule,

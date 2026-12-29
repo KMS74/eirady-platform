@@ -14,6 +14,7 @@ import { configureNestApp } from '../src/app.setup';
 import { PrismaService } from '../src/database/prisma.service';
 import { MockBillingProvider } from '../src/modules/billing/providers/mock.provider';
 import { MockMailTransport } from '../src/modules/mail/transports/mock-mail.transport';
+import { cleanDatabase } from './helpers/clean-database';
 
 function extractAccessToken(
   setCookieHeader: string[] | string | undefined,
@@ -76,28 +77,6 @@ describe('Phase 6 SaaS Monetization — Subscriptions, Entitlements, Paymob HMAC
       await app.close();
     }
   });
-
-  async function cleanDatabase(db: PrismaService): Promise<void> {
-    await db.billingWebhookEvent.deleteMany();
-    await db.billingInvoice.deleteMany();
-    await db.subscription.deleteMany();
-    await db.auditLog.deleteMany();
-    await db.notification.deleteMany();
-    await db.paymentAllocation.deleteMany();
-    await db.payment.deleteMany();
-    await db.depositTransaction.deleteMany();
-    await db.rentSchedule.deleteMany();
-    await db.rentAmendment.deleteMany();
-    await db.expense.deleteMany();
-    await db.lease.deleteMany();
-    await db.attachment.deleteMany();
-    await db.unit.deleteMany();
-    await db.tenant.deleteMany();
-    await db.property.deleteMany();
-    await db.emailVerificationToken.deleteMany();
-    await db.refreshToken.deleteMany();
-    await db.user.deleteMany();
-  }
 
   async function registerAndVerifyToken(
     server: App,

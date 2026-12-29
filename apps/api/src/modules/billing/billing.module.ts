@@ -1,21 +1,20 @@
-import { Global, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { EnvConfig } from '../../config/env.config';
 import { BillingController } from './billing.controller';
 import { BillingService } from './billing.service';
-import { EntitlementsService } from './entitlements.service';
-import { EntitlementGuard } from './guards/entitlement.guard';
+import { EntitlementsModule } from './entitlements.module';
 import { BILLING_PROVIDER_TOKEN } from './providers/billing-provider.interface';
 import { MockBillingProvider } from './providers/mock.provider';
 import { PaymobBillingProvider } from './providers/paymob.provider';
+import { TrialExtensionsService } from './trial-extensions.service';
 
-@Global()
 @Module({
+  imports: [EntitlementsModule],
   controllers: [BillingController],
   providers: [
-    EntitlementsService,
     BillingService,
-    EntitlementGuard,
+    TrialExtensionsService,
     MockBillingProvider,
     PaymobBillingProvider,
     {
@@ -31,11 +30,6 @@ import { PaymobBillingProvider } from './providers/paymob.provider';
       },
     },
   ],
-  exports: [
-    EntitlementsService,
-    BillingService,
-    EntitlementGuard,
-    MockBillingProvider,
-  ],
+  exports: [BillingService, TrialExtensionsService, MockBillingProvider],
 })
 export class BillingModule {}

@@ -1,9 +1,13 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import {
+  INestApplication,
+  ValidationPipe,
+  VersioningType,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
-import { requestLoggerMiddleware } from './common/middleware/request-logger.middleware';
+import { createRequestLoggerMiddleware } from './common/middleware/request-logger.middleware';
 import type { EnvConfig } from './config/env.config';
 
 export function configureNestApp(
@@ -12,11 +16,16 @@ export function configureNestApp(
 ): void {
   const configService = app.get<ConfigService<EnvConfig, true>>(ConfigService);
   const corsOrigin = configService.get('CORS_ORIGIN', { infer: true });
+  const nodeEnv = configService.get('NODE_ENV', { infer: true });
 
-  app.setGlobalPrefix('api/v1');
+  app.setGlobalPrefix('api');
+  app.enableVersioning({
+    type: VersioningType.URI,
+    defaultVersion: '1',
+  });
   app.use(helmet());
   app.use(cookieParser());
-  app.use(requestLoggerMiddleware);
+  app.use(createRequestLoggerMiddleware({ silent: nodeEnv === 'test' }));
 
   app.enableCors({
     origin: corsOrigin.split(',').map((o) => o.trim()),
