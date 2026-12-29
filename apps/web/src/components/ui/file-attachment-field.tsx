@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { AttachmentEntityType, SupportedLocale } from '@pms/shared';
+import type { AttachmentEntityType, SupportedLocale } from '@eirady/shared';
 import {
   AlertCircle,
   CheckCircle2,

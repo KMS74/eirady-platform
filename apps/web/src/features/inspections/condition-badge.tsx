@@ -7,7 +7,7 @@ import {
   type InspectionPhotoDto,
   type InspectionStatus as InspectionStatusValue,
   type ItemCondition as ItemConditionValue,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AlertTriangle,
   CheckCircle2,

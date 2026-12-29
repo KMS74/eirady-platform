@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { NotificationDto, SupportedLocale } from '@pms/shared';
+import type { NotificationDto, SupportedLocale } from '@eirady/shared';
 import {
   ArrowLeft,
   ArrowRight,

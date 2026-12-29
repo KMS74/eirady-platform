@@ -29,9 +29,9 @@ export const envSchema = z
       .transform((v) => v !== 'false'),
     S3_ENDPOINT: z.string().url().default('http://localhost:9000'),
     S3_REGION: z.string().default('us-east-1'),
-    S3_ACCESS_KEY: z.string().min(1).default('pms_minio_admin'),
-    S3_SECRET_KEY: z.string().min(1).default('pms_minio_secret_key'),
-    S3_BUCKET: z.string().min(1).default('pms-attachments'),
+    S3_ACCESS_KEY: z.string().min(1).default('eirady_minio_admin'),
+    S3_SECRET_KEY: z.string().min(1).default('eirady_minio_secret_key'),
+    S3_BUCKET: z.string().min(1).default('eirady-attachments'),
     S3_FORCE_PATH_STYLE: z
       .enum(['true', 'false'])
       .default('true')
@@ -174,6 +174,8 @@ export const envSchema = z
       }
       if (
         data.S3_ENDPOINT.includes('localhost') ||
+        data.S3_ACCESS_KEY === 'eirady_minio_admin' ||
+        data.S3_SECRET_KEY === 'eirady_minio_secret_key' ||
         data.S3_ACCESS_KEY === 'pms_minio_admin' ||
         data.S3_SECRET_KEY === 'pms_minio_secret_key'
       ) {

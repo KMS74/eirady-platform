@@ -13,16 +13,16 @@ import { Throttle } from '@nestjs/throttler';
 import {
   type AccountDeletionStatusDto,
   AUTH_COOKIE_NAMES,
-} from '@pms/shared';
+} from '@eirady/shared';
 import type {
   AppRequest,
   AppResponse,
-} from '../../common/types/http.types.js';
-import { AllowPendingDeletion } from '../../common/decorators/allow-pending-deletion.decorator.js';
+} from '@/common/types/http.types.js';
+import { AllowPendingDeletion } from '@/common/decorators/allow-pending-deletion.decorator.js';
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator.js';
+} from '@/common/decorators/current-user.decorator.js';
 import { AccountService } from './account.service.js';
 import { RequestAccountDeletionDto } from './dto/request-deletion.dto.js';
 

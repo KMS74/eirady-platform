@@ -1,4 +1,4 @@
-import { buildMonthlyScheduleSpecs } from '../../rent-schedules/domain/rent-schedule-engine.js';
+import { buildMonthlyScheduleSpecs } from '@/modules/rent-schedules/domain/rent-schedule-engine.js';
 import {
   classifyLeaseUpdate,
   evaluateLeaseDeletion,

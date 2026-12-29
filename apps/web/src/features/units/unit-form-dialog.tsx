@@ -8,7 +8,7 @@ import {
   type PropertyDto,
   type SupportedLocale,
   type UnitDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AlertCircle,
   Building2,

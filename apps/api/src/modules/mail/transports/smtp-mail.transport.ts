@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import nodemailer, { type Transporter } from 'nodemailer';
-import type { EnvConfig } from '../../../config/env.config.js';
+import type { EnvConfig } from '@/config/env.config.js';
 import type {
   MailTransport,
   SendMailInput,

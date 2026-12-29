@@ -1,5 +1,5 @@
-import { AUTH_COOKIE_NAMES, type SupportedLocale } from '@pms/shared';
-import type { AppResponse } from '../../common/types/http.types.js';
+import { AUTH_COOKIE_NAMES, type SupportedLocale } from '@eirady/shared';
+import type { AppResponse } from '@/common/types/http.types.js';
 
 export interface AuthCookieOptions {
   isProduction: boolean;

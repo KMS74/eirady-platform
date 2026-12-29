@@ -1,6 +1,6 @@
 'use client';
 
-import type { SupportedLocale } from '@pms/shared';
+import type { SupportedLocale } from '@eirady/shared';
 import { AlertTriangle } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';

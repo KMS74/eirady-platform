@@ -1,4 +1,4 @@
-import { AUTH_COOKIE_NAMES } from '@pms/shared';
+import { AUTH_COOKIE_NAMES } from '@eirady/shared';
 import { NextResponse, type NextRequest } from 'next/server';
 
 const PROTECTED_PREFIXES = [
@@ -9,6 +9,7 @@ const PROTECTED_PREFIXES = [
   '/leases',
   '/rent-schedules',
   '/maintenance',
+  '/notifications',
   '/payments',
   '/expenses',
   '/reports',
@@ -53,6 +54,7 @@ export const config = {
     '/leases/:path*',
     '/rent-schedules/:path*',
     '/maintenance/:path*',
+    '/notifications/:path*',
     '/payments/:path*',
     '/expenses/:path*',
     '/reports/:path*',

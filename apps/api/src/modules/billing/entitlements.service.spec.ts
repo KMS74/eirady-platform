@@ -4,8 +4,8 @@ import {
   BillingErrorCode,
   PlanCode,
   SubscriptionStatus,
-} from '@pms/shared';
-import { PrismaService } from '../../database/prisma.service.js';
+} from '@eirady/shared';
+import { PrismaService } from '@/database/prisma.service.js';
 import { EntitlementsService } from './entitlements.service.js';
 import {
   FeatureNotInPlanException,

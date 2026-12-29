@@ -8,15 +8,15 @@ import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
 import { Queue, Worker } from 'bullmq';
 import { Redis as IORedis } from 'ioredis';
-import type { EnvConfig } from '../../config/env.config.js';
-import { PrismaService } from '../../database/prisma.service.js';
+import type { EnvConfig } from '@/config/env.config.js';
+import { PrismaService } from '@/database/prisma.service.js';
 import { MailService } from './mail.service.js';
 import type {
   BillingLifecycleEmailInput,
   LifecycleEmailKind,
 } from './templates/billing-lifecycle.template.js';
 
-const EMAIL_DISPATCH_QUEUE_NAME = 'pms-outbound-emails';
+const EMAIL_DISPATCH_QUEUE_NAME = 'eirady-outbound-emails';
 const SEND_LIFECYCLE_EMAIL_JOB = 'send-lifecycle-email';
 
 export interface DispatchLifecycleEmailParams

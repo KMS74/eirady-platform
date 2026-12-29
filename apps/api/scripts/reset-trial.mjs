@@ -51,7 +51,7 @@ function printUsage() {
       '',
       'Usage:',
       '  pnpm billing:reset-trial -- --email landlord@example.com [options]',
-      '  pnpm --filter @pms/api billing:reset-trial -- --email landlord@example.com [options]',
+      '  pnpm --filter @eirady/api billing:reset-trial -- --email landlord@example.com [options]',
       '',
       'Target (provide one):',
       '  --email <email>       Landlord account email',

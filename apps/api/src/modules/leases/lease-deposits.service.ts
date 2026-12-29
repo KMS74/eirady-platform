@@ -6,11 +6,11 @@ import {
 } from '@nestjs/common';
 import { AuditAction, Prisma } from '@prisma/client';
 import { Decimal } from 'decimal.js';
-import { parseIsoDateToUtcMidnight } from '../../common/utils/date.utils.js';
-import { ZERO_DECIMAL } from '../../common/utils/decimal.utils.js';
-import { PrismaService } from '../../database/prisma.service.js';
-import { AttachmentsService } from '../attachments/attachments.service.js';
-import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
+import { parseIsoDateToUtcMidnight } from '@/common/utils/date.utils.js';
+import { ZERO_DECIMAL } from '@/common/utils/decimal.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AttachmentsService } from '@/modules/attachments/attachments.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
 import { calculateDepositSummary } from './domain/deposit-calculator.js';
 import type {
   CreateDepositTransactionDto,

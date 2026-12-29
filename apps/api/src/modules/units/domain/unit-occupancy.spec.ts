@@ -1,4 +1,4 @@
-import { parseIsoDateToUtcMidnight } from '../../../common/utils/date.utils.js';
+import { parseIsoDateToUtcMidnight } from '@/common/utils/date.utils.js';
 import {
   deriveUnitOccupancy,
   type LeaseCandidateForOccupancy,

@@ -63,7 +63,7 @@ try {
     console.log(`Test email sent to ${target} (messageId=${info.messageId}).`);
   } else {
     console.log(
-      'Tip: pass a recipient address to send a real test message: pnpm --filter @pms/api mail:test -- you@example.com',
+      'Tip: pass a recipient address to send a real test message: pnpm --filter @eirady/api mail:test -- you@example.com',
     );
   }
 } catch (error) {

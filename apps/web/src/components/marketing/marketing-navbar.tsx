@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { SupportedLocale } from '@pms/shared';
+import type { SupportedLocale } from '@eirady/shared';
 import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useLocale, useTranslations } from 'next-intl';

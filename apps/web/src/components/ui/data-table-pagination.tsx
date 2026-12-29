@@ -5,7 +5,7 @@ import {
   PAGE_SIZE_OPTIONS,
   type PaginationMeta,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   ChevronLeft,
   ChevronRight,

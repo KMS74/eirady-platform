@@ -5,10 +5,10 @@ import {
   type NotificationType as NotificationTypeValue,
   type RentEscalationType as RentEscalationTypeValue,
   type RentRoundingMode as RentRoundingModeValue,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Decimal } from 'decimal.js';
-import { ZERO_DECIMAL, toMoneyString } from '../../../common/utils/decimal.utils.js';
-import { diffCalendarDays } from '../../reports/domain/financial-reporting-engine.js';
+import { ZERO_DECIMAL, toMoneyString } from '@/common/utils/decimal.utils.js';
+import { diffCalendarDays } from '@/modules/reports/domain/financial-reporting-engine.js';
 
 export interface ScheduleAlertCandidate {
   scheduleId: string;

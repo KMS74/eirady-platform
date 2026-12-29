@@ -14,7 +14,7 @@ import {
   type InspectionPhotoDto,
   type ItemCondition as ItemConditionValue,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   ArrowDown,
   ArrowLeft,

@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { PlanCode, type SupportedLocale } from '@pms/shared';
+import { PlanCode, type SupportedLocale } from '@eirady/shared';
 import { Plus, Wrench } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';

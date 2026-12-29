@@ -15,11 +15,11 @@ import type {
   InspectionComparisonResponseDto,
   LeaseInspectionsResponseDto,
   UnitInspectionDetailDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   CurrentUser,
   type AuthenticatedUser,
-} from '../../common/decorators/current-user.decorator.js';
+} from '@/common/decorators/current-user.decorator.js';
 import {
   AttachInspectionPhotoDto,
   CreateInspectionAddendumDto,

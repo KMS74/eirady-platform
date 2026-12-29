@@ -19,12 +19,12 @@ import type {
   SubscriptionDto,
   TrialExtensionRequestDto,
   TrialExtensionReviewSummaryDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator.js';
-import { Public } from '../../common/decorators/public.decorator.js';
+} from '@/common/decorators/current-user.decorator.js';
+import { Public } from '@/common/decorators/public.decorator.js';
 import { BillingService } from './billing.service.js';
 import { CreateCheckoutDto } from './dto/create-checkout.dto.js';
 import { MockCompleteCheckoutDto } from './dto/mock-complete.dto.js';

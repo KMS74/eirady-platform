@@ -3,7 +3,7 @@ import {
   BILLING_INTERVALS,
   type BillingInterval,
   type PlanCode,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { IsBoolean, IsIn, IsOptional } from 'class-validator';
 
 const PAID_PLAN_CODES = ['STARTER', 'PRO', 'BUSINESS'] as const;

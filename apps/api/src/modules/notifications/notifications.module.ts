@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { AccountModule } from '../account/account.module.js';
-import { BillingModule } from '../billing/billing.module.js';
+import { AccountModule } from '@/modules/account/account.module.js';
+import { BillingModule } from '@/modules/billing/billing.module.js';
 import { InternalCronController } from './internal-cron.controller.js';
 import { NotificationsController } from './notifications.controller.js';
 import { NotificationsService } from './notifications.service.js';

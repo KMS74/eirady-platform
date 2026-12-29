@@ -7,7 +7,7 @@ import {
   PaymentMethod,
   type LeaseDetailDto,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';

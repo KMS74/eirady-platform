@@ -28,7 +28,7 @@ import {
   type SupportedCurrency,
   type UnitInspectionDetailDto,
   type UnitInspectionSummaryDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { AuditAction, Prisma, TransactionStatus } from '@prisma/client';
 import { randomBytes } from 'crypto';
 import { Decimal } from 'decimal.js';
@@ -36,12 +36,12 @@ import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils.js';
-import { PrismaService } from '../../database/prisma.service.js';
-import { AttachmentsService } from '../attachments/attachments.service.js';
-import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
-import { EntitlementsService } from '../billing/entitlements.service.js';
-import { calculateDepositSummary } from '../leases/domain/deposit-calculator.js';
+} from '@/common/utils/date.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AttachmentsService } from '@/modules/attachments/attachments.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '@/modules/billing/entitlements.service.js';
+import { calculateDepositSummary } from '@/modules/leases/domain/deposit-calculator.js';
 import {
   buildInspectionComparison,
   type ComparableInspectionSnapshot,

@@ -1,4 +1,4 @@
-import { PlanCode, type SupportedLocale } from '@pms/shared';
+import { PlanCode, type SupportedLocale } from '@eirady/shared';
 import { escapeHtml, renderBrandedEmailShell } from './email-layout.js';
 import type { RenderedEmailContent } from './verification-email.template.js';
 

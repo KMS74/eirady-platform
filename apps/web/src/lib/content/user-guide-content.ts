@@ -1,4 +1,4 @@
-import type { SupportedLocale } from '@pms/shared';
+import type { SupportedLocale } from '@eirady/shared';
 
 export interface GuideStepItem {
   title: string;

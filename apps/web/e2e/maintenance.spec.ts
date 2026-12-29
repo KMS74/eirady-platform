@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const API_BASE_URL =
   process.env.E2E_API_URL ?? 'http://localhost:4000/api/v1';
 const DEMO_EMAIL =
-  process.env.E2E_USER_EMAIL ?? 'ahmed.mansour@eirady.eg';
+  process.env.E2E_USER_EMAIL ?? 'omar.elmasry@eirady.eg';
 const DEMO_PASSWORD = process.env.E2E_USER_PASSWORD ?? 'Password#2026';
 
 // Valid minimal 1x1 PNG buffer for real browser upload & S3 attachment verification

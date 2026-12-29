@@ -42,7 +42,7 @@
 2. **تفعيل باقة المؤسسين مجاناً من عندك بضغطة أمر (جاهزة بالفعل في النظام!):**
    المشروع يحتوي بالفعل على سكربت `billing:grant-pilot` لمدّ الباقة لأي مالك بدون دفع أونلاين. بمجرد ما المالك يسجّل حسابه، نفّذ الأمر التالي:
    ```bash
-   pnpm --filter @pms/api billing:grant-pilot -- --email landlord@example.com --plan PRO --days 180
+   pnpm --filter @eirady/api billing:grant-pilot -- --email landlord@example.com --plan PRO --days 180
    ```
    - بيفتحله الباقة الاحترافية (`PRO`) فوراً لمدة **180 يوم (6 شهور)** مع كامل الصلاحيات.
    - تأكد أيضاً من ضبط `NEXT_PUBLIC_SUPPORT_WHATSAPP` في متغيرات البيئة عشان زرار **«طلب تمديد الفترة التجريبية»** داخل التطبيق يوجّه المالك لواتسابك مباشرة.
@@ -52,7 +52,7 @@
    - في السوق المصري، أغلب الملاك أصلاً بيفضّلوا **InstaPay** أو **Vodafone Cash** عن إدخال بيانات كارت البنك أونلاين.
    - تقدر تستلم الاشتراك يدوياً عبر **InstaPay / Vodafone Cash**، وتبعتله إيصال تأكيد على واتساب، وتفعّله الاشتراك السنوي فوراً بنفس السكربت:
      ```bash
-     pnpm --filter @pms/api billing:grant-pilot -- --email landlord@example.com --plan PRO --days 365
+     pnpm --filter @eirady/api billing:grant-pilot -- --email landlord@example.com --plan PRO --days 365
      ```
    - ده بيخليك تجمع أول اشتراكات مدفوعة وتثبت الفكرة فعلياً بدون ما تستنى أوراق وموافقات تفعيل Paymob Production (والتي تبدأ فيها براحتك بمجرد ما تتأكد إن عندك 10–15 مالك نشط ومستعد يدفع).
 

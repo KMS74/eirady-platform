@@ -13,16 +13,16 @@ import {
   type PaymentMethod,
   type SupportedCurrency,
   type TransactionStatus,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { AuditAction, Prisma } from '@prisma/client';
 import {
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils.js';
-import { toMoneyString } from '../../common/utils/decimal.utils.js';
-import { PrismaService } from '../../database/prisma.service.js';
-import { AttachmentsService } from '../attachments/attachments.service.js';
-import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
+} from '@/common/utils/date.utils.js';
+import { toMoneyString } from '@/common/utils/decimal.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AttachmentsService } from '@/modules/attachments/attachments.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
 import type {
   CreateExpenseDto,
   ListExpensesQueryDto,

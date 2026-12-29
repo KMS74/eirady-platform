@@ -5,7 +5,7 @@ import {
   RentScheduleStatus,
   ReportExportFormat,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
@@ -17,7 +17,7 @@ import {
   Max,
   Min,
 } from 'class-validator';
-import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator.js';
+import { IsIsoCalendarDate } from '@/common/decorators/is-iso-calendar-date.decorator.js';
 
 export class DashboardSummaryQueryDto {
   @ApiPropertyOptional({ example: '2026-03-01' })

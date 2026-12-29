@@ -1,3 +1,4 @@
+import { AUTH_COOKIE_NAMES } from '@eirady/shared';
 import {
   INestApplication,
   ValidationPipe,
@@ -42,13 +43,13 @@ export function configureNestApp(
 
   if (options.enableSwagger) {
     const swaggerConfig = new DocumentBuilder()
-      .setTitle('Property Management SaaS API')
+      .setTitle('Eirady API')
       .setDescription(
-        'Financial-first Property Management REST API for landlords in Egypt',
+        'Eirady — Financial-first rental & property management REST API for landlords in Egypt',
       )
       .setVersion('0.1.0')
       .addBearerAuth()
-      .addCookieAuth('pms_access_token')
+      .addCookieAuth(AUTH_COOKIE_NAMES.ACCESS_TOKEN)
       .build();
 
     const document = SwaggerModule.createDocument(app, swaggerConfig);

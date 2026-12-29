@@ -2,7 +2,7 @@ import {
   NotificationCategory,
   NotificationType,
   type NotificationDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AlertTriangle,
   CalendarClock,

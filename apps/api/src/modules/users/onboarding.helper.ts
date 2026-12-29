@@ -1,4 +1,4 @@
-import type { OnboardingStatusDto, OnboardingStepDto } from '@pms/shared';
+import type { OnboardingStatusDto, OnboardingStepDto } from '@eirady/shared';
 
 export interface OnboardingMetricsInput {
   emailVerified: boolean;

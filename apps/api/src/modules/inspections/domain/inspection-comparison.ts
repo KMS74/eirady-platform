@@ -6,7 +6,7 @@ import {
   type InspectionPhotoDto,
   type ItemCondition,
   type PrepaidCardComparisonDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Decimal } from 'decimal.js';
 
 export interface ComparableInspectionItem {

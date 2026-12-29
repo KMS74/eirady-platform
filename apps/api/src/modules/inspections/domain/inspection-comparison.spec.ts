@@ -1,4 +1,4 @@
-import { ItemCondition } from '@pms/shared';
+import { ItemCondition } from '@eirady/shared';
 import {
   buildInspectionComparison,
   computeMeterDelta,

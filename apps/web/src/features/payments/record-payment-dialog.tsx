@@ -7,7 +7,7 @@ import {
   PaymentMethod,
   type PaymentAllocationStrategy,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AlertCircle,
   Banknote,

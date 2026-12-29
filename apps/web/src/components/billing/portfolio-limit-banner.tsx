@@ -1,6 +1,6 @@
 'use client';
 
-import { PlanCode } from '@pms/shared';
+import { PlanCode } from '@eirady/shared';
 import { AlertTriangle, ArrowUpRight, CheckCircle2, PauseCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';

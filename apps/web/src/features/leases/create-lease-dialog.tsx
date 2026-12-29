@@ -12,7 +12,7 @@ import {
   type RentEscalationType as RentEscalationTypeValue,
   type RentRoundingMode as RentRoundingModeValue,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AlertTriangle,
   Banknote,

@@ -1,8 +1,8 @@
 {
-  "name": "@pms/web",
+  "name": "@eirady/web",
   "version": "0.1.0",
   "private": true,
-  "description": "Property Management SaaS — Next.js Arabic-First Financial Dashboard",
+  "description": "Eirady — Next.js Arabic-First Financial Dashboard",
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",
@@ -15,7 +15,7 @@
   "dependencies": {
     "@base-ui/react": "^1.10.0",
     "@hookform/resolvers": "^4.1.3",
-    "@pms/shared": "workspace:*",
+    "@eirady/shared": "workspace:*",
     "@sentry/nextjs": "^11.28.0",
     "@tanstack/react-query": "^5.67.2",
     "@vercel/analytics": "^2.0.1",

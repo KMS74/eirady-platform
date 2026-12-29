@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { PropertyDto, SupportedLocale } from '@pms/shared';
+import type { PropertyDto, SupportedLocale } from '@eirady/shared';
 import {
   Archive,
   Building2,

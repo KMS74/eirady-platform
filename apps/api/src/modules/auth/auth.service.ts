@@ -23,15 +23,15 @@ import {
   TRIAL_DAYS,
   TRIAL_PLAN,
   type UserProfileDto,
-} from "@pms/shared";
+} from "@eirady/shared";
 import { AuditAction, type User } from "@prisma/client";
 import * as argon2 from "argon2";
 import { createHash, randomBytes } from "crypto";
-import type { EnvConfig } from "../../config/env.config.js";
-import { PrismaService } from "../../database/prisma.service.js";
-import { AuditLogsService } from "../audit-logs/audit-logs.service.js";
-import { MailService } from "../mail/mail.service.js";
-import { UsersService } from "../users/users.service.js";
+import type { EnvConfig } from "@/config/env.config.js";
+import { PrismaService } from "@/database/prisma.service.js";
+import { AuditLogsService } from "@/modules/audit-logs/audit-logs.service.js";
+import { MailService } from "@/modules/mail/mail.service.js";
+import { UsersService } from "@/modules/users/users.service.js";
 import type { ForgotPasswordDto } from "./dto/forgot-password.dto.js";
 import type { LoginDto } from "./dto/login.dto.js";
 import type { RegisterDto } from "./dto/register.dto.js";

@@ -5,7 +5,7 @@ import {
   MaintenanceStatus,
   mapInspectionAreaToMaintenanceCategory,
   mapMaintenanceCategoryToExpenseCategory,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   evaluateMaintenanceDelete,
   evaluateMaintenanceMutation,

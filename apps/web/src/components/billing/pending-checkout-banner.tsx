@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { BillingInvoiceDto, SupportedLocale } from '@pms/shared';
+import type { BillingInvoiceDto, SupportedLocale } from '@eirady/shared';
 import { Clock, CreditCard, Loader2, XCircle } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';

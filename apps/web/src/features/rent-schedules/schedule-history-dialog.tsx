@@ -7,7 +7,7 @@ import type {
   RentScheduleHistoryEntryDto,
   RentScheduleSnapshotDto,
   SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AlertCircle,
   ArrowLeft,

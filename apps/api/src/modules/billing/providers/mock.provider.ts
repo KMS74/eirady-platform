@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomInt } from 'crypto';
-import type { EnvConfig } from '../../../config/env.config.js';
-import { computePaymobTransactionHmac } from '../domain/paymob-hmac.js';
+import type { EnvConfig } from '@/config/env.config.js';
+import { computePaymobTransactionHmac } from '@/modules/billing/domain/paymob-hmac.js';
 import type {
   BillingProvider,
   CreateCheckoutInput,

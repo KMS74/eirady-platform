@@ -5,7 +5,7 @@ import {
   SubscriptionStatus,
   TrialExtensionFeatureKey,
   TrialExtensionPurchaseIntent,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { BillingService } from './billing.service.js';
 
 const validFeedbackPayload = {

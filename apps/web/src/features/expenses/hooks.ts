@@ -8,7 +8,7 @@ import type {
   PaginatedResponseWithSummary,
   PaymentMethod,
   TransactionStatus,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   keepPreviousData,
   useMutation,

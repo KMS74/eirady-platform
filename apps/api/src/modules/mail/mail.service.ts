@@ -9,8 +9,8 @@ import {
   type SupportedLocale,
   type TrialExtensionFeatureKey,
   type TrialExtensionPurchaseIntent,
-} from '@pms/shared';
-import type { EnvConfig } from '../../config/env.config.js';
+} from '@eirady/shared';
+import type { EnvConfig } from '@/config/env.config.js';
 import { buildAccountDeletionEmail } from './templates/account-deletion.template.js';
 import {
   buildBillingLifecycleEmail,

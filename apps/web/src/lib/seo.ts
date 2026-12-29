@@ -2,7 +2,7 @@ import {
   ORDERED_PLANS,
   type PlanCode,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import type { Metadata } from 'next';
 
 export const OG_IMAGE_PATH = '/brand/og-social-preview.png';

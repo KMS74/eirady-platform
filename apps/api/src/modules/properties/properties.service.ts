@@ -11,21 +11,21 @@ import {
   type PropertyFinancialSummaryDto,
   type PropertyStatus,
   type PropertyType,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { AuditAction, Prisma } from '@prisma/client';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
-} from '../../common/utils/date.utils.js';
-import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils.js';
-import { PrismaService } from '../../database/prisma.service.js';
-import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
-import { EntitlementsService } from '../billing/entitlements.service.js';
+} from '@/common/utils/date.utils.js';
+import { toMoneyString, ZERO_DECIMAL } from '@/common/utils/decimal.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '@/modules/billing/entitlements.service.js';
 import {
   deriveUnitOccupancy,
   type LeaseCandidateForOccupancy,
-} from '../units/domain/unit-occupancy.js';
-import { UnitsService } from '../units/units.service.js';
+} from '@/modules/units/domain/unit-occupancy.js';
+import { UnitsService } from '@/modules/units/units.service.js';
 import type { CreatePropertyDto } from './dto/create-property.dto.js';
 import type { ListPropertiesQueryDto } from './dto/list-properties-query.dto.js';
 import type { UpdatePropertyDto } from './dto/update-property.dto.js';

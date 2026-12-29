@@ -24,11 +24,11 @@ import {
   type TrialExtensionRequestDto,
   type TrialExtensionRequestStatus,
   type TrialExtensionReviewSummaryDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import type { Subscription, TrialExtensionRequest } from '@prisma/client';
 import { createHash, randomBytes, randomInt } from 'crypto';
-import { PrismaService } from '../../database/prisma.service.js';
-import { MailService } from '../mail/mail.service.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { MailService } from '@/modules/mail/mail.service.js';
 import {
   resolveEffectivePlan,
   resolveEffectiveStatus,

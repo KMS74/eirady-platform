@@ -1,4 +1,4 @@
-import type { SupportedLocale } from '@pms/shared';
+import type { SupportedLocale } from '@eirady/shared';
 
 const DEFAULT_BRAND_ORIGIN = 'https://eirady.eg';
 const PUBLIC_FALLBACK_LOGO_ORIGIN = 'https://eirady.vercel.app';

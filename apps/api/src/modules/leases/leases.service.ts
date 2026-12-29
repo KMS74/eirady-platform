@@ -24,26 +24,26 @@ import {
   type RentRoundingMode as RentRoundingModeValue,
   type SupportedCurrency,
   type TransactionStatus,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { AuditAction, Prisma } from '@prisma/client';
 import { Decimal } from 'decimal.js';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils.js';
-import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils.js';
-import { PrismaService } from '../../database/prisma.service.js';
-import { AttachmentsService } from '../attachments/attachments.service.js';
-import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
-import { EntitlementsService } from '../billing/entitlements.service.js';
+} from '@/common/utils/date.utils.js';
+import { toMoneyString, ZERO_DECIMAL } from '@/common/utils/decimal.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AttachmentsService } from '@/modules/attachments/attachments.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '@/modules/billing/entitlements.service.js';
 import {
   buildMonthlyScheduleSpecs,
-} from '../rent-schedules/domain/rent-schedule-engine.js';
+} from '@/modules/rent-schedules/domain/rent-schedule-engine.js';
 import {
   RentSchedulesService,
   type ScheduleRecordWithRelations,
-} from '../rent-schedules/rent-schedules.service.js';
+} from '@/modules/rent-schedules/rent-schedules.service.js';
 import { calculateDepositSummary } from './domain/deposit-calculator.js';
 import { LeaseDepositsService } from './lease-deposits.service.js';
 import {

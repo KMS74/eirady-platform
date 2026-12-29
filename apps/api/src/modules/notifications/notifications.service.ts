@@ -8,16 +8,16 @@ import {
   type NotificationsListResponseDto,
   type RentEscalationType,
   type RentRoundingMode,
-} from '@pms/shared';
+} from '@eirady/shared';
 import type { Prisma } from '@prisma/client';
 import { Decimal } from 'decimal.js';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils.js';
-import { ZERO_DECIMAL } from '../../common/utils/decimal.utils.js';
-import { PrismaService } from '../../database/prisma.service.js';
+} from '@/common/utils/date.utils.js';
+import { ZERO_DECIMAL } from '@/common/utils/decimal.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
 import {
   buildEscalationNotificationDrafts,
   buildScheduleNotificationDrafts,

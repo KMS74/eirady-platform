@@ -4,7 +4,7 @@ import {
   UnitOccupancyStatus,
   type UnitAdministrativeStatus as UnitAdministrativeStatusType,
   type UnitOccupancyStatus as UnitOccupancyStatusType,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Type } from 'class-transformer';
 import {
   IsEnum,

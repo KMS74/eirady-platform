@@ -1,6 +1,6 @@
 'use client';
 
-import type { FeatureKey, PlanCode } from '@pms/shared';
+import type { FeatureKey, PlanCode } from '@eirady/shared';
 import { Lock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';

@@ -18,11 +18,11 @@ import type {
   RentScheduleHistoryResponseDto,
   RentSchedulesListSummaryDto,
   RollbackRentSchedulePaymentResponseDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator.js';
+} from '@/common/decorators/current-user.decorator.js';
 import { ListRentSchedulesQueryDto } from './dto/list-rent-schedules-query.dto.js';
 import {
   RollbackRentScheduleDto,

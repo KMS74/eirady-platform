@@ -12,6 +12,9 @@
     "outDir": "./dist",
     "incremental": true,
     "strictPropertyInitialization": false,
+    "paths": {
+      "@/*": ["./src/*"]
+    },
     "types": ["vitest/globals", "node"]
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "prisma/**/*.ts"],

@@ -1,6 +1,6 @@
-# Eirady (`إيرادي`) — Financial-First Property Management SaaS
+# Eirady (`إيرادي`) — Financial-First Rental & Property Management Platform
 
-A production-ready, financial-first **Property Management SaaS** built for individual landlords and private property portfolios in **Egypt** (`EGP`, `Africa/Cairo`, Arabic-first RTL + English LTR).
+**Eirady (`إيرادي`)** is a production-ready, financial-first rental & property management SaaS built for individual landlords and private property portfolios in **Egypt** (`EGP`, `Africa/Cairo`, Arabic-first RTL + English LTR).
 
 > **"Know exactly how much rent you should collect, how much you have collected, what remains outstanding, and how much your properties actually generate."**
 
@@ -20,7 +20,7 @@ packages/
 docs/
   *.md          Product context, phased roadmap, ADRs, and production deployment runbook
 docker/
-  postgres/     PostgreSQL init scripts (pms_dev + pms_test)
+  postgres/     PostgreSQL init scripts (eirady_dev + eirady_test)
 ```
 
 ### Core Financial, Product & Security Guarantees
@@ -28,7 +28,7 @@ docker/
 - **Immutable Financial Ledger**: Posted payments, allocations, deposit transactions, and expenses are never hard-deleted — reversals require an audit reason and record full `AuditLog` snapshots.
 - **Row-Level Concurrency Locking**: Payment creation and lease-credit allocations acquire `SELECT ... FOR UPDATE` locks inside PostgreSQL transactions to prevent double-allocation races.
 - **Automatic Oldest-First (FIFO) & Manual Allocations**: Partial payments, lump-sum transfers, and advance overpayments split cleanly across open schedules while storing surplus as lease-scoped credit.
-- **Automatic Annual & Periodic Rent Escalation (`الزيادة السنوية`)**: Configurable percentage (`%`) or fixed EGP increases on multi-year leases with Egyptian rounding (`NEAREST_1`, `NEAREST_5`, `NEAREST_10`, or exact), live step previews powered by shared exact integer-piaster math (`@pms/shared`), clean rebasing on manual `RentAmendment` records, and 30-day advance `RENT_ESCALATION_UPCOMING` alerts.
+- **Automatic Annual & Periodic Rent Escalation (`الزيادة السنوية`)**: Configurable percentage (`%`) or fixed EGP increases on multi-year leases with Egyptian rounding (`NEAREST_1`, `NEAREST_5`, `NEAREST_10`, or exact), live step previews powered by shared exact integer-piaster math (`@eirady/shared`), clean rebasing on manual `RentAmendment` records, and 30-day advance `RENT_ESCALATION_UPCOMING` alerts.
 - **Move-in / Periodic / Move-out Unit Inspections (`توثيق حالة الوحدة`)**: Mobile-friendly handover checklists (9 Egyptian rental areas, furnished presets, custom items, and unit checklist memory), electricity/water/gas meters & prepaid utility cards, client-side compressed multi-photo uploads (`INSPECTION`), immutable `FINALIZED` locking with audit-safe revisions & addendums, zero-login WhatsApp tenant digital sign-off (`/handover/[token]`), unlimited mid-lease `PERIODIC` inspections, side-by-side before/after comparison, printable PDF sheets, and 1-click linking to `DepositTransaction` deductions or Maintenance Tickets (`Starter+`, with read-only soft-downgrade continuity).
 - **Maintenance Tickets (`متابعة الصيانة`)**: Property- and unit-level repair tracking (`OPEN` → `IN_PROGRESS` → `RESOLVED` | `CANCELED`) with categories, priorities, vendor details, photo attachments (`MAINTENANCE`), active-lease auto-resolution, optional vacant-unit `MAINTENANCE` status toggle, 1-click launch from damaged Move-Out comparison rows, and atomic settlement on resolution into a linked `Expense` and/or lease `DepositTransaction` (`DEDUCTION`) (`Starter+`, with read-only soft-downgrade continuity).
 - **Isolated Security Deposits**: `DepositTransaction` records (`COLLECTION`, `DEDUCTION`, `REFUND`, `REVERSAL`) are strictly excluded from rental income, cash collection, and net profit reports.
@@ -53,7 +53,7 @@ docker/
 cp .env.example .env
 cp .env.example apps/api/.env
 ```
-> - Local PostgreSQL is mapped to host port **`5433`** (`pms_dev` and `pms_test`) to avoid colliding with local Postgres instances on `5432`.
+> - Local PostgreSQL is mapped to host port **`5433`** (`eirady_dev` and `eirady_test`) to avoid colliding with local Postgres instances on `5432`.
 > - For real inbox testing (email verification, password reset, and Contact Us), configure SMTP credentials in `.env` and `apps/api/.env` (Gmail App Password on `smtp.gmail.com:465`, Brevo, or Resend) plus `CONTACT_RECIPIENT_EMAIL`. Or leave the default Mailpit local trap (`localhost:1025`, web UI at `http://localhost:8025`).
 
 ### 2. Start Infrastructure (PostgreSQL 16, Redis 7, RustFS S3, Mailpit)
@@ -70,8 +70,8 @@ pnpm db:seed
 ```
 
 **Seeded Demo Landlord Accounts** (Password: `Password#2026`):
-- Arabic (RTL): `ahmed.mansour@eirady.eg`
-- English (LTR): `sara.elshafei@eirady.eg`
+- Arabic (RTL — Active Pro): `omar.elmasry@eirady.eg`
+- English (LTR — Pro Trial): `salma.nassar@eirady.eg`
 
 ### 4. Start API & Web Apps
 ```bash
@@ -99,13 +99,13 @@ pnpm build         # Full production build across shared, api, web
 
 **Utility Scripts:**
 ```bash
-pnpm --filter @pms/api mail:test -- you@example.com   # Verify live SMTP auth & delivery
+pnpm --filter @eirady/api mail:test -- you@example.com   # Verify live SMTP auth & delivery
 pnpm billing:reset-trial                               # Reset a user's trial window (dev/pilot)
 ```
 
-> Ensure Docker services are running and migrations are applied to `pms_test` before running `pnpm test:e2e`:
+> Ensure Docker services are running and migrations are applied to `eirady_test` before running `pnpm test:e2e`:
 > ```bash
-> DATABASE_URL="postgresql://pms_user:pms_dev_password@localhost:5433/pms_test?schema=public" pnpm --filter @pms/api prisma:deploy
+> DATABASE_URL="postgresql://eirady_user:eirady_dev_password@localhost:5433/eirady_test?schema=public" pnpm --filter @eirady/api prisma:deploy
 > ```
 
 ---

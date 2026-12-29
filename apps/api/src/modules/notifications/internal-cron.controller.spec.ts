@@ -4,9 +4,9 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
-import type { EnvConfig } from '../../config/env.config.js';
-import type { AccountService } from '../account/account.service.js';
-import type { BillingService } from '../billing/billing.service.js';
+import type { EnvConfig } from '@/config/env.config.js';
+import type { AccountService } from '@/modules/account/account.service.js';
+import type { BillingService } from '@/modules/billing/billing.service.js';
 import { InternalCronController } from './internal-cron.controller.js';
 import type { NotificationsService } from './notifications.service.js';
 

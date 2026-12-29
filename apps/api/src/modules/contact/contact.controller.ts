@@ -8,9 +8,9 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import type { CreateContactInquiryResponseDto } from '@pms/shared';
-import type { AppRequest } from '../../common/types/http.types.js';
-import { Public } from '../../common/decorators/public.decorator.js';
+import type { CreateContactInquiryResponseDto } from '@eirady/shared';
+import type { AppRequest } from '@/common/types/http.types.js';
+import { Public } from '@/common/decorators/public.decorator.js';
 import { ContactService } from './contact.service.js';
 import { CreateContactInquiryDto } from './dto/create-contact-inquiry.dto.js';
 

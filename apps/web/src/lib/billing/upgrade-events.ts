@@ -1,4 +1,4 @@
-import type { ApiErrorEntitlementMeta } from '@pms/shared';
+import type { ApiErrorEntitlementMeta } from '@eirady/shared';
 
 export interface UpgradePromptPayload {
   code?: string;

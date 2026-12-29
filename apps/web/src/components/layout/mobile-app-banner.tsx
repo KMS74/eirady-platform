@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import type { SupportedLocale } from '@pms/shared';
+import type { SupportedLocale } from '@eirady/shared';
 import { ArrowLeft, ArrowRight, Smartphone, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useLocale } from 'next-intl';

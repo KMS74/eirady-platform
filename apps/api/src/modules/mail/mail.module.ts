@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { EnvConfig } from '../../config/env.config.js';
+import type { EnvConfig } from '@/config/env.config.js';
 import { EmailDispatchService } from './email-dispatch.service.js';
 import { MailService } from './mail.service.js';
 import { MAIL_TRANSPORT_TOKEN } from './transports/mail-transport.interface.js';

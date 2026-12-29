@@ -1,4 +1,8 @@
-import { AUTH_COOKIE_NAMES, type SupportedLocale } from '@pms/shared';
+import {
+  AUTH_COOKIE_NAMES,
+  SUPPORTED_LOCALES,
+  type SupportedLocale,
+} from '@eirady/shared';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -229,10 +233,39 @@ export function formatFloorLabel(
   return trimmed;
 }
 
+export function getClientLocaleCookie(): SupportedLocale | null {
+  if (typeof document === 'undefined') {
+    return null;
+  }
+  const match = document.cookie.match(
+    new RegExp(`(?:^|; )${AUTH_COOKIE_NAMES.LOCALE}=([^;]+)`),
+  );
+  const raw = match?.[1] ? decodeURIComponent(match[1]) : null;
+  if (raw && SUPPORTED_LOCALES.includes(raw as SupportedLocale)) {
+    return raw as SupportedLocale;
+  }
+  return null;
+}
+
+export function syncDocumentLocale(locale: SupportedLocale): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
+  const root = document.documentElement;
+  if (root.lang !== locale) {
+    root.lang = locale;
+  }
+  if (root.dir !== dir) {
+    root.dir = dir;
+  }
+}
+
 export function setClientLocaleCookie(locale: SupportedLocale): void {
   if (typeof document === 'undefined') {
     return;
   }
   const maxAge = 365 * 24 * 60 * 60;
   document.cookie = `${AUTH_COOKIE_NAMES.LOCALE}=${locale}; path=/; max-age=${maxAge}; SameSite=Lax`;
+  syncDocumentLocale(locale);
 }

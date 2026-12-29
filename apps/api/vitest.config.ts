@@ -1,8 +1,11 @@
 import { defineConfig } from 'vitest/config';
-import { swcPlugin } from './vitest.shared.js';
+import { apiResolveAlias, swcPlugin } from './vitest.shared.js';
 
 export default defineConfig({
   plugins: [swcPlugin],
+  resolve: {
+    alias: apiResolveAlias,
+  },
   test: {
     globals: true,
     environment: 'node',

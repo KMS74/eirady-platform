@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { NotificationCategory, type SupportedLocale } from '@pms/shared';
+import { NotificationCategory, type SupportedLocale } from '@eirady/shared';
 import {
   AlertCircle,
   Bell,

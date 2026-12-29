@@ -4,7 +4,7 @@ import type {
   PaginatedResponse,
   TenantDetailDto,
   TenantDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   keepPreviousData,
   useMutation,

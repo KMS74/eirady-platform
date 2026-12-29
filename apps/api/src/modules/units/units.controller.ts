@@ -16,11 +16,11 @@ import type {
   PaginatedResponse,
   UnitDetailDto,
   UnitDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator.js';
+} from '@/common/decorators/current-user.decorator.js';
 import { CreateUnitDto } from './dto/create-unit.dto.js';
 import { DuplicateUnitDto } from './dto/duplicate-unit.dto.js';
 import { ListUnitsQueryDto } from './dto/list-units-query.dto.js';

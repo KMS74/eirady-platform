@@ -1,4 +1,4 @@
-import { InspectionStatus, InspectionType, LeaseStatus } from '@pms/shared';
+import { InspectionStatus, InspectionType, LeaseStatus } from '@eirady/shared';
 import {
   evaluateInspectionAddendum,
   evaluateInspectionCreation,

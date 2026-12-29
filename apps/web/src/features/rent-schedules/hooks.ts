@@ -9,7 +9,7 @@ import type {
   RentSchedulesListSummaryDto,
   RentScheduleStatus,
   RollbackRentSchedulePaymentResponseDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   keepPreviousData,
   useMutation,

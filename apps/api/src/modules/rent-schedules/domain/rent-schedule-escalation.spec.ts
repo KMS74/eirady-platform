@@ -3,7 +3,7 @@ import {
   RentRoundingMode,
   applyEscalationMoney,
   computeEscalationTimeline,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { buildMonthlyScheduleSpecs } from './rent-schedule-engine.js';
 
 describe('rent-schedule-engine: automatic rent escalation', () => {

@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   TrialExtensionFeatureKey,
   TrialExtensionPurchaseIntent,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   ArrayMaxSize,
   IsArray,

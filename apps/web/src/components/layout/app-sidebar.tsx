@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { PlanCode, SubscriptionStatus } from '@pms/shared';
+import { PlanCode, SubscriptionStatus } from '@eirady/shared';
 import {
   ArrowUpRight,
   BarChart3,

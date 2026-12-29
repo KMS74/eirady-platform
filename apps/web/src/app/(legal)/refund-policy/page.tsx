@@ -1,4 +1,4 @@
-import type { SupportedLocale } from '@pms/shared';
+import type { SupportedLocale } from '@eirady/shared';
 import type { Metadata } from 'next';
 import { getLocale } from 'next-intl/server';
 import { LegalDocumentView } from '@/components/marketing/legal-document-view';

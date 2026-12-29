@@ -25,22 +25,22 @@ import {
   type PaginatedResponseWithSummary,
   type SupportedCurrency,
   type TransactionStatus,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { AuditAction, Prisma } from '@prisma/client';
 import { Decimal } from 'decimal.js';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils.js';
-import { toMoneyString } from '../../common/utils/decimal.utils.js';
-import { PrismaService } from '../../database/prisma.service.js';
-import { AttachmentsService } from '../attachments/attachments.service.js';
-import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
-import { EntitlementsService } from '../billing/entitlements.service.js';
-import { ExpensesService } from '../expenses/expenses.service.js';
-import { calculateDepositSummary } from '../leases/domain/deposit-calculator.js';
-import { LeasesService } from '../leases/leases.service.js';
+} from '@/common/utils/date.utils.js';
+import { toMoneyString } from '@/common/utils/decimal.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AttachmentsService } from '@/modules/attachments/attachments.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
+import { EntitlementsService } from '@/modules/billing/entitlements.service.js';
+import { ExpensesService } from '@/modules/expenses/expenses.service.js';
+import { calculateDepositSummary } from '@/modules/leases/domain/deposit-calculator.js';
+import { LeasesService } from '@/modules/leases/leases.service.js';
 import {
   evaluateMaintenanceDelete,
   evaluateMaintenanceMutation,

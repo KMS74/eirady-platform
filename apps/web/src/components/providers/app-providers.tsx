@@ -3,11 +3,13 @@
 import * as React from 'react';
 import { DirectionProvider } from '@base-ui/react/direction-provider';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { SupportedLocale } from '@pms/shared';
+import type { SupportedLocale } from '@eirady/shared';
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip';
 import { MotionConfig } from 'motion/react';
+import { usePathname } from 'next/navigation';
 import { ThemeProvider, useTheme } from 'next-themes';
 import { Toaster } from 'sonner';
+import { getClientLocaleCookie, syncDocumentLocale } from '@/lib/utils';
 import { applyLocalizedZodErrorMap } from '@/lib/validations/zod-error-map';
 
 function ThemedToaster({ locale }: { locale: SupportedLocale }) {
@@ -23,16 +25,10 @@ function ThemedToaster({ locale }: { locale: SupportedLocale }) {
   );
 }
 
-export function AppProviders({
-  children,
-  locale,
-}: {
-  children: React.ReactNode;
-  locale: SupportedLocale;
-}) {
-  // Synchronize Zod's global validation messages with the active app language
-  applyLocalizedZodErrorMap(locale);
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? React.useLayoutEffect : React.useEffect;
 
+export function AppProviders({ children }: { children: React.ReactNode }) {
   const [queryClient] = React.useState(
     () =>
       new QueryClient({
@@ -47,22 +43,62 @@ export function AppProviders({
   );
 
   return (
-    <DirectionProvider direction={locale === 'ar' ? 'rtl' : 'ltr'}>
-      <ThemeProvider
-        attribute="class"
-        defaultTheme="system"
-        enableSystem
-        disableTransitionOnChange
-      >
-        <QueryClientProvider client={queryClient}>
-          <MotionConfig reducedMotion="user">
-            <TooltipPrimitive.Provider delay={250}>
-              {children}
-              <ThemedToaster locale={locale} />
-            </TooltipPrimitive.Provider>
-          </MotionConfig>
-        </QueryClientProvider>
-      </ThemeProvider>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+    >
+      <QueryClientProvider client={queryClient}>
+        <MotionConfig reducedMotion="user">
+          <TooltipPrimitive.Provider delay={250}>
+            {children}
+          </TooltipPrimitive.Provider>
+        </MotionConfig>
+      </QueryClientProvider>
+    </ThemeProvider>
+  );
+}
+
+export function LocaleProviders({
+  children,
+  locale,
+}: {
+  children: React.ReactNode;
+  locale: SupportedLocale;
+}) {
+  const pathname = usePathname();
+  const direction = locale === 'ar' ? 'rtl' : 'ltr';
+
+  applyLocalizedZodErrorMap(locale);
+
+  useIsomorphicLayoutEffect(() => {
+    syncDocumentLocale(getClientLocaleCookie() ?? locale);
+  }, [locale, pathname]);
+
+  React.useEffect(() => {
+    const resync = () => {
+      syncDocumentLocale(getClientLocaleCookie() ?? locale);
+    };
+
+    window.addEventListener('pageshow', resync);
+
+    const observer = new MutationObserver(resync);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['dir', 'lang'],
+    });
+
+    return () => {
+      window.removeEventListener('pageshow', resync);
+      observer.disconnect();
+    };
+  }, [locale]);
+
+  return (
+    <DirectionProvider direction={direction}>
+      {children}
+      <ThemedToaster locale={locale} />
     </DirectionProvider>
   );
 }

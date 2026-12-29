@@ -6,7 +6,7 @@ import {
   ORDERED_PLANS,
   PlanCode,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   Check,
   CreditCard,

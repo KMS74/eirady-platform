@@ -24,17 +24,17 @@ import {
   type RentCollectionReportDto,
   type RentCollectionReportRowDto,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { Decimal } from 'decimal.js';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils.js';
-import { ZERO_DECIMAL, toMoneyString } from '../../common/utils/decimal.utils.js';
-import { PrismaService } from '../../database/prisma.service.js';
-import { deriveRentScheduleFinancialState } from '../rent-schedules/domain/rent-schedule-engine.js';
-import { deriveUnitOccupancy } from '../units/domain/unit-occupancy.js';
+} from '@/common/utils/date.utils.js';
+import { ZERO_DECIMAL, toMoneyString } from '@/common/utils/decimal.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { deriveRentScheduleFinancialState } from '@/modules/rent-schedules/domain/rent-schedule-engine.js';
+import { deriveUnitOccupancy } from '@/modules/units/domain/unit-occupancy.js';
 import {
   buildExpenseCategoryBreakdown,
   buildMonthlyCashFlowSeries,

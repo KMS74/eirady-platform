@@ -33,7 +33,7 @@ import {
   TRIAL_PLAN,
   type TrialExtensionRequestDto,
   type TrialExtensionReviewSummaryDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AuditAction,
   type BillingInvoice,
@@ -41,13 +41,13 @@ import {
   type Subscription,
 } from '@prisma/client';
 import { randomInt } from 'crypto';
-import type { EnvConfig } from '../../config/env.config.js';
-import { toMoneyString } from '../../common/utils/decimal.utils.js';
-import { PrismaService } from '../../database/prisma.service.js';
-import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
-import { EmailDispatchService } from '../mail/email-dispatch.service.js';
-import { MailService } from '../mail/mail.service.js';
-import type { LifecycleEmailKind } from '../mail/templates/billing-lifecycle.template.js';
+import type { EnvConfig } from '@/config/env.config.js';
+import { toMoneyString } from '@/common/utils/decimal.utils.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
+import { EmailDispatchService } from '@/modules/mail/email-dispatch.service.js';
+import { MailService } from '@/modules/mail/mail.service.js';
+import type { LifecycleEmailKind } from '@/modules/mail/templates/billing-lifecycle.template.js';
 import {
   computeCheckoutQuote,
   computeGraceEndsAt,

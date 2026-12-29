@@ -5,7 +5,7 @@ import type {
   NotificationDto,
   NotificationScanResultDto,
   NotificationsListResponseDto,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   useMutation,
   useQuery,

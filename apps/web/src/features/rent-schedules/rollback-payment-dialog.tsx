@@ -6,7 +6,7 @@ import type {
   RentScheduleDto,
   RentSchedulePaymentRollbackMode,
   SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   AlertTriangle,
   CheckCircle2,

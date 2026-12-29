@@ -16,11 +16,11 @@ import type {
   MaintenanceRequestDetailDto,
   MaintenanceRequestSummaryDto,
   PaginatedResponseWithSummary,
-} from '@pms/shared';
+} from '@eirady/shared';
 import {
   CurrentUser,
   type AuthenticatedUser,
-} from '../../common/decorators/current-user.decorator.js';
+} from '@/common/decorators/current-user.decorator.js';
 import {
   AttachMaintenancePhotoDto,
   CreateMaintenanceDto,

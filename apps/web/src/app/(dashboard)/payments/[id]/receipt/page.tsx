@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { PaymentMethod, type SupportedLocale } from '@pms/shared';
+import { PaymentMethod, type SupportedLocale } from '@eirady/shared';
 import {
   AlertTriangle,
   ArrowLeft,

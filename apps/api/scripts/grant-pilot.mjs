@@ -46,7 +46,7 @@ function printUsage() {
       'Grant or extend an Early-Access Pilot trial for a landlord account.',
       '',
       'Usage:',
-      '  pnpm --filter @pms/api billing:grant-pilot -- --email landlord@example.com [--plan PRO] [--days 60] [--dry-run]',
+      '  pnpm --filter @eirady/api billing:grant-pilot -- --email landlord@example.com [--plan PRO] [--days 60] [--dry-run]',
       '',
       'Options:',
       '  --email    Landlord account email (required)',

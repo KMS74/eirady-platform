@@ -4,11 +4,11 @@ import {
   Logger,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { EnvConfig } from '../../../config/env.config.js';
+import type { EnvConfig } from '@/config/env.config.js';
 import {
   extractPaymobTransactionObject,
   verifyPaymobTransactionHmac,
-} from '../domain/paymob-hmac.js';
+} from '@/modules/billing/domain/paymob-hmac.js';
 import type {
   BillingProvider,
   CreateCheckoutInput,

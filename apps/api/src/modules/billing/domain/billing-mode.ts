@@ -1,4 +1,4 @@
-import { type BillingMode, TRIAL_DAYS } from '@pms/shared';
+import { type BillingMode, TRIAL_DAYS } from '@eirady/shared';
 
 export interface BillingRuntimeInput {
   billingProvider: 'mock' | 'paymob';

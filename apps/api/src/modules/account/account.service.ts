@@ -11,17 +11,17 @@ import {
   SubscriptionStatus,
   SUPPORTED_LOCALES,
   type SupportedLocale,
-} from '@pms/shared';
+} from '@eirady/shared';
 import { AuditAction } from '@prisma/client';
 import archiver, { type Archiver } from 'archiver';
 import * as argon2 from 'argon2';
 import { createHash } from 'crypto';
 import { PassThrough } from 'node:stream';
-import type { AppResponse } from '../../common/types/http.types.js';
-import { PrismaService } from '../../database/prisma.service.js';
-import { AttachmentsService } from '../attachments/attachments.service.js';
-import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
-import { MailService } from '../mail/mail.service.js';
+import type { AppResponse } from '@/common/types/http.types.js';
+import { PrismaService } from '@/database/prisma.service.js';
+import { AttachmentsService } from '@/modules/attachments/attachments.service.js';
+import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service.js';
+import { MailService } from '@/modules/mail/mail.service.js';
 import { formatCsvRow } from './csv-serializer.js';
 import type { RequestAccountDeletionDto } from './dto/request-deletion.dto.js';
 

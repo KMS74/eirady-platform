@@ -1,5 +1,5 @@
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
-CREATE DATABASE pms_test OWNER pms_user;
-\connect pms_test
+CREATE DATABASE eirady_test OWNER eirady_user;
+\connect eirady_test
 CREATE EXTENSION IF NOT EXISTS btree_gist;
