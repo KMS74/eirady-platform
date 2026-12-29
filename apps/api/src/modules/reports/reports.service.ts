@@ -25,16 +25,16 @@ import {
   type RentCollectionReportRowDto,
   type SupportedLocale,
 } from '@pms/shared';
-import Decimal from 'decimal.js';
+import { Decimal } from 'decimal.js';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils';
-import { ZERO_DECIMAL, toMoneyString } from '../../common/utils/decimal.utils';
-import { PrismaService } from '../../database/prisma.service';
-import { deriveRentScheduleFinancialState } from '../rent-schedules/domain/rent-schedule-engine';
-import { deriveUnitOccupancy } from '../units/domain/unit-occupancy';
+} from '../../common/utils/date.utils.js';
+import { ZERO_DECIMAL, toMoneyString } from '../../common/utils/decimal.utils.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { deriveRentScheduleFinancialState } from '../rent-schedules/domain/rent-schedule-engine.js';
+import { deriveUnitOccupancy } from '../units/domain/unit-occupancy.js';
 import {
   buildExpenseCategoryBreakdown,
   buildMonthlyCashFlowSeries,
@@ -45,17 +45,17 @@ import {
   type LedgerExpenseInput,
   type LedgerPaymentInput,
   type LedgerScheduleInput,
-} from './domain/financial-reporting-engine';
+} from './domain/financial-reporting-engine.js';
 import {
   generateStyledXlsxBuffer,
   generateUtf8BomCsv,
   type ExportColumnDef,
-} from './domain/report-exporter';
+} from './domain/report-exporter.js';
 import type {
   DashboardSummaryQueryDto,
   ExportReportQueryDto,
   ReportFilterQueryDto,
-} from './dto/reports-query.dto';
+} from './dto/reports-query.dto.js';
 
 const PAYMENT_METHOD_LABELS_AR: Record<PaymentMethod, string> = {
   CASH: 'نقدي',

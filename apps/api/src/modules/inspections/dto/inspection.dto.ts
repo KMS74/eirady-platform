@@ -23,7 +23,7 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
-import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator';
+import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator.js';
 
 export class CreateInspectionDto {
   @ApiProperty({ enum: InspectionType, example: InspectionType.MOVE_IN })

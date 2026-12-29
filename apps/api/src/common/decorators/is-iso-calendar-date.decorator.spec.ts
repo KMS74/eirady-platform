@@ -1,5 +1,5 @@
 import { validate } from 'class-validator';
-import { IsIsoCalendarDate } from './is-iso-calendar-date.decorator';
+import { IsIsoCalendarDate } from './is-iso-calendar-date.decorator.js';
 
 class SampleDateDto {
   @IsIsoCalendarDate()

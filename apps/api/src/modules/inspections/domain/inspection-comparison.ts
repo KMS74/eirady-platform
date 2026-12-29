@@ -7,7 +7,7 @@ import {
   type ItemCondition,
   type PrepaidCardComparisonDto,
 } from '@pms/shared';
-import Decimal from 'decimal.js';
+import { Decimal } from 'decimal.js';
 
 export interface ComparableInspectionItem {
   id?: string;

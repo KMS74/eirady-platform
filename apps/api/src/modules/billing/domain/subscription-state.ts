@@ -7,7 +7,7 @@ import {
   PlanCode,
   SubscriptionStatus,
 } from '@pms/shared';
-import Decimal from 'decimal.js';
+import { Decimal } from 'decimal.js';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const MIN_CHARGE_EGP = new Decimal('10.00');

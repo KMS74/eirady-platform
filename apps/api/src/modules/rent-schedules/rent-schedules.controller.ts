@@ -22,15 +22,15 @@ import type {
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator';
-import { ListRentSchedulesQueryDto } from './dto/list-rent-schedules-query.dto';
+} from '../../common/decorators/current-user.decorator.js';
+import { ListRentSchedulesQueryDto } from './dto/list-rent-schedules-query.dto.js';
 import {
   RollbackRentScheduleDto,
   RollbackRentSchedulePaymentDto,
   UpdateRentScheduleDto,
   VoidRentScheduleDto,
-} from './dto/update-rent-schedule.dto';
-import { RentSchedulesService } from './rent-schedules.service';
+} from './dto/update-rent-schedule.dto.js';
+import { RentSchedulesService } from './rent-schedules.service.js';
 
 @ApiTags('Rent Schedules')
 @Controller('rent-schedules')

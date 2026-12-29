@@ -17,7 +17,7 @@ import {
   Max,
   Min,
 } from 'class-validator';
-import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator';
+import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator.js';
 
 export class DashboardSummaryQueryDto {
   @ApiPropertyOptional({ example: '2026-03-01' })

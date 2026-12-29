@@ -14,7 +14,7 @@ import {
   resolveEffectivePlan,
   resolveEffectiveStatus,
   type SubscriptionStateSnapshot,
-} from './subscription-state';
+} from './subscription-state.js';
 
 describe('SubscriptionState Domain Engine', () => {
   const baseDate = new Date('2026-12-15T10:00:00.000Z');

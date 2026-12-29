@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { DashboardController } from './dashboard.controller';
-import { ReportsController } from './reports.controller';
-import { ReportsService } from './reports.service';
+import { DashboardController } from './dashboard.controller.js';
+import { ReportsController } from './reports.controller.js';
+import { ReportsService } from './reports.service.js';
 
 @Module({
   controllers: [DashboardController, ReportsController],

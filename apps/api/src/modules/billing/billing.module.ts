@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { EnvConfig } from '../../config/env.config';
-import { BillingController } from './billing.controller';
-import { BillingService } from './billing.service';
-import { EntitlementsModule } from './entitlements.module';
-import { BILLING_PROVIDER_TOKEN } from './providers/billing-provider.interface';
-import { MockBillingProvider } from './providers/mock.provider';
-import { PaymobBillingProvider } from './providers/paymob.provider';
-import { TrialExtensionsService } from './trial-extensions.service';
+import type { EnvConfig } from '../../config/env.config.js';
+import { BillingController } from './billing.controller.js';
+import { BillingService } from './billing.service.js';
+import { EntitlementsModule } from './entitlements.module.js';
+import { BILLING_PROVIDER_TOKEN } from './providers/billing-provider.interface.js';
+import { MockBillingProvider } from './providers/mock.provider.js';
+import { PaymobBillingProvider } from './providers/paymob.provider.js';
+import { TrialExtensionsService } from './trial-extensions.service.js';
 
 @Module({
   imports: [EntitlementsModule],

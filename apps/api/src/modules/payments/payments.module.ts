@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-import { AttachmentsModule } from '../attachments/attachments.module';
-import { PaymentsController } from './payments.controller';
-import { PaymentsService } from './payments.service';
+import { AttachmentsModule } from '../attachments/attachments.module.js';
+import { PaymentsController } from './payments.controller.js';
+import { PaymentsService } from './payments.service.js';
 
 @Module({
   imports: [AttachmentsModule],

@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import {
   ExecutionContext,
   HttpException,
@@ -5,13 +6,13 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthErrorCode } from '@pms/shared';
-import { ALLOW_PENDING_DELETION_KEY } from '../../common/decorators/allow-pending-deletion.decorator';
-import { IS_PUBLIC_KEY } from '../../common/decorators/public.decorator';
-import type { PrismaService } from '../../database/prisma.service';
-import { AccountDeletionGuard } from './account-deletion.guard';
+import { ALLOW_PENDING_DELETION_KEY } from '../../common/decorators/allow-pending-deletion.decorator.js';
+import { IS_PUBLIC_KEY } from '../../common/decorators/public.decorator.js';
+import type { PrismaService } from '../../database/prisma.service.js';
+import { AccountDeletionGuard } from './account-deletion.guard.js';
 
 describe('AccountDeletionGuard', () => {
-  const findUnique = jest.fn();
+  const findUnique = vi.fn();
   const prisma = { user: { findUnique } } as unknown as PrismaService;
   let reflector: Reflector;
   let guard: AccountDeletionGuard;
@@ -27,9 +28,9 @@ describe('AccountDeletionGuard', () => {
   }
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     reflector = new Reflector();
-    jest.spyOn(reflector, 'getAllAndOverride').mockImplementation((key) => {
+    vi.spyOn(reflector, 'getAllAndOverride').mockImplementation((key) => {
       if (key === IS_PUBLIC_KEY) return false;
       if (key === ALLOW_PENDING_DELETION_KEY) return false;
       return undefined;
@@ -91,7 +92,7 @@ describe('AccountDeletionGuard', () => {
     await expect(guard.canActivate(trailingSlashCtx)).resolves.toBe(true);
     expect(findUnique).not.toHaveBeenCalled();
 
-    jest
+    vi
       .spyOn(reflector, 'getAllAndOverride')
       .mockImplementation((key) => key === ALLOW_PENDING_DELETION_KEY);
     const decoratedCtx = buildContext({

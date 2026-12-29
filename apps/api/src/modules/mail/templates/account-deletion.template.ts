@@ -1,6 +1,6 @@
 import type { SupportedLocale } from '@pms/shared';
-import { escapeHtml, renderBrandedEmailShell } from './email-layout';
-import type { RenderedEmailContent } from './verification-email.template';
+import { escapeHtml, renderBrandedEmailShell } from './email-layout.js';
+import type { RenderedEmailContent } from './verification-email.template.js';
 
 export interface AccountDeletionEmailInput {
   fullName: string;

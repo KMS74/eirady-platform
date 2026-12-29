@@ -30,7 +30,7 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
-import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator';
+import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator.js';
 
 export class CreateMaintenanceDto {
   @ApiProperty({ format: 'uuid' })

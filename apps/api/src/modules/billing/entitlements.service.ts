@@ -12,20 +12,20 @@ import {
   TRIAL_PLAN,
 } from '@pms/shared';
 import type { Prisma } from '@prisma/client';
-import type { EnvConfig } from '../../config/env.config';
-import { PrismaService } from '../../database/prisma.service';
-import { resolveBillingRuntimeConfig } from './domain/billing-mode';
+import type { EnvConfig } from '../../config/env.config.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { resolveBillingRuntimeConfig } from './domain/billing-mode.js';
 import {
   computeDaysRemaining,
   computeGraceEndsAt,
   resolveEffectivePlan,
   resolveEffectiveStatus,
   type SubscriptionStateSnapshot,
-} from './domain/subscription-state';
+} from './domain/subscription-state.js';
 import {
   FeatureNotInPlanException,
   PlanLimitException,
-} from './exceptions/entitlement.exceptions';
+} from './exceptions/entitlement.exceptions.js';
 
 const BYTES_PER_MIB = 1024 * 1024;
 

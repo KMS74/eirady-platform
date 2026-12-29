@@ -1,38 +1,39 @@
+import { vi } from 'vitest';
 import { HttpStatus } from '@nestjs/common';
 import {
   BillingErrorCode,
   PlanCode,
   SubscriptionStatus,
 } from '@pms/shared';
-import { PrismaService } from '../../database/prisma.service';
-import { EntitlementsService } from './entitlements.service';
+import { PrismaService } from '../../database/prisma.service.js';
+import { EntitlementsService } from './entitlements.service.js';
 import {
   FeatureNotInPlanException,
   PlanLimitException,
-} from './exceptions/entitlement.exceptions';
+} from './exceptions/entitlement.exceptions.js';
 
 describe('EntitlementsService', () => {
   const mockPrisma = {
     subscription: {
-      findUnique: jest.fn(),
-      create: jest.fn(),
+      findUnique: vi.fn(),
+      create: vi.fn(),
     },
     unit: {
-      count: jest.fn(),
+      count: vi.fn(),
     },
     property: {
-      count: jest.fn(),
+      count: vi.fn(),
     },
     attachment: {
-      aggregate: jest.fn(),
+      aggregate: vi.fn(),
     },
-    $queryRaw: jest.fn().mockResolvedValue([{ id: 'sub-1' }]),
+    $queryRaw: vi.fn().mockResolvedValue([{ id: 'sub-1' }]),
   };
 
   let service: EntitlementsService;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     service = new EntitlementsService(mockPrisma as unknown as PrismaService);
   });
 
@@ -177,7 +178,7 @@ describe('EntitlementsService', () => {
 
   it('uses TRIAL_DAYS_OVERRIDE when provisioning new subscriptions and exposes sandbox billing mode', async () => {
     const mockConfig = {
-      get: jest.fn((key: string) => {
+      get: vi.fn((key: string) => {
         const values: Record<string, unknown> = {
           BILLING_PROVIDER: 'paymob',
           PAYMOB_SECRET_KEY: 'egy_sk_test_pilot_key',
@@ -234,7 +235,7 @@ describe('EntitlementsService', () => {
     async (configuredDays) => {
       const MS_PER_DAY = 24 * 60 * 60 * 1000;
       const mockConfig = {
-        get: jest.fn((key: string) =>
+        get: vi.fn((key: string) =>
           key === 'TRIAL_DAYS_OVERRIDE' ? configuredDays : undefined,
         ),
       };

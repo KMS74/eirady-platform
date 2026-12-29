@@ -7,14 +7,14 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
 import { Queue, Worker } from 'bullmq';
-import IORedis from 'ioredis';
-import type { EnvConfig } from '../../config/env.config';
-import { PrismaService } from '../../database/prisma.service';
-import { MailService } from './mail.service';
+import { Redis as IORedis } from 'ioredis';
+import type { EnvConfig } from '../../config/env.config.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { MailService } from './mail.service.js';
 import type {
   BillingLifecycleEmailInput,
   LifecycleEmailKind,
-} from './templates/billing-lifecycle.template';
+} from './templates/billing-lifecycle.template.js';
 
 const EMAIL_DISPATCH_QUEUE_NAME = 'pms-outbound-emails';
 const SEND_LIFECYCLE_EMAIL_JOB = 'send-lifecycle-email';

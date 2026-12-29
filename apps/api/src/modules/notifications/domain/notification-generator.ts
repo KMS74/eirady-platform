@@ -6,9 +6,9 @@ import {
   type RentEscalationType as RentEscalationTypeValue,
   type RentRoundingMode as RentRoundingModeValue,
 } from '@pms/shared';
-import Decimal from 'decimal.js';
-import { ZERO_DECIMAL, toMoneyString } from '../../../common/utils/decimal.utils';
-import { diffCalendarDays } from '../../reports/domain/financial-reporting-engine';
+import { Decimal } from 'decimal.js';
+import { ZERO_DECIMAL, toMoneyString } from '../../../common/utils/decimal.utils.js';
+import { diffCalendarDays } from '../../reports/domain/financial-reporting-engine.js';
 
 export interface ScheduleAlertCandidate {
   scheduleId: string;

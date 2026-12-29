@@ -2,7 +2,7 @@ import { PlanCode, SubscriptionStatus } from '@pms/shared';
 import {
   buildTrialExtensionDecisionEmail,
   buildTrialExtensionFounderEmail,
-} from './trial-extension.template';
+} from './trial-extension.template.js';
 
 describe('trial-extension.template', () => {
   it('renders founder notification email with escaped landlord details and review URL', () => {

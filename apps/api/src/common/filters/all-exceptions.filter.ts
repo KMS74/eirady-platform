@@ -12,8 +12,8 @@ import type {
   ApiErrorResponse,
 } from '@pms/shared';
 import { Prisma } from '@prisma/client';
-import type { Request, Response } from 'express';
-import { captureApiException } from '../../observability/sentry';
+import type { AppRequest, AppResponse } from '../types/http.types.js';
+import { captureApiException } from '../../observability/sentry.js';
 
 @Injectable()
 @Catch()
@@ -22,8 +22,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
-    const response = ctx.getResponse<Response>();
-    const request = ctx.getRequest<Request>();
+    const response = ctx.getResponse<AppResponse>();
+    const request = ctx.getRequest<AppRequest>();
 
     let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
     let error = 'Internal Server Error';

@@ -1,3 +1,4 @@
+import { type Mocked, vi } from 'vitest';
 import type { ConfigService } from '@nestjs/config';
 import {
   ContactInquiryTopic,
@@ -5,9 +6,9 @@ import {
   PlanCode,
   SubscriptionStatus,
 } from '@pms/shared';
-import type { EnvConfig } from '../../config/env.config';
-import { MailService } from './mail.service';
-import type { MailTransport } from './transports/mail-transport.interface';
+import type { EnvConfig } from '../../config/env.config.js';
+import { MailService } from './mail.service.js';
+import type { MailTransport } from './transports/mail-transport.interface.js';
 
 function createMailService(overrides: Partial<EnvConfig> = {}) {
   const values: Record<string, unknown> = {
@@ -17,13 +18,13 @@ function createMailService(overrides: Partial<EnvConfig> = {}) {
     ...overrides,
   };
 
-  const transport: jest.Mocked<MailTransport> = {
+  const transport: Mocked<MailTransport> = {
     name: 'mock',
-    sendMail: jest.fn().mockResolvedValue({ messageId: 'msg-123' }),
+    sendMail: vi.fn().mockResolvedValue({ messageId: 'msg-123' }),
   };
 
   const configService = {
-    get: jest.fn((key: string) => values[key]),
+    get: vi.fn((key: string) => values[key]),
   } as unknown as ConfigService<EnvConfig, true>;
 
   const service = new MailService(transport, configService);

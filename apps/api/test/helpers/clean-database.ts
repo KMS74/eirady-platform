@@ -1,4 +1,4 @@
-import type { PrismaService } from '../../src/database/prisma.service';
+import type { PrismaService } from '../../src/database/prisma.service.js';
 
 /**
  * Shared E2E database reset helper covering all public tables (Phase 1..9+)

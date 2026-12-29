@@ -27,18 +27,18 @@ import {
 import { AuditAction, type User } from "@prisma/client";
 import * as argon2 from "argon2";
 import { createHash, randomBytes } from "crypto";
-import type { EnvConfig } from "../../config/env.config";
-import { PrismaService } from "../../database/prisma.service";
-import { AuditLogsService } from "../audit-logs/audit-logs.service";
-import { MailService } from "../mail/mail.service";
-import { UsersService } from "../users/users.service";
-import type { ForgotPasswordDto } from "./dto/forgot-password.dto";
-import type { LoginDto } from "./dto/login.dto";
-import type { RegisterDto } from "./dto/register.dto";
-import type { ResendVerificationDto } from "./dto/resend-verification.dto";
-import type { ResetPasswordDto } from "./dto/reset-password.dto";
-import type { VerifyEmailDto } from "./dto/verify-email.dto";
-import type { JwtAccessPayload } from "./guards/jwt-auth.guard";
+import type { EnvConfig } from "../../config/env.config.js";
+import { PrismaService } from "../../database/prisma.service.js";
+import { AuditLogsService } from "../audit-logs/audit-logs.service.js";
+import { MailService } from "../mail/mail.service.js";
+import { UsersService } from "../users/users.service.js";
+import type { ForgotPasswordDto } from "./dto/forgot-password.dto.js";
+import type { LoginDto } from "./dto/login.dto.js";
+import type { RegisterDto } from "./dto/register.dto.js";
+import type { ResendVerificationDto } from "./dto/resend-verification.dto.js";
+import type { ResetPasswordDto } from "./dto/reset-password.dto.js";
+import type { VerifyEmailDto } from "./dto/verify-email.dto.js";
+import type { JwtAccessPayload } from "./guards/jwt-auth.guard.js";
 
 export interface SessionMeta {
   userAgent?: string;

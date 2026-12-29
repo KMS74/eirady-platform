@@ -1,12 +1,12 @@
 import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
-import type { EnvConfig } from '../../../config/env.config';
+import type { EnvConfig } from '../../../config/env.config.js';
 import type {
   MailTransport,
   SendMailInput,
   SendMailResult,
-} from './mail-transport.interface';
+} from './mail-transport.interface.js';
 
 export interface SentMockMail {
   messageId: string;

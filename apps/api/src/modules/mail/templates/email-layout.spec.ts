@@ -1,4 +1,4 @@
-import { renderBrandedEmailShell } from './email-layout';
+import { renderBrandedEmailShell } from './email-layout.js';
 
 describe('renderBrandedEmailShell', () => {
   const originalPublicUrl = process.env.APP_PUBLIC_URL;

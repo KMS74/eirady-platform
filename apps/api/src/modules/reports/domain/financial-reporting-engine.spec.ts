@@ -6,12 +6,12 @@ import {
   diffCalendarDays,
   enumerateMonthsBetween,
   summarizePeriodFinancials,
-} from './financial-reporting-engine';
+} from './financial-reporting-engine.js';
 import {
   generateStyledXlsxBuffer,
   generateUtf8BomCsv,
   type ExportColumnDef,
-} from './report-exporter';
+} from './report-exporter.js';
 
 describe('FinancialReportingEngine (Decimal financial accuracy)', () => {
   it('computes expected, collected, outstanding, overdue, expenses, net cash flow, and collection rate while excluding reversed and voided records', () => {

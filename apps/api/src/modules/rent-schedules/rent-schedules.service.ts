@@ -22,31 +22,31 @@ import {
   type SupportedCurrency,
 } from '@pms/shared';
 import { AuditAction, Prisma } from '@prisma/client';
-import Decimal from 'decimal.js';
+import { Decimal } from 'decimal.js';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils';
-import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils';
-import { PrismaService } from '../../database/prisma.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
+} from '../../common/utils/date.utils.js';
+import { toMoneyString, ZERO_DECIMAL } from '../../common/utils/decimal.utils.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
 import {
   buildMonthlyScheduleSpecs,
   deriveRentScheduleFinancialState,
-} from './domain/rent-schedule-engine';
-import { planSchedulePaymentRollback } from './domain/rent-schedule-payment-rollback';
+} from './domain/rent-schedule-engine.js';
+import { planSchedulePaymentRollback } from './domain/rent-schedule-payment-rollback.js';
 import {
   evaluateScheduleRollback,
   extractScheduleSnapshot,
-} from './domain/rent-schedule-rollback';
-import type { ListRentSchedulesQueryDto } from './dto/list-rent-schedules-query.dto';
+} from './domain/rent-schedule-rollback.js';
+import type { ListRentSchedulesQueryDto } from './dto/list-rent-schedules-query.dto.js';
 import type {
   RollbackRentScheduleDto,
   RollbackRentSchedulePaymentDto,
   UpdateRentScheduleDto,
   VoidRentScheduleDto,
-} from './dto/update-rent-schedule.dto';
+} from './dto/update-rent-schedule.dto.js';
 
 export interface ScheduleRecordWithRelations {
   id: string;

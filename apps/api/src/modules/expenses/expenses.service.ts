@@ -18,16 +18,16 @@ import { AuditAction, Prisma } from '@prisma/client';
 import {
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils';
-import { toMoneyString } from '../../common/utils/decimal.utils';
-import { PrismaService } from '../../database/prisma.service';
-import { AttachmentsService } from '../attachments/attachments.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
+} from '../../common/utils/date.utils.js';
+import { toMoneyString } from '../../common/utils/decimal.utils.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { AttachmentsService } from '../attachments/attachments.service.js';
+import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
 import type {
   CreateExpenseDto,
   ListExpensesQueryDto,
   ReverseExpenseDto,
-} from './dto/expense.dto';
+} from './dto/expense.dto.js';
 
 interface ExpenseRecordForMapping {
   id: string;

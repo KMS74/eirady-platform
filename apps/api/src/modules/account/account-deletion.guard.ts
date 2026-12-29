@@ -7,11 +7,11 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthErrorCode } from '@pms/shared';
-import type { Request } from 'express';
-import { ALLOW_PENDING_DELETION_KEY } from '../../common/decorators/allow-pending-deletion.decorator';
-import type { AuthenticatedUser } from '../../common/decorators/current-user.decorator';
-import { IS_PUBLIC_KEY } from '../../common/decorators/public.decorator';
-import { PrismaService } from '../../database/prisma.service';
+import type { AppRequest } from '../../common/types/http.types.js';
+import { ALLOW_PENDING_DELETION_KEY } from '../../common/decorators/allow-pending-deletion.decorator.js';
+import type { AuthenticatedUser } from '../../common/decorators/current-user.decorator.js';
+import { IS_PUBLIC_KEY } from '../../common/decorators/public.decorator.js';
+import { PrismaService } from '../../database/prisma.service.js';
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -40,13 +40,13 @@ export class AccountDeletionGuard implements CanActivate {
 
     const req = context
       .switchToHttp()
-      .getRequest<Request & { user?: AuthenticatedUser }>();
+      .getRequest<AppRequest & { user?: AuthenticatedUser }>();
 
     if (!req.user?.userId) {
       throw new UnauthorizedException('Authentication required');
     }
 
-    if (!MUTATING_METHODS.has(req.method.toUpperCase())) {
+    if (!MUTATING_METHODS.has((req.method ?? '').toUpperCase())) {
       return true;
     }
 

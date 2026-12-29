@@ -21,8 +21,8 @@ import type {
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator';
-import { CreateLeaseDto } from './dto/create-lease.dto';
+} from '../../common/decorators/current-user.decorator.js';
+import { CreateLeaseDto } from './dto/create-lease.dto.js';
 import {
   AmendLeaseRentDto,
   CreateDepositTransactionDto,
@@ -31,8 +31,8 @@ import {
   ReverseDepositTransactionDto,
   TerminateLeaseDto,
   UpdateLeaseDto,
-} from './dto/lease-actions.dto';
-import { LeasesService } from './leases.service';
+} from './dto/lease-actions.dto.js';
+import { LeasesService } from './leases.service.js';
 
 @ApiTags('Leases')
 @Controller('leases')

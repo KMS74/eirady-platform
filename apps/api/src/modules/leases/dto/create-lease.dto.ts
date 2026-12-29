@@ -20,7 +20,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator';
+import { IsIsoCalendarDate } from '../../../common/decorators/is-iso-calendar-date.decorator.js';
 
 export const INITIAL_LEASE_STATUSES = ['DRAFT', 'ACTIVE'] as const;
 export type InitialLeaseStatus = (typeof INITIAL_LEASE_STATUSES)[number];

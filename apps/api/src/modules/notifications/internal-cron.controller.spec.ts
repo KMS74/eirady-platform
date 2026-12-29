@@ -1,23 +1,24 @@
+import { vi } from 'vitest';
 import {
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
-import type { EnvConfig } from '../../config/env.config';
-import type { AccountService } from '../account/account.service';
-import type { BillingService } from '../billing/billing.service';
-import { InternalCronController } from './internal-cron.controller';
-import type { NotificationsService } from './notifications.service';
+import type { EnvConfig } from '../../config/env.config.js';
+import type { AccountService } from '../account/account.service.js';
+import type { BillingService } from '../billing/billing.service.js';
+import { InternalCronController } from './internal-cron.controller.js';
+import type { NotificationsService } from './notifications.service.js';
 
 function createController(cronSecret?: string) {
   const configService = {
-    get: jest.fn((key: string) =>
+    get: vi.fn((key: string) =>
       key === 'CRON_SECRET' ? cronSecret : undefined,
     ),
   } as unknown as ConfigService<EnvConfig, true>;
 
   const billingService = {
-    runDailyLifecycle: jest.fn().mockResolvedValue({
+    runDailyLifecycle: vi.fn().mockResolvedValue({
       processedCount: 3,
       expiredTrialsCount: 1,
       movedToPastDueCount: 0,
@@ -27,14 +28,14 @@ function createController(cronSecret?: string) {
   } as unknown as BillingService;
 
   const accountService = {
-    processScheduledDeletions: jest.fn().mockResolvedValue({
+    processScheduledDeletions: vi.fn().mockResolvedValue({
       deletedUsersCount: 0,
       anonymizedInvoicesCount: 0,
     }),
   } as unknown as AccountService;
 
   const notificationsService = {
-    scanAndGenerateForAllOwners: jest.fn().mockResolvedValue({
+    scanAndGenerateForAllOwners: vi.fn().mockResolvedValue({
       ownersProcessed: 5,
       notificationsCreated: 2,
     }),

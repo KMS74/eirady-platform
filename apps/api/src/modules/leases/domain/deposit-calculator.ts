@@ -3,8 +3,8 @@ import {
   type DepositSummaryDto,
   type SupportedCurrency,
 } from '@pms/shared';
-import Decimal from 'decimal.js';
-import { ZERO_DECIMAL } from '../../../common/utils/decimal.utils';
+import { Decimal } from 'decimal.js';
+import { ZERO_DECIMAL } from '../../../common/utils/decimal.utils.js';
 
 export interface DepositEntryForSummary {
   type: 'COLLECTION' | 'DEDUCTION' | 'REFUND' | string;

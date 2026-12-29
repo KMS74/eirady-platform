@@ -1,5 +1,5 @@
 import { AUTH_COOKIE_NAMES, type SupportedLocale } from '@pms/shared';
-import type { Response } from 'express';
+import type { AppResponse } from '../../common/types/http.types.js';
 
 export interface AuthCookieOptions {
   isProduction: boolean;
@@ -10,7 +10,7 @@ export interface AuthCookieOptions {
 }
 
 export function setAuthCookies(
-  res: Response,
+  res: AppResponse,
   tokens: { accessToken: string; refreshToken: string },
   options: AuthCookieOptions,
 ): void {
@@ -48,7 +48,7 @@ export function setAuthCookies(
 }
 
 export function clearAuthCookies(
-  res: Response,
+  res: AppResponse,
   isProduction: boolean,
   cookieDomain?: string,
 ): void {

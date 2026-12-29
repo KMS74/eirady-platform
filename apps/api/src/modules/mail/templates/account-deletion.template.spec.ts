@@ -1,4 +1,4 @@
-import { buildAccountDeletionEmail } from './account-deletion.template';
+import { buildAccountDeletionEmail } from './account-deletion.template.js';
 
 describe('buildAccountDeletionEmail', () => {
   it('renders Arabic scheduled deletion email with cancel link', () => {

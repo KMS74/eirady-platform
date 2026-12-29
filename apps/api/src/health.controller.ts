@@ -6,11 +6,11 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
-import IORedis from 'ioredis';
-import { Public } from './common/decorators/public.decorator';
-import type { EnvConfig } from './config/env.config';
-import { PrismaService } from './database/prisma.service';
-import { AttachmentsService } from './modules/attachments/attachments.service';
+import { Redis as IORedis } from 'ioredis';
+import { Public } from './common/decorators/public.decorator.js';
+import type { EnvConfig } from './config/env.config.js';
+import { PrismaService } from './database/prisma.service.js';
+import { AttachmentsService } from './modules/attachments/attachments.service.js';
 
 type CheckState = 'ok' | 'error' | 'skipped';
 

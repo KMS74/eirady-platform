@@ -41,13 +41,13 @@ import {
   type Subscription,
 } from '@prisma/client';
 import { randomInt } from 'crypto';
-import type { EnvConfig } from '../../config/env.config';
-import { toMoneyString } from '../../common/utils/decimal.utils';
-import { PrismaService } from '../../database/prisma.service';
-import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { EmailDispatchService } from '../mail/email-dispatch.service';
-import { MailService } from '../mail/mail.service';
-import type { LifecycleEmailKind } from '../mail/templates/billing-lifecycle.template';
+import type { EnvConfig } from '../../config/env.config.js';
+import { toMoneyString } from '../../common/utils/decimal.utils.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { AuditLogsService } from '../audit-logs/audit-logs.service.js';
+import { EmailDispatchService } from '../mail/email-dispatch.service.js';
+import { MailService } from '../mail/mail.service.js';
+import type { LifecycleEmailKind } from '../mail/templates/billing-lifecycle.template.js';
 import {
   computeCheckoutQuote,
   computeGraceEndsAt,
@@ -56,20 +56,20 @@ import {
   resolveEffectivePlan,
   resolveEffectiveStatus,
   type SubscriptionStateSnapshot,
-} from './domain/subscription-state';
-import type { CreateCheckoutDto } from './dto/create-checkout.dto';
-import type { MockCompleteCheckoutDto } from './dto/mock-complete.dto';
+} from './domain/subscription-state.js';
+import type { CreateCheckoutDto } from './dto/create-checkout.dto.js';
+import type { MockCompleteCheckoutDto } from './dto/mock-complete.dto.js';
 import type {
   CreateTrialExtensionRequestDto,
   DecideTrialExtensionDto,
-} from './dto/trial-extension.dto';
-import { EntitlementsService } from './entitlements.service';
-import { TrialExtensionsService } from './trial-extensions.service';
+} from './dto/trial-extension.dto.js';
+import { EntitlementsService } from './entitlements.service.js';
+import { TrialExtensionsService } from './trial-extensions.service.js';
 import {
   BILLING_PROVIDER_TOKEN,
   type BillingProvider,
-} from './providers/billing-provider.interface';
-import { MockBillingProvider } from './providers/mock.provider';
+} from './providers/billing-provider.interface.js';
+import { MockBillingProvider } from './providers/mock.provider.js';
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

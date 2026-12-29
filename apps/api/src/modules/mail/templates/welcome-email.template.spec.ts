@@ -1,4 +1,4 @@
-import { buildWelcomeEmail } from './welcome-email.template';
+import { buildWelcomeEmail } from './welcome-email.template.js';
 
 describe('buildWelcomeEmail', () => {
   it('builds RTL Arabic welcome email with escaped name, trial days, and dashboard URL', () => {

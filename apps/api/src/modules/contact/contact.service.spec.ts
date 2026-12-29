@@ -1,20 +1,21 @@
+import { type Mock, vi } from 'vitest';
 import { ContactInquiryTopic, ContactPortfolioSize } from '@pms/shared';
-import type { PrismaService } from '../../database/prisma.service';
-import type { MailService } from '../mail/mail.service';
-import { ContactService } from './contact.service';
+import type { PrismaService } from '../../database/prisma.service.js';
+import type { MailService } from '../mail/mail.service.js';
+import { ContactService } from './contact.service.js';
 
 describe('ContactService', () => {
   const createMocks = () => {
     const prisma = {
       contactInquiry: {
-        create: jest.fn(),
-        update: jest.fn(),
+        create: vi.fn(),
+        update: vi.fn(),
       },
     } as unknown as PrismaService;
 
     const mailService = {
-      sendContactOwnerNotification: jest.fn(),
-      sendContactConfirmation: jest.fn(),
+      sendContactOwnerNotification: vi.fn(),
+      sendContactConfirmation: vi.fn(),
     } as unknown as MailService;
 
     const service = new ContactService(prisma, mailService);
@@ -25,7 +26,7 @@ describe('ContactService', () => {
     const { prisma, mailService, service } = createMocks();
     const createdAt = new Date('2026-12-20T19:00:00.000Z');
 
-    (prisma.contactInquiry.create as jest.Mock).mockImplementation(
+    (prisma.contactInquiry.create as Mock).mockImplementation(
       async ({ data }) => ({
         id: '11111111-1111-1111-1111-111111111111',
         ...data,
@@ -33,14 +34,14 @@ describe('ContactService', () => {
         createdAt,
       }),
     );
-    (prisma.contactInquiry.update as jest.Mock).mockResolvedValue({});
+    (prisma.contactInquiry.update as Mock).mockResolvedValue({});
     (
-      mailService.sendContactOwnerNotification as jest.Mock
+      mailService.sendContactOwnerNotification as Mock
     ).mockResolvedValue({
       messageId: 'mock-owner-1',
       recipient: 'owner@eirady.local',
     });
-    (mailService.sendContactConfirmation as jest.Mock).mockResolvedValue({
+    (mailService.sendContactConfirmation as Mock).mockResolvedValue({
       messageId: 'mock-sender-1',
     });
 
@@ -104,7 +105,7 @@ describe('ContactService', () => {
     const { prisma, mailService, service } = createMocks();
     const createdAt = new Date('2026-12-20T19:05:00.000Z');
 
-    (prisma.contactInquiry.create as jest.Mock).mockImplementation(
+    (prisma.contactInquiry.create as Mock).mockImplementation(
       async ({ data }) => ({
         id: '22222222-2222-2222-2222-222222222222',
         ...data,
@@ -113,9 +114,9 @@ describe('ContactService', () => {
       }),
     );
     (
-      mailService.sendContactOwnerNotification as jest.Mock
+      mailService.sendContactOwnerNotification as Mock
     ).mockRejectedValue(new Error('SMTP timeout'));
-    (mailService.sendContactConfirmation as jest.Mock).mockRejectedValue(
+    (mailService.sendContactConfirmation as Mock).mockRejectedValue(
       new Error('SMTP timeout'),
     );
 

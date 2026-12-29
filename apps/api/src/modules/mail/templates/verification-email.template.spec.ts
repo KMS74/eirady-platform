@@ -1,4 +1,4 @@
-import { buildVerificationEmail } from './verification-email.template';
+import { buildVerificationEmail } from './verification-email.template.js';
 
 describe('buildVerificationEmail', () => {
   it('builds RTL Arabic verification email with escaped user name and exact URL', () => {

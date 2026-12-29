@@ -16,15 +16,18 @@ import {
   type OnboardingStatusDto,
   type UserProfileDto,
 } from '@pms/shared';
-import type { Request, Response } from 'express';
+import type {
+  AppRequest as Request,
+  AppResponse as Response,
+} from '../../common/types/http.types.js';
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator';
-import type { EnvConfig } from '../../config/env.config';
-import { ChangePasswordDto } from './dto/change-password.dto';
-import { UpdateProfileDto } from './dto/update-profile.dto';
-import { UsersService } from './users.service';
+} from '../../common/decorators/current-user.decorator.js';
+import type { EnvConfig } from '../../config/env.config.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { UpdateProfileDto } from './dto/update-profile.dto.js';
+import { UsersService } from './users.service.js';
 
 @ApiTags('Users')
 @Controller('users')

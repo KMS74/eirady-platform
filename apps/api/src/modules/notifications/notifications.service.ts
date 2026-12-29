@@ -10,18 +10,18 @@ import {
   type RentRoundingMode,
 } from '@pms/shared';
 import type { Prisma } from '@prisma/client';
-import Decimal from 'decimal.js';
+import { Decimal } from 'decimal.js';
 import {
   getTodayIsoInTimezone,
   parseIsoDateToUtcMidnight,
   toIsoDateString,
-} from '../../common/utils/date.utils';
-import { ZERO_DECIMAL } from '../../common/utils/decimal.utils';
-import { PrismaService } from '../../database/prisma.service';
+} from '../../common/utils/date.utils.js';
+import { ZERO_DECIMAL } from '../../common/utils/decimal.utils.js';
+import { PrismaService } from '../../database/prisma.service.js';
 import {
   buildEscalationNotificationDrafts,
   buildScheduleNotificationDrafts,
-} from './domain/notification-generator';
+} from './domain/notification-generator.js';
 
 const RENT_NOTIFICATION_TYPES: string[] = [
   NotificationType.RENT_DUE_SOON,

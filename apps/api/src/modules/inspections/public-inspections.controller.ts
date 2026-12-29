@@ -11,10 +11,10 @@ import {
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { PublicInspectionViewDto } from '@pms/shared';
-import type { Request } from 'express';
-import { Public } from '../../common/decorators/public.decorator';
-import { AcknowledgeInspectionDto } from './dto/inspection.dto';
-import { InspectionsService } from './inspections.service';
+import type { AppRequest } from '../../common/types/http.types.js';
+import { Public } from '../../common/decorators/public.decorator.js';
+import { AcknowledgeInspectionDto } from './dto/inspection.dto.js';
+import { InspectionsService } from './inspections.service.js';
 
 @ApiTags('Public Inspections')
 @Controller('public/inspections')
@@ -45,7 +45,7 @@ export class PublicInspectionsController {
   async acknowledge(
     @Param('token') token: string,
     @Body() dto: AcknowledgeInspectionDto,
-    @Req() req: Request,
+    @Req() req: AppRequest,
   ): Promise<PublicInspectionViewDto> {
     const rawUserAgent = req.headers['user-agent'];
     return this.inspectionsService.acknowledgePublic(token, dto, {

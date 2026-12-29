@@ -9,7 +9,7 @@ import {
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FileInterceptor } from '@nestjs/platform-node';
 import { ApiConsumes, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type {
@@ -20,13 +20,13 @@ import type {
 import {
   type AuthenticatedUser,
   CurrentUser,
-} from '../../common/decorators/current-user.decorator';
+} from '../../common/decorators/current-user.decorator.js';
 import {
   AttachmentsService,
   type UploadedBufferFile,
-} from './attachments.service';
-import { MAX_ATTACHMENT_SIZE_BYTES } from './domain/file-validator';
-import { UploadAttachmentDto } from './dto/upload-attachment.dto';
+} from './attachments.service.js';
+import { MAX_ATTACHMENT_SIZE_BYTES } from './domain/file-validator.js';
+import { UploadAttachmentDto } from './dto/upload-attachment.dto.js';
 
 @ApiTags('Attachments')
 @Controller('attachments')
